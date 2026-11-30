@@ -1,0 +1,202 @@
+"""Patient-facing responses grounded in the current plan or public education."""
+
+import re
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from .knowledge import RELEASE, compact
+
+SYMPTOM = re.compile(r"伤口|切口|发烧|发热|体温|红肿|渗液|流脓|呕吐|恶心|腹泻|头晕|头疼|疼痛|咳嗽|乏力|不舒服|不适|过敏")
+WOUND = re.compile(r"伤口|切口")
+WOUND_CARD = "wound-observation-recording"
+WOUND_RECORD = re.compile(
+    r"(?:(?:术后|出院后|手术后)的?)?(?:手术)?(?:切口|伤口)的?(?:观察|变化|情况)?"
+    r"(?:应该|要)?(?:怎么|怎样|如何)(?:记(?:录)?|登记|描述(?:给护士)?|写给护士|告诉护士)"
+)
+WOUND_WHEN = re.compile(
+    r"昨晚|今早|(?:今天|昨天|前天)(?:早上|上午|中午|下午|晚上)|"
+    r"(?:凌晨|清晨|早上|上午|中午|下午|晚上)[零一二两三四五六七八九十\d]{1,3}点|\d{1,2}[:：]\d{2}"
+)
+PREPARATION_MATERIAL = re.compile(r"(?:照片|图片|报告|资料|材料).{0,12}(?:要带|需要带|带去|带上|该带)")
+OBSERVED_CHANGE = re.compile(r"昨晚|从昨天|出现|开始|发红|更红|变红|加重|越来越|持续")
+NEXT = re.compile(r"今天.{0,6}(?:做|准备)|下一步|回家.{0,8}先|从哪里开始")
+MY_NEXT_ACTION = re.compile(
+    r"(?:请问|那|所以)?(?:我)?(?:今天|今日|今儿|现在|接下来|出院后|回家后)?(?:我)?"
+    r"(?:还有哪些事|还有什么没做(?:的)?|还有(?:什么|啥)(?:事)?(?:要|需要)做|"
+    r"(?:应该|要|得|是要|该|需要|还要|还需要)?(?:先)?(?:做(?:什么|些(?:什么|啥)|啥)|干什么|干嘛)|"
+    r"下一步(?:怎么做|做什么|做啥)?|从哪(?:里|儿)开始)(?:呢|呀|啊)?"
+)
+CALLBACK_SUBJECT = re.compile(
+    r"回拨|回访电话|电话回访|护士(?:的)?电话|护士来电|随访来电|给我(?:再)?(?:打|回)(?:个)?电话"
+    r"|(?:护士|随访人员).{0,12}(?:打电话|回访)|(?:几点|什么时候|啥时候|何时)(?:再)?回访|回访(?:时间|改到)"
+)
+CALLBACK_READ = re.compile(r"什么时候|啥时候|几点|何时|哪天|多久|下次|下一次|今天|明天|昨晚|错过|没接|漏接|还有|打过|了吗|时间")
+CALLBACK_CHANGE = re.compile(r"改期|改时间|改到|能改|能否换|能不能换|取消|没空接|不方便接|改约|延期|延后")
+BARRIERS = (
+    (re.compile(r"改期|赶不上|来不了|没车|交通|不能去|没人陪|没人送"),
+     "可以请随访人员核对可选日期或就诊方式。留言时可以写下你哪几天方便到医院。"),
+    (re.compile(r"找不到|忘带|缺少.{0,5}(?:材料|报告|证明)|补办|拿不到.{0,6}(?:报告|小结)"),
+     "列一下缺哪份资料、是哪次就诊开的，方便随访人员确认从哪里补取，或是否需要另作安排。"),
+    (re.compile(r"领不到|买不到|没有药了|药快吃完|漏服|吃错|停药|换药|加药"),
+     "请联系开药科室或随访人员核对。告诉对方药袋上的名称、医嘱写法和你实际服用的情况。"),
+    (re.compile(r"量不了|没有.{0,6}(?:温度计|血压计)|设备坏了|不会用.{0,5}(?:仪|计)"),
+     "可以请随访人员核对是否需要测量，以及能否去附近的机构测量。告诉对方缺的设备或遇到的问题。"),
+)
+
+REPORT_TOPIC = re.compile(
+    r"近况|随访签到|签到记录|(?:上次|上一次|刚才|刚刚|今天|昨天|前天).{0,4}(?:报了|填了|提交了|报的)(?:什么|啥|哪些)"
+)
+REPORT_DATE_QUESTION = re.compile(
+    r"今天|昨天|前天|明天|后天|前几天|前两天|上周|上星期|上个月|[0-9]{1,2}(?:月|号|天前)|(?:周|星期)[一二三四五六日天]"
+)
+CURRENT_CARE_QUESTION = re.compile(
+    r"怎么办|吃什么药|用什么药|怎么用药|能不能(?:吃|停|少吃)|(?:需要|要不要)(?:去|就医)|还在.{0,10}吗"
+)
+REPORT_HISTORY_MARKER = re.compile(r"上次|上一次|上一条|最近一次|最近一条|刚才|刚刚|提交|保存|已报|报过|已填|记录|之前|看一下|查看")
+REPORT_HANDLING_MARKER = re.compile(r"收到|接到|回复|回信|回了吗|看了没|看了吗|看过|核对|跟进|转给|转交")
+REPORT_UNSENT = re.compile(r"(?:没|尚未|还未)(?:有)?(?:提交|保存|发出)|未提交|没点提交|近况草稿")
+REPORT_SUBMITTED = re.compile(r"已提交|提交的|提交了(?!吗|没)|已保存|保存的|保存了(?!吗|没)|已报|报了(?!吗|没)|报的|已填")
+REPORT_LOOKUP = re.compile(
+    r"什么|啥|哪些|哪条|哪次|内容|原话|看一下|查看|有没有|了吗|了没|没收到|收到没有|是否|回复吗|看过吗|有回复|有回信|提交成功|几点|何时"
+)
+REPORT_CURRENT = re.compile(r"这条|这一条|那条|那一条")
+REPORT_CONTENT = re.compile(r"什么|啥|哪些|内容|原话|查看|看一下")
+REPORT_STATUS_QUESTION = re.compile(
+    r"^(?:请问|那|然后|现在|后来)?\s*(?:医生|护士|医护|随访团队|随访人员|医院)"
+    r"(?:\s|已经|有|给我|给我回|发|的回复|还|收到|接到|看|查|核对|回复|回信|回应|回|看见|看到|反馈|了|过|没|没有|吗|呢|什么时候|何时|几点|的){1,12}[?？。！!]*$"
+)
+
+
+def report_question(text: str, *, continuing: bool = False) -> str:
+    text = text.strip()
+    if REPORT_TOPIC.search(text) and REPORT_LOOKUP.search(text):
+        if (describes_symptom(text) or barrier_question(text)) and CURRENT_CARE_QUESTION.search(text):
+            return ""
+        if REPORT_UNSENT.search(text):
+            return "draft"
+        if not (REPORT_HISTORY_MARKER.search(text) or REPORT_HANDLING_MARKER.search(text) or REPORT_SUBMITTED.search(text)):
+            return ""
+        if REPORT_DATE_QUESTION.search(text):
+            return "dated"
+        if REPORT_CURRENT.search(text):
+            return "current" if continuing else "clarify"
+        return "latest"
+    if REPORT_STATUS_QUESTION.fullmatch(text):
+        return "current" if continuing else "clarify"
+    return ""
+
+
+def submitted_report_day(text: str, today: date) -> date | None:
+    days = {match[0] for match in REPORT_DATE_QUESTION.finditer(text)}
+    supported = {"今天": 0, "昨天": 1, "前天": 2}
+    if len(days) != 1 or not REPORT_SUBMITTED.search(text):
+        return None
+    distance = supported.get(days.pop())
+    return today - timedelta(days=distance) if distance is not None else None
+
+
+def describes_symptom(question: str) -> bool:
+    return bool(SYMPTOM.search(question) and (not PREPARATION_MATERIAL.search(question) or OBSERVED_CHANGE.search(question)))
+
+
+def wound_record_question(question: str) -> bool:
+    return WOUND_RECORD.fullmatch(compact(question)) is not None
+
+
+def callback_question(text: str) -> str:
+    if not CALLBACK_SUBJECT.search(text) or describes_symptom(text):
+        return ""
+    if CALLBACK_CHANGE.search(text):
+        return "change"
+    return "status" if CALLBACK_READ.search(text) else ""
+
+
+def barrier_question(text: str) -> str:
+    return next((explanation for pattern, explanation in BARRIERS if pattern.search(text)), "")
+
+
+def asks_next_action(text: str) -> bool:
+    return MY_NEXT_ACTION.fullmatch(re.sub(r"\s+", "", text).strip("，。？！?!、")) is not None
+
+
+def next_followup_action(state: dict, now: datetime, *, unread_question: bool) -> dict | None:
+    if any(not item["seen_at"] for item in state["replies"]):
+        return {"answer": "先看医生给你的新回复。", "source": "本次随访 · 医生署名回复",
+                "target": "#cadence-reply-heading", "target_label": "查看新回复"}
+    if any(not item["opened"] for item in state["direct_replies"]):
+        return {"answer": "你报的近况有一条新回复，可以先看医护怎么说。", "source": "本次随访 · 近况回复",
+                "target": "#patient-report-reply-notice", "target_label": "查看近况回复"}
+    if unread_question:
+        return {"answer": "随访团队回复了你的留言，可以先看这条回复。", "source": "本次随访 · 医护署名留言",
+                "target": "#patient-question-reply-notice", "target_label": "查看留言回复"}
+    callback = state["callback"]
+    if callback and callback["state"] == "due":
+        return {"answer": "已到护士回拨时间，可以先查看回访进展。", "source": "本次随访 · 护士回访记录",
+                "target": "#patient-callback", "target_label": "查看回访进展"}
+    today = state["today"]
+    pause = state["patient_pause"]
+    if pause:
+        through = date.fromisoformat(pause["through_day"])
+        return {"answer": f"签到已暂停至 {through.month}月{through.day}日（含当天）。",
+                "source": "本次随访 · 你设置的签到暂停",
+                "target": "#cadence-status", "target_label": "查看签到暂停"}
+    if not today:
+        return None
+    stage = today["stage"]
+    source = "本次随访 · 医生签署的签到安排"
+    if stage in {"due", "reminded", "overdue"}:
+        if not state["reception"]["available"]:
+            return {"answer": "今天还有签到。可先联系随访科室核对能否接收近况。", "source": source,
+                    "target": "#followup-contact", "target_label": "查看科室联系方式"}
+        answer = "今天的近况还没记录，可以先补填。" if stage == "overdue" else "可以先完成今天的随访签到。"
+        return {"answer": answer, "source": source, "target": "#reminder-checkin-title", "target_label": "填写今天的签到"}
+    if stage == "answered":
+        return {"answer": "今天的签到已记录。可以查看刚保存的签到。", "source": "本次随访 · 已提交的签到",
+                "target": "#reminder-checkin-title", "target_label": "查看签到记录"}
+    if stage == "skipped":
+        return {"answer": "今天已跳过签到。", "source": "本次随访 · 你的签到记录",
+                "target": "#reminder-checkin-title", "target_label": "查看签到安排"}
+    if stage == "upcoming":
+        due = datetime.fromisoformat(today["due_at"]).astimezone(ZoneInfo("Asia/Shanghai"))
+        answer = (f"今天 {due:%H:%M}（北京时间）开始签到。"
+                  if due > now else "今天有签到，最新状态待核对。")
+        return {"answer": answer, "source": source, "target": "#reminder-checkin-title", "target_label": "查看签到安排"}
+    return None
+
+
+def patient_assist(question: str, state: dict, today: date) -> dict | None:
+    task = state["task"]
+    can_draft = state["coordinator_active"] and task["status"] in {"open", "returned", "later", "done"}
+    draft = {"draft": question[:800]} if can_draft else {}
+    if describes_symptom(question):
+        result = {"contact": True, **draft, "report": question}
+        if not WOUND.search(question):
+            return {**result, "answer": "请把你的不适告诉负责随访的医护。可以补充什么时候开始、哪里不舒服、有没有加重。",
+                    "prompt": "什么时候开始？和昨天比有什么变化？如有测量结果，可以写下数值和时间。"}
+        result["answer"] = "请联系手术或随访团队，把已经看到的变化告诉他们。若切口红肿继续加重、渗出明显变化或出现发热，请及时联系医护。"
+        if not WOUND_WHEN.search(question):
+            result["prompt"] = "你第一次看到变化大约是什么时候？"
+        elif "体温" not in question:
+            result["prompt"] = "如果量过体温，可以补充读数和测量时间。"
+        card = RELEASE.get(WOUND_CARD)
+        if card and card.active(today) and not card.excludes(compact(question), RELEASE.topic_context(question)):
+            result.update(source=f"{card.title} · {card.publisher}", source_url=card.url)
+        return result
+    if explanation := barrier_question(question):
+        return {"answer": explanation, "contact": True, **draft}
+    if not NEXT.search(question):
+        return None
+    if task["status"] == "waiting":
+        return {"answer": "你的问题已进入随访队列。回复会出现在协助记录里。需要尽快核对时，可拨打随访电话。",
+                "contact": True}
+    if state.get("appointment_status") in {"changed", "unavailable"}:
+        return {"answer": "请先联系随访人员核对最新安排。", "contact": True}
+    if task["status"] == "returned":
+        return {"answer": "先看随访人员的最新回复，再核对准备清单。", "target": "#visit-title"}
+    pending = next((item["label"] for item in task["checklist"] if not item["checked"]), None)
+    if task["status"] == "done":
+        return {"answer": "你已确认准备完成。出发前可再核对这页的到诊信息。", "target": "#visit-title"}
+    if pending:
+        return {"answer": "可以先做这一项：" + pending + "。", "target": "#visit-title",
+                "source": state.get("provenance")}
+    return {"answer": "准备清单已勾选。可以回到清单确认办妥。", "target": "#visit-title"}

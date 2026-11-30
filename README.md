@@ -1,0 +1,84 @@
+# ContinuCare
+
+**患者出院后，有地方报近况、问问题，也能看到是谁接手、医护怎么回复。**
+
+ContinuCare 是一个面向院外随访的 Agent。医生签署随访计划后，Agent 按计划主动询问。患者可以填签到、描述不适，或询问复诊需要准备什么。还没填写时，Agent 按计划补问，到截止时间把未回复的患者交给当班护士。护士在原记录上核对和转交，医生可以编辑系统拟写的回复并签署。患者回到同一条近况查看署名原文。
+
+| 谁在用 | 可以完成什么 |
+| --- | --- |
+| 患者 | 在手机或网页查复诊、报近况、问出院后的事，查看处理进度与医护回复 |
+| 护士 | 看待核对近况、未签到回访和约定回拨，保留患者原话并转交医生 |
+| 医生 | 核对院内安排和随访依据，签署主动随访计划，修改并确认发给患者的回复 |
+| 医院终端 | 发放医护账号，查看当班待办，交接责任人，检查哪次回访仍待处理 |
+
+## 本机跑一遍
+
+使用 Python 3.11 或更新版本。本项目在 Python 3.13 上完成全量验证。默认使用 SQLite 和本地知识，可以用合成病例完成四角色流程。
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-v2.txt
+python -m continucare_v2 --pilot --issue-staff terminal '院内运维'
+python -m continucare_v2 --pilot --port 8789
+```
+
+1. 打开 [本机随访工作台](http://127.0.0.1:8789/)，输入 `--issue-staff` 命令输出的终端访问码。在「创建医护账号」分别创建医生和护士。
+2. 在独立浏览器会话中以医生身份登录，使用合成信息填写纸质复诊安排，选择护士，点「签署纸质安排并交给护士」。
+3. 以护士身份打开病例，点「生成患者邀请」。用另一个浏览器会话打开邀请，作为患者提交一条近况。
+4. 护士核对并转交这条近况，医生打开同一条记录并签署回复。回到患者页面，点「查看近况回复」核对署名和正文。
+5. 想体验主动随访时，在医生的「按计划跟进」里签署签到日程。想试换班时，在终端另建一名护士，再把病例交给她。
+
+服务默认在本机运行，数据保存在 `data/v2/pilot.sqlite`。可以用 `--db` 指定独立的演练数据库。完整入口、随访时序及纸质安排的说明见 [四角色操作手册](docs/pilot.md)。
+
+## 院内接入与模型选择
+
+- **院内系统是主路径。** 可配置获准的 FHIR R4 接口，读取预约、出院病历摘要和随访问卷。医院接口暂时不可用时，患者仍能报近况、读医护回复和查可用的本地资料。纸质安排由医护核对后签发。
+- **本地知识可查出处。** 中文资料卡保留发布机构、原文链接和版本，涵盖复诊准备、术后观察、家庭血压与指尖血糖等常见随访场景。照片取字和普通话转写是可选入口，识别结果先交给本人核对。
+- **模型由部署方选择。** 默认使用本地规则、检索和资料卡。可切换到支持 Chat Completions 的 API 或本机兼容模型。模型服务异常时回退至本地资料。患者提交、护士转交和医生签发由各自确认。
+
+如需接入自选模型，在服务进程环境中配置 `CONTINUCARE_MODEL_API_KEY`，然后指定地址与模型名称：
+
+```bash
+python -m continucare_v2 --pilot --port 8789 --dialogue-model compatible \
+  --model-base-url https://model.your-institution.example/v1 \
+  --model your-model-name
+```
+
+本机模型可指定诸如 `http://127.0.0.1:11434/v1` 的兼容服务地址。配置、工作流与证据读取方式见 [Agent 架构](docs/agent-v2.1.md)。
+
+### 本地启用照片取字
+
+macOS 安装 Xcode Command Line Tools 后，可以编译 Apple Vision 助手，然后用 `--ocr-binary` 启动：
+
+```bash
+mkdir -p tmp/continucare-ocr
+swiftc -O continucare_v2/native/Recognize.swift -o tmp/continucare-ocr/recognize
+python -m continucare_v2 --pilot --port 8789 --ocr-binary tmp/continucare-ocr/recognize
+```
+
+浏览器取字和普通话口述的配置见 [四角色操作手册](docs/pilot.md)。
+
+## 验证
+
+在重构工作区，**613 项串行测试通过**。同一份合成病例在 Chromium 和 WebKit 都走完了患者两次断网、中途换班、护士核对与转交、医生署名和患者重连后查看原回复。第二份尚未发送的草稿及选区保留在原页面。
+
+```bash
+python -m pip install -r requirements-v2-dev.txt \
+  -r requirements-v2-passkeys.txt -r requirements-v2-push.txt
+python -m playwright install chromium webkit
+python -m pytest -q
+```
+
+只复跑上述四角色链路和患者进度，运行：
+
+```bash
+CONTINUCARE_V2_BROWSER_ENGINE=webkit python -m pytest -q \
+  tests_v2/test_four_role_continuity.py tests_v2/test_patient_review_status.py
+```
+
+上述结果来自合成病例、受控院内接口和本地浏览器。接入真实医院、手机扫码和锁屏通知仍需在机构环境验收。当前未提交草稿可在同一页面跨断网保留，页面关闭后的草稿恢复仍在计划中。临床判断与签发由医护负责。
+
+## 作者与使用
+
+见 [共同作者与项目来源](AUTHORS.md)及[版权说明](NOTICE.md)。

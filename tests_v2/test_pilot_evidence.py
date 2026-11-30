@@ -1,0 +1,336 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+from starlette.testclient import TestClient
+from test_clinical_rag import FOLLOWUP_QUOTE, HOSPITAL_QUOTE, bundle, doc, followup
+from test_followup_cadence import amend, report, status
+from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared clock fixture
+from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
+from test_followup_team import reassign
+from test_followup_team import team as team  # noqa: PLC0414 — shared case fixture
+from test_patient_discharge import ORIGIN, send
+
+from continucare_v2.pilot import create_pilot_app
+
+LOCAL_QUOTE = "出院后我找到了糖化血红蛋白的纸面报告，想知道怎么向医生描述。"
+CORRECTION = "更正为出院后第一次看到糖化血红蛋白的报告。"
+
+
+@pytest.fixture
+def evidence_hospital(team_on_controlled_clock, cadence):
+    *_, source = team_on_controlled_clock
+    _, move, _ = cadence
+    move(0, 8)
+    values = {"record": (200, bundle(doc(subject="TEST-A", encounter="discharge"))),
+              "followup": (200, bundle(followup(subject="TEST-A", encounter="other-visit")))}
+    calls = []
+    waiting, release = Event(), Event()
+    state = {"hold": False}
+
+    def endpoint(method, path, payload, _headers):
+        parsed = urlsplit(path)
+        assert method == "GET" and payload is None
+        query = parse_qs(parsed.query)
+        assert query["patient"] == ["Patient/TEST-A"]
+        kind = "record" if parsed.path.endswith("/DocumentReference") else "followup"
+        if kind == "record":
+            assert query["type"] == ["http://loinc.org|18842-5"]
+        else:
+            assert parsed.path.endswith("/QuestionnaireResponse")
+            assert query["questionnaire"] == ["urn:continucare:followup"]
+        calls.append(kind)
+        if state["hold"] and kind == "record":
+            waiting.set()
+            assert release.wait(4), "HIS gate must be released"
+        return values[kind]
+
+    source["clinical"] = endpoint
+    return team_on_controlled_clock, values, calls, state, waiting, release
+
+
+@pytest.fixture
+def evidence_case(evidence_hospital):
+    team, values, calls, state, waiting, release = evidence_hospital
+    patient, nurse, _, _, path, *_ = team
+    checkin = report(patient, path, "same", LOCAL_QUOTE).json()["id"]
+    assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+    fields = {"revision": "1", "kind": "report", "item": checkin, "basis": "", "question": ""}
+    return team, fields, values, calls, state, waiting, release
+
+
+def sources(payload):
+    return {item["kind"]: item for item in payload["sources"]}
+
+
+def test_doctor_evidence_uses_current_report_patient_his_and_public_sources(evidence_case):
+    (patient, nurse, doctor, terminal, path, _, provision, _), fields, _values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    for session in (patient, nurse, terminal):
+        assert send(session, url, fields).status_code == 403
+    _, stranger = provision("doctor", "另一合成医生")
+    with stranger:
+        assert send(stranger, url, fields).status_code == 404
+    assert send(doctor, url, {**fields, "subject": "TEST-B"}).status_code == 400
+    assert calls == []
+
+    result = send(doctor, url, fields)
+    assert result.status_code == 200 and result.headers["cache-control"] == "no-store"
+    first = result.json()
+    lane = sources(first)
+    assert list(lane) == ["patient", "record", "followup", "knowledge"]
+    assert lane["patient"]["citations"][0]["text"] == LOCAL_QUOTE
+    chart, questionnaire = lane["record"]["citations"][0], lane["followup"]["citations"][0]
+    assert chart["reference"] == "v1:DocumentReference/chart-a.description@5"
+    assert chart["text"] == HOSPITAL_QUOTE and questionnaire["text"] == FOLLOWUP_QUOTE
+    assert (chart["encounter"], questionnaire["encounter"]) == ("Encounter/discharge", "Encounter/other-visit")
+    assert "及其与本次随访的关联" in first["next_step"]
+    reference = lane["knowledge"]["citations"][0]
+    assert reference["url"].startswith("https://") and reference["section"] and reference["version"]
+    assert "trace" not in first and len(calls) == 2
+    assert send(doctor, url, {**fields, "verify": first["scope"]}).json() == {"current": True}
+    assert len(calls) == 2
+
+    definition = send(doctor, url, {**fields, "question": "这个指标代表什么？", "continuation": first["continuation"]})
+    assert list(sources(definition.json())) == ["knowledge"]
+    assert sources(definition.json())["knowledge"]["citations"] == [reference]
+    assert len(calls) == 2
+
+    other = report(patient, path, "same", "另一条报告。").json()["id"]
+    assert send(nurse, path + "/checkins/refer", {"checkin": other}).is_success
+    carried = {**fields, "question": "这两份再查一次，出处是什么？", "continuation": definition.json()["continuation"]}
+    assert send(doctor, url, {**carried, "item": other}).status_code == 409
+    assert len(calls) == 2
+    refreshed = send(doctor, url, carried).json()
+    followup_now = sources(refreshed)["followup"]["citations"][0]
+    assert (followup_now["reference"], followup_now["text"]) == (questionnaire["reference"], questionnaire["text"])
+    assert len(calls) == 4
+    assert not patient.get(path + "/checkins").json()["entries"][0]["reply"]
+
+
+def test_doctor_multi_topic_evidence_preserves_sources_and_discards_failed_read(evidence_case):
+    (patient, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    chart_pressure = "合成病历家庭血压：实际晨测原文。"
+    chart_decoy = "合成病历糖化血红蛋白：不应当从此入口为第二项引用。"
+    followup_glucose = "合成随访糖化血红蛋白：已向护士转述的原文。"
+    followup_decoy = "合成随访家庭血压：不应当从此入口为第一项引用。"
+    values["record"] = (200, bundle(
+        doc(chart_pressure, subject="TEST-A", identifier="pressure-chart"),
+        doc(chart_decoy, subject="TEST-A", identifier="glucose-chart"),
+    ))
+    values["followup"] = (200, bundle(
+        followup(followup_glucose, subject="TEST-A", identifier="glucose-questionnaire"),
+        followup(followup_decoy, subject="TEST-A", identifier="pressure-questionnaire"),
+    ))
+    question = "请核对病历里关于家庭血压的结果和随访里关于糖化血红蛋白的记录，另外看医学知识。"
+    first = send(doctor, url, {**fields, "question": question})
+    assert first.is_success, first.text
+    payload = first.json()
+    assert [group["topic"] for group in payload["topic_groups"]] == ["home-bp", "a1c"]
+    assert list(sources(payload)) == ["patient"]
+    pressure, glucose = map(sources, payload["topic_groups"])
+    assert list(pressure) == ["record", "knowledge"] and list(glucose) == ["followup", "knowledge"]
+    assert pressure["record"]["citations"][0]["text"] == chart_pressure
+    assert glucose["followup"]["citations"][0]["text"] == followup_glucose
+    assert "knowledge:" in pressure["knowledge"]["citations"][0]["reference"]
+    assert all(quote not in first.text for quote in (chart_decoy, followup_decoy))
+    assert sorted(calls) == ["followup", "record"]
+    separated = send(doctor, url, {
+        **fields, "question": "病历里关于家庭血压的结果？随访里关于糖化血红蛋白的记录？",
+    })
+    assert separated.is_success
+    lanes = [list(sources(group)) for group in separated.json()["topic_groups"]]
+    assert lanes == [["record"], ["followup"]] and sorted(calls[-2:]) == ["followup", "record"]
+    assert all(quote not in separated.text for quote in (chart_decoy, followup_decoy))
+
+    first_only = send(doctor, url, {**fields, "question": "前者出处？", "continuation": payload["continuation"]}).json()
+    assert [group["topic"] for group in first_only["topic_groups"]] == ["home-bp"]
+    assert list(sources(first_only["topic_groups"][0])) == ["record", "knowledge"]
+    assert calls[-1:] == ["record"]
+    second_only = send(doctor, url, {**fields, "question": "后者呢？", "continuation": payload["continuation"]}).json()
+    assert [group["topic"] for group in second_only["topic_groups"]] == ["a1c"]
+    assert list(sources(second_only["topic_groups"][0])) == ["followup", "knowledge"]
+    assert calls[-1:] == ["followup"]
+    count = len(calls)
+    vague = send(doctor, url, {**fields, "question": "这个指标的原文呢？", "continuation": payload["continuation"]}).json()
+    assert [choice["topic"] for choice in vague["topic_choices"]] == ["home-bp", "a1c"]
+    assert vague["topic_groups"] == [] and len(calls) == count
+    multiple = send(doctor, url, {
+        **fields, "question": "前者的病历和后者的随访", "continuation": payload["continuation"],
+    }).json()
+    assert multiple["topic_groups"] == [] and len(calls) == count
+    definition = send(doctor, url, {
+        **fields, "question": "这个指标代表什么？", "continuation": payload["continuation"],
+    }).json()
+    assert definition["topic_groups"] == [] and len(calls) == count
+    after_clarifying = send(doctor, url, {
+        **fields, "question": "后者的原文", "continuation": definition["continuation"],
+    }).json()
+    assert list(sources(after_clarifying["topic_groups"][0])) == ["followup", "knowledge"]
+    assert calls[-1] == "followup"
+    count += 1
+    assert len(calls) == count
+    singular = send(doctor, url, {
+        **fields, "question": "这两项重查", "continuation": second_only["continuation"],
+    }).json()
+    assert singular["topic_groups"] == [] and len(calls) == count
+    specific = send(doctor, url, {
+        **fields, "question": "病历里关于家庭血压的记录以及随访里关于肌酐的记录。",
+    }).json()
+    assert specific["topic_groups"] == [] and len(calls) == count
+    assert "分别" in specific["next_step"]
+
+    values["record"] = (503, {})
+    recovered = send(doctor, url, {**fields, "question": question}).json()
+    pressure, glucose = map(sources, recovered["topic_groups"])
+    assert pressure["record"] == {"kind": "record", "state": "offline", "citations": []}
+    assert glucose["followup"]["citations"][0]["text"] == followup_glucose
+    assert chart_pressure not in str(recovered)
+    assert sorted(calls[-2:]) == ["followup", "record"]
+    assert patient.get(path + "/checkins").json()["entries"][0]["reply"] is None
+
+
+@pytest.mark.parametrize(("question", "card_id"), [
+    ("COPD的随访，医学出处是什么？", "copd-followup"),
+    ("慢性肾脏病的医学依据里，要记录什么？", "ckd-followup"),
+])
+def test_doctor_can_read_new_mainland_reference_without_hospital_call(evidence_case, question, card_id):
+    (_, _, doctor, _, path, *_), fields, _, calls, *_ = evidence_case
+    result = send(doctor, path + "/evidence", {**fields, "question": question})
+    assert result.is_success
+    lanes = sources(result.json())
+    assert list(lanes) == ["knowledge"] and not calls
+    citation = lanes["knowledge"]["citations"][0]
+    assert citation["reference"].startswith("knowledge:2026.11.2:" + card_id + ":")
+    assert citation["url"].startswith("https://www.nhc.gov.cn/") and citation["section"]
+
+
+def test_three_topic_continuation_and_wrong_encounter_stay_explicit(evidence_case):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    values["record"] = (200, bundle(doc("合成出院病历的空腹血糖原文。", subject="TEST-A", encounter="episode-one")))
+    values["followup"] = (200, bundle(followup("合成另一就诊的空腹血糖自述。", subject="TEST-A", encounter="episode-two")))
+    question = (
+        "请核对病历里关于血压的记录、随访里关于糖化血红蛋白的记录"
+        "以及病历和随访关于空腹血糖的记录，并分别给医学依据。"
+    )
+    first = send(doctor, url, {**fields, "question": question})
+    assert first.is_success, first.text
+    result = first.json()
+    assert len(result["continuation"]) > 400
+    assert [group["topic"] for group in result["topic_groups"]] == ["home-bp", "a1c", "glucose-log"]
+    third = result["topic_groups"][2]
+    assert "不能确认" in third["note"]
+    assert sources(third)["record"]["citations"][0]["encounter"] == "Encounter/episode-one"
+    assert sources(third)["followup"]["citations"][0]["encounter"] == "Encounter/episode-two"
+    assert sorted(calls) == ["followup", "record"]
+    next_turn = send(doctor, url, {**fields, "question": "第三项出处", "continuation": result["continuation"]})
+    assert next_turn.is_success, next_turn.text
+    assert [group["topic"] for group in next_turn.json()["topic_groups"]] == ["glucose-log"]
+
+
+@pytest.mark.parametrize(
+    ("record_response", "state"), [(503, "offline"), (403, "denied"), (200, "invalid"), (204, "invalid")],
+)
+def test_one_his_failure_preserves_other_sources_without_stale_private_text(evidence_case, record_response, state):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    original = send(doctor, url, fields).json()
+    wrong_subject = "WRONG-RECORD-MUST-STAY-OUT"
+    values["record"] = (record_response, bundle(doc(wrong_subject, subject="TEST-B")) if record_response == 200 else {})
+    payload = send(doctor, url, {**fields, "question": "这两份重新查", "continuation": original["continuation"]}).json()
+    lanes = sources(payload)
+    assert lanes["record"] == {"kind": "record", "state": state, "citations": []}
+    assert HOSPITAL_QUOTE not in str(payload) and wrong_subject not in str(payload)
+    assert "暂未核实" in payload["next_step"]
+    assert [lanes[key]["state"] for key in ("patient", "followup", "knowledge")] == ["available"] * 3
+    assert len(calls) == 4
+
+
+@pytest.mark.parametrize("change", ["correction", "doctor-returned", "hospital-scope"])
+def test_clinical_read_rechecks_current_work_after_his_returns(evidence_case, change):
+    (patient, _, doctor, terminal, path, visit, provision, _), fields, _, _, state, entered, release = evidence_case
+    url = path + "/evidence"
+    original = send(doctor, url, fields).json()
+    actor = doctor.get("/api/visits").json()["actor"]["id"]
+    state["hold"] = True
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(send, doctor, url, fields)
+        try:
+            assert entered.wait(3)
+            if change == "correction":
+                assert amend(patient, path, fields["item"], "same", CORRECTION).is_success
+            elif change == "doctor-returned":
+                replacement, other = provision("doctor", "合成交班医生")
+                with other:
+                    assert reassign(terminal, visit, "doctor", replacement).is_success
+                    assert reassign(terminal, visit, "doctor", actor).is_success
+            else:
+                assert send(terminal, "/api/terminal/scope", {
+                    "account": actor, "subject": "TEST-A", "label": "",
+                }).is_success
+        finally:
+            release.set()
+        lost = pending.result(timeout=5)
+    assert lost.status_code == (404 if change == "hospital-scope" else 409)
+    assert HOSPITAL_QUOTE not in lost.text and LOCAL_QUOTE not in lost.text
+    assert send(doctor, url, {**fields, "verify": original["scope"]}).status_code == lost.status_code
+
+
+def test_trend_evidence_uses_signed_schedule_dates_and_latest_correction(evidence_hospital, cadence):
+    (patient, _, doctor, _, path, *_), _, calls, *_ = evidence_hospital
+    schedule, move, _ = cadence
+    assert send(doctor, path + "/cadence", schedule).is_success
+    dates = []
+    for day in (0, 1):
+        dates.append(move(day, 11).date().isoformat())
+        assert report(patient, path, "worse", LOCAL_QUOTE).is_success
+    task = next(item for item in status(doctor, path)["tasks"] if item["kind"] == "trend")
+    fields = {"revision": "1", "kind": "trend", "item": task["id"], "basis": task["basis"], "question": ""}
+    url = path + "/evidence"
+    initial = send(doctor, url, fields).json()
+    assert [row["dated"] for row in sources(initial)["patient"]["citations"]] == dates
+    initial_rows = sources(initial)["patient"]["citations"]
+    checkin = initial_rows[-1]["reference"].split(":")[1]
+    amended = amend(patient, path, checkin, "worse", CORRECTION).json()["id"]
+    assert send(doctor, url, {**fields, "verify": initial["scope"]}).status_code == 409
+    assert len(calls) == 2
+    fields["basis"] = next(item for item in status(doctor, path)["tasks"] if item["id"] == task["id"])["basis"]
+    revised = send(doctor, url, fields).json()
+    latest = sources(revised)["patient"]["citations"][-1]
+    assert latest["text"] == CORRECTION and latest["version"] == amended
+    assert send(doctor, url, {**fields, "continuation": initial["continuation"]}).status_code == 409
+
+
+def test_pilot_evidence_requires_specific_indicator_and_rejects_invalid_continuation(evidence_case):
+    (_, _, doctor, _, path, *_), fields, _, calls, *_ = evidence_case
+    url = path + "/evidence"
+    vague = send(doctor, url, {**fields, "question": "查一下出院病历"})
+    assert vague.is_success
+    assert "写明指标名称" in vague.json()["next_step"]
+    assert list(sources(vague.json())) == ["patient"]
+    decision = send(doctor, url, {**fields, "question": "该不该停药？"})
+    assert "由负责医护核对" in decision.json()["next_step"]
+    invalid = send(doctor, url, {**fields, "question": "这个指标代表什么？", "continuation": "invalid"})
+    assert invalid.status_code == 409 and invalid.json()["code"] == "evidence_context_changed"
+    assert calls == []
+
+
+def test_his_evidence_needs_enabled_clinical_reads_and_open_plan(evidence_case, tmp_path):
+    (_, _, doctor, _, path, *_), fields, _, calls, *_ = evidence_case
+    url = path + "/evidence"
+    fresh = send(doctor, url, fields).json()
+    assert sources(fresh)["record"]["state"] == "available" and len(calls) == 2
+    restricted = create_pilot_app(tmp_path / "team.sqlite", origin=ORIGIN)
+    with TestClient(restricted, base_url=ORIGIN, cookies=doctor.cookies) as visit_desk:
+        result = send(visit_desk, url, fields).json()
+        assert sources(result)["record"]["state"] == "disabled" and len(calls) == 2
+        assert sources(result)["patient"]["citations"][0]["text"] == LOCAL_QUOTE
+
+    assert send(doctor, path + "/cancel", {"revision": "1"}).is_success
+    assert send(doctor, url, {**fields, "verify": fresh["scope"]}).status_code == 409
+    stopped = send(doctor, url, fields).json()
+    assert sources(stopped)["record"]["state"] == "stopped" and len(calls) == 2
+    assert sources(stopped)["knowledge"]["state"] == "available"

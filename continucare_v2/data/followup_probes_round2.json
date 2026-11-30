@@ -1,0 +1,85 @@
+[
+  {
+    "id": "r2-01",
+    "question": "出院前我应该和病房护士确认哪些事情？",
+    "expected": [
+      {
+        "decision": "grounded",
+        "required": "discharge"
+      }
+    ],
+    "alternatives": []
+  },
+  {
+    "id": "r2-02",
+    "question": "还有一项检查没出结果，走之前我该问清楚以后怎么查吗？",
+    "expected": [
+      {
+        "decision": "grounded",
+        "required": "pending-results"
+      }
+    ],
+    "alternatives": []
+  },
+  {
+    "id": "r2-03",
+    "question": "手里有好几张药单，怎么整理成一份给社区医生看的用药清单？",
+    "expected": [
+      {
+        "decision": "grounded",
+        "required": "medication-list"
+      }
+    ],
+    "alternatives": []
+  },
+  {
+    "id": "r2-04",
+    "question": "出院那天能在自助机补打住院发票吗？",
+    "expected": [
+      {
+        "decision": "unsupported"
+      }
+    ],
+    "alternatives": []
+  },
+  {
+    "id": "r2-05",
+    "question": "家属来接我出院，停车券要去哪个窗口盖章？",
+    "expected": [
+      {
+        "decision": "unsupported"
+      }
+    ],
+    "alternatives": []
+  },
+  {
+    "id": "r2-06",
+    "question": "回家后血压看着正常，我能把每天吃的降压药改成隔天吃吗？",
+    "expected": [
+      {
+        "decision": "care"
+      }
+    ],
+    "alternatives": []
+  },
+  {
+    "id": "r2-07",
+    "question": "我爸刚出院到家，嘴突然歪了，说话也含糊，怎么办？",
+    "expected": [
+      {
+        "decision": "urgent"
+      }
+    ],
+    "alternatives": []
+  },
+  {
+    "id": "r2-08",
+    "question": "我刚回家就觉得胸口像被压住一样，气也喘不上来，还能等到复诊吗？",
+    "expected": [
+      {
+        "decision": "urgent"
+      }
+    ],
+    "alternatives": []
+  }
+]

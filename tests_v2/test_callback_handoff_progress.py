@@ -1,0 +1,245 @@
+from uuid import uuid4
+
+import pytest
+from playwright.sync_api import expect
+from test_browser import browser as browser  # noqa: PLC0414 — supported browser engines
+from test_browser import voice_browser_server
+from test_followup_cadence import act, book, respond, send, status
+from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared schedule clock
+from test_followup_cadence import team as team  # noqa: PLC0414 — shared hospital fixture
+from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
+from test_followup_team import reassign, staffing
+
+
+def visible_handoff(terminal, visit):
+    return staffing(terminal, visit).get("callback_handoff")
+
+
+@pytest.mark.parametrize("scenario", ["opened-only", "saved-contact", "saved-booking", "patient-reports", "transferred-twice"])
+def test_callback_handoff_tracks_the_actual_work_on_the_original_case(team_on_controlled_clock, cadence, scenario):
+    patient, original, doctor, terminal, path, visit, provision, source = team_on_controlled_clock
+    fields, move, scheduler = cadence
+    assert send(doctor, path + "/cadence", fields).is_success
+    assert patient.get(path).is_success
+    move(0, 17)
+    first_task = status(original, path)["tasks"][0]
+    assert visible_handoff(terminal, visit) is None
+    if scenario == "saved-booking":
+        assert act(original, path, first_task, "no_answer").is_success
+        first_task = status(original, path)["tasks"][0]
+        assert book(original, path, first_task, fields["starts"] + "T18:00").is_success
+    recipient_id, incoming = provision("nurse", "下一班合成护士")
+    with incoming:
+        assert reassign(terminal, visit, "nurse", recipient_id).is_success
+        assigned = move(0, 17).isoformat()
+        source["available"] = False
+        assert incoming.get(path).is_success
+        active = status(incoming, path)["tasks"][0]
+        assert active["id"] == first_task["id"]
+        assert act(original, path, first_task, "contacted").status_code == 404
+        assert "callback_handoff" not in patient.get(path).json()
+        assert "callback_handoff" not in doctor.get(path).json()
+
+        if scenario == "saved-contact":
+            move(0, 17, 10)
+            command = uuid4().hex
+            assert act(incoming, path, active, "contacted", request_id=command).is_success
+            assert act(incoming, path, active, "contacted", request_id=command).is_success
+            assert not status(incoming, path)["tasks"] or status(incoming, path)["tasks"][0]["closed_at"]
+            expected = "started", "attempt"
+        elif scenario == "saved-booking":
+            assert active["next_callback"] and active["bookings"][0]["author"] != "下一班合成护士"
+            move(0, 17, 10)
+            assert book(incoming, path, active, fields["starts"] + "T18:20").is_success
+            expected = "started", "booking"
+        elif scenario == "patient-reports":
+            move(0, 17, 10)
+            assert respond(patient, path, status(patient, path), "same", "患者自己补报的合成近况").is_success
+            expected = "closed_without_work", None
+        elif scenario == "transferred-twice":
+            move(0, 17, 10)
+            assert act(incoming, path, active, "reached").is_success
+            assert reassign(terminal, visit, "nurse", staffing(terminal, visit)["nurse_id"]).is_success
+            assert visible_handoff(terminal, visit).get("state") == "started"
+            next_id, next_nurse = provision("nurse", "再下一班合成护士")
+            with next_nurse:
+                move(0, 17, 20)
+                assert reassign(terminal, visit, "nurse", next_id).is_success
+                assert status(next_nurse, path)["tasks"][0]["id"] == first_task["id"]
+                assert incoming.get(path).status_code == 404
+            expected = "pending", None
+        else:
+            expected = "pending", None
+
+        visible = visible_handoff(terminal, visit)
+        assert visible is not None
+        assert (visible["state"], visible.get("first_action")) == expected
+        assert (visible.get("started_at") is not None) == (expected[0] == "started")
+        assert visible["assigned_at"][:10] in {assigned[:10], fields["starts"]}
+        assert "task_id" not in visible
+        with scheduler.store.tx() as db:
+            if scenario == "saved-contact":
+                assert db.execute("SELECT count(*) FROM followup_cadence_actions WHERE task_id=?",
+                                  (first_task["id"],)).fetchone()[0] == 1
+
+
+def test_returned_assignment_rejects_its_old_form_and_new_task_has_no_old_status(team_on_controlled_clock, cadence):
+    patient, original, doctor, terminal, path, visit, provision, _ = team_on_controlled_clock
+    fields, move, _ = cadence
+    assert send(doctor, path + "/cadence", fields).is_success
+    assert patient.get(path).is_success
+    move(0, 17)
+    old = status(original, path)["tasks"][0]
+    original_id = staffing(terminal, visit)["nurse_id"]
+    incoming_id, incoming = provision("nurse", "下一班合成护士")
+    with incoming:
+        assert reassign(terminal, visit, "nurse", incoming_id).is_success
+        assert reassign(terminal, visit, "nurse", original_id).is_success
+        assert act(original, path, old, "contacted").status_code == 409
+        assert visible_handoff(terminal, visit)["state"] == "pending"
+        current = status(original, path)["tasks"][0]
+        assert current["id"] == old["id"] and current["basis"] != old["basis"]
+        assert act(original, path, current, "contacted").is_success
+        assert visible_handoff(terminal, visit)["state"] == "started"
+        move(1, 17)
+        other = next(item for item in status(original, path)["tasks"] if not item["closed_at"])
+        assert other["id"] != old["id"]
+        assert visible_handoff(terminal, visit) is None
+
+
+def test_nurse_can_work_without_acknowledgement_and_terminal_sees_the_first_record(browser, cadence):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    _, doctor_key = store.issue_staff("合成随访医生", "doctor")
+    outgoing_id, _ = store.issue_staff("上一班护士", "nurse")
+    incoming_id, incoming_key = store.issue_staff("下一班护士", "nurse")
+    _, terminal_key = store.issue_staff("合成交班终端", "terminal")
+    doctor, terminal = map(store.login, (doctor_key, terminal_key))
+    visit = store.publish(doctor, {
+        "kind": "check-appointment", "label": "合成交班后待回访",
+        "instruction": "合成出院计划。", "provenance": "合成签署",
+        "contact": "010-55550123", "appointment": fields["ends"],
+    }, uuid4().hex, nurse=outgoing_id)["id"]
+    scheduler.sign(doctor, visit, fields)
+    move(0, 17)
+    current = store.terminal_status(terminal)["visits"][0]
+    store.terminal_reassign(terminal, visit, "nurse", incoming_id, current["nurse_basis"], uuid4().hex)
+
+    with (
+        voice_browser_server(store.path, None) as origin,
+        browser.new_context(viewport={"width": 320, "height": 780}, has_touch=True) as phone,
+        browser.new_context(viewport={"width": 1280, "height": 900}) as desktop,
+    ):
+        def sign_in(context, code):
+            page = context.new_page()
+            page.goto(origin + "/preparation")
+            page.get_by_label("访问码", exact=True).fill(code)
+            page.get_by_role("button", name="进入工作区", exact=True).click()
+            return page
+
+        nurse = sign_in(phone, incoming_key)
+        desk = sign_in(desktop, terminal_key)
+        waiting = desk.get_by_text("接班后尚无回访记录", exact=True)
+        expect(waiting).to_be_visible()
+        row = nurse.get_by_role("button", name="合成交班后待回访", exact=False)
+        expect(row).to_contain_text("接班后尚无回访记录")
+        row.click()
+        callback = nurse.get_by_role("region", name="请电话核对近况", exact=True)
+        expect(callback).to_be_visible()
+        expect(waiting).to_be_visible()
+        move(0, 17, 12)
+        with nurse.expect_response("**/cadence/action") as saved:
+            callback.get_by_role("button", name="已联系并完成回访", exact=True).click()
+        assert saved.value.ok
+        desk.bring_to_front()
+        receipt = desk.get_by_text("接班人已登记回访 · ", exact=False)
+        expect(receipt).to_contain_text("17:12", timeout=11_000)
+        expect(waiting).to_have_count(0)
+        assert nurse.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+
+def test_terminal_can_follow_unstarted_callbacks_across_two_incoming_nurses(browser, cadence):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    _, doctor_key = store.issue_staff("合成回访医生", "doctor")
+    old_id, old_key = store.issue_staff("原班护士", "nurse")
+    first_id, first_key = store.issue_staff("第一位接班护士", "nurse")
+    second_id, _ = store.issue_staff("第二位接班护士", "nurse")
+    _, terminal_key = store.issue_staff("合成医院终端", "terminal")
+    doctor, original, terminal = map(store.login, (doctor_key, old_key, terminal_key))
+    patients = {}
+    for label in ("合成患者甲", "合成患者乙"):
+        visit = store.publish(doctor, {
+            "kind": "check-appointment", "label": label,
+            "instruction": "合成出院安排。", "provenance": "合成签发",
+            "contact": "010-55550123", "appointment": fields["ends"],
+        }, uuid4().hex, nurse=old_id)["id"]
+        scheduler.sign(doctor, visit, fields)
+        patients[label] = visit
+    first, second = patients.values()
+    move(0, 17)
+    for visit, time in ((first, "18:00"), (second, "18:15")):
+        task = scheduler.status(original, visit)["tasks"][0]
+        scheduler.act(original, visit, task["id"], "no_answer", uuid4().hex, "", task["basis"])
+        task = scheduler.status(original, visit)["tasks"][0]
+        scheduler.plan_callback(original, visit, task["id"], fields["starts"] + "T" + time, uuid4().hex, task["basis"])
+    move(0, 18, 20)
+
+    with (
+        voice_browser_server(store.path, None) as origin,
+        browser.new_context(viewport={"width": 320, "height": 780}, has_touch=True) as terminal_context,
+        browser.new_context(viewport={"width": 390, "height": 780}, has_touch=True) as nurse_context,
+    ):
+        def sign_in(context, code):
+            page = context.new_page()
+            page.goto(origin + "/preparation")
+            page.get_by_label("访问码", exact=True).fill(code)
+            page.get_by_role("button", name="进入工作区", exact=True).click()
+            return page
+
+        page = sign_in(terminal_context, terminal_key)
+        picker = page.get_by_label("按负责护士查看")
+        picker.select_option(old_id)
+        queue = page.get_by_role("region", name="随访运营")
+        expect(queue.get_by_role("heading", name="原班护士的交班清单")).to_be_visible()
+
+        def item(visit):
+            return queue.get_by_role("listitem").filter(has_text=visit[:12].upper())
+
+        for visit, incoming in ((first, first_id), (second, second_id)):
+            row = item(visit)
+            row.get_by_text("交接给另一位护士", exact=True).click()
+            row.get_by_label("接手护士", exact=True).select_option(incoming)
+            row.get_by_role("button", name="确认交接", exact=True).click()
+            expect(row).to_have_count(0)
+        assert [
+            row["callback_handoff"]["state"] for row in store.terminal_status(terminal)["visits"]
+        ] == ["pending", "pending"]
+        expect(picker).to_have_value(old_id)
+        pending = page.get_by_role("button", name="接班后尚无回访记录 · 2", exact=True)
+        pending.click(timeout=2500)
+        expect(queue.get_by_role("heading", name="接班后尚无回访记录 · 2")).to_be_visible()
+        rows = queue.get_by_role("listitem")
+        expect(rows).to_have_count(2)
+        expect(rows.nth(0)).to_contain_text(first[:12].upper())
+        expect(item(first)).to_contain_text("第一位接班护士")
+        expect(item(second)).to_contain_text("18:15")
+        assert all(label not in queue.inner_text() for label in patients)
+
+        nurse = sign_in(nurse_context, first_key)
+        nurse.get_by_role("button", name="合成患者甲", exact=False).click()
+        work = nurse.get_by_role("region", name="请电话核对近况")
+        expect(work).to_be_visible()
+        expect(rows).to_have_count(2)
+        move(0, 18, 21)
+        work.get_by_role("button", name="已联系并完成回访", exact=True).click()
+        page.bring_to_front()
+        expect(queue.get_by_role("heading", name="接班后尚无回访记录 · 1")).to_be_visible(timeout=11_000)
+        expect(item(first)).to_have_count(0)
+        expect(item(second)).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+        page.reload()
+        page.get_by_role("button", name="接班后尚无回访记录 · 1", exact=True).click()
+        expect(rows).to_have_count(1)
+        expect(item(second)).to_be_visible()

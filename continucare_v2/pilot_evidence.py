@@ -1,0 +1,291 @@
+"""Read the evidence for a doctor's current report or trend review."""
+
+import asyncio
+import base64
+import hashlib
+import hmac
+import json
+import re
+import secrets
+import sqlite3
+import time
+from dataclasses import dataclass
+from typing import Literal, TypedDict
+
+from starlette.concurrency import run_in_threadpool
+
+from .clinical_rag import (
+    MEDICAL_DECISION,
+    Citation,
+    active_clinical_card,
+    clinical_query,
+    clinical_term,
+    knowledge_citation,
+    match_clinical,
+    needs_separate_indicators,
+    record_citation,
+    sources_for_topic,
+)
+from .clinical_records import ClinicalRead, RecordKind, read_hospital_excerpts
+from .discharge import VisitAuthority, hospital_namespace
+from .handoff import HospitalDataError, HospitalReader
+from .handoff_store import ClinicalQuery
+from .learning import base_topic
+from .pilot_cadence import FollowupCadence
+from .pilot_store import PilotStore
+from .store import WorkflowError, utc_now
+
+CONTEXT_SECONDS = 15 * 60
+TREND_LABELS = {"better": "好些了", "same": "差不多", "worse": "变重了", "unsure": "说不清"}
+
+
+class EvidenceContinuationChanged(WorkflowError):
+    def __init__(self):
+        super().__init__(409, "请写明要核对的指标再查。")
+
+
+@dataclass(frozen=True)
+class EvidenceTarget:
+    visit: str
+    revision: int
+    kind: Literal["report", "trend"]
+    item: str
+    basis: str
+
+
+class SourceGroup(TypedDict):
+    kind: str
+    state: str
+    citations: list[Citation]
+
+
+@dataclass(frozen=True)
+class EvidenceScope:
+    proof: str
+    binding: VisitAuthority | None
+    withdrawn: bool
+    reports: list[Citation]
+
+
+def _patient_groups(scope: EvidenceScope) -> list[SourceGroup]:
+    return [{"kind": "patient", "state": "available" if scope.reports else "empty", "citations": scope.reports}]
+
+
+def _encounter_note(groups: list[SourceGroup]) -> str:
+    encounters = [
+        {entry.get("encounter", "") for entry in group["citations"]}
+        for group in groups if group["kind"] in {"record", "followup"} and group["citations"]
+    ]
+    if len(encounters) != 2:
+        return ""
+    if len(encounters[0]) != 1 or "" in encounters[0] or encounters[0] != encounters[1]:
+        return "院内病历和问卷不能确认属于同次就诊。请分别核对日期和就诊。"
+    return ""
+
+
+def _context_signature(key: bytes, session: str, proof: str, payload: str) -> str:
+    material = f"pilot-evidence-v1:{session}:{proof}:{payload}".encode()
+    return hmac.new(key, material, hashlib.sha256).hexdigest()
+
+
+def _continuation(key: bytes, session: str, proof: str, query: ClinicalQuery | None) -> str:
+    if not query:
+        return ""
+    payload = json.dumps({"until": int(time.time()) + CONTEXT_SECONDS, "query": query}, separators=(",", ":"))
+    value = base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
+    return value + "." + _context_signature(key, session, proof, value)
+
+
+def _previous_query(key: bytes, session: str, proof: str, continuation: str) -> ClinicalQuery | None:
+    if not continuation:
+        return None
+    value, _, signature = continuation.partition(".")
+    if not (re.fullmatch(r"[A-Za-z0-9_-]+", value) and re.fullmatch(r"[0-9a-f]{64}", signature)
+            and hmac.compare_digest(signature, _context_signature(key, session, proof, value))):
+        raise EvidenceContinuationChanged()
+    previous = json.loads(base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)))
+    if previous["until"] < int(time.time()):
+        raise EvidenceContinuationChanged()
+    return previous["query"]
+
+
+def _self_report(checkin: str, amendment: str | None, body: str, trend: str, at: str, day: str = "") -> Citation:
+    version = amendment or "original"
+    return {"reference": f"checkin:{checkin}:{version}", "source_type": "patient",
+            "label": f"患者{('更正' if amendment else '自报')} · {TREND_LABELS[trend]}",
+            "text": body or "患者仅选择了变化。", "dated": day or at, "version": version}
+
+
+def _requested(question: str, previous: ClinicalQuery | None, reports: list[Citation]) -> tuple[ClinicalQuery | None, str]:
+    if question:
+        term = clinical_term(question)
+        return clinical_query(question, previous, term=term), term
+    topics = {base_topic(report["text"]) for report in reports if report.get("source_type") == "patient"} - {""}
+    if len(topics) == 1:
+        return {"kind": "combined", "topic": topics.pop(), "carry": "combined"}, ""
+    return None, ""
+
+
+class PilotEvidence:
+    def __init__(self, store: PilotStore, cadence: FollowupCadence, hospital: HospitalReader | None, *, enabled: bool):
+        self.store = store
+        self._context_key = secrets.token_bytes(32)
+        self.cadence = cadence
+        self.hospital = hospital
+        self.enabled = enabled
+        self.namespace = hospital_namespace(hospital.base) if hospital else ""
+
+    def _snapshot(self, db: sqlite3.Connection, session: str, target: EvidenceTarget) -> EvidenceScope:
+        actor = self.store._actor(db, session, "doctor")
+        row = self.store._visit(db, actor, target.visit)
+        if target.kind == "report":
+            report = self.store._pending_report(db, row, target.revision, target.item, target.basis)
+            version = report["amendment_id"]
+            reports = [_self_report(report["id"], version, report["body"], report["trend"],
+                                    report["amended_at"] if version else report["at"])]
+            related = db.execute(
+                "SELECT checkin,amendment,body,at,author FROM followup_checkin_reply_sources WHERE checkin_id=?",
+                (report["id"],),
+            ).fetchone()
+            if related:
+                reports[0]["label"] = "患者更正的补充" if version else "患者对医生回复的补充"
+                reports.append({
+                    "reference": f"checkin-reply:{related['checkin']}:{related['amendment'] or 'original'}",
+                    "label": f"对应医生原回复 · {related['author']}", "text": related["body"], "dated": related["at"],
+                    "version": related["amendment"] or "original",
+                })
+            proof = self.store._report_draft_basis(db, actor, row, report)
+        else:
+            evidence, versions = self.cadence._pending_review(db, row, target.revision, target.item, target.basis)
+            reports = []
+            for item in evidence[-3:]:
+                current = item.get("correction") or item
+                reports.append(_self_report(item["id"], versions[item["day"]], current["body"], current["trend"],
+                                            current.get("captured_at") or current["at"], item["day"]))
+            proof = self.cadence._review_draft_basis(db, actor, row, target.item, evidence, versions)
+        withdrawn = bool(row["withdrawn"])
+        proof = hashlib.sha256(f"{proof}:{withdrawn}".encode()).hexdigest()
+        return EvidenceScope(proof, self.store._bound_source(db, target.visit, target.revision), withdrawn, reports)
+
+    def current(self, session: str, target: EvidenceTarget, proof: str = "", *, audit: bool = False) -> EvidenceScope:
+        with self.store.tx(write=audit) as db:
+            scope = self._snapshot(db, session, target)
+            if proof and scope.proof != proof:
+                raise WorkflowError(409, "病例归属或依据已更新，请重新核对。")
+            if audit:
+                actor = self.store._actor(db, session, "doctor")
+                event = f"doctor_read_followup_evidence_{target.kind}:{target.item}:{scope.proof}"
+                self.store._audit(db, actor["id"], target.visit, event)
+            return scope
+
+    def _read(self, scope: EvidenceScope, kind: RecordKind) -> ClinicalRead:
+        binding = scope.binding
+        if scope.withdrawn or binding is None or not self.enabled:
+            state = "stopped" if scope.withdrawn else "unbound" if binding is None else "disabled"
+            return {"state": state, "excerpts": [], "read_at": ""}
+        if not self.hospital or self.namespace != binding["namespace"]:
+            return {"state": "offline", "excerpts": [], "read_at": ""}
+        try:
+            excerpts = read_hospital_excerpts(self.hospital, binding["subject"], kind)
+        except HospitalDataError as problem:
+            return {"state": problem.state, "excerpts": [], "read_at": ""}
+        return {"state": "live", "excerpts": excerpts, "read_at": utc_now()}
+
+    @staticmethod
+    def _hospital_group(kind: RecordKind, read: ClinicalRead, target: EvidenceTarget,
+                        topic: str, term: str) -> SourceGroup:
+        if read["state"] != "live":
+            return {"kind": kind, "state": read["state"], "citations": []}
+        matching = match_clinical(read["excerpts"], active_clinical_card(topic), term)
+        citations = []
+        for row in matching[:2]:
+            citation = record_citation(target.revision, kind, read, row)
+            citation["encounter"] = row["encounter"]
+            citations.append(citation)
+        return {"kind": kind, "state": "available" if citations else "empty", "citations": citations}
+
+    async def _grouped_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery) -> dict:
+        by_topic = {topic: sources_for_topic(query, topic) for topic in query.get("topics", [])}
+        if query.get("choose_topic"):
+            options = [
+                {"topic": topic, "title": card.title}
+                for topic in by_topic if (card := active_clinical_card(topic))
+            ]
+            return {"sources": _patient_groups(scope), "topic_groups": [], "topic_choices": options if len(options) > 1 else [],
+                    "next_step": "请写明要先核对的指标和来源。"}
+
+        cards = {topic: card for topic in by_topic if (card := active_clinical_card(topic))}
+        records: tuple[RecordKind, ...] = ("record", "followup")
+        required: tuple[RecordKind, ...] = tuple(kind for kind in records if any(kind in by_topic[topic] for topic in cards))
+        reads: dict[RecordKind, ClinicalRead] = dict(zip(required, await asyncio.gather(
+            *(run_in_threadpool(self._read, scope, kind) for kind in required)
+        ), strict=True))
+        groups = []
+        for topic, wanted in by_topic.items():
+            card = cards.get(topic)
+            if card is None:
+                groups.append({"topic": topic, "title": "待核对的指标", "sources": [],
+                               "note": "这个指标的本地资料待复核。可以写明名称，单独核对院内原文。"})
+                continue
+            lanes = [self._hospital_group(kind, reads[kind], target, topic, "") for kind in required if kind in wanted]
+            if "knowledge" in wanted:
+                lanes.append({"kind": "knowledge", "state": "available", "citations": [knowledge_citation(card)]})
+            groups.append({"topic": topic, "title": card.title, "sources": lanes, "note": _encounter_note(lanes)})
+        return {"sources": _patient_groups(scope) if required else [], "topic_groups": groups, "next_step": ""}
+
+    async def _single_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery | None,
+                             term: str, question: str) -> dict:
+        topic = query["topic"] if query else ""
+        groups = _patient_groups(scope) if not query or query["kind"] != "knowledge" else []
+        card = active_clinical_card(topic)
+        have_indicator = bool(term or card)
+        reads: tuple[RecordKind, ...] = ()
+        if query and have_indicator:
+            if query["kind"] == "combined":
+                reads = ("record", "followup")
+            elif query["kind"] == "record":
+                reads = ("record",)
+            elif query["kind"] == "followup":
+                reads = ("followup",)
+        if reads:
+            results = await asyncio.gather(*(run_in_threadpool(self._read, scope, kind) for kind in reads))
+            groups.extend(self._hospital_group(kind, result, target, topic, term)
+                          for kind, result in zip(reads, results, strict=True))
+        if query and have_indicator:
+            groups.append({"kind": "knowledge", "state": "available" if card else "empty",
+                           "citations": [knowledge_citation(card)] if card else []})
+        if question and MEDICAL_DECISION.search(question):
+            next_step = "可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。"
+        elif not have_indicator:
+            next_step = "如需核对院内资料，请写明指标名称。"
+        elif any(group["kind"] in reads and group["state"] in {"offline", "denied", "invalid"} for group in groups):
+            next_step = "院内部分资料暂未核实。可继续看患者近况和已找到的医学出处。"
+        elif any(group["kind"] in reads and group["citations"] for group in groups):
+            next_step = "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。"
+        elif reads and scope.binding is None:
+            next_step = "这份计划未绑定院内资料。可核对已确认的纸面材料和这次患者近况。"
+        elif not any(group["citations"] for group in groups):
+            next_step = "未找到对应资料，可换一个指标或核对原件。"
+        else:
+            next_step = ""
+        return {"sources": groups, "next_step": next_step, "topic": card.title if card else ""}
+
+    async def ask(self, session: str, target: EvidenceTarget, question: str, continuation: str) -> dict:
+        scope = await run_in_threadpool(self.current, session, target)
+        prior = _previous_query(self._context_key, session, scope.proof, continuation)
+        query, term = _requested(question, prior, scope.reports)
+        remembered = query or prior
+        if question and not MEDICAL_DECISION.search(question) and needs_separate_indicators(question):
+            result = {"sources": _patient_groups(scope), "topic_groups": [],
+                      "next_step": "请分别写明每次要核对的指标和来源，再查证。"}
+            remembered = None
+        elif query and query.get("topics"):
+            result = await self._grouped_answer(scope, target, query)
+            if query.get("choose_topic") and prior and query.get("topics") == prior.get("topics"):
+                remembered = prior
+        else:
+            result = await self._single_answer(scope, target, query, term, question)
+        # Verify the same assignment and evidence after I/O and audit only the scope.
+        await run_in_threadpool(self.current, session, target, scope.proof, audit=True)
+        return {**result, "scope": scope.proof,
+                "continuation": _continuation(self._context_key, session, scope.proof, remembered)}

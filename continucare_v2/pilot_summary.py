@@ -1,0 +1,296 @@
+"""Clinical handoff previews and the exact copies physicians sign."""
+
+import json
+import sqlite3
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
+from hashlib import sha256
+from html import escape
+from uuid import uuid4
+
+from .pilot_cadence import SHANGHAI, stamp
+from .pilot_store import PilotStore, local_day
+from .store import WorkflowError, utc_now
+
+MAX_DAYS = 7
+TRENDS = {"better": "好些了", "same": "差不多", "worse": "变重了", "unsure": "说不清"}
+EVENTS = {
+    "no_answer": "护士登记未联系上", "reached": "护士登记已接通，需继续",
+    "contacted": "护士登记已完成回访", "declined": "护士登记患者暂不接受回访",
+    "booking": "登记回拨时间", "original_reply": "原近况的医生回复",
+    "amended_reply": "更正版本的医生回复", "trend_reply": "连续变化复核后的医生回复",
+    "question_reply": "随访留言回复",
+}
+
+
+@dataclass(frozen=True)
+class SummaryWindow:
+    start: date
+    end: date
+
+    @classmethod
+    def parse(cls, start: str, end: str) -> "SummaryWindow":
+        today = local_day()
+        if not (start or end):
+            return cls(today - timedelta(days=MAX_DAYS - 1), today)
+        try:
+            first, last = date.fromisoformat(start), date.fromisoformat(end)
+            if first.isoformat() != start or last.isoformat() != end or not 0 <= (last - first).days < MAX_DAYS or last > today:
+                raise ValueError
+        except (ValueError, OverflowError):
+            raise WorkflowError(400, "请选择今天或之前的日期，每份小结最多覆盖七天。") from None
+        return cls(first, last)
+
+    def bounds(self, visit: str) -> dict[str, str]:
+        return {"visit": visit, "first": stamp(datetime.combine(self.start, time.min, SHANGHAI)),
+                "last": stamp(datetime.combine(self.end + timedelta(days=1), time.min, SHANGHAI))}
+
+
+def _fingerprint(value) -> str:
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+
+
+def _source_rows(db: sqlite3.Connection, bounds: dict[str, str]) -> list[dict]:
+    return [dict(row) for row in db.execute(
+        """WITH recorded(id,kind,target,version,actor_id,at,note,next_at) AS (
+               SELECT a.id,a.outcome,t.id,NULL,a.actor_id,a.at,NULL,NULL
+               FROM followup_cadence_actions a JOIN followup_cadence_tasks t ON t.id=a.task_id
+               WHERE t.visit_id=:visit AND t.kind='contact' AND a.outcome IN ('no_answer','reached','contacted','declined')
+               UNION ALL
+               SELECT b.id,'booking',t.id,NULL,b.nurse_id,b.at,NULL,b.next_at
+               FROM followup_cadence_callbacks b JOIN followup_cadence_tasks t ON t.id=b.task_id
+               WHERE t.visit_id=:visit AND t.kind='contact'
+               UNION ALL
+               SELECT f.id,'original_reply',f.id,NULL,r.doctor_id,r.at,r.body,NULL
+               FROM followup_checkin_replies r JOIN followup_checkins f ON f.id=r.checkin_id WHERE f.visit_id=:visit
+               UNION ALL
+               SELECT c.id,'amended_reply',f.id,c.id,r.actor_id,r.at,r.body,NULL
+               FROM followup_amendment_actions r JOIN followup_checkin_amendments c ON c.id=r.amendment_id
+               JOIN followup_checkins f ON f.id=c.checkin_id WHERE f.visit_id=:visit AND r.kind='reply'
+               UNION ALL
+               SELECT r.id,'trend_reply',t.id,NULL,r.actor_id,r.at,r.message,NULL
+               FROM followup_cadence_actions r JOIN followup_cadence_tasks t ON t.id=r.task_id
+               WHERE t.visit_id=:visit AND t.kind='trend' AND r.outcome='reviewed' AND r.message!=''
+               UNION ALL
+               SELECT a.request_id,'question_reply',a.request_id,NULL,a.actor_id,a.occurred_at,a.detail,NULL
+               FROM actions a WHERE a.visit_id=:visit AND a.action='answer'
+           )
+           SELECT e.id,e.kind,e.target,e.version,a.label AS author,e.at,e.note,e.next_at
+           FROM recorded e JOIN accounts a ON a.id=e.actor_id
+           WHERE e.at>=:first AND e.at<:last
+           ORDER BY e.at,CASE WHEN e.kind='booking' THEN 1 ELSE 0 END,e.kind,e.id""", bounds,
+    )]
+
+
+def _snapshot(db: sqlite3.Connection, row: sqlite3.Row, window: SummaryWindow) -> dict:
+    visit, revision = row["id"], row["revision"]
+    bounds = window.bounds(visit)
+    reports = [dict(item) for item in db.execute(
+        """SELECT f.id,f.at,f.revision,f.original_trend,f.original_body,f.amendment_id,f.amended_at,f.trend,f.body,
+                  s.mode,s.day AS observation_day
+           FROM followup_checkin_current f LEFT JOIN followup_checkin_submissions s ON s.checkin_id=f.id
+           WHERE f.visit_id=:visit AND f.at>=:first AND f.at<:last ORDER BY f.at,f.id""", bounds,
+    )]
+    related = {item["checkin_id"]: {key: item[key] for key in ("checkin", "amendment", "body", "at", "author")}
+               for item in db.execute(
+                   """SELECT x.* FROM followup_checkin_reply_sources x JOIN followup_checkins f ON f.id=x.checkin_id
+                   WHERE f.visit_id=:visit AND f.at>=:first AND f.at<:last""", bounds,
+               )}
+    for report in reports:
+        if report["id"] in related:
+            report["reply_context"] = related[report["id"]]
+    open_reports = [dict(item) for item in db.execute(
+        """SELECT id,at,amendment_id,amended_at,doctor_pending FROM followup_checkin_current
+           WHERE visit_id=? AND (reviewed_at IS NULL OR doctor_pending) ORDER BY at,id""", (visit,),
+    )]
+    tasks = [dict(item) for item in db.execute(
+        """SELECT t.id,t.kind,t.opened_at,t.day,c.next_callback,c.missing_days,c.last_attempt_outcome
+           FROM followup_cadence_tasks t LEFT JOIN followup_cadence_contact_state c ON c.id=t.id
+           WHERE t.visit_id=? AND t.closed_at IS NULL ORDER BY t.opened_at,t.id""", (visit,),
+    )]
+    unrecorded = [dict(item) for item in db.execute(
+        """SELECT day,cutoff_at FROM followup_cadence_pending_slots WHERE visit_id=? AND cutoff_at<=?
+           ORDER BY cutoff_at""", (visit, utc_now()),
+    )]
+    inquiry = db.execute(
+        """SELECT action,request_id,occurred_at FROM actions
+           WHERE visit_id=? AND revision=? AND action IN ('ask','answer','withdraw','finish') ORDER BY sequence DESC LIMIT 1""",
+        (visit, revision),
+    ).fetchone()
+    return {
+        "visit": visit, "label": row["label"], "revision": revision,
+        "from_day": window.start.isoformat(), "through_day": window.end.isoformat(),
+        "plan": {"published_at": row["published_at"], "provenance": row["provenance"], "date": row["appointment"],
+                 "withdrawn": bool(row["withdrawn"]), "doctor": row["doctor"], "nurse": row["coordinator"]},
+        "reports": reports, "events": _source_rows(db, bounds), "open_reports": open_reports, "open_tasks": tasks,
+        "overdue_cutoffs": unrecorded,
+        "open_question": dict(inquiry) if inquiry and inquiry["action"] == "ask" else None,
+    }
+
+
+class HandoffSummaries:
+    def __init__(self, store: PilotStore):
+        self.store = store
+
+    def _prepare(self, db: sqlite3.Connection, actor: sqlite3.Row, row: sqlite3.Row, window: SummaryWindow) -> tuple[dict, str]:
+        self.store._require_recovered_plan(db, row)
+        snapshot = _snapshot(db, row, window)
+        bound = self.store._bound_source(db, row["id"], row["revision"])
+        if bound:
+            snapshot["plan"]["hospital_appointment"] = bound["reference"]
+        assignment = self.store._reply_draft_scope(db, actor, row["id"], bound)
+        transfer = db.execute(
+            """SELECT coalesce(max(sequence),0) FROM followup_staff_transfers
+               WHERE visit_id=? AND previous_owner<>new_owner""", (row["id"],),
+        ).fetchone()[0]
+        team = [row["coordinator_id"], row["nurse_id"], row["coordinator_active"], row["doctor_active"], transfer]
+        return snapshot, _fingerprint([actor["id"], assignment, team, snapshot])
+
+    def preview(self, token: str, visit: str, start: str, end: str) -> dict:
+        with self.store.tx(write=True) as db:
+            actor = self.store._actor(db, token, ("doctor", "nurse"))
+            row = self.store._visit(db, actor, visit)
+            window = SummaryWindow.parse(start, end)
+            snap, basis = self._prepare(db, actor, row, window)
+            signed = [dict(item) for item in db.execute(
+                """SELECT id,author,signed_at,revision FROM followup_signed_summaries
+                   WHERE visit_id=? ORDER BY rowid DESC LIMIT 6""", (visit,),
+            )]
+            self.store._audit(db, actor["id"], visit, "previewed_followup_summary")
+            return {"snapshot": snap, "basis": basis, "signed": signed, "can_sign": actor["role"] == "doctor"}
+
+    def sign(self, token: str, visit: str, start: str, end: str, request_id: str,
+             basis: str, revision: int, note: str) -> dict:
+        with self.store.tx(write=True) as db:
+            actor = self.store._actor(db, token, "doctor")
+            row = self.store._visit(db, actor, visit)
+            self.store._require_recovered_plan(db, row)
+            fingerprint = _fingerprint([start, end, revision, basis, note])
+            saved = db.execute(
+                """SELECT s.id,s.author_id,s.author,s.signed_at,s.revision,s.fingerprint FROM followup_summary_requests r
+                   JOIN followup_signed_summaries s ON s.visit_id=r.visit_id AND s.id=r.summary_id
+                   WHERE r.visit_id=? AND r.request_id=?""", (visit, request_id),
+            ).fetchone()
+            if saved:
+                if saved["author_id"] != actor["id"] or saved["fingerprint"] != fingerprint:
+                    raise WorkflowError(409, "这次请求已用于另一份小结。请打开已签记录。")
+                return {key: saved[key] for key in ("id", "author", "signed_at", "revision")}
+            window = SummaryWindow.parse(start, end)
+            snapshot, current = self._prepare(db, actor, row, window)
+            if not (start and end) or revision != row["revision"] or current != basis:
+                raise WorkflowError(409, "随访依据有变化。请先核对最新小结，补充说明可以继续使用。")
+            same = db.execute(
+                """SELECT id,author,signed_at,revision FROM followup_signed_summaries
+                   WHERE visit_id=? AND author_id=? AND fingerprint=? ORDER BY rowid DESC LIMIT 1""",
+                (visit, actor["id"], fingerprint),
+            ).fetchone()
+            if same:
+                db.execute("INSERT INTO followup_summary_requests VALUES (?,?,?)", (visit, request_id, same["id"]))
+                return dict(same)
+            summary, signed_at = uuid4().hex, utc_now()
+            db.execute(
+                """INSERT INTO followup_signed_summaries VALUES (?,?,?,?,?,?,?,?,?)""",
+                (summary, visit, revision, actor["id"], actor["label"], signed_at, fingerprint, note,
+                 json.dumps(snapshot, ensure_ascii=False)),
+            )
+            db.execute("INSERT INTO followup_summary_requests VALUES (?,?,?)", (visit, request_id, summary))
+            self.store._audit(db, actor["id"], visit, "signed_followup_summary")
+            return {"id": summary, "author": actor["label"], "signed_at": signed_at, "revision": revision}
+
+    def signed_page(self, token: str, visit: str, summary: str, *, render: bool = True) -> str | None:
+        with self.store.tx(write=render) as db:
+            actor = self.store._actor(db, token, ("doctor", "nurse"))
+            self.store._require_recovered_plan(db, self.store._visit(db, actor, visit))
+            saved = db.execute(
+                "SELECT * FROM followup_signed_summaries WHERE visit_id=? AND id=?", (visit, summary),
+            ).fetchone()
+            if saved is None:
+                raise WorkflowError(404, "找不到可以查看的随访小结。")
+            if not render:
+                return None
+            self.store._audit(db, actor["id"], visit, "opened_signed_followup_summary")
+            data = dict(saved)
+        return printable(data, actor["id"])
+
+
+def _shown_at(value: str) -> str:
+    return datetime.fromisoformat(value).astimezone(SHANGHAI).strftime("%Y-%m-%d %H:%M")
+
+
+def _section(title: str, paragraphs: list[str], empty: str) -> str:
+    body = "".join("<p>" + escape(line) + "</p>" for line in (paragraphs or [empty]))
+    return "<section><h2>" + escape(title) + "</h2>" + body + "</section>"
+
+
+def printable(record: dict, reader: str) -> str:
+    source = json.loads(record["snapshot"])
+    reports = []
+    for item in source["reports"]:
+        related = item.get("reply_context")
+        title = "患者对医生回复的补充" if related else f"收到患者自报 · {TRENDS[item['original_trend']]}"
+        row = (f"{_shown_at(item['at'])}　{title}\n"
+               f"{item['original_body'] or '本次只选了变化。'}\n近况记录 {item['id'][:12].upper()} · 原提交计划第 {item['revision']} 版")
+        if item["observation_day"]:
+            label = "签到日期" if item["mode"] == "scheduled" else "原填写日期"
+            row += f" · {label} {item['observation_day']}"
+        if item["amendment_id"]:
+            stamp = _shown_at(item["amended_at"])
+            label = "本期记录的期后更正" if stamp[:10] > source["through_day"] else "患者最新更正"
+            trend = "" if related else f" · {TRENDS[item['trend']]}"
+            row += (f"\n{stamp}　{label}{trend}\n"
+                    f"{item['body'] or '本次只选了变化。'}\n更正版本 {item['amendment_id'][:12].upper()}")
+        if related:
+            row += (f"\n对应医生原回复　{_shown_at(related['at'])} · {related['author']}\n"
+                    f"{related['body']}\n原记录 {related['checkin'][:12].upper()}")
+            if related["amendment"]:
+                row += f" · 更正版本 {related['amendment'][:12].upper()}"
+        reports.append(row)
+    events = []
+    for item in source["events"]:
+        line = f"{_shown_at(item['at'])}　{EVENTS[item['kind']]} · {item['author']}\n记录 {item['target'][:12].upper()}"
+        if item["version"]:
+            line += "　更正版本 " + item["version"][:12].upper()
+        if item["next_at"]:
+            line += "\n登记时约定 " + _shown_at(item["next_at"])
+        if item["note"]:
+            line += "\n" + item["note"]
+        events.append(line)
+    pending = []
+    for item in source["open_tasks"]:
+        line = f"{_shown_at(item['opened_at'])}　{'护士回访' if item['kind'] == 'contact' else '医生复核'}待处理"
+        if item["missing_days"]:
+            line += "\n缺报日期 " + item["missing_days"].replace(",", "、")
+        if item["next_callback"]:
+            line += "\n当前约定回拨 " + _shown_at(item["next_callback"])
+        pending.append(line + "\n事项 " + item["id"][:12].upper())
+    for item in source["open_reports"]:
+        pending.append(f"{_shown_at(item['amended_at'] or item['at'])}　"
+                       f"{'已有医生待复核' if item['doctor_pending'] else '近况待核对'}　记录 {item['id'][:12].upper()}")
+    for item in source.get("overdue_cutoffs", []):
+        pending.append(f"{_shown_at(item['cutoff_at'])}　签到截止已过，待系统登记")
+    if reply := source["open_question"]:
+        pending.append(f"{_shown_at(reply['occurred_at'])}　有随访留言待回复")
+    plan = source["plan"]
+    overview = (f"患者称呼 {source['label']}　随访 {source['visit'][:12].upper()}\n"
+                f"日期范围 {source['from_day']} 至 {source['through_day']}，含首尾两日（上海时间）\n"
+                f"已签计划第 {source['revision']} 版 · {_shown_at(plan['published_at'])}\n"
+                f"计划记录的复诊日期 {plan['date']} · {'已撤下' if plan['withdrawn'] else '签署记录'}\n"
+                f"计划出处 {plan['provenance']}")
+    if appointment := plan.get("hospital_appointment"):
+        overview += "\n已签计划对应的院内预约 " + appointment
+    signoff = f"{record['author']}　{_shown_at(record['signed_at'])}\n本次小结 {record['id'][:12].upper()}"
+    return (
+        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
+        'initial-scale=1"><title>已签院外随访小结</title><link rel="stylesheet" href="/styles.css">'
+        '<script type="module" src="/print-followup.js"></script></head>'
+        '<body class="summary-print"><p class="summary-print-instruction">请在随访小结页面核对权限后打印。</p>'
+        '<main data-preview-actor="' + escape(reader, quote=True) + '">'
+        '<header><div><p>ContinuCare · 供院内归档</p><h1>院外随访小结</h1></div>'
+        '<button type="button" class="primary" id="print-followup">打印或另存 PDF</button></header>'
+        + _section("随访信息", [overview], "")
+        + _section("本期患者提交", reports, "这段时间没有查到已提交的近况。")
+        + _section("本期医护记录", events, "这段时间没有回访登记或已签回复。")
+        + _section("签署时仍未结", pending, "签署时没有仍未结的随访事项。")
+        + (_section("医生补充", [record["note"]], "") if record["note"] else "")
+        + _section("签署", [signoff], "") + "</main></body></html>"
+    )

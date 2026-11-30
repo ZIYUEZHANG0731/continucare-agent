@@ -1,0 +1,17 @@
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+.venv/
+.venv-v2/
+.DS_Store
+/data/
+/output/
+/tmp/
+*.sqlite
+*.sqlite-*
+*.log

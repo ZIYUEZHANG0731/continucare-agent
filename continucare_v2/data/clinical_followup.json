@@ -1,0 +1,263 @@
+{
+  "release": "2026.11.2",
+  "checked_on": "2026-11-29",
+  "review_by": "2027-05-27",
+  "sources": {
+    "cdc-a1c": {
+      "title": "A1C Test for Diabetes and Prediabetes",
+      "publisher": "美国 CDC",
+      "url": "https://www.cdc.gov/diabetes/diabetes-testing/prediabetes-a1c-test.html"
+    },
+    "nhc-bp-2024": {
+      "title": "基层医疗卫生机构高血压防治管理标准（WS/T 872—2025）",
+      "publisher": "国家卫生健康委",
+      "url": "https://www.nhc.gov.cn/fzs/c100048/202509/2f3f7cce449145f8b361e70b3ed4ae9a/files/WS%20T%20872%E2%80%942025-20250930105429913.pdf"
+    },
+    "nhc-weight-2024": {
+      "title": "脑血管病防治指南（2024年版）",
+      "publisher": "国家卫生健康委",
+      "url": "https://www.nhc.gov.cn/ylyjs/zcwj/202412/ba037e931fff4870930f65ff667ea9ed/files/1736390751587_80714.pdf"
+    },
+    "cdc-glucose": {
+      "title": "Manage Blood Sugar",
+      "publisher": "美国 CDC",
+      "url": "https://www.cdc.gov/diabetes/treatment/"
+    },
+    "nhc-copd-followup-2024": {
+      "title": "慢性阻塞性肺疾病患者健康服务规范（试行）",
+      "publisher": "国家卫生健康委",
+      "url": "https://www.nhc.gov.cn/jws/c100073/202409/ad3c2a8221184272872a31ae400ecd37/files/1733998627313_83300.pdf"
+    },
+    "nhc-ckd-monitoring-2024": {
+      "title": "成人慢性肾脏病食养指南（2024年版）",
+      "publisher": "国家卫生健康委办公厅",
+      "url": "https://www.nhc.gov.cn/wjw/c100378/202402/afd5dda4bd6745fda10aad8d43a16369/files/1732845128797_75692.pdf"
+    }
+  },
+  "cards": [
+    {
+      "id": "a1c",
+      "title": "糖化血红蛋白（HbA1c）",
+      "summary": "糖化血红蛋白反映过去约三个月的平均血糖水平。家庭自测血糖反映采样当时的血糖，这两类记录回答的问题不同。",
+      "source": "cdc-a1c",
+      "section": "What does the A1C test measure?",
+      "category": "慢病随访",
+      "terms": [
+        "糖化血红蛋白",
+        "糖化",
+        "HbA1c",
+        "A1C"
+      ],
+      "keywords": [
+        "血糖",
+        "指标",
+        "三个月"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": []
+    },
+    {
+      "id": "home-bp",
+      "title": "家庭自测血压",
+      "summary": "家庭自测血压通常使用经过验证的上臂式电子血压计。在安静环境下坐稳后测量，记录测量时间和读数，供随访时核对。",
+      "source": "nhc-bp-2024",
+      "section": "第5节 血压测量",
+      "category": "慢病随访",
+      "terms": [
+        "家庭血压",
+        "家里量血压",
+        "家里血压",
+        "血压计",
+        "高血压",
+        "血压怎么测",
+        "血压"
+      ],
+      "keywords": [
+        "上臂",
+        "测量",
+        "记录"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": []
+    },
+    {
+      "id": "health-log",
+      "title": "慢病管理健康日志",
+      "summary": "可以把血压、血糖、体重等自测结果和服药情况记入个人健康日志，供后续管理时回顾。",
+      "source": "nhc-weight-2024",
+      "section": "第十二章 四、加强自我监测",
+      "category": "慢病随访",
+      "terms": [
+        "健康日志",
+        "自测记录",
+        "监测记录",
+        "随访日志",
+        "体重记录",
+        "怎么记录"
+      ],
+      "keywords": [
+        "自测",
+        "体重",
+        "血压",
+        "血糖"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": []
+    },
+    {
+      "id": "glucose-log",
+      "title": "家庭自测血糖记录",
+      "summary": "自测血糖记录需要区分测量时点，例如起床未进食、餐前和餐后。什么时候测量因个人情况和所用药物而异。",
+      "source": "cdc-glucose",
+      "section": "Checking blood sugar｜When should I check my blood sugar?",
+      "category": "慢病随访",
+      "terms": [
+        "自测血糖",
+        "家庭血糖",
+        "指尖血糖",
+        "空腹血糖",
+        "血糖"
+      ],
+      "keywords": [
+        "自测",
+        "测量",
+        "记录"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": []
+    },
+    {
+      "id": "medication-review",
+      "title": "慢病用药核对",
+      "summary": "高血压、糖尿病和血脂异常等慢性病的用药应按医嘱执行。药物调整请与开具医嘱的医护人员核对。",
+      "source": "nhc-weight-2024",
+      "section": "第十二章 三、进行规范治疗",
+      "category": "慢病随访",
+      "terms": [
+        "用药核对",
+        "服药记录",
+        "遵医嘱",
+        "用药记录"
+      ],
+      "keywords": [
+        "药物",
+        "医嘱",
+        "随访"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": []
+    },
+    {
+      "id": "copd-followup",
+      "title": "慢阻肺随访记录",
+      "source": "nhc-copd-followup-2024",
+      "section": "二、服务内容（三）及附件随访服务记录表",
+      "category": "慢病随访",
+      "summary": "这份规范面向 35 岁及以上确诊慢阻肺的常住居民。可记下咳嗽、咳痰或喘息怎样变化，随访时核对实际用药和已有的检查结果。",
+      "keywords": [
+        "咳嗽",
+        "咳痰",
+        "喘息",
+        "自测",
+        "变化"
+      ],
+      "terms": [
+        "慢阻肺",
+        "慢性阻塞性肺疾病",
+        "COPD"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": [],
+      "excluded_phrases": [
+        "儿童",
+        "宝宝",
+        "婴儿",
+        "儿科",
+        "未成年",
+        "不是慢阻肺",
+        "没有慢阻肺",
+        "排除了慢阻肺",
+        "并非慢阻肺",
+        "不是慢性阻塞性肺疾病",
+        "没有慢性阻塞性肺疾病",
+        "排除了慢性阻塞性肺疾病",
+        "并非慢性阻塞性肺疾病",
+        "不是COPD",
+        "没有COPD",
+        "排除了COPD",
+        "并非COPD",
+        "孩子确诊",
+        "小孩确诊",
+        "给孩子",
+        "给小孩",
+        "帮孩子",
+        "帮小孩",
+        "孩子的随访",
+        "小孩的随访"
+      ]
+    },
+    {
+      "id": "ckd-followup",
+      "title": "慢性肾脏病居家记录",
+      "source": "nhc-ckd-monitoring-2024",
+      "section": "三、食养原则和建议（十）定期监测，强化自我管理",
+      "category": "慢病随访",
+      "summary": "确诊慢性肾脏病的成年人，可以按医护安排记录血压、体重、尿量和饮食情况，复诊时一起核对。具体记录哪些项目、多久记录一次，请按你的随访安排确认。",
+      "keywords": [
+        "体重",
+        "尿量",
+        "饮食",
+        "血压",
+        "自测"
+      ],
+      "terms": [
+        "慢性肾脏病",
+        "慢性肾病",
+        "CKD"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": [],
+      "excluded_phrases": [
+        "儿童",
+        "宝宝",
+        "婴儿",
+        "儿科",
+        "未成年",
+        "不是慢性肾病",
+        "没有慢性肾病",
+        "排除了慢性肾病",
+        "并非慢性肾病",
+        "不是慢性肾脏病",
+        "没有慢性肾脏病",
+        "排除了慢性肾脏病",
+        "并非慢性肾脏病",
+        "不是CKD",
+        "没有CKD",
+        "排除了CKD",
+        "并非CKD",
+        "孩子确诊",
+        "小孩确诊",
+        "给孩子",
+        "给小孩",
+        "帮孩子",
+        "帮小孩",
+        "孩子的随访",
+        "小孩的随访"
+      ]
+    }
+  ]
+}

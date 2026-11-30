@@ -1,0 +1,7 @@
+-r requirements-v2.txt
+coverage>=7,<8
+httpx>=0.28,<1
+playwright>=1.61,<2
+pyright>=1.1,<2
+pytest>=8,<9
+ruff>=0.11,<1

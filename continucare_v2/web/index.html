@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ContinuCare · 院外随访</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" aria-label="ContinuCare 首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>ContinuCare <small>连续照护</small></span>
+      </a>
+      <p class="workspace-title">院外照护工作台</p>
+      <div class="topbar-tools">
+        <span class="demo-label">合成演示</span>
+        <div id="roles" class="role-picker" role="group" aria-label="切换演示身份"></div>
+      </div>
+    </div>
+  </header>
+  <div class="app-layout">
+    <aside class="nav-rail" aria-label="工作台">
+      <div class="nav-rail-inner">
+        <p class="rail-label">工作区</p>
+        <nav id="nav" aria-label="工作区导航"></nav>
+        <div class="rail-case" aria-label="当前演示病程">
+          <span class="rail-avatar" aria-hidden="true">林</span>
+          <div><strong>林宁</strong><span>出院后跟进</span></div>
+        </div>
+      </div>
+    </aside>
+    <div class="app-content">
+      <div id="announcement" class="visually-hidden" role="status" aria-live="polite"></div>
+      <main id="main" class="shell" tabindex="-1">
+        <div class="loading" role="status">正在打开随访工作区…</div>
+      </main>
+      <footer class="shell footer">
+        <span>ContinuCare</span>
+        <span>合成数据演示 · 请勿录入真实患者信息</span>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
