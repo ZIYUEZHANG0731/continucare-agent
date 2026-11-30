@@ -1,3 +1,5 @@
+import json
+from base64 import urlsafe_b64decode
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from urllib.parse import parse_qs, urlsplit
@@ -179,8 +181,10 @@ def test_doctor_multi_topic_evidence_preserves_sources_and_discards_failed_read(
     specific = send(doctor, url, {
         **fields, "question": "病历里关于家庭血压的记录以及随访里关于肌酐的记录。",
     }).json()
-    assert specific["topic_groups"] == [] and len(calls) == count
-    assert "分别" in specific["next_step"]
+    pressure, creatinine = map(sources, specific["topic_groups"])
+    assert pressure["record"]["citations"][0]["text"] == chart_pressure
+    assert creatinine["followup"] == {"kind": "followup", "state": "empty", "citations": []}
+    assert len(calls) == count + 2
 
     values["record"] = (503, {})
     recovered = send(doctor, url, {**fields, "question": question}).json()
@@ -249,6 +253,137 @@ def test_three_topic_continuation_and_wrong_encounter_stay_explicit(evidence_cas
     next_turn = send(doctor, url, {**fields, "question": "第三项出处", "continuation": result["continuation"]})
     assert next_turn.is_success, next_turn.text
     assert [group["topic"] for group in next_turn.json()["topic_groups"]] == ["glucose-log"]
+
+
+@pytest.mark.parametrize("question", [
+    "请查出院病历里关于空腹血糖的记录。",
+    "查出院小结里的空腹血糖原文。",
+])
+def test_fasting_glucose_citation_excludes_post_meal_glucose_in_refresh(evidence_case, question):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    exact = "合成出院记录的空腹血糖原文。"
+    decoy = "合成出院记录的餐后血糖原文。"
+    values["record"] = (200, bundle(
+        doc(decoy, subject="TEST-A", identifier="post-meal"),
+        doc(exact, subject="TEST-A", identifier="fasting"),
+    ))
+    first = send(doctor, url, {**fields, "question": question})
+    assert first.is_success, first.text
+    payload = first.json()
+    assert [item["text"] for item in sources(payload)["record"]["citations"]] == [exact]
+    repeat = send(doctor, url, {**fields, "question": "上次的原文再查。", "continuation": payload["continuation"]})
+    assert repeat.is_success, repeat.text
+    assert [item["text"] for item in sources(repeat.json())["record"]["citations"]] == [exact]
+    general = send(doctor, url, {**fields, "question": "病历里关于血糖的记录。"})
+    assert general.is_success, general.text
+    assert {item["text"] for item in sources(general.json())["record"]["citations"]} == {exact, decoy}
+    assert calls == ["record", "record", "record"]
+
+
+def test_composite_fasting_glucose_shows_unavailable_match_per_indicator(evidence_case):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    pressure = "合成随访里的家庭血压原文。"
+    decoy = "合成出院病历里的餐后血糖原文。"
+    values["record"] = (200, bundle(
+        doc(decoy, subject="TEST-A", identifier="post-meal"),
+        doc("合成病历注明非空腹血糖。", subject="TEST-A", identifier="not-fasting"),
+    ))
+    values["followup"] = (200, bundle(followup(pressure, subject="TEST-A", identifier="pressure")))
+    first = send(doctor, url, {
+        **fields,
+        "question": "查病历里关于空腹血糖的记录，以及随访里关于家庭血压的记录。",
+    })
+    assert first.is_success, first.text
+    payload = first.json()
+    fasting, blood_pressure = payload["topic_groups"]
+    assert sources(fasting)["record"] == {"kind": "record", "state": "empty", "citations": []}
+    assert [item["text"] for item in sources(blood_pressure)["followup"]["citations"]] == [pressure]
+    assert sorted(calls) == ["followup", "record"]
+    continued = send(doctor, url, {**fields, "question": "第一项的原文", "continuation": payload["continuation"]})
+    assert continued.is_success, continued.text
+    [only_fasting] = continued.json()["topic_groups"]
+    assert sources(only_fasting)["record"]["citations"] == []
+    assert calls[-1] == "record" and len(calls) == 3
+
+
+def test_doctor_requests_distinct_measurements_when_two_glucose_scopes_share_a_topic(evidence_case):
+    (_, _, doctor, _, path, *_), fields, _, calls, *_ = evidence_case
+    result = send(doctor, path + "/evidence", {
+        **fields,
+        "question": "病历里关于空腹血糖的记录，以及随访里关于指尖血糖的记录。",
+    })
+    assert result.is_success, result.text
+    assert result.json()["topic_groups"] == []
+    assert "分别" in result.json()["next_step"] and calls == []
+
+
+@pytest.mark.parametrize("same_source", [False, True])
+def test_independently_scoped_indicator_without_a_card_keeps_its_exact_source(evidence_case, same_source):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    chart_pressure = "合成病历中的家庭血压原文。"
+    current = "合成的血清肌酐原文。"
+    substitutions = "合成的尿肌酐原文。"
+    pressure = doc(chart_pressure, subject="TEST-A", identifier="pressure")
+    if same_source:
+        values["record"] = (200, bundle(
+            pressure, doc(current, subject="TEST-A", identifier="serum"),
+            doc(substitutions, subject="TEST-A", identifier="urine"),
+        ))
+    else:
+        values["record"] = (200, bundle(pressure, doc("其他病历的血清肌酐原文。", subject="TEST-A", identifier="old")))
+        values["followup"] = (200, bundle(
+            followup(current, subject="TEST-A", identifier="serum"),
+            followup(substitutions, subject="TEST-A", identifier="urine"),
+        ))
+    source = "病历" if same_source else "随访"
+    question = f"病历里关于家庭血压的记录；{source}里关于血清肌酐的记录。"
+    response = send(doctor, url, {**fields, "question": question})
+    assert response.is_success, response.text
+    payload = response.json()
+    left, right = payload["topic_groups"]
+    assert [group["title"] for group in (left, right)] == ["家庭血压", "血清肌酐"]
+    assert [entry["text"] for entry in sources(left)["record"]["citations"]] == [chart_pressure]
+    kind = "record" if same_source else "followup"
+    assert list(sources(right)) == [kind]
+    assert [entry["text"] for entry in sources(right)[kind]["citations"]] == [current]
+    assert sorted(calls) == (["record"] if same_source else ["followup", "record"])
+    encoded = payload["continuation"].split(".", 1)[0]
+    context = json.loads(urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+    assert context["query"] == {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True}
+    previous_count = len(calls)
+    referent = send(doctor, url, {**fields, "question": "后者的原文。", "continuation": payload["continuation"]})
+    assert referent.is_success
+    assert not referent.json().get("topic_groups") and len(calls) == previous_count
+    assert "指标" in referent.json()["next_step"]
+
+
+def test_one_chart_and_one_public_reference_keep_their_independent_results(evidence_case):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    values["record"] = (503, {})
+    question = "病历里关于血清肌酐的记录；糖化血红蛋白的医学依据是什么？"
+    first = send(doctor, path + "/evidence", {**fields, "question": question})
+    assert first.is_success, first.text
+    chart, publication = first.json()["topic_groups"]
+    assert sources(chart)["record"] == {"kind": "record", "state": "offline", "citations": []}
+    [card] = sources(publication)["knowledge"]["citations"]
+    assert card["reference"].startswith("knowledge:") and card["section"]
+    assert calls == ["record"]
+
+
+@pytest.mark.parametrize("question", [
+    "病历里关于家庭血压的记录；关于血清肌酐的记录。",
+    "病历里关于家庭血压的记录；不用查随访里关于血清肌酐的记录。",
+    "病历里关于家庭血压的记录；随访里关于血清肌酐的记录；该不该停药？",
+])
+def test_independent_plan_does_not_use_an_unstated_source_or_act_on_medical_decisions(evidence_case, question):
+    (_, _, doctor, _, path, *_), fields, _, calls, *_ = evidence_case
+    result = send(doctor, path + "/evidence", {**fields, "question": question})
+    assert result.is_success, result.text
+    assert not result.json().get("topic_groups") and not calls
+    assert result.json()["next_step"]
 
 
 @pytest.mark.parametrize(

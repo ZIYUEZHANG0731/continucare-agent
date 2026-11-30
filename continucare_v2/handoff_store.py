@@ -120,6 +120,7 @@ class ClinicalQuery(TypedDict):
     sources: NotRequired[list[ClinicalSource]]
     topic_sources: NotRequired[dict[str, list[ClinicalSource]]]
     choose_topic: NotRequired[bool]
+    fasting_glucose: NotRequired[bool]
 
 
 class ReviewTurn(TypedDict):

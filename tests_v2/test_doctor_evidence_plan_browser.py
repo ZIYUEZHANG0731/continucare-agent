@@ -120,3 +120,91 @@ def test_doctor_can_keep_writing_when_evidence_is_incomplete(browser, tmp_path, 
             assert editor.evaluate("node => node === window.originalClinicalDraft && node.selectionStart === 2 && node.selectionEnd === 7")
             expect(editor).to_have_value("合成未签发草稿，保持现有内容。")
             assert not store.checkins(patient, visit)["entries"][0].get("reply")
+
+
+def test_doctor_can_recheck_one_exact_measurement_without_losing_reply(browser, tmp_path):
+    store = PilotStore(tmp_path / "exact-measurement.sqlite")
+    doctor_id, doctor_key = store.issue_staff("合成查证医生", "doctor")
+    nurse_id, nurse_key = store.issue_staff("合成责任护士", "nurse")
+    doctor, nurse = map(store.login, (doctor_key, nurse_key))
+    day = (local_day() + timedelta(days=5)).isoformat()
+    exact = "合成病历的空腹血糖原文。"
+    decoy = "合成病历的餐后血糖原文。"
+    pressure = "合成出院后随访的家庭血压原文。"
+    serum = "合成病历的血清肌酐原文。"
+    reads = Counter()
+
+    def hospital(_method, path, _payload, _headers):
+        source = path.split("?", 1)[0]
+        if source.endswith("/Appointment"):
+            return 200, hospital_bundle(day)
+        if source.endswith("/DocumentReference"):
+            reads["record"] += 1
+            return 200, bundle(
+                doc(decoy, subject="TEST-A", identifier="post-meal"),
+                doc(exact, subject="TEST-A", identifier="fasting"),
+                doc(serum, subject="TEST-A", identifier="creatinine"),
+            )
+        reads["followup"] += 1
+        return 200, bundle(followup(pressure, subject="TEST-A", identifier="pressure"))
+
+    with stub_api(hospital) as his:
+        reader = HospitalReader(his)
+        authority = read_visit(reader, "TEST-A")
+        for member in (doctor_id, nurse_id):
+            store.set_hospital_scope(member, authority["namespace"], "TEST-A", "合成查证患者")
+        visit = store.publish(doctor, {"kind": "check-appointment", "label": "合成查证患者",
+            "instruction": "请带上合成记录。", "provenance": "合成院内计划",
+            "contact": "010-55550123", "appointment": day}, uuid4().hex, authority, nurse=nurse_id)["id"]
+        invite = store.release_invitation(nurse, visit, 1, uuid4().hex)
+        patient = store.login(invite, role="patient")
+        item = store.record_checkin(patient, visit, 1, "same", LOCAL_QUOTE, uuid4().hex)
+        store.refer_checkin(nurse, visit, item)
+        with (
+            voice_browser_server(store.path, None, hospital=reader, enable_his_evidence=True) as address,
+            browser.new_context(viewport={"width": 390, "height": 800}, has_touch=True) as device,
+        ):
+            page = device.new_page()
+            page.goto(address + "/preparation?visit=" + visit)
+            page.get_by_label("访问码", exact=True).fill(doctor_key)
+            page.get_by_role("button", name="进入工作区", exact=True).click()
+            case = page.locator("#checkin-" + item)
+            draft = case.get_by_label("写下给患者的近况回复")
+            draft.fill("合成未签发回复。")
+            draft.evaluate("node => node.setSelectionRange(1, 4)")
+            panel = case.locator(".case-evidence")
+            with page.expect_response("**/evidence") as opened:
+                panel.get_by_text("核对依据", exact=True).press("Enter")
+            assert opened.value.ok
+            before = reads.copy()
+            ask = panel.get_by_label("追问当前待办", exact=True)
+
+            def query(text):
+                ask.fill(text)
+                with page.expect_response("**/evidence") as result:
+                    panel.get_by_role("button", name="查证", exact=True).click()
+                assert result.value.ok
+
+            query("查病历里关于空腹血糖的记录，以及随访里关于家庭血压的记录。")
+            expect(panel.get_by_role("heading", name="空腹血糖", exact=True)).to_be_visible()
+            expect(panel.get_by_role("heading", name="家庭自测血压", exact=True)).to_be_visible()
+            assert reads - before == {"record": 1, "followup": 1}
+            query("第一项的原文")
+            expect(panel.get_by_role("heading", name="家庭自测血压", exact=True)).to_have_count(0)
+            panel.get_by_text("院内出院病历 · 1 条", exact=True).press("Enter")
+            expect(panel.get_by_text(exact, exact=True)).to_be_visible()
+            expect(panel.get_by_text(decoy, exact=True)).to_have_count(0)
+            assert reads - before == {"record": 2, "followup": 1}
+
+            query("病历里关于血清肌酐的记录；糖化血红蛋白的医学依据是什么？")
+            expect(panel.get_by_role("heading", name="血清肌酐", exact=True)).to_be_visible()
+            expect(panel.get_by_role("heading", name="糖化血红蛋白", exact=False)).to_be_visible()
+            panel.get_by_text("院内出院病历 · 1 条", exact=True).press("Enter")
+            expect(panel.get_by_text(serum, exact=True)).to_be_visible()
+            expect(panel.get_by_text(exact, exact=True)).to_have_count(0)
+            assert reads - before == {"record": 3, "followup": 1}
+            query("后者的原文")
+            expect(panel.get_by_text("如需核对院内资料，请写明指标名称。", exact=True)).to_be_visible()
+            assert reads - before == {"record": 3, "followup": 1}
+            expect(draft).to_have_value("合成未签发回复。")
+            assert draft.evaluate("node => node.selectionStart === 1 && node.selectionEnd === 4")

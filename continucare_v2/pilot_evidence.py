@@ -16,21 +16,25 @@ from typing import Literal, TypedDict
 from anyio import move_on_after, to_thread
 
 from .clinical_rag import (
+    FASTING_GLUCOSE_LABEL,
     MEDICAL_DECISION,
     Citation,
+    ExplicitIndicator,
     active_clinical_card,
     clinical_query,
     clinical_term,
+    fasting_glucose_for,
     knowledge_citation,
     match_clinical,
     needs_separate_indicators,
     record_citation,
+    scoped_indicators,
     sources_for_topic,
 )
 from .clinical_records import ClinicalRead, RecordKind, read_hospital_excerpts
 from .discharge import VisitAuthority, hospital_namespace
 from .handoff import HospitalDataError, HospitalReader
-from .handoff_store import ClinicalQuery
+from .handoff_store import ClinicalQuery, ClinicalSource
 from .learning import base_topic
 from .pilot_cadence import FollowupCadence
 from .pilot_evidence_planning import (
@@ -146,6 +150,13 @@ def _requested(question: str, previous: ClinicalQuery | None, reports: list[Cita
     return None, ""
 
 
+def _indicator_plan(requests: list[list[ClinicalSource]]) -> EvidenceReadPlan:
+    kinds: tuple[RecordKind, ...] = ("record", "followup")
+    counts = {kind: sum(kind in wanted for wanted in requests) for kind in kinds}
+    required = tuple(kind for kind in kinds if counts[kind])
+    return EvidenceReadPlan(required, {kind: counts[kind] for kind in required})
+
+
 class PilotEvidence:
     def __init__(self, store: PilotStore, cadence: FollowupCadence, hospital: HospitalReader | None, *, enabled: bool,
                  planning: EvidencePlanning | None = None):
@@ -235,10 +246,10 @@ class PilotEvidence:
 
     @staticmethod
     def _hospital_group(kind: RecordKind, read: ClinicalRead, target: EvidenceTarget,
-                        topic: str, term: str) -> SourceGroup:
+                        topic: str, term: str, *, fasting_glucose: bool = False) -> SourceGroup:
         if read["state"] != "live":
             return {"kind": kind, "state": read["state"], "citations": []}
-        matching = match_clinical(read["excerpts"], active_clinical_card(topic), term)
+        matching = match_clinical(read["excerpts"], active_clinical_card(topic), term, fasting_glucose=fasting_glucose)
         citations = []
         for row in matching[:2]:
             citation = record_citation(target.revision, kind, read, row)
@@ -260,16 +271,14 @@ class PilotEvidence:
         by_topic = {topic: sources_for_topic(query, topic) for topic in query.get("topics", [])}
         if query.get("choose_topic"):
             options = [
-                {"topic": topic, "title": card.title}
+                {"topic": topic, "title": FASTING_GLUCOSE_LABEL if fasting_glucose_for(query, topic) else card.title}
                 for topic in by_topic if (card := active_clinical_card(topic))
             ]
             return {"sources": _patient_groups(scope), "topic_groups": [], "topic_choices": options if len(options) > 1 else [],
                     "next_step": "请写明要先核对的指标和来源。"}
 
         cards = {topic: card for topic in by_topic if (card := active_clinical_card(topic))}
-        records: tuple[RecordKind, ...] = ("record", "followup")
-        required: tuple[RecordKind, ...] = tuple(kind for kind in records if any(kind in by_topic[topic] for topic in cards))
-        plan = EvidenceReadPlan(required, {kind: sum(kind in by_topic[topic] for topic in cards) for kind in required})
+        plan = _indicator_plan([by_topic[topic] for topic in cards])
         reads = await self._read_plan(scope, plan, verify, receipts, deadline)
         groups = []
         for topic, wanted in by_topic.items():
@@ -278,11 +287,33 @@ class PilotEvidence:
                 groups.append({"topic": topic, "title": "待核对的指标", "sources": [],
                                "note": "这个指标的本地资料待复核。可以写明名称，单独核对院内原文。"})
                 continue
-            lanes = [self._hospital_group(kind, reads[kind], target, topic, "") for kind in required if kind in wanted]
+            fasting_glucose = fasting_glucose_for(query, topic)
+            lanes = [self._hospital_group(kind, reads[kind], target, topic, "", fasting_glucose=fasting_glucose)
+                     for kind in plan.required if kind in wanted]
             if "knowledge" in wanted:
                 lanes.append({"kind": "knowledge", "state": "available", "citations": [knowledge_citation(card)]})
-            groups.append({"topic": topic, "title": card.title, "sources": lanes, "note": _encounter_note(lanes)})
-        return {"sources": _patient_groups(scope) if required else [], "topic_groups": groups, "next_step": ""}
+            groups.append({"topic": topic, "title": FASTING_GLUCOSE_LABEL if fasting_glucose else card.title,
+                           "sources": lanes, "note": _encounter_note(lanes)})
+        return {"sources": _patient_groups(scope) if plan.required else [], "topic_groups": groups, "next_step": ""}
+
+    async def _explicit_answer(self, scope: EvidenceScope, target: EvidenceTarget, items: list[ExplicitIndicator],
+                               verify: Callable[[], None], receipts: list[str], deadline: float) -> dict:
+        plan = _indicator_plan([item.sources for item in items])
+        reads = await self._read_plan(scope, plan, verify, receipts, deadline)
+        groups = []
+        for index, item in enumerate(items, 1):
+            lanes = [
+                self._hospital_group(kind, reads[kind], target, "", item.term,
+                                     fasting_glucose=item.term == FASTING_GLUCOSE_LABEL)
+                for kind in plan.required if kind in item.sources
+            ]
+            if "knowledge" in item.sources:
+                card = active_clinical_card(item.topic)
+                lanes.append({"kind": "knowledge", "state": "available" if card else "empty",
+                              "citations": [knowledge_citation(card)] if card else []})
+            groups.append({"topic": item.topic or f"indicator-{index}", "title": item.title,
+                           "sources": lanes, "note": _encounter_note(lanes)})
+        return {"sources": _patient_groups(scope) if plan.required else [], "topic_groups": groups, "next_step": ""}
 
     async def _single_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery | None,
                              term: str, question: str, verify: Callable[[], None], receipts: list[str],
@@ -290,6 +321,7 @@ class PilotEvidence:
         topic = query["topic"] if query else ""
         groups = _patient_groups(scope) if not query or query["kind"] != "knowledge" else []
         card = active_clinical_card(topic)
+        fasting_glucose = fasting_glucose_for(query, topic)
         have_indicator = bool(term or card)
         reads: tuple[RecordKind, ...] = ()
         if query and have_indicator:
@@ -302,7 +334,8 @@ class PilotEvidence:
         if reads:
             plan = EvidenceReadPlan(reads, dict.fromkeys(reads, 1))
             results = await self._read_plan(scope, plan, verify, receipts, deadline)
-            groups.extend(self._hospital_group(kind, result, target, topic, term) for kind, result in results.items())
+            groups.extend(self._hospital_group(kind, result, target, topic, term, fasting_glucose=fasting_glucose)
+                          for kind, result in results.items())
         if query and have_indicator:
             groups.append({"kind": "knowledge", "state": "available" if card else "empty",
                            "citations": [knowledge_citation(card)] if card else []})
@@ -320,7 +353,8 @@ class PilotEvidence:
             next_step = "未找到对应资料，可换一个指标或核对原件。"
         else:
             next_step = ""
-        return {"sources": groups, "next_step": next_step, "topic": card.title if card else ""}
+        title = FASTING_GLUCOSE_LABEL if fasting_glucose else card.title if card else ""
+        return {"sources": groups, "next_step": next_step, "topic": title}
 
     async def ask(self, session: str, target: EvidenceTarget, question: str, continuation: str) -> dict:
         deadline = time.monotonic() + PLAN_SECONDS
@@ -328,13 +362,19 @@ class PilotEvidence:
         scope = await self._current_before(deadline, session, target)
         prior = _previous_query(self._context_key, session, scope.proof, continuation)
         query, term = _requested(question, prior, scope.reports)
+        medical_decision = MEDICAL_DECISION.search(question)
+        indicators = scoped_indicators(question) if not medical_decision else []
         remembered = query or prior
         receipts: list[str] = []
 
         def verify() -> None:
             self.current(session, target, scope.proof, deadline=deadline)
 
-        if question and not MEDICAL_DECISION.search(question) and needs_separate_indicators(question):
+        if indicators:
+            result = await self._explicit_answer(scope, target, indicators, verify, receipts, reads_until)
+            # Ask for the names again on an ambiguous follow-up without persisting a private lookup term.
+            remembered = {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True}
+        elif question and not medical_decision and needs_separate_indicators(question):
             result = {"sources": _patient_groups(scope), "topic_groups": [],
                       "next_step": "请分别写明每次要核对的指标和来源，再查证。"}
             remembered = None

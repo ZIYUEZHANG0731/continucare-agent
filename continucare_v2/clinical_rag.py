@@ -63,6 +63,10 @@ TOPIC_LIST = re.compile(rf"{TOPIC_WORD}(?:{TOPIC_SEPARATOR}{TOPIC_WORD})+")
 TOPIC_ORDINAL = re.compile(r"前者|后者|第[一二三123]项")
 ORDINAL_INDEX = {"前者": 0, "后者": 1, "第一项": 0, "第1项": 0, "第二项": 1, "第2项": 1, "第三项": 2, "第3项": 2}
 TOPIC_PLURAL = re.compile(r"这[两三几]项|那[两三几]项|刚才的?[两三几]项|上一轮的?[两三几]项")
+EXCLUDED_LOOKUP = re.compile(r"不查|忽略|排除|(?:不要|别|不用|无需|不必)(?:查|核对|引用|看|读)")
+FASTING_GLUCOSE_TOPIC = "glucose-log"
+FASTING_GLUCOSE_LABEL = "空腹血糖"
+FASTING_GLUCOSE = re.compile(r"(?<!非)(?<!不是)空腹血糖")
 TOPIC_CLAUSES = re.compile(
     r"[，,、；;。？！?!]|以及|并(?:请)?核对|(?:(?<=的(?:记录|原文|数据|检查|化验|结果|数值|资料))|(?<=的检查结果))"
     r"(?:和|与)(?=病历|随访|院内|出院)",
@@ -89,6 +93,14 @@ class TopicAnswer(TypedDict):
     title: str
     answer: str
     citations: list[Citation]
+
+
+@dataclass(frozen=True)
+class ExplicitIndicator:
+    title: str
+    term: str
+    topic: str
+    sources: list[ClinicalSource]
 
 
 def clinical_term(question: str) -> str:
@@ -150,13 +162,52 @@ def _separate_topics(question: str) -> dict[str, list[ClinicalSource]]:
     return groups
 
 
+def scoped_indicators(question: str) -> list[ExplicitIndicator]:
+    clauses = [clause.strip() for clause in TOPIC_CLAUSES.split(question) if clause.strip()]
+    if len(clauses) != 2 or EXCLUDED_LOOKUP.search(question):
+        return []
+    items = []
+    for clause in clauses:
+        terms = list(SCOPED_TERM.finditer(clause))
+        text = SCOPED_TERM.sub(lambda match: match[0].removesuffix("检查结果"), clause)
+        sources = _requested_sources(text)
+        if not sources or len(terms) > 1:
+            return []
+        if terms:
+            title = terms[0][1].strip()
+            if CONTEXT_TERM.match(title):
+                return []
+            term = compact(title)
+            items.append(ExplicitIndicator(title, term, TOPIC_ALIASES.get(term, ""), sources))
+        elif sources == ["knowledge"] and (card := active_clinical_card(base_topic(clause))):
+            items.append(ExplicitIndicator(card.title, "", card.id, sources))
+        else:
+            return []
+    if items[0].term == items[1].term or all(item.topic for item in items):
+        return []
+    return items
+
+
 def needs_separate_indicators(question: str) -> bool:
     explicit = {compact(term[1]) for term in SCOPED_TERM.finditer(question)}
-    return len(explicit) > 1 and bool(explicit - TOPIC_ALIASES.keys())
+    if len(explicit) > 1 and explicit - TOPIC_ALIASES.keys():
+        return True
+    normalized = compact(question)
+    return bool(FASTING_GLUCOSE.search(normalized) and "血糖" in normalized.replace(FASTING_GLUCOSE_LABEL, "")
+                and (RECORD_SCOPE.search(question) or _requests_followup(question)))
 
 
 def sources_for_topic(query: ClinicalQuery, topic: str) -> list[ClinicalSource]:
     return query.get("topic_sources", {}).get(topic, query.get("sources", []))
+
+
+def fasting_glucose_for(query: ClinicalQuery | None, topic: str) -> bool:
+    return bool(topic == FASTING_GLUCOSE_TOPIC and query and query.get("fasting_glucose"))
+
+
+def _fasting_glucose_requested(question: str, continuing_fasting: bool) -> bool:
+    normalized = compact(question)
+    return bool(FASTING_GLUCOSE.search(normalized) or (continuing_fasting and "血糖" not in normalized))
 
 
 def _topic_query(question: str, prior: ClinicalQuery | None) -> ClinicalQuery | None:
@@ -210,6 +261,10 @@ def _topic_query(question: str, prior: ClinicalQuery | None) -> ClinicalQuery | 
         query["choose_topic"] = True
     if topic_sources:
         query["topic_sources"] = topic_sources
+    if FASTING_GLUCOSE_TOPIC in topics and _fasting_glucose_requested(
+        question, continued and fasting_glucose_for(prior, FASTING_GLUCOSE_TOPIC),
+    ):
+        query["fasting_glucose"] = True
     return query
 
 
@@ -237,7 +292,7 @@ def clinical_query(
             return {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True}
         carry = prior["carry"] if "这两份" not in question else "combined"
         topic = topic or prior["topic"]
-    if record and followup or (record or followup) and explicit_knowledge and bool(topic):
+    if record and followup:
         kind = "combined"
     elif record or followup:
         kind = "record" if record else "followup"
@@ -254,6 +309,10 @@ def clinical_query(
     if kind != "knowledge":
         carry = kind
     query: ClinicalQuery = {"kind": kind, "topic": topic, "carry": carry}
+    if topic == FASTING_GLUCOSE_TOPIC and _fasting_glucose_requested(
+        question, continued and fasting_glucose_for(prior, topic),
+    ):
+        query["fasting_glucose"] = True
     if term and not topic:
         # Store the need to restate a private term, without storing the term itself.
         query["needs_indicator"] = True
@@ -265,7 +324,11 @@ def active_clinical_card(topic: str) -> Card | None:
     return card if card and card.active(today()) else None
 
 
-def match_clinical(excerpts: list[RecordExcerpt], card: Card | None, term: str) -> list[RecordExcerpt]:
+def match_clinical(
+    excerpts: list[RecordExcerpt], card: Card | None, term: str, *, fasting_glucose: bool = False,
+) -> list[RecordExcerpt]:
+    if fasting_glucose:
+        return [row for row in excerpts if FASTING_GLUCOSE.search(compact(row["text"]))]
     terms = [compact(value) for value in card.terms] if card else [term] if term else []
     if not terms:
         return excerpts
@@ -370,9 +433,12 @@ class ClinicalEvidence:
         return self.available() == ["finish"] and (self.case is not None or self.query["kind"] == "knowledge")
 
     def _selected(self, topic: str | None = None) -> tuple[dict[RecordKind, list[RecordExcerpt]], bool]:
-        card = active_clinical_card(self.query["topic"] if topic is None else topic)
+        selected_topic = self.query["topic"] if topic is None else topic
+        card = active_clinical_card(selected_topic)
+        fasting_glucose = fasting_glucose_for(self.query, selected_topic)
         rows: dict[RecordKind, list[RecordExcerpt]] = {
-            kind: (match_clinical(read["excerpts"], card, self.term) if topic is None or card else [])
+            kind: (match_clinical(read["excerpts"], card, self.term, fasting_glucose=fasting_glucose)
+                   if topic is None or card else [])
             for kind, read in self.reads.items()
             if topic is None or kind in sources_for_topic(self.query, topic)
         }

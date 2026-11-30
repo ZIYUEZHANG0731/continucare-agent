@@ -9561,11 +9561,18 @@ def test_mobile_browser_photo_stays_on_device_and_only_sends_selected_text(tmp_p
     def chunk(kind, body):
         return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
 
-    photo_bytes = b"\x89PNG\r\n\x1a\n"
-    photo_bytes += chunk(b"IHDR", struct.pack(">IIBBBBB", 30, 60, 8, 2, 0, 0, 0))
-    photo_bytes += chunk(b"IDAT", zlib.compress((b"\x00" + b"\xff\xff\xff" * 30) * 60))
-    photo_bytes += chunk(b"IEND", b"")
-    photo_file = {"name": "patient-synthetic-photo.png", "mimeType": "image/png", "buffer": photo_bytes}
+    def photo_fixture(faint_mark):
+        row = b"\x00" + bytes([251, 250, 249, 249, 250, 251]) * 15
+        pixels = bytearray(row * 60)
+        if faint_mark:
+            pixels[30 * len(row) + 1 + 15 * 3] = 245
+        photo_bytes = b"\x89PNG\r\n\x1a\n"
+        photo_bytes += chunk(b"IHDR", struct.pack(">IIBBBBB", 30, 60, 8, 2, 0, 0, 0))
+        photo_bytes += chunk(b"IDAT", zlib.compress(pixels))
+        photo_bytes += chunk(b"IEND", b"")
+        return {"name": "patient-synthetic-photo.png", "mimeType": "image/png", "buffer": photo_bytes}
+
+    photo_file = photo_fixture(faint_mark=True)
     with (
         voice_browser_server(store.path, None, browser_ocr_assets=assets) as address,
         browser.new_context(viewport={"width": 320, "height": 720}, has_touch=True) as context,
@@ -9606,6 +9613,12 @@ def test_mobile_browser_photo_stays_on_device_and_only_sends_selected_text(tmp_p
                 if request.url.startswith(("http:", "https:")) else None)
         title.click()
         context.set_offline(True)
+        picker.set_input_files(photo_fixture(faint_mark=False))
+        page.get_by_role("button", name="识别文字", exact=True).click()
+        expect(page.get_by_role("status").filter(has_text="这张图片没读出文字")).to_be_visible()
+        expect(text).to_be_visible()
+        assert not requests
+        page.get_by_role("button", name="移除照片", exact=True).click()
         with page.expect_file_chooser() as selected:
             page.get_by_role("button", name="拍照或选图", exact=True).click()
         selected.value.set_files(photo_file)
