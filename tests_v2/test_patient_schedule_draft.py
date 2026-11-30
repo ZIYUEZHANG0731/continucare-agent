@@ -103,22 +103,44 @@ def test_existing_independent_draft_stays_separate_from_today_checkin(browser, c
         expect(submit).to_be_disabled()
         if send_independent_first:
             page.get_by_role("button", name="作为独立近况继续", exact=True).click()
+            page.evaluate("""() => {
+              const original = window.fetch;
+              let holdReadback = false;
+              window.fetch = async (url, options) => {
+                const response = await original(url, options);
+                if (!url.endsWith("/checkins")) return response;
+                if (options?.method === "POST" && response.status === 201) holdReadback = true;
+                if (options?.method === "POST" || !holdReadback) return response;
+                holdReadback = false;
+                return new Promise(resolve => {
+                  window.resumeIndependentReadback = () => resolve(response);
+                  document.documentElement.dataset.independentReadback = "held";
+                });
+              };
+            }""")
             with page.expect_response("**/checkins") as saved:
                 submit.click()
             assert saved.value.status == 201
             assert saved.value.request.post_data_json["separate"] == "1"
             assert saved.value.request.post_data_json["body"] == personal
-            expect(card.get_by_role("button", name="确认签到", exact=True)).to_be_visible()
+            expect(page.locator("html")).to_have_attribute("data-independent-readback", "held")
+            expect(quick).to_have_value("better")
+            expect(card.get_by_role("button", name="确认签到", exact=True)).to_be_disabled()
+            expect(card.get_by_text("先确认上一份近况，再签到。", exact=True)).to_be_visible()
+            page.evaluate("window.resumeIndependentReadback()")
         else:
             page.get_by_role("link", name="返回今天的签到", exact=True).click()
         expect(quick).to_have_value("better")
+        confirm = card.get_by_role("button", name="确认签到", exact=True)
+        expect(confirm).to_be_enabled()
         with page.expect_response("**/cadence/report") as submitted:
-            card.get_by_role("button", name="确认签到", exact=True).click()
+            confirm.click()
         assert submitted.value.status == 201
         payload = submitted.value.request.post_data_json
         assert payload["day"] == day.isoformat() and payload["trend"] == "better" and payload["body"] == ""
         if send_independent_first:
             expect(note).to_have_value("")
+            expect(page.locator("#checkin-history").get_by_text(personal, exact=True)).to_have_count(1)
         else:
             expect(note).to_have_value(personal)
             expect(trend).to_have_value("worse")

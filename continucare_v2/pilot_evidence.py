@@ -310,7 +310,7 @@ class PilotEvidence:
             next_step = "可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。"
         elif not have_indicator:
             next_step = "如需核对院内资料，请写明指标名称。"
-        elif any(group["kind"] in reads and group["state"] in {"offline", "denied", "invalid"} for group in groups):
+        elif any(group["kind"] in reads and group["state"] in {"offline", "busy", "denied", "invalid"} for group in groups):
             next_step = "院内部分资料暂未核实。可继续看患者近况和已找到的医学出处。"
         elif any(group["kind"] in reads and group["citations"] for group in groups):
             next_step = "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。"

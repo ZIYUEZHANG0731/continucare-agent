@@ -139,9 +139,10 @@ def test_patient_report_memory_reads_current_version_without_his(team_on_control
     monkeypatch.setattr("continucare_v2.pilot.CareHarness.inquire", no_hospital_access)
     route = path + "/ask-plan"
 
-    def ask(question="我上次报了什么？随访团队收到了吗？医生回了吗？", context=""):
+    def ask(question="我上次报了什么？随访团队收到了吗？医生回了吗？", context="", *, focus=""):
         return send(patient, route, {"revision": "1", "question": question,
-                                    **({"report_context": context} if context else {})})
+                                    **({"report_context": context} if context else {}),
+                                    **({"report_focus": focus} if focus else {})})
 
     first = ask()
     assert first.is_success and first.json()["checkin_memory"] is None
@@ -157,6 +158,10 @@ def test_patient_report_memory_reads_current_version_without_his(team_on_control
     assert received["checkin_memory"]["status"] == "recorded"
     assert "随访" in received["source"]
     assert "reply" not in received["checkin_memory"]
+    focused = ask("医生回了吗？这条近况医生回复了吗？", focus=entry).json()["replies"]
+    assert focused[0]["checkin_choice"] and focused[1]["checkin_memory"]["id"] == entry
+    pivot = ask("我刚才填了什么但没提交？这条近况医生回复了吗？", context=entry, focus=entry).json()["replies"]
+    assert pivot[0]["checkin_draft"] and pivot[1]["checkin_choice"]
 
     move(0, 11)
     assert nurse_checkin_action(nurse, path, "review", {"checkin": entry}).is_success

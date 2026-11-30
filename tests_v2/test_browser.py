@@ -7633,6 +7633,10 @@ def test_patient_uses_the_requested_shanghai_date_and_keeps_the_unsigned_draft(b
         assert dated.request.post_data_json["report_context"] == saved_today
         assert dated.json()["checkin_day"] == (first + timedelta(days=1)).isoformat()
         assert dated.json()["checkin_memory"]["id"] == saved_yesterday
+        then = first + timedelta(days=1)
+        exact_day = ask(f"{then.month}月{then.day}号我报了啥？")
+        assert exact_day.json()["checkin_day"] == then.isoformat()
+        assert exact_day.json()["checkin_memory"]["id"] == saved_yesterday
         expect(answer.get_by_text(yesterday, exact=True)).to_be_visible()
         expect(answer).not_to_contain_text(today)
         expect(answer).not_to_contain_text(draft_text)
@@ -7648,8 +7652,27 @@ def test_patient_uses_the_requested_shanghai_date_and_keeps_the_unsigned_draft(b
         expect(signed).to_contain_text("合成署名医生")
         expect(draft).to_have_value(draft_text)
 
-        options = ask("前天报了什么？").json()
+        assert ask("需要带什么？").json()["answer"] == "合成准备说明。"
+        focus = page.get_by_role("group", name="正在查看的近况", exact=True)
+        expect(focus).to_contain_text("00:05", timeout=2_500)
+        assert ask("医生回了吗？").json()["checkin_choice"]
+        specific = ask("这条近况医生回复了吗？")
+        assert specific.request.post_data_json["report_focus"] == saved_yesterday
+        assert specific.json()["checkin_memory"]["id"] == saved_yesterday
+        pivot = ask("我刚才填了什么但没提交？医生回了吗？").json()["replies"]
+        assert pivot[0]["checkin_draft"] and pivot[1]["checkin_choice"]
+        expect(focus).to_have_count(0)
+
+        assert ask("我昨天提交了什么近况？").json()["checkin_memory"]["id"] == saved_yesterday
+        empty_day = first - timedelta(days=1)
+        assert ask(f"{empty_day.isoformat()}我提交了什么近况？").json()["checkin_memory"] is None
+        expect(focus).to_have_count(0)
+        assert ask("这条近况医生回复了吗？").json()["checkin_choice"]
+
+        relative = ask("前天报了什么？").json()
+        options = ask(f"{first.year}年{first.month}月{first.day}日我提交了什么近况？").json()
         assert options["checkin_day"] == first.isoformat()
+        assert options["checkin_options"] == relative["checkin_options"]
         assert options["checkin_options"][0]["id"] == last_before_midnight
         choices = page.get_by_role("region", name="该日提交的近况")
         times = choices.get_by_role("button")
@@ -7661,6 +7684,18 @@ def test_patient_uses_the_requested_shanghai_date_and_keeps_the_unsigned_draft(b
             times.first.click()
         assert selected.value.request.post_data_json["report_context"] == last_before_midnight
         expect(answer.get_by_text(oldest, exact=True)).to_be_visible()
+        assert ask("那医生回了吗？").json()["checkin_memory"]["id"] == last_before_midnight
+        focus.get_by_role("button", name="结束追问", exact=True).click()
+        expect(query).to_be_focused()
+        assert ask("这条近况医生回复了吗？").json()["checkin_choice"]
+        assert ask("我最近提交的近况是什么？").json()["checkin_memory"]["id"] == saved_today
+        expect(focus).to_contain_text("00:10")
+        store.replace(doctor, visit, 1, False, {
+            "kind": "check-appointment", "label": "合成按日查询", "instruction": "合成新版准备说明。",
+            "provenance": "合成重签署", "contact": "科室电话见出院材料。",
+            "appointment": (first + timedelta(days=5)).isoformat(),
+        })
+        expect(focus).to_have_count(0, timeout=8_500)
         expect(draft).to_have_value(draft_text)
         with store.tx() as db:
             assert db.execute("SELECT count(*) FROM followup_checkins").fetchone()[0] == 4
@@ -9050,6 +9085,85 @@ def test_pilot_photo_response_stays_with_its_original_patient(tmp_path, browser)
         expect(page.get_by_alt_text("本机待核对的原图")).to_be_visible()
         expect(draft).to_have_value(draft_b)
         capture(page, "patient-new-account-local-photo", full_page=False)
+
+
+def test_native_photo_failure_keeps_current_image_and_manual_text(tmp_path, browser):
+    import base64
+    from uuid import uuid4
+
+    from continucare_v2.ocr import OCRError
+
+    store = PilotStore(tmp_path / "native-photo-recovery.sqlite")
+    _, doctor_key = store.issue_staff("合成签发医生", "doctor")
+    nurse_id, nurse_key = store.issue_staff("合成当班护士", "nurse")
+    doctor, nurse = map(store.login, (doctor_key, nurse_key))
+    label = "合成照片核对患者"
+    visit = store.publish(doctor, {
+        "label": label, "kind": "check-appointment", "instruction": "合成安排。",
+        "provenance": "合成签署", "contact": "010-55550123",
+        "appointment": (local_day() + timedelta(days=2)).isoformat(),
+    }, uuid4().hex, nurse=nurse_id)["id"]
+    invite = store.release_invitation(nurse, visit, 1, uuid4().hex)
+    png = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aOZkAAAAASUVORK5CYII=",
+    )
+
+    class SyntheticOCR:
+        ready = True
+
+        def __init__(self):
+            self.attempts = []
+
+        def recognize(self, body):
+            marker = body[-1:]
+            self.attempts.append(marker)
+            if marker == b"B" and self.attempts.count(marker) == 1:
+                raise OCRError(422, "没有读到文字。")
+            text = "上一张纸的合成文字" if marker == b"A" else "新一张纸的合成识别结果"
+            return {"text": text, "lines": 1, "uncertain": 0, "truncated": False}
+
+    recognizer = SyntheticOCR()
+    with voice_browser_server(store.path, None, ocr=recognizer) as address, browser.new_context() as context:
+        page = context.new_page()
+        page.goto(address + "/preparation#invite=" + invite)
+        expect(page.get_by_role("heading", name=label, exact=True)).to_be_visible()
+        question = page.get_by_label("我想问")
+        question.fill("我原来写好的问题")
+        page.get_by_text("照片转文字", exact=True).click()
+        panel = page.locator("#patient-photo-reader")
+        picker = panel.get_by_label("选择资料图片")
+        preview = panel.get_by_alt_text("本机待核对的原图")
+        edit = panel.get_by_label("核对识别文字")
+        extract = panel.get_by_role("button", name="识别并核对")
+
+        def select(marker):
+            picker.set_input_files({"name": "synthetic.png", "mimeType": "image/png", "buffer": png + marker})
+
+        select(b"A")
+        expect(preview).to_be_visible()
+        expect(edit).to_be_visible()
+        assert not recognizer.attempts
+        first_photo = preview.get_attribute("src")
+        extract.click()
+        expect(edit).to_have_value("上一张纸的合成文字")
+
+        select(b"B")
+        second_photo = preview.get_attribute("src")
+        assert second_photo and second_photo != first_photo
+        expect(edit).to_have_value("")
+        extract.click()
+        expect(panel.get_by_role("status")).to_contain_text("可以换一张，或照原图手填")
+        expect(preview).to_have_attribute("src", second_photo)
+        expect(question).to_have_value("我原来写好的问题")
+        edit.fill("我照新照片手填的文字")
+        extract.click()
+        expect(panel.get_by_role("status")).to_contain_text("已保留你填写的文字")
+        expect(edit).to_have_value("我照新照片手填的文字")
+        panel.get_by_text("查看识别文字", exact=True).click()
+        expect(panel.get_by_text("新一张纸的合成识别结果", exact=True)).to_be_visible()
+        panel.get_by_role("button", name="把核对文字带到问题框").click()
+        expect(question).to_have_value("我原来写好的问题\n我照新照片手填的文字")
+        assert recognizer.attempts == [b"A", b"B", b"B"]
 
 
 def test_late_amendment_receipt_preserves_new_patient_draft(tmp_path, browser):

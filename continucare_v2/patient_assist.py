@@ -13,6 +13,12 @@ WOUND_RECORD = re.compile(
     r"(?:(?:术后|出院后|手术后)的?)?(?:手术)?(?:切口|伤口)的?(?:观察|变化|情况)?"
     r"(?:应该|要)?(?:怎么|怎样|如何)(?:记(?:录)?|登记|描述(?:给护士)?|写给护士|告诉护士)"
 )
+TEMPERATURE_RECORD = re.compile(
+    r"(?:(?:在家|家里|居家|家庭)?(?:测|量)?(?:过的|好的|的)?"
+    r"(?:体温|耳温|额温|腋温|口温|肛温)(?:读数|数值)?(?:要|应该|该)?"
+    r"(?:怎么|怎样|如何)(?:记(?:录)?|写|登记)(?:给(?:护士|医生)|到(?:居家记录|近况))?"
+    r"|(?:在家|家里|居家)用体温计(?:测|量)完(?:了)?(?:随访)?(?:要|需要)?记下什么)"
+)
 WOUND_WHEN = re.compile(
     r"昨晚|今早|(?:今天|昨天|前天)(?:早上|上午|中午|下午|晚上)|"
     r"(?:凌晨|清晨|早上|上午|中午|下午|晚上)[零一二两三四五六七八九十\d]{1,3}点|\d{1,2}[:：]\d{2}"
@@ -53,11 +59,14 @@ BARRIERS = (
      "可以请随访人员核对是否需要测量，以及能否去附近的机构测量。告诉对方缺的设备或遇到的问题。"),
 )
 
+REPORT_CALENDAR_DAY = re.compile(r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}[日号]|[0-9]{4}-[0-9]{2}-[0-9]{2}")
 REPORT_TOPIC = re.compile(
-    r"近况|随访签到|签到记录|(?:上次|上一次|刚才|刚刚|今天|昨天|前天).{0,4}(?:报了|填了|提交了|报的)(?:什么|啥|哪些)"
+    r"近况|随访签到|签到记录|(?:上次|上一次|刚才|刚刚|今天|昨天|前天|"
+    + REPORT_CALENDAR_DAY.pattern + r").{0,4}(?:报了|填了|提交了|报的)(?:什么|啥|哪些)"
 )
 REPORT_DATE_QUESTION = re.compile(
-    r"今天|昨天|前天|明天|后天|前几天|前两天|上周|上星期|上个月|[0-9]{1,2}(?:月|号|天前)|(?:周|星期)[一二三四五六日天]"
+    REPORT_CALENDAR_DAY.pattern
+    + r"|今天|昨天|前天|明天|后天|前几天|前两天|上周|上星期|上个月|[0-9]{1,2}(?:月|号|天前)|(?:周|星期)[一二三四五六日天]"
 )
 CURRENT_CARE_QUESTION = re.compile(
     r"怎么办|吃什么药|用什么药|怎么用药|能不能(?:吃|停|少吃)|(?:需要|要不要)(?:去|就医)|还在.{0,10}吗"
@@ -70,6 +79,7 @@ REPORT_LOOKUP = re.compile(
     r"什么|啥|哪些|哪条|哪次|内容|原话|看一下|查看|有没有|了吗|了没|没收到|收到没有|是否|回复吗|看过吗|有回复|有回信|提交成功|几点|何时"
 )
 REPORT_CURRENT = re.compile(r"这条|这一条|那条|那一条")
+REPORT_FOCUS_REFERENCE = re.compile(r"(?:这条|这一条|那条|那一条)(?:近况|签到记录)")
 REPORT_CONTENT = re.compile(r"什么|啥|哪些|内容|原话|查看|看一下")
 REPORT_STATUS_QUESTION = re.compile(
     r"^(?:请问|那|然后|现在|后来)?\s*(?:医生|护士|医护|随访团队|随访人员|医院)"
@@ -98,11 +108,22 @@ def report_question(text: str, *, continuing: bool = False) -> str:
 
 def submitted_report_day(text: str, today: date) -> date | None:
     days = {match[0] for match in REPORT_DATE_QUESTION.finditer(text)}
-    supported = {"今天": 0, "昨天": 1, "前天": 2}
-    if len(days) != 1 or not REPORT_SUBMITTED.search(text):
+    if len(days) != 1 or REPORT_UNSENT.search(text) or not REPORT_SUBMITTED.search(text):
         return None
-    distance = supported.get(days.pop())
-    return today - timedelta(days=distance) if distance is not None else None
+    exact = days.pop()
+    relative = {"今天": 0, "昨天": 1, "前天": 2}
+    if exact in relative:
+        return today - timedelta(days=relative[exact])
+    if not REPORT_CALENDAR_DAY.fullmatch(exact):
+        return None
+    parts = [int(part) for part in re.findall(r"[0-9]+", exact)]
+    if len(parts) == 2:
+        parts.insert(0, today.year)
+    try:
+        requested = date(*parts)
+    except ValueError:
+        return None
+    return requested if requested <= today else None
 
 
 def describes_symptom(question: str) -> bool:
@@ -111,6 +132,10 @@ def describes_symptom(question: str) -> bool:
 
 def wound_record_question(question: str) -> bool:
     return WOUND_RECORD.fullmatch(compact(question)) is not None
+
+
+def temperature_record_question(question: str) -> bool:
+    return TEMPERATURE_RECORD.fullmatch(compact(question)) is not None
 
 
 def callback_question(text: str) -> str:

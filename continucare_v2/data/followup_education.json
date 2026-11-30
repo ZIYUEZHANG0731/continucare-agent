@@ -1,5 +1,5 @@
 {
-  "release": "2026.12.1",
+  "release": "2026.12.2",
   "checked_on": "2026-11-29",
   "review_by": "2027-11-27",
   "sources": {
@@ -67,6 +67,11 @@
       "title": "准确自测血糖的方法和技巧，您掌握多少？",
       "publisher": "北京友谊医院 · 北京市卫健委发布",
       "url": "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202211/t20221116_2860488.html"
+    },
+    "zhoukou-home-temperature-2025": {
+      "title": "选好家用体温计 准确测量体温",
+      "publisher": "周口市中心医院 · 周口市人民政府网站",
+      "url": "https://www.zhoukou.gov.cn/page_pc/zwgk/zdlygk/shgysy/jbylws/jkkp/article26aac295aee94bdebbee92e355b96e58.html"
     },
     "beijing-xiaotangshan-wound-2026": {
       "title": "术后伤口愈合的科学护理：避开误区，助力快速康复",
@@ -383,6 +388,30 @@
         "连续血糖",
         "cgm",
         "怎么换算"
+      ]
+    },
+    {
+      "id": "home-temperature-recording",
+      "version": "2026.12.2",
+      "checked_on": "2026-12-01",
+      "review_by": "2027-11-30",
+      "title": "居家体温怎样记录",
+      "category": "居家自测",
+      "source": "zhoukou-home-temperature-2025",
+      "section": "如何精准测量体温 · 测量后",
+      "summary": "量过体温后，可以把体温计读数、单位、实测时间和测量部位一起记下来。腋温、耳温、额温等分开写。部位或单位认不准时，可以注明待核对。",
+      "terms": ["居家体温记录", "体温怎么记", "体温读数怎么记录", "额温读数怎么写"],
+      "keywords": ["读数", "测量时间", "测温部位", "单位", "记录"],
+      "related": ["symptom-log", "wound-observation-recording"],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": [
+        ["体温计", "测体温", "量体温", "体温", "耳温", "额温", "腋温", "口温", "肛温"],
+        ["怎么记", "怎样记", "如何记录", "怎么写", "怎样写", "要记下什么", "写哪几项", "怎样登记", "怎么登记"]
+      ],
+      "excluded_phrases": [
+        "正常吗", "是不是正常", "偏高吗", "偏低吗", "算发烧", "要紧吗", "帮我判断", "退烧药",
+        "要去急诊", "要不要去医院", "怎么换算", "要不要吃药"
       ]
     },
     {

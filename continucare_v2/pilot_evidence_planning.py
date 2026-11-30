@@ -44,12 +44,14 @@ class EvidencePlanning:
         self, read: Callable[[RecordKind], ClinicalRead], kind: RecordKind,
         verify: Callable[[], None], deadline: float,
     ) -> ClinicalRead:
-        def unavailable() -> ClinicalRead:
-            return {"state": "offline", "excerpts": [], "read_at": ""}
+        def unavailable(state: str = "offline") -> ClinicalRead:
+            return {"state": state, "excerpts": [], "read_at": ""}
 
         def dispatch() -> ClinicalRead:
-            if time.monotonic() >= deadline or not self._source_slots.acquire(blocking=False):
+            if time.monotonic() >= deadline:
                 return unavailable()
+            if not self._source_slots.acquire(blocking=False):
+                return unavailable("busy")
             try:
                 # Scope is checked in the same worker that will perform the external read.
                 verify()
@@ -126,7 +128,8 @@ class EvidencePlanning:
         if deadline <= time.monotonic():
             return (*receipts, "repair:budget")
         recovered = await self.read_source(read, priority, verify, deadline)
-        reads[priority] = recovered
+        if recovered["state"] != "busy":
+            reads[priority] = recovered
         return (*receipts, f"repair:{priority}:{recovered['state']}")
 
 

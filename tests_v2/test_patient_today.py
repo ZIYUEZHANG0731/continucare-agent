@@ -1,3 +1,6 @@
+from datetime import date
+
+import pytest
 from playwright.sync_api import expect
 from test_browser import browser as browser  # noqa: PLC0414 — shared browser fixture
 from test_browser import capture, voice_browser_server
@@ -9,7 +12,20 @@ from test_followup_team import change, nurse_checkin_action, staff_assignment
 from test_patient_entry import team_case
 
 from continucare_v2.knowledge import RELEASE
-from continucare_v2.patient_assist import asks_next_action
+from continucare_v2.patient_assist import asks_next_action, submitted_report_day
+
+
+@pytest.mark.parametrize(("wording", "expected"), [
+    ("11月29日我提交了什么近况？", date(2026, 11, 29)),
+    ("2025年11月29号我提交的近况是什么？", date(2025, 11, 29)),
+    ("2026-11-29提交的近况有回复吗？", date(2026, 11, 29)),
+    ("12月32日已提交的近况", None),
+    ("12月2日我提交了什么近况？", None),
+    ("11月29日还是11月30日我提交的近况", None),
+    ("11月29日我还没提交的近况", None),
+])
+def test_report_calendar_dates_are_exact_and_do_not_guess(wording, expected):
+    assert submitted_report_day(wording, date(2026, 12, 1)) == expected
 
 
 def test_today_first_action_is_grounded_in_private_live_state_and_continues_during_his_503(

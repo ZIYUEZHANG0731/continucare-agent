@@ -1,7 +1,9 @@
+import asyncio
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from threading import Event
+from time import monotonic
 
 import pytest
 from test_followup_cadence import amend
@@ -14,7 +16,7 @@ from test_pilot_evidence import evidence_case as evidence_case  # noqa: PLC0414
 from test_pilot_evidence import evidence_hospital as evidence_hospital  # noqa: PLC0414
 
 from continucare_v2.pilot_evidence import PilotEvidence
-from continucare_v2.pilot_evidence_planning import EvidencePlanning
+from continucare_v2.pilot_evidence_planning import EvidencePlanning, EvidenceReadPlan
 
 
 class Choice:
@@ -260,3 +262,20 @@ def test_unavailable_hospital_configuration_never_dispatches_optional_models(pla
     lanes = sources(response.json())
     assert all(lanes[key]["state"] == "offline" for key in ("record", "followup"))
     assert not calls and not planner.inputs and not reviewer.inputs
+
+
+def test_busy_repair_keeps_the_observed_hospital_failure(monkeypatch):
+    planning = EvidencePlanning()
+    available = {"state": "live", "excerpts": [], "read_at": ""}
+    offline = {"state": "offline", "excerpts": [], "read_at": ""}
+    reads = {"record": offline, "followup": available}
+    plan = EvidenceReadPlan(("record", "followup"), {"record": 1, "followup": 1})
+
+    async def capacity_ran_out(_read, kind, _verify, _deadline):
+        assert kind == "record"
+        return {"state": "busy", "excerpts": [], "read_at": ""}
+
+    monkeypatch.setattr(planning, "read_source", capacity_ran_out)
+    receipt = asyncio.run(planning.repair(plan, reads, lambda _: {}, lambda: None, monotonic() + 1))
+    assert receipt == ("repair:record:busy",)
+    assert reads == {"record": offline, "followup": available}

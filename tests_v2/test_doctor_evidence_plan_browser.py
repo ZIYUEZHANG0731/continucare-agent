@@ -1,4 +1,5 @@
 from collections import Counter
+from contextlib import ExitStack
 from datetime import timedelta
 from uuid import uuid4
 
@@ -6,7 +7,7 @@ import pytest
 from playwright.sync_api import expect
 from test_browser import browser as browser  # noqa: PLC0414
 from test_browser import voice_browser_server
-from test_clinical_rag import FOLLOWUP_QUOTE, bundle, followup
+from test_clinical_rag import FOLLOWUP_QUOTE, bundle, doc, followup
 from test_handoff_review import stub_api
 from test_patient_discharge import hospital_bundle
 from test_pilot_evidence import LOCAL_QUOTE
@@ -18,8 +19,8 @@ from continucare_v2.pilot_evidence_planning import EvidencePlanning
 from continucare_v2.pilot_store import PilotStore, local_day
 
 
-@pytest.mark.parametrize("planning", [False, True], ids=["fixed", "bounded"])
-def test_doctor_reads_recovered_source_in_the_same_editor_after_partial_hospital_outage(browser, tmp_path, planning):
+@pytest.mark.parametrize("mode", ["fixed", "bounded", "local-load"])
+def test_doctor_can_keep_writing_when_evidence_is_incomplete(browser, tmp_path, monkeypatch, mode):
     store = PilotStore(tmp_path / "plan-and-execute.sqlite")
     doctor_id, doctor_key = store.issue_staff("合成查证医生", "doctor")
     nurse_id, nurse_key = store.issue_staff("合成责任护士", "nurse")
@@ -33,10 +34,17 @@ def test_doctor_reads_recovered_source_in_the_same_editor_after_partial_hospital
             return 200, hospital_bundle(day)
         kind = "record" if source.endswith("/DocumentReference") else "followup"
         reads[kind] += 1
+        if mode == "local-load":
+            item = doc if kind == "record" else followup
+            return 200, bundle(item(subject="TEST-A", encounter="current-visit"))
         if kind == "followup" and reads[kind] > 1:
             return 200, bundle(followup(subject="TEST-A", encounter="separate-visit"))
         return 503, {}
 
+    overloaded = mode == "local-load"
+    planning = mode != "fixed"
+    if overloaded:
+        monkeypatch.setattr("continucare_v2.pilot_evidence_planning.SOURCE_SLOTS", 2)
     first = Choice({"retry": "record"})
     review = Choice({"retry": "followup"})
     workflow = EvidencePlanning(planner=first, reviewer=review) if planning else None
@@ -65,21 +73,50 @@ def test_doctor_reads_recovered_source_in_the_same_editor_after_partial_hospital
             editor.fill("合成未签发草稿，保持现有内容。")
             editor.evaluate("node => { window.originalClinicalDraft = node; node.setSelectionRange(2, 7); }")
             panel = card.locator(".case-evidence")
-            with page.expect_response("**/evidence") as checked:
-                panel.get_by_text("核对依据", exact=True).press("Enter")
-            assert checked.value.ok
-            result = checked.value.json()
+            with ExitStack() as competing:
+                if overloaded:
+                    competing.enter_context(workflow._source_slots)
+                    competing.enter_context(workflow._source_slots)
+                with page.expect_response("**/evidence") as checked:
+                    panel.get_by_text("核对依据", exact=True).press("Enter")
+                assert checked.value.ok
+                result = checked.value.json()
             states = {source["kind"]: source["state"] for source in result["sources"]}
-            assert states["record"] == "offline"
-            assert states["followup"] == ("available" if planning else "offline")
-            if planning:
+            if overloaded:
+                assert states["record"] == states["followup"] == "busy"
+                expect(panel.get_by_text("院内出院病历 · 查证服务暂忙，可稍后再次查证", exact=True)).to_be_visible()
+                expect(panel.get_by_text("接口暂不可达", exact=False)).to_have_count(0)
+                assert reads == {} and not first.inputs and not review.inputs
+                question = "这两份再查一次，出处是什么？"
+                panel.get_by_label("追问当前待办", exact=True).fill(question)
+                def target(response):
+                    return response.url.endswith("/evidence") and response.request.post_data_json.get("question") == question
+
+                check_again = panel.get_by_role("button", name="查证", exact=True)
+                with workflow._source_slots, workflow._source_slots, page.expect_response(target) as delayed:
+                    check_again.click()
+                request_body = delayed.value.request.post_data_json
+                assert request_body["continuation"] == result["continuation"] and request_body["continuation"]
+                assert all(source["state"] == "busy" for source in delayed.value.json()["sources"]
+                           if source["kind"] in {"record", "followup"})
+                expect(check_again).not_to_have_attribute("aria-disabled", "true")
+                with page.expect_response(target) as recovered:
+                    panel.get_by_role("button", name="重查这次问题", exact=True).press("Enter")
+                assert recovered.value.ok and recovered.value.request.post_data_json == request_body
+                expect(panel.get_by_text("院内随访问卷 · 1 条", exact=True)).to_be_visible()
+                expect(check_again).to_be_focused()
+                assert reads == {"record": 1, "followup": 1} and not first.inputs and not review.inputs
+            elif planning:
+                assert states["record"] == "offline" and states["followup"] == "available"
                 panel.get_by_text("院内随访问卷 · 1 条", exact=True).press("Enter")
                 expect(panel.get_by_text(FOLLOWUP_QUOTE, exact=True)).to_be_visible()
                 assert len(first.inputs) == len(review.inputs) == 1
+                assert reads == {"record": 1, "followup": 2}
             else:
+                assert states["record"] == states["followup"] == "offline"
                 expect(panel.get_by_text(FOLLOWUP_QUOTE, exact=True)).to_have_count(0)
                 assert not first.inputs and not review.inputs
-            assert reads == {"record": 1, "followup": 2 if planning else 1}
+                assert reads == {"record": 1, "followup": 1}
             assert editor.evaluate("node => node === window.originalClinicalDraft && node.selectionStart === 2 && node.selectionEnd === 7")
             expect(editor).to_have_value("合成未签发草稿，保持现有内容。")
             assert not store.checkins(patient, visit)["entries"][0].get("reply")

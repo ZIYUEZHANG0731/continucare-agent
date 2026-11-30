@@ -53,6 +53,7 @@ let personalAnswer;
 let paperCheck;
 let symptomSupplement;
 let previousSymptoms = new Map();
+let focusedReport;
 let hospitalDraft;
 let visitLoadedAt = 0;
 let visitReadSequence = 0;
@@ -465,6 +466,7 @@ function reset({ preserveReplies = false, preserveCallbackReceipts = false, pres
   paperCheck = undefined;
   symptomSupplement = undefined;
   previousSymptoms = new Map();
+  focusedReport = undefined;
   updates = doctorReportNext = undefined;
   reportSubmission = scheduledDraft = invitationAttempt = undefined;
   cadenceAttempts.clear();
@@ -3988,7 +3990,10 @@ function checkinPanel() {
         detailedReportNotice(stale)),
       !updates.planEnded && !updates.planNeedsRefresh && [bloodPressurePanel(), bodyWeightPanel()],
       patientReportDraftControls(report),
-      !updates.planEnded && !updates.planNeedsRefresh && homeMeasurementDrafts["home-glucose-panel"] && bloodGlucosePanel(),
+      !updates.planEnded && !updates.planNeedsRefresh && [
+        homeMeasurementDrafts["home-glucose-panel"] && bloodGlucosePanel(),
+        homeMeasurementDrafts["home-temperature-panel"] && bodyTemperaturePanel(),
+      ],
       h("p", { id: "report-insert-status", class: "helper", role: "status" }),
       report,
     ],
@@ -4304,6 +4309,29 @@ function bloodGlucosePanel() {
   });
 }
 
+function bodyTemperaturePanel() {
+  const units = [["C", "℃（摄氏度）"], ["F", "℉（华氏度）"], ["unknown", "单位待核对"]];
+  const sites = [["armpit", "腋下"], ["ear", "耳温"], ["forehead", "额温"], ["mouth", "口温"],
+    ["rectal", "肛温"], ["unknown", "部位待核对"]];
+  return homeMeasurementPanel({
+    id: "home-temperature-panel", title: "记录一次居家体温", independent: true, timeLabel: "测温时间（北京时间）",
+    fields: draft => [
+      field("reading", "体温计读数", draft.reading || "", { id: "home-temperature-reading", inputmode: "decimal", maxlength: 10 }),
+      selector("unit", "体温计的单位", units, { id: "home-temperature-unit", initial: draft.unit || "" }),
+      selector("site", "测温部位", sites, { id: "home-temperature-site", initial: draft.site || "" }),
+    ],
+    hint: "照抄仪器读数。看不清单位或记不准部位时，可以选待核对。",
+    invalid: "请核对体温计的读数、单位、部位和时间。",
+    format: (values, time) => {
+      const reading = String(values.get("reading")).normalize("NFKC").trim();
+      const unit = { C: "℃", F: "℉", unknown: "（单位待核对）" }[values.get("unit")];
+      const site = sites.find(([key]) => key === values.get("site"));
+      if (!/^[0-9]+(?:\.[0-9]+)?$/.test(reading) || !unit || !site) return "";
+      return "家庭测温 " + time + "\n" + site[1] + " " + reading + " " + unit;
+    },
+  });
+}
+
 function showHomeMeasurement(id, create) {
   if (busy || !patientPlanContext({ trackAction: false }).current()) return;
   const report = workspace.querySelector("#patient-checkin-form");
@@ -4436,6 +4464,7 @@ function applyPatientReception(reception) {
     if (paperCheck) paperCheck.result = undefined;
     retainSymptomText();
     personalAnswer = null;
+    setReportFocus(undefined);
     symptomSupplement = undefined;
     visit.guide = [];
     visit.guidePreparation = undefined;
@@ -5132,7 +5161,8 @@ function addFollowupReplyDraft(form, target, adopt, refreshSource) {
 }
 
 const evidenceSourceLabels = { patient: "这次患者近况", record: "院内出院病历", followup: "院内随访问卷", knowledge: "医学出处" };
-const evidenceSourceStates = { offline: "接口暂不可达", invalid: "返回内容无法核实", denied: "院内接口未授权",
+const evidenceSourceStates = { offline: "接口暂不可达", busy: "查证服务暂忙，可稍后再次查证",
+  invalid: "返回内容无法核实", denied: "院内接口未授权",
   unbound: "当前计划未绑定院内来源", disabled: "院内查证未开启", stopped: "计划已撤下", empty: "未找到对应资料" };
 
 function caseEvidenceSources(sources) {
@@ -5177,8 +5207,11 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
     maxlength: 320, placeholder: "例如这个指标代表什么？" });
   const input = prompt.querySelector("input");
   const ask = h("button", { type: "submit", class: "secondary" }, "查证");
+  const retry = button("重查这次问题", "secondary", () => {
+    if (state?.retry) void read(state.retry.question, false, state.retry.continuation);
+  }, { hidden: true });
   const reread = button("更新待办", "secondary", () => void refresh(), { hidden: true });
-  const form = h("form", { class: "case-evidence-form" }, prompt, h("div", { class: "care-actions" }, ask, reread));
+  const form = h("form", { class: "case-evidence-form" }, prompt, h("div", { class: "care-actions" }, ask, retry, reread));
   const root = h("details", { class: "pilot-later case-evidence", "data-evidence-kind": kind, open: previous?.open },
     summary, notice, result, form);
   const scopeBasis = () => overview?.actor.id === site.actor && visit?.id === site.visit && visit.revision === site.revision
@@ -5188,13 +5221,16 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
   const path = "/api/visits/" + site.visit + "/evidence";
 
   function clear(message, needsReload = false) {
-    const focus = result.contains(document.activeElement) || (needsReload && document.activeElement === ask);
+    const focus = result.contains(document.activeElement) || document.activeElement === retry
+      || (needsReload && document.activeElement === ask);
     state.response = undefined;
     state.continuation = "";
+    state.retry = undefined;
     state.needsReload = needsReload;
     result.replaceChildren();
     notice.textContent = message;
     ask.disabled = needsReload;
+    retry.hidden = true;
     reread.hidden = !needsReload;
     if (focus) (needsReload ? reread : summary).focus({ preventScroll: true });
   }
@@ -5205,11 +5241,12 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
     if (basis === state.basis) return;
     operation = undefined;
     ask.removeAttribute("aria-disabled");
+    retry.removeAttribute("aria-disabled");
     state.basis = basis;
     clear(basis === null ? "当前待办已更新。请重读工作台。" : "依据已更新，可以重新查证。", basis === null);
   }
 
-  async function failure(problem) {
+  async function failure(problem, retryTurn) {
     if (problem.code === "evidence_context_changed") {
       clear("之前的追问已失效。请写明要核对的指标再查。");
     } else if (problem.status === 409) {
@@ -5220,6 +5257,8 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
     } else {
       const focus = result.contains(document.activeElement);
       state.response = undefined;
+      state.retry = retryTurn || state.retry;
+      retry.hidden = !state.retry;
       result.replaceChildren();
       notice.textContent = "暂时无法查证。可以重试或继续编辑回复。";
       if (focus) summary.focus({ preventScroll: true });
@@ -5231,19 +5270,22 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
     if (verified?.current !== true) throw errorMessage(0);
   }
 
-  async function read(question, reuse = false) {
+  async function read(question, reuse = false, continuation = question ? state?.continuation : "") {
     if (busy || !visible() || operation || state.needsReload) return;
     const basis = scopeBasis();
     const turn = state;
     const pending = {};
     operation = pending;
     ask.setAttribute("aria-disabled", "true");
+    retry.setAttribute("aria-disabled", "true");
     notice.textContent = "正在核对依据。";
-    if (!reuse) result.replaceChildren();
+    if (!reuse) {
+      result.replaceChildren();
+    }
     const current = () => operation === pending && state === turn && visible() && scopeBasis() === basis;
     try {
       const response = reuse ? state.response : await request(path, {
-        ...fields(basis), question, continuation: question ? state.continuation : "",
+        ...fields(basis), question, continuation,
       }, {}, followupRequestTimeoutMs);
       if (!current()) return;
       if (!Array.isArray(response?.sources) || !/^[0-9a-f]{64}$/.test(response.scope || "")) throw errorMessage(0);
@@ -5251,6 +5293,13 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
       if (!current()) return;
       state.response = response;
       state.continuation = response.continuation || "";
+      if (!reuse) {
+        const groups = [...response.sources, ...(response.topic_groups || []).flatMap(group => group.sources)];
+        state.retry = groups.some(group => ["busy", "offline"].includes(group.state)) ? { question, continuation } : undefined;
+      }
+      const moveFocus = !state.retry && document.activeElement === retry;
+      retry.hidden = !state.retry;
+      if (moveFocus) ask.focus({ preventScroll: true });
       if (input.value.trim() === question) input.value = state.question = "";
       notice.textContent = "";
       const content = caseEvidenceResults(response, title => {
@@ -5261,12 +5310,13 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
     } catch (problem) {
       if (current()) {
         if (reuse) state.response = undefined;
-        await failure(problem);
+        await failure(problem, reuse ? undefined : { question, continuation });
       }
     } finally {
       if (operation === pending) {
         operation = undefined;
         ask.removeAttribute("aria-disabled");
+        retry.removeAttribute("aria-disabled");
       }
     }
   }
@@ -5309,6 +5359,7 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
       if (root.isConnected && state && state === openCaseEvidence) state.open = false;
       operation = undefined;
       ask.removeAttribute("aria-disabled");
+      retry.removeAttribute("aria-disabled");
       result.replaceChildren();
       notice.textContent = "";
     }
@@ -6062,6 +6113,7 @@ async function submitReport(values, focus, occurrence, replySource) {
   reportSubmission = { visit: visit.id, requestId: payload.request_id, focus, payload, replySource, receiptScope,
     path: endpoint(occurrence ? "cadence/report" : "checkins") };
   writeReportMarker(reportSubmission);
+  updateScheduledReportLock(workspace.querySelector("#scheduled-checkin-form"));
   if (sameCheckinOccurrence(selectedOccurrence, occurrence)) {
     for (const input of workspace.querySelectorAll("#scheduled-checkin-form select, #scheduled-checkin-form button, "
       + "#patient-checkin-form select, #patient-checkin-form textarea, #patient-checkin-form button")) input.disabled = true;
@@ -6257,11 +6309,22 @@ function scheduledConfirmation(occurrence) {
     ? "签到并发送说明" : "确认签到";
 }
 
+function updateScheduledReportLock(form) {
+  if (!form) return;
+  form.querySelector('button[type="submit"]').disabled = !updates.available || !!reportSubmission;
+  const notice = form.querySelector("#scheduled-other-report");
+  notice.textContent = reportSubmission && !reportSubmission.payload?.schedule ? "先确认上一份近况，再签到。" : "";
+  notice.hidden = !notice.textContent;
+}
+
 function scheduledReportForm(occurrence) {
-  const form = formNode(selector("trend", "选择今天的变化", Object.entries(trends), {
-    id: "scheduled-trend", placeholder: "请选择",
-    initial: sameCheckinOccurrence(scheduledDraft, occurrence) ? scheduledDraft.trend : "",
-  }), scheduledConfirmation(occurrence), values => {
+  const form = formNode([
+    selector("trend", "选择今天的变化", Object.entries(trends), {
+      id: "scheduled-trend", placeholder: "请选择",
+      initial: sameCheckinOccurrence(scheduledDraft, occurrence) ? scheduledDraft.trend : "",
+    }),
+    h("p", { id: "scheduled-other-report", class: "helper", role: "status", hidden: true }),
+  ], scheduledConfirmation(occurrence), values => {
     const detailed = sameCheckinOccurrence(selectedOccurrence, occurrence);
     const detailForm = workspace.querySelector("#patient-checkin-form");
     if (detailed && detailForm && voiceBlocksSubmit(detailForm)) return;
@@ -6269,7 +6332,7 @@ function scheduledReportForm(occurrence) {
       detailed ? "#checkin-title" : "#cadence-status", occurrence);
   });
   form.id = "scheduled-checkin-form";
-  form.querySelector('button[type="submit"]').disabled = !updates.available;
+  updateScheduledReportLock(form);
   const choice = form.elements.namedItem("trend");
   choice.addEventListener("change", () => {
     scheduledDraft = { ...occurrence, trend: choice.value };
@@ -8372,6 +8435,7 @@ function guidePanel() {
       prompts.map(text =>
         button(text, "subtle", control => ask(control, "local", text)))),
     h("div", { id: "guide-source-context" }, guideSourceContext()),
+    h("div", { id: "patient-report-focus" }, reportFocusContext()),
     form,
     browserPhoto && photoPanel(question, true),
     canReadPhoto && paperCheckPanel(),
@@ -8381,6 +8445,38 @@ function guidePanel() {
     canReadPhoto && !browserPhoto && overview.ocr_ready && photoPanel(question, false),
     h("div", { id: "patient-guide-history" }, visit.guide.length > 0 && guideRuns()),
   );
+}
+
+function reportFocusContext() {
+  if (!focusedReport) return null;
+  return h("div", { class: "guide-source-context", role: "group", "aria-label": "正在查看的近况" },
+    h("span", { class: "helper" }, "正在查看 " + when.format(new Date(focusedReport.at)) + " 的近况"),
+    button("结束追问", "subtle", () => {
+      if (busy) return;
+      setReportFocus(undefined);
+      workspace.querySelector("#guide-question")?.focus();
+    }));
+}
+
+function setReportFocus(next) {
+  focusedReport = next;
+  const marker = reportFocusContext();
+  const slot = workspace.querySelector("#patient-report-focus");
+  if (marker) slot?.replaceChildren(marker);
+  else slot?.replaceChildren();
+}
+
+function updateReportFocus(result) {
+  const lookups = (result.replies || [result]).filter(reply => "checkin_memory" in reply
+    || reply.checkin_archive || reply.checkin_options);
+  if (!lookups.length) {
+    if (focusedReport) focusedReport.immediate = false;
+    return;
+  }
+  const memory = lookups.at(-1).checkin_memory;
+  const records = new Set(lookups.map(reply => reply.checkin_memory?.id).filter(Boolean));
+  setReportFocus(records.size === 1 && opaqueId.test(memory?.id || "") && Number.isFinite(Date.parse(memory.at))
+    ? { id: memory.id, at: memory.at, immediate: true } : undefined);
 }
 
 function guideSourceContext() {
@@ -8488,22 +8584,23 @@ async function lookup(mode, question, symptomReply, chosenReport = "") {
   if (mode === "local") {
     const symptomContext = symptomReply?.report;
     const previousAnswer = personalAnswer;
-    const previousReports = new Set((previousAnswer?.replies || [previousAnswer])
-      .map(reply => reply?.checkin_memory?.id).filter(Boolean));
-    const reportContext = symptomContext ? "" : chosenReport || (previousReports.size === 1 ? [...previousReports][0] : "");
+    const reportContext = !symptomContext && (chosenReport || (focusedReport?.immediate && focusedReport.id));
+    const reportFocus = !symptomContext && !reportContext && focusedReport?.id;
     const personal = await request(`/api/visits/${id}/ask-plan`, {
       question, revision: String(revision), ...(symptomContext && { symptom_context: symptomContext }),
-      ...(reportContext && { report_context: reportContext }), ...evidence,
+      ...(reportContext && { report_context: reportContext }), ...(reportFocus && { report_focus: reportFocus }), ...evidence,
     }, headers).catch(keepPhoto);
     if (!current()) return;
     if (personal.notice) {
       guideThreadRun = null;
       clearGuideSource();
+      setReportFocus(undefined);
       urgent = personal.notice;
       render();
       workspace.querySelector("#urgent-result")?.focus();
       return;
     }
+    updateReportFocus(personal);
     const answerSlot = workspace.querySelector("#personal-answer-slot");
     const historyOnly = answerSlot && (personal.replies || [personal]).every(reply =>
       "checkin_memory" in reply || reply.checkin_choice || reply.checkin_archive || reply.checkin_options);
@@ -8617,6 +8714,8 @@ function knowledgeReply(answer, showQuestion, run, cardId) {
         () => showHomeMeasurement("home-bp-panel", bloodPressurePanel)),
       canRecord && card.reference === "home-glucose-recording" && button("把自测血糖加到近况", "subtle",
         () => showHomeMeasurement("home-glucose-panel", bloodGlucosePanel)),
+      canRecord && card.reference === "home-temperature-recording" && button("把体温记录加到近况", "subtle",
+        () => showHomeMeasurement("home-temperature-panel", bodyTemperaturePanel)),
       canRecord && card.reference === "heart-failure-weight" && button("记录一次居家体重", "subtle",
         () => showHomeMeasurement("home-weight-panel", bodyWeightPanel)),
       run && card.reference && (!cardId || card.reference === cardId) && !pastReview && button("追问这条资料", "subtle", () => {
@@ -8674,7 +8773,7 @@ function requirePhoto(file) {
   return mime;
 }
 
-function refreshLocalPhotoPanel() {
+function refreshPhotoPanel() {
   workspace.querySelector("#patient-photo-reader")?.dispatchEvent(new Event("photo-review-update"));
 }
 
@@ -8686,7 +8785,7 @@ async function readLocalPhoto(state) {
   state.reading = job;
   state.attempted = true;
   state.message = "正在本机取字。";
-  refreshLocalPhotoPanel();
+  refreshPhotoPanel();
   try {
     const reader = browserPhotoReader ??= browserScanner();
     const result = await reader.read(state.file, state.turns);
@@ -8707,7 +8806,7 @@ async function readLocalPhoto(state) {
     if (photo === state && state.reading === job) {
       if (!scope.current()) state.message = "取字已经停止。可以重新取字，或对照照片填写。";
       state.reading = undefined;
-      refreshLocalPhotoPanel();
+      refreshPhotoPanel();
     }
   }
 }
@@ -8720,7 +8819,7 @@ async function rotateLocalPhoto(state) {
   state.reading = undefined;
   state.rotating = true;
   state.message = "正在旋转照片。";
-  refreshLocalPhotoPanel();
+  refreshPhotoPanel();
   try {
     const turns = (state.turns + 1) % 4;
     const rotated = await rotatedPreview(state.file, turns);
@@ -8736,25 +8835,44 @@ async function rotateLocalPhoto(state) {
     state.message = "暂时没能旋转照片。可以对照原图填写。";
   } finally {
     state.rotating = false;
-    if (scope.current() && photo === state) refreshLocalPhotoPanel();
+    if (scope.current() && photo === state) refreshPhotoPanel();
   }
 }
 
-async function readServicePhoto(file) {
-  const { actor, id, revision, current } = patientPlanContext();
+async function readServicePhoto(state, control) {
+  const { actor, id, revision, current: samePlan } = patientPlanContext();
+  const current = () => photo === state && samePlan();
   if (!current()) return;
-  const mime = requirePhoto(file);
-  const response = await fetch(`/api/visits/${id}/photo/${revision}`, {
-    method: "POST", headers: { "Content-Type": mime, "X-Continu-Actor": actor }, body: file,
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!current()) return;
-  if (!response.ok) throw errorMessage(response.status, result);
-  clearPhoto();
-  photoUrl = URL.createObjectURL(file);
-  photo = result;
-  render();
-  workspace.querySelector('textarea[aria-label="核对识别文字"]')?.focus();
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 18000);
+  state.recognized = "";
+  state.message = "正在取字。也可以对照照片填写。";
+  refreshPhotoPanel();
+  try {
+    const response = await fetch(`/api/visits/${id}/photo/${revision}`, {
+      method: "POST", headers: { "Content-Type": state.mime, "X-Continu-Actor": actor }, body: state.file,
+      signal: controller.signal,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!current()) return;
+    if (!response.ok) throw errorMessage(response.status, result);
+    if (typeof result.text !== "string" || !result.text.trim()) throw errorMessage(502);
+    if (state.edited) state.recognized = result.text;
+    else state.text = result.text;
+    state.message = state.edited ? "取字完成。已保留你填写的文字。"
+      : result.uncertain || result.truncated ? "有些文字可能没认清。请对照照片核对。" : "取字完成，请对照照片核对。";
+    if (document.activeElement === control || document.activeElement === document.body) {
+      workspace.querySelector('textarea[aria-label="核对识别文字"]')?.focus();
+    }
+  } catch (problem) {
+    if (!current()) return;
+    if ([401, 404, 409].includes(problem.status)) throw problem;
+    state.message = problem.status === 422 ? "这张图片没读出文字。可以换一张，或照原图手填。"
+      : "暂时无法取字。可以重试，或照原图手填。";
+  } finally {
+    window.clearTimeout(timeout);
+    if (current()) refreshPhotoPanel();
+  }
 }
 
 function reviewedPhotoWording(review) {
@@ -8925,20 +9043,71 @@ function localPhotoPanel(question) {
 
 function photoPanel(question, local) {
   if (local) return localPhotoPanel(question);
+  const scope = patientPlanContext({ trackAction: false });
   const picker = h("input", {
     type: "file", accept: "image/jpeg,image/png,image/heic,image/heif", "aria-label": "选择资料图片",
   });
   const text = h("textarea", { maxlength: 4000, rows: 4, "aria-label": "核对识别文字" });
-  text.value = photo?.text || "";
-  const resultPanel = h("div", { hidden: !photo },
-    photoUrl && h("img", { class: "pilot-photo", src: photoUrl, alt: "本机待核对的原图" }),
+  const preview = h("div", { class: "photo-review-preview" });
+  const status = h("p", { class: "helper", role: "status" });
+  const recognizedText = h("p", { class: "record-text" });
+  const recognized = h("details", { class: "pilot-later", hidden: true },
+    h("summary", {}, "查看识别文字"), recognizedText);
+  const insert = button("把核对文字带到问题框", "secondary", () => insertPhotoWording(question, text));
+  const resultPanel = h("div", {}, preview, status,
     h("p", { class: "helper" }, "请核对原图中的日期、数字和单位。"),
-    text, button("把核对文字带到问题框", "secondary", () => insertPhotoWording(question, text)));
+    text, insert, recognized);
+  const extract = button("识别并核对", "subtle", control => {
+    if (photo && scope.current()) void run(control, () => readServicePhoto(photo, control));
+  }, { disabled: !photo });
   const section = h("details", { class: "pilot-later", id: "patient-photo-reader", open: !!photo },
     h("summary", { id: "photo-reader-title" }, "照片转文字"),
-    h("p", { class: "helper" }, "由当前随访服务识别。"), picker,
-    button("识别并核对", "subtle", control => run(control, () => readServicePhoto(picker.files[0]))), resultPanel);
-  text.addEventListener("input", () => { if (photo) photo.text = text.value; });
+    h("p", { class: "helper" }, "可以由当前随访服务识别，也可以对照照片填写。"), picker, extract, resultPanel);
+
+  let displayedPhotoUrl;
+  function paint() {
+    resultPanel.hidden = !photo;
+    if (displayedPhotoUrl !== photoUrl) {
+      displayedPhotoUrl = photoUrl;
+      preview.replaceChildren(...(photoUrl
+        ? [h("img", { class: "pilot-photo", src: photoUrl, alt: "本机待核对的原图" })] : []));
+    }
+    if (!busy) extract.disabled = !photo;
+    const message = photo?.message || "";
+    if (status.textContent !== message) status.textContent = message;
+    const wording = photo?.text || "";
+    if (text.value !== wording) text.value = wording;
+    insert.disabled = !wording.trim();
+    recognized.hidden = !photo?.recognized;
+    if (recognized.hidden) recognized.open = false;
+    const generated = photo?.recognized || "";
+    if (recognizedText.textContent !== generated) recognizedText.textContent = generated;
+  }
+  picker.addEventListener("change", () => {
+    const file = picker.files[0];
+    picker.value = "";
+    if (!file || !section.isConnected || !scope.current()) return;
+    let mime;
+    try {
+      mime = requirePhoto(file);
+    } catch (problem) {
+      error.textContent = problem.message;
+      error.focus();
+      return;
+    }
+    clearPhoto();
+    photoUrl = URL.createObjectURL(file);
+    photo = { file, mime, text: "", message: "可以先取字，也可以对照照片填写。" };
+    paint();
+  });
+  text.addEventListener("input", () => {
+    if (!photo) return;
+    photo.text = text.value;
+    photo.edited = true;
+    insert.disabled = !text.value.trim();
+  });
+  section.addEventListener("photo-review-update", paint);
+  paint();
   return section;
 }
 

@@ -66,6 +66,7 @@ from .ocr import IMAGE_TYPES, MAX_IMAGE, LocalOCR, OCRError
 from .patient_assist import (
     NEXT,
     REPORT_CONTENT,
+    REPORT_FOCUS_REFERENCE,
     asks_next_action,
     barrier_question,
     callback_question,
@@ -73,6 +74,7 @@ from .patient_assist import (
     patient_assist,
     report_question,
     submitted_report_day,
+    temperature_record_question,
     wound_record_question,
 )
 from .pilot_appointment_notice import AppointmentNotices, NoticeCommand
@@ -204,6 +206,7 @@ PATIENT_CLAUSE = re.compile(r"[，,；;。\r\n]")
 PATIENT_CONDITION = re.compile(r"如果|要是|万一|假如")
 PATIENT_LOCAL_GUIDE_CARDS = {
     "copy-medical-records", "community-followup", "home-bp-recording", "home-glucose-recording", "wound-observation-recording",
+    "home-temperature-recording",
 }
 
 
@@ -284,7 +287,8 @@ def _split_plan_questions(question: str) -> list[str]:
 
 REPORT_HELP = {
     "clarify": {"answer": "你想看近况回复，还是随访留言的回复？", "checkin_choice": True},
-    "dated": {"answer": "可以在近况记录按提交时间查找这一天。", "checkin_archive": True},
+    "dated": {"answer": "可以说清提交日期，例如「11月29日提交的近况」，也可以在近况记录按提交时间查找。",
+              "checkin_archive": True},
     "draft": {"answer": "未提交的近况留在你的填写框。可以返回那里继续核对。", "checkin_archive": True,
               "checkin_draft": True},
 }
@@ -1100,12 +1104,14 @@ def create_pilot_app(
     async def ask_plan(request: Request) -> Response:
         value, visit_id = token(request), _uuid(request.path_params["visit"])
         fields = await _fields(
-            request, {"question": 800, "revision": 7, "symptom_context": 800, "report_context": 36, **GUIDE_REFERENCE_FIELDS},
-            omittable=("symptom_context", "report_context", *GUIDE_REFERENCE_FIELDS),
+            request, {"question": 800, "revision": 7, "symptom_context": 800, "report_context": 36,
+                      "report_focus": 36, **GUIDE_REFERENCE_FIELDS},
+            omittable=("symptom_context", "report_context", "report_focus", *GUIDE_REFERENCE_FIELDS),
         )
         question, revision = fields["question"], _integer(fields["revision"])
         previous = fields["symptom_context"]
         report_id = _uuid(fields["report_context"]) if fields["report_context"] else ""
+        report_focus = _uuid(fields["report_focus"]) if fields["report_focus"] else ""
         reference = _guide_reference(fields)
 
         def answer() -> dict:
@@ -1132,6 +1138,7 @@ def create_pilot_app(
             callback_intents: dict[int, str] = {}
             next_questions: list[int] = []
             active_report: str | date | None = report_id or None
+            focused_report = report_focus
             today = local_day()
             for i, part in enumerate(parts[:MAX_QUESTIONS]):
                 if intent := callback_question(part):
@@ -1140,18 +1147,25 @@ def create_pilot_app(
                 if asks_next_action(part):
                     next_questions.append(i)
                     continue
-                scope = report_question(part, continuing=active_report is not None)
+                explicit_focus = focused_report if REPORT_FOCUS_REFERENCE.search(part) else ""
+                scope = report_question(part, continuing=active_report is not None or bool(explicit_focus))
                 if scope == "dated":
                     active_report = submitted_report_day(part, today)
+                    focused_report = ""
                     if active_report is not None:
                         report_queries[i] = active_report
                     else:
                         results[i] = REPORT_HELP[scope]
                 elif scope in REPORT_HELP:
+                    if scope == "draft":
+                        active_report, focused_report = None, ""
                     results[i] = REPORT_HELP[scope]
                 elif scope:
                     if scope == "latest":
                         active_report = ""
+                        focused_report = ""
+                    if active_report is None and explicit_focus:
+                        active_report = explicit_focus
                     if active_report is not None:
                         report_queries[i] = active_report
             show_text = {ref for i, ref in report_queries.items() if REPORT_CONTENT.search(parts[i])}
@@ -1186,7 +1200,7 @@ def create_pilot_app(
                 return {"answer": None}
             guide_only = {
                 i for i, part in enumerate(parts[:MAX_QUESTIONS])
-                if i not in results and (not describes_symptom(part) or wound_record_question(part))
+                if i not in results and (not describes_symptom(part) or wound_record_question(part) or temperature_record_question(part))
                 and not PATIENT_REBOOKING.search(part)
                 and ((reference and contains_source_reference(part)) or any(
                     hit.specific and hit.card.id in PATIENT_LOCAL_GUIDE_CARDS and hit.card.active(today)
