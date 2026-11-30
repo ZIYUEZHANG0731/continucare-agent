@@ -7637,6 +7637,13 @@ def test_patient_uses_the_requested_shanghai_date_and_keeps_the_unsigned_draft(b
         exact_day = ask(f"{then.month}月{then.day}号我报了啥？")
         assert exact_day.json()["checkin_day"] == then.isoformat()
         assert exact_day.json()["checkin_memory"]["id"] == saved_yesterday
+        days_ago = ask("一天前我报了啥？")
+        assert days_ago.json()["checkin_day"] == then.isoformat()
+        assert days_ago.json()["checkin_memory"]["id"] == saved_yesterday
+        week = "上周" if then.weekday() == 6 else "这周"
+        asked_week_day = ask(f"{week}{'一二三四五六日'[then.weekday()]}我报了啥？")
+        assert asked_week_day.json()["checkin_day"] == then.isoformat()
+        assert asked_week_day.json()["checkin_memory"]["id"] == saved_yesterday
         expect(answer.get_by_text(yesterday, exact=True)).to_be_visible()
         expect(answer).not_to_contain_text(today)
         expect(answer).not_to_contain_text(draft_text)

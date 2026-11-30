@@ -60,13 +60,18 @@ BARRIERS = (
 )
 
 REPORT_CALENDAR_DAY = re.compile(r"(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}[日号]|[0-9]{4}-[0-9]{2}-[0-9]{2}")
+REPORT_WEEK_DAY = re.compile(r"(上|本|这)(?:周|星期|礼拜)([一二三四五六日天])")
+REPORT_DAYS_AGO = re.compile(r"(?<![0-9])([0-9]+|[一二两三四五六七八九十])天前")
+REPORT_EXPLICIT_DAY = (
+    f"{REPORT_CALENDAR_DAY.pattern}|{REPORT_WEEK_DAY.pattern}|{REPORT_DAYS_AGO.pattern}|今天|昨天|前天"
+)
 REPORT_TOPIC = re.compile(
-    r"近况|随访签到|签到记录|(?:上次|上一次|刚才|刚刚|今天|昨天|前天|"
-    + REPORT_CALENDAR_DAY.pattern + r").{0,4}(?:报了|填了|提交了|报的)(?:什么|啥|哪些)"
+    r"近况|随访签到|签到记录|(?:上次|上一次|刚才|刚刚|"
+    + REPORT_EXPLICIT_DAY + r").{0,4}(?:报了|填了|提交了|报的)(?:什么|啥|哪些)"
 )
 REPORT_DATE_QUESTION = re.compile(
-    REPORT_CALENDAR_DAY.pattern
-    + r"|今天|昨天|前天|明天|后天|前几天|前两天|上周|上星期|上个月|[0-9]{1,2}(?:月|号|天前)|(?:周|星期)[一二三四五六日天]"
+    REPORT_EXPLICIT_DAY
+    + r"|明天|后天|前几天|前两天|上周|上星期|上礼拜|上个月|[0-9]{1,2}(?:月|号)|(?:周|星期|礼拜)[一二三四五六日天]"
 )
 CURRENT_CARE_QUESTION = re.compile(
     r"怎么办|吃什么药|用什么药|怎么用药|能不能(?:吃|停|少吃)|(?:需要|要不要)(?:去|就医)|还在.{0,10}吗"
@@ -114,6 +119,15 @@ def submitted_report_day(text: str, today: date) -> date | None:
     relative = {"今天": 0, "昨天": 1, "前天": 2}
     if exact in relative:
         return today - timedelta(days=relative[exact])
+    if week := REPORT_WEEK_DAY.fullmatch(exact):
+        weekday = "一二三四五六日".index(week[2].replace("天", "日"))
+        offset = today.weekday() - weekday + (7 if week[1] == "上" else 0)
+        return today - timedelta(days=offset) if offset >= 0 else None
+    if ago := REPORT_DAYS_AGO.fullmatch(exact):
+        count = ago[1].replace("两", "二")
+        if count.isascii():
+            return today - timedelta(days=int(count)) if len(count) <= 2 else None
+        return today - timedelta(days="一二三四五六七八九十".index(count) + 1)
     if not REPORT_CALENDAR_DAY.fullmatch(exact):
         return None
     parts = [int(part) for part in re.findall(r"[0-9]+", exact)]

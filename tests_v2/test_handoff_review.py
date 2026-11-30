@@ -47,7 +47,7 @@ def stub_api(service):
             status, body = service(self.command, self.path, payload, self.headers)
             self.send_response(status)
             self.end_headers()
-            self.wfile.write(json.dumps(body).encode())
+            self.wfile.write(body if isinstance(body, bytes) else json.dumps(body).encode())
 
         def do_POST(self):
             self.respond(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))

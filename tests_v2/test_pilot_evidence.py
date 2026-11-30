@@ -386,6 +386,52 @@ def test_independent_plan_does_not_use_an_unstated_source_or_act_on_medical_deci
     assert result.json()["next_step"]
 
 
+@pytest.mark.parametrize(("kind", "value", "expected"), [
+    ("valueQuantity", {"value": "WIRE_DECIMAL", "comparator": "<=", "unit": "mmHg"}, "<=118.40 mmHg"),
+    ("valueQuantity", {"value": "WIRE_DECIMAL", "code": "mm[Hg]", "system": "http://unitsofmeasure.org"},
+     "118.40 mm[Hg]"),
+    ("valueQuantity", {"value": "WIRE_DECIMAL"}, "118.40（单位未提供）"),
+    ("valueDecimal", "WIRE_DECIMAL", "118.40"),
+    ("valueInteger", 0, "0"),
+])
+def test_structured_hospital_questionnaire_preserves_measurement_precision_and_locator(
+    evidence_case, kind, value, expected,
+):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    questionnaire = followup(subject="TEST-A", encounter="synthetic-visit")
+    questionnaire["resource"]["item"] = [{"linkId": "home", "answer": [{"item": [
+        {"linkId": "pressure", "text": "家庭血压", "answer": [{kind: value}]},
+    ]}]}]
+    raw = json.dumps(bundle(questionnaire), ensure_ascii=False).replace('"WIRE_DECIMAL"', "118.40").encode()
+    values["followup"] = (200, raw)
+    result = send(doctor, path + "/evidence", {**fields, "question": "再查随访里关于家庭血压的记录。"})
+    assert result.is_success, result.text
+    [citation] = sources(result.json())["followup"]["citations"]
+    assert citation["text"] == "家庭血压：" + expected
+    assert citation["reference"] == f"v1:QuestionnaireResponse/call-a.item[0].answer[0].item[0].answer[0].{kind}@2"
+    assert citation["label"] == "随访记录 · 患者自述" and citation["encounter"] == "Encounter/synthetic-visit"
+    assert calls == ["followup"]
+
+
+def test_structured_questionnaire_omits_individual_ambiguous_measurements(evidence_case):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    questionnaire = followup(subject="TEST-A")
+    questionnaire["resource"]["item"] = [
+        {"linkId": "no-display", "answer": [{"valueQuantity": {"value": 9, "unit": "mmHg"}}]},
+        {"linkId": "bad-type", "text": "家庭血压", "answer": [{"valueInteger": False}, {"valueDecimal": "7.10"}]},
+        {"linkId": "bad-comparator", "text": "家庭血压",
+         "answer": [{"valueQuantity": {"value": 9, "comparator": "≈", "unit": "mmHg"}}]},
+        {"linkId": "bad-choice", "text": "家庭血压",
+         "answer": [{"valueQuantity": {"value": 9, "unit": "mmHg"}, "valueString": "家庭血压的冲突文字"}]},
+        {"linkId": "valid", "text": "家庭血压", "answer": [{"valueString": "合成家庭血压原始文字。"}]},
+    ]
+    values["followup"] = (200, bundle(questionnaire))
+    result = send(doctor, path + "/evidence", {**fields, "question": "随访里关于家庭血压的记录。"})
+    assert result.is_success, result.text
+    [citation] = sources(result.json())["followup"]["citations"]
+    assert citation["text"] == "合成家庭血压原始文字。" and calls == ["followup"]
+
+
 @pytest.mark.parametrize(
     ("record_response", "state"), [(503, "offline"), (403, "denied"), (200, "invalid"), (204, "invalid")],
 )

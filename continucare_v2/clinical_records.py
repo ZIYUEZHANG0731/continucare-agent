@@ -4,6 +4,7 @@ import base64
 import binascii
 import re
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Literal, NotRequired, TypedDict
 
 from .handoff import (
@@ -93,6 +94,45 @@ def _document_fields(resource: dict) -> list[tuple[str, str]]:
     return fields
 
 
+def _decimal_text(value: object) -> str:
+    if type(value) is int or isinstance(value, Decimal) and value.is_finite():
+        return str(value)
+    return ""
+
+
+def _numeric_answer(kind: str, value: object) -> str:
+    if kind == "valueInteger":
+        return str(value) if type(value) is int and -(2**31) <= value < 2**31 else ""
+    if kind == "valueDecimal":
+        return _decimal_text(value)
+    if kind != "valueQuantity" or not isinstance(value, dict):
+        return ""
+    raw = _decimal_text(value.get("value"))
+    comparator = value.get("comparator", "")
+    unit, code = _text(value.get("unit")), _text(value.get("code"))
+    if not raw or comparator not in ("", "<", "<=", ">=", ">") or (code and not _text(value.get("system"))):
+        return ""
+    if unit and code and unit != code:
+        unit += f"（{code}）"
+    unit = unit or code
+    return f"{comparator}{raw} {unit}" if unit else f"{comparator}{raw}（单位未提供）"
+
+
+def _form_answer(answer: dict, label: object) -> tuple[str, str] | None:
+    choices = [key for key in answer if key.startswith("value")]
+    if len(choices) != 1:
+        return None
+    kind = choices[0]
+    if kind == "valueString":
+        text = _text(answer[kind])
+        return (kind, text) if text else None
+    name = _text(label)
+    if not name:
+        return None
+    value = _numeric_answer(kind, answer[kind])
+    return (kind, f"{name}：{value}") if value else None
+
+
 def _form_fields(items: object, path: str = "item", *, depth: int = 0) -> list[tuple[str, str]]:
     if depth > 5 or not isinstance(items, list) or len(items) > 50:
         raise HospitalDataError("invalid")
@@ -110,9 +150,9 @@ def _form_fields(items: object, path: str = "item", *, depth: int = 0) -> list[t
             if not isinstance(answer, dict):
                 raise HospitalDataError("invalid")
             position = f"{entry}.answer[{sub_index}]"
-            text = _text(answer.get("valueString"))
-            if text:
-                fields.append((position + ".valueString", text))
+            if found := _form_answer(answer, item.get("text")):
+                kind, text = found
+                fields.append((position + "." + kind, text))
             if "item" in answer:
                 fields.extend(_form_fields(answer["item"], position + ".item", depth=depth + 1))
     return fields

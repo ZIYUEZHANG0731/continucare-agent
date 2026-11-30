@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import time
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, cast
 
@@ -181,12 +182,13 @@ def create_handoff_app(
         await run_in_threadpool(ledger.change, run, number(fields["revision"]), case, operation, payload)
         return await render_run(run)
 
-    async def bundle_body(request: Request) -> dict:
+    async def bundle_body(request: Request, *, preserve_decimals: bool = False) -> dict:
         if request.headers.get("content-type", "").split(";", 1)[0] != "application/json":
             raise WorkflowError(415, "请选择从医院系统导出的 JSON。")
         try:
-            payload: Any = json.loads(await _bounded_body(request, 819_200))
-        except (ValueError, RecursionError):
+            payload: Any = json.loads(await _bounded_body(request, 819_200),
+                                      parse_float=Decimal if preserve_decimals else None)
+        except (ValueError, RecursionError, InvalidOperation):
             raise WorkflowError(400, "无法读取这份医院系统导出。") from None
         if not isinstance(payload, dict) or payload.get("resourceType") != "Bundle":
             raise WorkflowError(400, "文件须为 FHIR Bundle。")
@@ -205,7 +207,7 @@ def create_handoff_app(
         if kind not in RESOURCES:
             raise WorkflowError(400, "请选择病历或随访记录。")
         await run_in_threadpool(ledger.import_clinical, run, version, case, cast(RecordKind, kind),
-                                await bundle_body(request))
+                                await bundle_body(request, preserve_decimals=kind == "followup"))
         return await render_run(run)
 
     async def photo(request: Request) -> Response:

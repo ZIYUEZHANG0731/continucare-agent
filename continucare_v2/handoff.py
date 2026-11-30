@@ -6,6 +6,7 @@ import re
 import ssl
 import unicodedata
 from datetime import UTC, date, datetime, time
+from decimal import Decimal, InvalidOperation
 from threading import Lock
 from time import monotonic
 from typing import Literal, NotRequired, TypedDict
@@ -517,11 +518,11 @@ class HospitalReader:
             encoded = response.read(819_201)
             if len(encoded) > 819_200:
                 raise HospitalDataError("invalid")
-            payload = json.loads(encoded)
+            payload = json.loads(encoded, parse_float=Decimal if resource == "QuestionnaireResponse" else None)
             if not isinstance(payload, dict) or payload.get("resourceType") != "Bundle":
                 raise HospitalDataError("invalid")
             return payload
-        except (ssl.SSLError, json.JSONDecodeError, UnicodeError, RecursionError):
+        except (ssl.SSLError, json.JSONDecodeError, UnicodeError, RecursionError, InvalidOperation):
             raise HospitalDataError("invalid") from None
         except (OSError, http.client.RemoteDisconnected):
             raise HospitalDataError("offline") from None

@@ -5173,7 +5173,10 @@ function caseEvidenceSources(sources) {
       h("summary", {}, label + " · " + group.citations.length + " 条"),
       group.citations.map(citation => h("div", { class: "care-outcome" },
         h("strong", {}, citation.label), h("p", {}, citation.text),
-        h("p", { class: "helper" }, [citation.dated, citation.freshness, citation.retrieved_at].filter(Boolean).join(" · ")),
+        h("p", { class: "helper" }, [
+          citation.dated && (group.kind === "followup" ? "问卷填报于 " + citation.dated : citation.dated),
+          citation.freshness, citation.retrieved_at,
+        ].filter(Boolean).join(" · ")),
         citation.url && safeLink(citation.source_title, citation.url),
         citation.section && h("p", { class: "helper" }, citation.section),
         group.kind !== "patient" && h("p", { class: "helper" }, citation.reference),

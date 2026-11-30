@@ -394,6 +394,29 @@ def test_inline_chart_and_nested_followup_have_exact_field_anchors(tmp_path):
     assert [item["reference"] for item in resumed["citations"]] == [reference["reference"]]
 
 
+def test_offline_questionnaire_import_keeps_exact_quantity_value(tmp_path):
+    database = tmp_path / "typed-questionnaire.sqlite"
+    ledger = Ledger(database)
+    run = ledger.start("核对合成问卷", [("A", "合成病例")], connect=False)
+    case = ledger.view(run)["cases"][0]["id"]
+    report = followup()
+    report["resource"]["item"] = [{"linkId": "glucose", "text": "空腹血糖",
+        "answer": [{"valueQuantity": {"value": "WIRE_DECIMAL", "unit": "mmol/L"}}]}]
+    payload = json.dumps(bundle(report)).replace('"WIRE_DECIMAL"', "7.10").encode()
+    origin = "http://127.0.0.1:8797"
+    with TestClient(create_handoff_app(database, port=8797, key="R" * 43), base_url=origin) as client:
+        headers = {"Origin": origin}
+        assert client.post("/api/login", json={"code": "R" * 43}, headers=headers).is_success
+        route = f"/api/runs/{run}/{case}/clinical/followup/1"
+        imported = client.post(route, content=payload, headers={**headers, "Content-Type": "application/json"})
+        assert imported.is_success, imported.text
+    read = ledger.clinical_read(run, 2, case, "followup")
+    assert read["state"] == "imported"
+    [excerpt] = read["excerpts"]
+    assert excerpt["text"] == "空腹血糖：7.10 mmol/L"
+    assert excerpt["locator"] == "QuestionnaireResponse/call-a.item[0].answer[0].valueQuantity"
+
+
 def test_his_denial_race_invalidates_preexisting_cache(tmp_path):
     first_at_his, release_first = Event(), Event()
 

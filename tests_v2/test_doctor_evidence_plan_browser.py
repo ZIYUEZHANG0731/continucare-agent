@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 from contextlib import ExitStack
 from datetime import timedelta
@@ -130,7 +131,7 @@ def test_doctor_can_recheck_one_exact_measurement_without_losing_reply(browser, 
     day = (local_day() + timedelta(days=5)).isoformat()
     exact = "合成病历的空腹血糖原文。"
     decoy = "合成病历的餐后血糖原文。"
-    pressure = "合成出院后随访的家庭血压原文。"
+    pressure = "家庭血压：<=118.40 mmHg"
     serum = "合成病历的血清肌酐原文。"
     reads = Counter()
 
@@ -146,7 +147,10 @@ def test_doctor_can_recheck_one_exact_measurement_without_losing_reply(browser, 
                 doc(serum, subject="TEST-A", identifier="creatinine"),
             )
         reads["followup"] += 1
-        return 200, bundle(followup(pressure, subject="TEST-A", identifier="pressure"))
+        questionnaire = followup(subject="TEST-A", identifier="pressure")
+        questionnaire["resource"]["item"] = [{"linkId": "pressure", "text": "家庭血压",
+            "answer": [{"valueQuantity": {"value": "WIRE_DECIMAL", "comparator": "<=", "unit": "mmHg"}}]}]
+        return 200, json.dumps(bundle(questionnaire)).replace('"WIRE_DECIMAL"', "118.40").encode()
 
     with stub_api(hospital) as his:
         reader = HospitalReader(his)
@@ -188,6 +192,11 @@ def test_doctor_can_recheck_one_exact_measurement_without_losing_reply(browser, 
             query("查病历里关于空腹血糖的记录，以及随访里关于家庭血压的记录。")
             expect(panel.get_by_role("heading", name="空腹血糖", exact=True)).to_be_visible()
             expect(panel.get_by_role("heading", name="家庭自测血压", exact=True)).to_be_visible()
+            panel.get_by_text("院内随访问卷 · 1 条", exact=True).press("Enter")
+            expect(panel.get_by_text(pressure, exact=True)).to_be_visible()
+            expect(panel.get_by_text("问卷填报于 2026-11-26 15:00（北京时间）", exact=False)).to_be_visible()
+            expect(panel.get_by_text("v1:QuestionnaireResponse/pressure.item[0].answer[0].valueQuantity@2", exact=True)
+                   ).to_be_visible()
             assert reads - before == {"record": 1, "followup": 1}
             query("第一项的原文")
             expect(panel.get_by_role("heading", name="家庭自测血压", exact=True)).to_have_count(0)
