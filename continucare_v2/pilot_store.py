@@ -41,6 +41,7 @@ from .pilot_learning import observe as observe_public_expression
 from .pilot_learning import require_current as require_current_guide_release
 from .pilot_rebooking import RebookingSignature, attach_signature
 from .pilot_rebooking import project as project_rebooking
+from .pilot_report_drafts import reconcile_submitted_draft, report_draft_summary
 from .reply_draft import (
     QuestionAssignmentChanged,
     ReplyDraftChanged,
@@ -193,6 +194,7 @@ class PilotStore:
             schema += Path(__file__).with_name("pilot_cadence.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_amendments.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_callback_contacts.sql").read_text(encoding="utf-8")
+            schema += Path(__file__).with_name("pilot_report_drafts.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_bedside.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_push.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_passkeys.sql").read_text(encoding="utf-8")
@@ -394,6 +396,7 @@ class PilotStore:
                     )
                     target.execute("DELETE FROM followup_push_devices")
                     target.execute("DELETE FROM followup_callback_contacts")
+                    target.execute("DELETE FROM followup_patient_report_drafts")
                     target.execute("DELETE FROM followup_bedside_codes")
                     target.execute("DELETE FROM followup_push_device_sessions")
                     target.execute("DELETE FROM followup_push_runtime")
@@ -824,6 +827,8 @@ class PilotStore:
                     ).fetchone()
                     if window:
                         detail["recovered_history_at"] = window["evidence_through"]
+                    if draft := report_draft_summary(db, visit):
+                        detail["report_draft"] = draft
             source = {key: row[key] for key in ("instruction", "provenance", "published_at")}
             stopped = bool(row["withdrawn"]) or row["appointment"] < today.isoformat()
             if stopped:
@@ -1952,7 +1957,7 @@ class PilotStore:
     def record_checkin(
         self, token: str, visit: str, revision: int, trend: str, body: str, request_id: str,
         occurrence: tuple[int, str] | None = None, *, separate: bool = False, prepared_day: str = "",
-        reply_source: tuple[str, str | None] | None = None,
+        reply_source: tuple[str, str | None] | None = None, draft_generation: int | None = None, draft_request: str = "",
     ) -> str:
         if trend not in {"better", "same", "worse", "unsure"}:
             raise WorkflowError(400, "请选择和上一次相比的变化。")
@@ -2012,6 +2017,9 @@ class PilotStore:
                 db.execute("INSERT INTO followup_checkin_reply_context VALUES (?,?,?)", (checkin, *reply_source))
             if not separate:
                 match_report(db, visit, revision, checkin, trend, at)
+            if (draft_generation is not None or draft_request) and not reply_source:
+                reconcile_submitted_draft(db, visit, draft_generation, draft_request, at,
+                                          revision=revision, mode=mode, schedule=submission[1], day=submission[2])
             self._audit(db, actor["id"], visit, "patient_followed_up_on_reply" if reply_source else "patient_reported_checkin")
             return checkin
 

@@ -198,6 +198,59 @@ def test_expired_session_can_reopen_current_hospital_invitation_after_a_disconne
         assert keeper.request.get(address + "/api/visits").json()["actor"]["id"] == patient
 
 
+@pytest.mark.parametrize("existing_session", [False, True], ids=["new-device", "borrowed-device"])
+def test_reloading_an_interrupted_hospital_invite_keeps_the_patient_entry(browser, cadence, existing_session):
+    schedule, move, scheduler = cadence
+    store = scheduler.store
+    visit, patient_id, invite, nurse, _, _ = team_case(store, local_day(), scheduler, schedule)
+    _, other_patient, other_invite, _, _, _ = team_case(store, local_day())
+    move(0, 9, 30)
+    patient = store.login(invite, role="patient")
+    store.detail(patient, visit)
+    original = store.record_checkin(patient, visit, 1, "same", "前一天的合成记录。", uuid4().hex)
+    move(1, 9, 30)
+    assert scheduler.status(patient, visit)["today"]["stage"] == "due"
+    with voice_browser_server(store.path, None) as origin, browser.new_context(
+        viewport={"width": 320, "height": 568}, is_mobile=True, has_touch=True,
+    ) as phone:
+        if existing_session:
+            admitted = phone.request.post(origin + "/api/invite", data={"code": other_invite},
+                                          headers={"Origin": origin})
+            assert admitted.ok and admitted.json()["account"] == other_patient
+        page = phone.new_page()
+        opening = origin + "/preparation?source=message"
+        patient_entry = page.get_by_role("heading", name="查看我的复诊安排", exact=True)
+        gate = "**/api/invite"
+        interruptions = []
+
+        def interrupt(route):
+            interruptions.append(route.request.url)
+            route.abort("internetdisconnected")
+
+        page.route(gate, interrupt)
+        page.goto(opening + "#invite=" + invite)
+        expect(page.get_by_role("button", name="重试打开医院邀请")).to_be_visible()
+        page.reload()
+        expect(patient_entry).to_be_focused(timeout=2_500)
+        expect(page.get_by_role("status").filter(has_text="请从医院发给你的消息重新打开随访邀请")).to_be_visible()
+        expect(page.get_by_role("heading", name="验收用随访")).to_have_count(0)
+        expect(page.get_by_text("输入随访协调员或站点管理员", exact=False)).to_have_count(0)
+        assert page.url == opening and len(interruptions) == 1
+        assert invite not in page.evaluate("JSON.stringify(history.state)")
+        page.unroute(gate, interrupt)
+        with page.expect_response(gate) as recovered:
+            page.goto(opening + "#invite=" + invite)
+        assert recovered.value.ok and recovered.value.json()["account"] == patient_id
+        expect(page.get_by_role("heading", name="今天怎么样？")).to_be_visible(timeout=2_500)
+        today = page.locator("#scheduled-checkin-form")
+        today.locator("select").select_option("same")
+        with page.expect_response("**/cadence/report") as reported:
+            today.get_by_role("button", name="确认签到", exact=True).click()
+        assert reported.value.ok
+        assert {item["id"] for item in store.checkins(nurse, visit)["entries"]} == {original, reported.value.json()["id"]}
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+
 @contextmanager
 def https_pilot(store, path, *, host="passkey.localhost", patient_passkeys=True, **options):
     if not shutil.which("openssl"):

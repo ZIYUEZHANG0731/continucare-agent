@@ -90,6 +90,7 @@ from .pilot_learning import (
 )
 from .pilot_push import DeviceReminders, PushTransport
 from .pilot_rebooking import PATIENT_REBOOKING, Rebookings, RebookingSignature
+from .pilot_report_drafts import PatientReportDrafts
 from .pilot_shift import read_shift_window
 from .pilot_store import (
     CLINICAL_STAFF,
@@ -403,6 +404,7 @@ def create_pilot_app(
     passkey_cookie = "__Host-continucare-verify"
     cadence = FollowupCadence(store)
     callback_contacts = CallbackContacts(store)
+    report_drafts = PatientReportDrafts(store)
     summaries = HandoffSummaries(store)
     rebookings = Rebookings(store)
     evidence = PilotEvidence(store, cadence, hospital, enabled=enable_his_evidence, planning=evidence_planning)
@@ -1416,15 +1418,46 @@ def create_pilot_app(
             store.checkins, token(request), _uuid(request.path_params["visit"]), include=_uuid(include) if include else "",
         ))
 
+    async def patient_report_draft(request: Request) -> Response:
+        value, visit = token(request), _uuid(request.path_params["visit"])
+        if request.method == "GET":
+            return JSONResponse(await run_in_threadpool(report_drafts.read, value, visit))
+        fields = await _fields(request, {
+            "revision": 7, "generation": 7, "request_id": 36, "action": 7, "mode": 9, "body": 600, "trend": 8,
+            "prepared_day": 10, "schedule": 7, "day": 10, "schedule_revision": 7, "origin_revision": 7,
+        }, omittable=("mode", "body", "trend", "prepared_day", "schedule", "day", "schedule_revision", "origin_revision"))
+        revision = _integer(fields["revision"])
+        generation = _integer(fields["generation"])
+        ident = _uuid(fields["request_id"])
+        action = fields["action"]
+        context = [fields[key] for key in ("schedule", "day", "schedule_revision")]
+        payload = None
+        if action == "save":
+            if any(context) and not all(context):
+                raise WorkflowError(400, "请核对草稿对应的签到。")
+            payload = {key: fields[key] for key in ("mode", "body", "trend", "prepared_day")}
+            payload["revision"] = revision
+            payload["origin_revision"] = _integer(fields["origin_revision"]) if fields["origin_revision"] else revision
+            if context[0]:
+                payload["occurrence"] = {"schedule": str(_integer(context[0])), "day": context[1],
+                                         "revision": str(_integer(context[2]))}
+        elif action != "discard" or any(fields[key] for key in (
+            "mode", "body", "trend", "prepared_day", "schedule", "day", "schedule_revision", "origin_revision",
+        )):
+            raise WorkflowError(400, "请选择保存或移除草稿。")
+        return JSONResponse(await run_in_threadpool(report_drafts.write, value, visit, revision, generation, ident, payload, local_day()))
+
     async def submit_checkin(request: Request, *, scheduled: bool) -> Response:
         value, visit = token(request), _uuid(request.path_params["visit"])
         fields = await _fields(
             request, {"revision": 7, "trend": 8, "body": 600, "request_id": 36,
-                      **({"schedule": 7, "day": 10} if scheduled else {
+                      "draft_generation": 7, "draft_request": 36, **({"schedule": 7, "day": 10} if scheduled else {
                           "separate": 1, "prepared_day": 10, "reply_checkin": 36, "reply_amendment": 36,
                       })},
             optional=("body",) if scheduled else (),
-            omittable=() if scheduled else ("separate", "prepared_day", "reply_checkin", "reply_amendment"),
+            omittable=("draft_generation", "draft_request") if scheduled else (
+                "draft_generation", "draft_request", "separate", "prepared_day", "reply_checkin", "reply_amendment",
+            ),
         )
         revision = _integer(fields["revision"])
         separate = fields.get("separate", "")
@@ -1434,6 +1467,10 @@ def create_pilot_app(
         if reply_amendment and not reply_checkin:
             raise WorkflowError(400, "请选择要补充的原医生回复。")
         reply_source = (_uuid(reply_checkin), _uuid(reply_amendment) if reply_amendment else None) if reply_checkin else None
+        draft_generation = _integer(fields["draft_generation"]) if fields["draft_generation"] else None
+        draft_request = _uuid(fields["draft_request"]) if fields["draft_request"] else ""
+        if draft_generation == 0 or ((draft_generation is not None or draft_request) and reply_source):
+            raise WorkflowError(400, "请核对这次近况对应的草稿。")
         body = fields["body"]
         if (notice := urgent_notice(body)) and (separate or reply_source or not CHECKIN_ABSENCE.fullmatch(body)):
             await run_in_threadpool(store.require_patient, value, visit, revision)
@@ -1442,7 +1479,9 @@ def create_pilot_app(
                                          body, _uuid(fields["request_id"]),
                                          (_integer(fields["schedule"]), fields["day"]) if scheduled else None,
                                          separate=separate == "1", prepared_day=fields.get("prepared_day", ""),
-                                         **({"reply_source": reply_source} if reply_source else {}))
+                                         **({"reply_source": reply_source} if reply_source else {}),
+                                         **({"draft_generation": draft_generation} if draft_generation is not None else {}),
+                                         **({"draft_request": draft_request} if draft_request else {}))
         return JSONResponse({"id": result}, status_code=201)
 
     async def checkin_record(request: Request) -> Response:
@@ -2090,6 +2129,7 @@ def create_pilot_app(
         Route("/api/visits/{visit}/deliver", nurse_invite, methods=["POST"]),
         Route("/api/visits/{visit}/bedside-code", bedside_code, methods=["POST"]),
         Route("/api/visits/{visit}/escalate", escalate, methods=["POST"]),
+        Route("/api/visits/{visit}/report-draft", patient_report_draft, methods=["GET", "POST"]),
         Route("/api/visits/{visit}/checkins", checkins),
         Route("/api/visits/{visit}/checkins", checkin_record, methods=["POST"]),
         Route("/api/visits/{visit}/checkin-receipt", checkin_receipt, methods=["POST"]),

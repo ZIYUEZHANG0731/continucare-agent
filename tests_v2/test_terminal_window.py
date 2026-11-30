@@ -121,13 +121,17 @@ def test_terminal_window_reuses_current_slot_and_callback_rules_without_writing(
         assert client.get(route, params={"start": monday, "end": saturday}).status_code == 400
 
 
-def test_next_shift_keeps_a_missed_booked_callback_visible_until_rebooked_or_closed(cadence, team_on_controlled_clock):
+def test_next_shift_keeps_a_missed_booked_callback_visible_until_rebooked_or_closed(
+    cadence, team_on_controlled_clock, monkeypatch,
+):
     fields, move, _ = cadence
     patient, old, doctor, terminal, path, visit, provision, _ = team_on_controlled_clock
     day = fields["starts"]
     assert send(doctor, path + "/cadence", fields).is_success
     assert patient.get(path).is_success
-    move(0, 17)
+    observed = move(0, 17)
+    monkeypatch.setattr("continucare_v2.pilot_shift.utc_now", lambda: stamp(observed))
+    first_attempt = stamp(observed)
     task = status(old, path)["tasks"][0]
     assert act(old, path, task, "no_answer").is_success
     task = status(old, path)["tasks"][0]
@@ -145,7 +149,12 @@ def test_next_shift_keeps_a_missed_booked_callback_visible_until_rebooked_or_clo
     with incoming:
         assert reassign(terminal, visit, "nurse", incoming_id).is_success
         assert not events()
-        move(0, 18, 5)
+        observed = move(0, 18, 5)
+        callback = stamp(observed.replace(minute=0))
+        assert events() == [{
+            "kind": "carried_callback", "at": callback, "elapsed": True,
+            "last_attempt": first_attempt, "contact_status": "not_reached",
+        }]
         task = status(incoming, path)["tasks"][0]
         assert act(incoming, path, task, "no_answer", disposition="due").is_success
         task = status(incoming, path)["tasks"][0]
@@ -158,7 +167,7 @@ def test_next_shift_keeps_a_missed_booked_callback_visible_until_rebooked_or_clo
         booked = events()
         assert len(booked) == 1 and booked[0]["kind"] == "callback"
         assert booked[0]["contact_status"] == "not_reached"
-        move(0, 19, 15)
+        observed = move(0, 19, 15)
         task = status(incoming, path)["tasks"][0]
         assert act(incoming, path, task, "contacted").is_success
         assert not events()

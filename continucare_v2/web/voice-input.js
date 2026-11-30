@@ -1,6 +1,7 @@
 import { stopSignedReplyAudio } from "./signed-reply-audio.js";
 
 const MAX_SECONDS = 30;
+const VALIDATION_TIMEOUT_MS = 8_000;
 let active;
 
 window.addEventListener("blur", () => active?.stopReplay());
@@ -106,7 +107,11 @@ export function voiceInput({ h, button, input, target, transcribe, validate, lab
     stop.hidden = session?.phase !== "recording";
     retry.hidden = session?.phase !== "retry";
     cancel.hidden = !session;
-    review.hidden = session?.phase !== "reviewing";
+    const validating = session?.phase === "validating";
+    review.hidden = session?.phase !== "reviewing" && !validating;
+    preview.readOnly = validating;
+    insert.disabled = replay.disabled = validating;
+    insert.textContent = session?.retryInsert ? "重新核对并插入" : labels.insert || "插入草稿";
     status.textContent = message;
     if (focus && focused) focus.focus({ preventScroll: true });
   }
@@ -137,6 +142,21 @@ export function voiceInput({ h, button, input, target, transcribe, validate, lab
     void audio.play().catch(fail);
   }
 
+  async function verifyRecording(item, basis) {
+    const signal = item.controller.signal;
+    const check = new AbortController();
+    const stop = () => check.abort();
+    signal.addEventListener("abort", stop, { once: true });
+    const timer = window.setTimeout(stop, VALIDATION_TIMEOUT_MS);
+    try {
+      await validate(item.origin, basis, check.signal);
+      if (check.signal.aborted) throw new DOMException("Voice verification stopped", "AbortError");
+    } finally {
+      window.clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+  }
+
   async function addText() {
     const item = session;
     if (item?.phase === "validating") return;
@@ -155,11 +175,12 @@ export function voiceInput({ h, button, input, target, transcribe, validate, lab
       item.phase = "validating";
       paint("正在核对原记录。", cancel);
       try {
-        await validate(item.origin, item.replyBasis, item.controller.signal);
+        await verifyRecording(item, item.replyBasis);
       } catch (problem) {
         if (!item.current()) reconcileVoiceInput();
         else if (temporaryFailure(problem)) {
           item.phase = "reviewing";
+          item.retryInsert = true;
           paint("暂时无法核对原记录。转写已保留，可以重试。", insert);
         } else item.cancel(problem.message);
         return;
@@ -191,7 +212,7 @@ export function voiceInput({ h, button, input, target, transcribe, validate, lab
       }
       const { text, basis } = item.pending;
       if (validate) {
-        await validate(item.origin, basis, item.controller.signal);
+        await verifyRecording(item, basis);
         if (!item.current()) return reconcileVoiceInput();
         item.replyBasis = basis;
       }
@@ -280,7 +301,11 @@ export function voiceInput({ h, button, input, target, transcribe, validate, lab
     };
     const submit = item.form?.querySelector('button[type="submit"]');
     submit?.setAttribute("aria-disabled", "true");
-    item.waitForReview = () => { status.textContent = "请先插入转写文字或取消语音，再提交。"; };
+    item.waitForReview = () => {
+      status.textContent = item.phase === "validating" ? "正在核对原记录，可以等待或取消语音。"
+        : item.phase === "retry" ? "请先重试这段语音或取消语音，再提交。"
+          : "请先插入转写文字或取消语音，再提交。";
+    };
     paint("等待麦克风授权。", cancel);
     item.startTimer = setTimeout(() => item.cancel("麦克风启动超时，可以重试或继续打字。"), 15000);
     try {

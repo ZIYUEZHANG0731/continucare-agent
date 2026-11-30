@@ -10,7 +10,7 @@ from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared
 from test_pilot import ORIGIN, sign_in, write
 
 from continucare_v2.pilot import create_pilot_app
-from continucare_v2.pilot_cadence import stamp
+from continucare_v2.pilot_cadence import FollowupCadence, stamp
 
 ORIGINAL = "合成患者自报：下午散步时中途休息过。"
 CORRECTION = "合成更正：在上午散步时中途休息过。"
@@ -205,6 +205,47 @@ def test_hospital_bound_summary_is_local_and_checks_current_grant_and_assignment
             assert write(original, route, fields).status_code == 404
             assert "合成原医生" in incoming.get(printable).text
             assert read_count == reads_before
+
+
+@pytest.mark.parametrize("closed_elsewhere", [False, True], ids=["still-open", "closed-in-another-workspace"])
+def test_nurse_can_open_the_exact_current_callback_from_the_summary(followup_summary, browser, closed_elsewhere):
+    case = followup_summary
+    store, visit, day = (case[name] for name in ("store", "visit", "day"))
+    nurse = store.login(case["nurse"])
+    cadence = FollowupCadence(store)
+    task = cadence.status(nurse, visit)["tasks"][0]
+    assert not task["closed_at"]
+    with voice_browser_server(store.path, None) as origin, browser.new_context(
+        viewport={"width": 320, "height": 760}, has_touch=True,
+    ) as phone:
+        page = phone.new_page()
+        page.goto(origin + "/preparation?visit=" + visit)
+        page.get_by_label("访问码", exact=True).fill(case["nurse"])
+        page.get_by_role("button", name="进入工作区", exact=True).click()
+        page.get_by_text("院外随访小结", exact=True).click()
+        panel = page.locator(".staff-handoff-summary")
+        start = panel.get_by_label("起始日期（上海时间）")
+        start.fill(day)
+        panel.get_by_label("截止日期（含当天）").fill(day)
+        panel.get_by_role("button", name="整理小结", exact=True).click()
+        expect(panel.get_by_role("status")).to_contain_text("小结已整理")
+        if closed_elsewhere:
+            cadence.act(nurse, visit, task["id"], "contacted", uuid4().hex, "", task["basis"])
+        before = cadence.status(nurse, visit)["tasks"][0]
+        writes = []
+        page.on("request", lambda request: writes.append(request.url) if request.method == "POST" else None)
+        panel.get_by_role("button", name="打开这条回访", exact=True).click(timeout=2_500)
+        callback = page.locator("#cadence-work-" + task["id"])
+        if closed_elsewhere:
+            expect(panel.get_by_role("status")).to_contain_text("这条回访已结束或已经交接")
+            expect(callback).not_to_be_focused()
+        else:
+            expect(callback).to_be_focused()
+            expect(callback).to_contain_text("请电话核对近况")
+        expect(panel).to_have_js_property("open", True)
+        expect(start).to_have_value(day)
+        assert not writes
+        assert cadence.status(nurse, visit)["tasks"][0]["attempt_count"] == before["attempt_count"]
 
 
 def test_clinician_can_recheck_sign_and_open_printable_summary_on_a_phone(followup_summary, browser):

@@ -32,13 +32,23 @@ CALLBACK_SUBJECT = re.compile(
 )
 CALLBACK_READ = re.compile(r"什么时候|啥时候|几点|何时|哪天|多久|下次|下一次|今天|明天|昨晚|错过|没接|漏接|还有|打过|了吗|时间")
 CALLBACK_CHANGE = re.compile(r"改期|改时间|改到|能改|能否换|能不能换|取消|没空接|不方便接|改约|延期|延后")
+MEDICATION_LABEL = r"(?:用药(?:单|安排|说明|指导)|处方|药(?:袋|盒|单|品|物)?)"
+MEDICATION_DIFFICULTY = (
+    r"(?:没(?:有)?(?:配齐|拿全|领全)|领不到|买不到|买不全|看不清|看不懂|认不准|对不上|弄混|找不到"
+    r"|没法按[^，。！？]{0,10}(?:执行|做))"
+)
+MEDICATION_BARRIER = re.compile(
+    rf"没有药了|药快吃完|漏服|吃错|停药|换药|加药"
+    rf"|{MEDICATION_LABEL}[^，。！？\n]{{0,12}}{MEDICATION_DIFFICULTY}"
+    rf"|{MEDICATION_DIFFICULTY}[^，。！？\n]{{0,8}}{MEDICATION_LABEL}"
+)
 BARRIERS = (
     (re.compile(r"改期|赶不上|来不了|没车|交通|不能去|没人陪|没人送"),
      "可以请随访人员核对可选日期或就诊方式。留言时可以写下你哪几天方便到医院。"),
     (re.compile(r"找不到|忘带|缺少.{0,5}(?:材料|报告|证明)|补办|拿不到.{0,6}(?:报告|小结)"),
      "列一下缺哪份资料、是哪次就诊开的，方便随访人员确认从哪里补取，或是否需要另作安排。"),
-    (re.compile(r"领不到|买不到|没有药了|药快吃完|漏服|吃错|停药|换药|加药"),
-     "请联系开药科室或随访人员核对。告诉对方药袋上的名称、医嘱写法和你实际服用的情况。"),
+    (re.compile(r"领不到|买不到"),
+     "可以写下暂时拿不到的是哪一样，请随访人员核对。"),
     (re.compile(r"量不了|没有.{0,6}(?:温度计|血压计)|设备坏了|不会用.{0,5}(?:仪|计)"),
      "可以请随访人员核对是否需要测量，以及能否去附近的机构测量。告诉对方缺的设备或遇到的问题。"),
 )
@@ -112,6 +122,9 @@ def callback_question(text: str) -> str:
 
 
 def barrier_question(text: str) -> str:
+    if MEDICATION_BARRIER.search(text):
+        return ("请联系开药科室或随访人员核对。说清遇到了什么问题，"
+                "把药袋上看得清的字和实际用药情况告诉对方。认不准的地方可以照实说明。")
     return next((explanation for pattern, explanation in BARRIERS if pattern.search(text)), "")
 
 
@@ -183,7 +196,8 @@ def patient_assist(question: str, state: dict, today: date) -> dict | None:
             result.update(source=f"{card.title} · {card.publisher}", source_url=card.url)
         return result
     if explanation := barrier_question(question):
-        return {"answer": explanation, "contact": True, **draft}
+        return {"answer": explanation, "contact": True, **draft,
+                **({"medication_quote": question} if MEDICATION_BARRIER.search(question) else {})}
     if not NEXT.search(question):
         return None
     if task["status"] == "waiting":

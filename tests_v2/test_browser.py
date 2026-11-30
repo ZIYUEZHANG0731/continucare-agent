@@ -4977,6 +4977,17 @@ def test_direct_report_conflict_preserves_doctor_draft_and_opens_exact_signed_re
         editor = doctor_record.get_by_label("写下给患者的更正回复")
         draft = "已核对合成情况，请使用随访电话。"
         editor.fill(draft)
+        # The server still rejects stale replies if the background read cannot see the correction.
+        doctor_page.evaluate("""() => {
+          const fetchCurrent = window.fetch;
+          window.fetch = (url, options) => {
+            if (url.endsWith("/checkins") && !options.method) {
+              return Promise.resolve(new Response("{}", {status: 503}));
+            }
+            if (url.endsWith("/checkins/amend/action")) window.fetch = fetchCurrent;
+            return fetchCurrent(url, options);
+          };
+        }""")
         second_text = "请护士和医生看第二版合成更正。"
         second = store.amend_checkin(patient, visit, checkin, first, "unsure", second_text, uuid4().hex)
         send_reply = doctor_record.get_by_role("button", name="回复这次更正")
@@ -5064,11 +5075,34 @@ def test_direct_report_conflict_preserves_doctor_draft_and_opens_exact_signed_re
         expect(transcript).to_have_value(inserted)
         expect(editor).to_have_value(draft)
         expect(send_reply).to_be_disabled()
-        expect(insert).to_be_focused()
+        retry_insert = doctor_record.get_by_role("button", name="重新核对并插入", exact=True)
+        expect(retry_insert).to_be_focused()
         expect(doctor_record.get_by_text("转写已保留，可以重试。", exact=False)).to_be_visible()
-        insert.press("Enter")
+        submitted = []
+        doctor_page.on("request", lambda request: submitted.append(request.url) if request.method == "POST" else None)
+        doctor_page.evaluate("""() => {
+          const liveFetch = window.fetch;
+          const timer = window.setTimeout;
+          window.setTimeout = (fn, delay, ...args) => timer(fn, delay === 8000 ? 500 : delay, ...args);
+          window.fetch = (url, options) => {
+            if (!url.endsWith("/voice/1/report-reply") || options?.method === "POST") return liveFetch(url, options);
+            window.fetch = liveFetch;
+            return new Promise((resolve, reject) => {
+              document.documentElement.dataset.voiceValidationHeld = "true";
+              options.signal.addEventListener("abort", () => reject(options.signal.reason), {once: true});
+            });
+          };
+        }""")
+        retry_insert.press("Enter")
+        expect(doctor_page.locator("html")).to_have_attribute("data-voice-validation-held", "true")
+        expect(retry_insert).to_be_focused(timeout=2_500)
+        expect(transcript).to_have_value(inserted)
+        expect(editor).to_have_value(draft)
+        assert not submitted
+        retry_insert.press("Enter")
         expect(editor).to_have_value(draft + inserted)
         expect(editor).to_be_focused()
+        assert not submitted
         doctor_page.evaluate("""() => {
           const load = window.fetch;
           window.fetch = async (url, options) => {
@@ -5296,7 +5330,7 @@ def test_open_clinical_case_sees_the_first_checkin_and_referral(browser, cadence
         reply.evaluate("node => node.setSelectionRange(2, 6)")
         changed = "同一条近况的合成更正。"
         store.amend_checkin(patient, visit, checkin, "", "better", changed, uuid4().hex)
-        reread = doctor_page.get_by_role("button", name="重新读取近况", exact=True)
+        reread = doctor_item.get_by_role("button", name="查看最新近况", exact=True)
         expect(reread).to_be_visible(timeout=9500)
         expect(reply).to_be_focused()
         expect(reply).to_have_value(draft)
@@ -6338,7 +6372,7 @@ def test_nurse_voice_preview_is_reviewed_before_recording_a_callback(browser, ca
         expect(preview).to_have_value(revised)
         expect(input_note).to_have_value(initial)
         capture(page, "nurse-voice-review-kept-after-failed-check", full_page=False)
-        insert.click()
+        card.get_by_role("button", name="重新核对并插入", exact=True).click()
         expect(input_note).to_have_value(initial + revised)
         expect(input_note).to_be_focused()
         assert scheduler.status(nurse, visit)["tasks"][0]["attempt_count"] == 0 and voice.count == 1
@@ -6944,6 +6978,25 @@ def test_patient_symptom_supplement_keeps_both_quotes_through_hospital_failure_a
             expect(phone.locator("#previous-symptom-notes")).to_contain_text(pending)
             phone.get_by_role("button", name="更新计划", exact=True).click()
             expect(archived).to_be_visible()
+            notes = phone.locator("#previous-symptom-notes")
+            archived.click()
+            report = phone.get_by_label("想告诉护士的变化")
+            own_words = "今天另外写了这条合成近况。"
+            report.fill(own_words)
+            attach = notes.get_by_role("button", name="加到近况草稿", exact=True)
+            attach.click(timeout=2_500)
+            composed = own_words + "\n\n之前填写的症状\n" + later + "\n\n" + pending
+            expect(report).to_have_value(composed)
+            expect(report).to_be_focused()
+            expect(attach).to_have_count(0)
+            successor = store.login(successor_key)
+            assert not store.checkins(successor, visit)["entries"]
+            phone.get_by_label("和上次比怎么样？").select_option("same")
+            with phone.expect_response(lambda response: response.url.endswith("/checkins")
+                                       and response.request.method == "POST") as submitted:
+                phone.get_by_role("button", name="提交近况", exact=True).click()
+            assert submitted.value.ok and submitted.value.request.post_data_json["separate"] == "1"
+            assert [item["body"] for item in store.checkins(successor, visit)["entries"]] == [composed]
 
 
 @pytest.mark.parametrize("outcome", ["current", "revised"])
@@ -8591,6 +8644,18 @@ def test_followup_team_across_phone_desktop_and_terminal(tmp_path, browser):
         expect(phone.get_by_role("heading", name="合成患者")).to_be_visible()
         expect(phone.locator('[data-appointment="time"]')).to_be_in_viewport()
         expect(phone.locator('[data-appointment="time"]')).to_have_text("09:40")
+        appointment_panel = phone.get_by_role("region", name="本次复诊安排", exact=True)
+        for width, height in ((320, 568), (390, 844)):
+            phone.set_viewport_size({"width": width, "height": height})
+            download = appointment_panel.get_by_role("button", name="下载到院信息", exact=True)
+            for title in ("报个近况", "问病症或准备事项"):
+                action = appointment_panel.get_by_role("link", name=title, exact=True)
+                expect(action).to_be_in_viewport()
+                assert action.bounding_box()["height"] >= 44
+                assert action.bounding_box()["y"] < download.bounding_box()["y"]
+            assert phone.evaluate("document.documentElement.scrollWidth === innerWidth")
+            if width == 320:
+                capture(phone, "team-patient-first-view-320", full_page=False)
         capture(phone, "team-patient-phone", full_page=False)
         phone.get_by_role("button", name="今天先做什么").click()
         expect(phone.locator("#personal-answer")).to_contain_text("到诊地点")
@@ -8741,7 +8806,15 @@ def test_followup_team_across_phone_desktop_and_terminal(tmp_path, browser):
         expect(terminal.get_by_text("患者已打开", exact=True)).to_be_visible()
         expect(terminal.get_by_text("1 条近况未核对", exact=True)).to_have_count(0)
         expect(terminal.get_by_text(note, exact=True)).to_have_count(0)
-        capture(terminal, "team-hospital-terminal", full_page=False)
+        _, closing_shift = new_page(1420, 900)
+        enter(closing_shift, address, key)
+        expect(closing_shift.get_by_role("heading", name="随访交接", exact=True)).to_be_visible()
+        provisioning = closing_shift.locator("#terminal-provisioning")
+        expect(provisioning).to_have_js_property("open", False)
+        expect(provisioning.get_by_label("医护姓名", exact=True)).to_be_hidden()
+        capture(closing_shift, "team-hospital-terminal", full_page=False)
+        provisioning.get_by_text("创建医护账号", exact=True).click()
+        expect(provisioning.get_by_label("医护姓名", exact=True)).to_be_visible()
 
         for page in (phone, doctor, nurse, terminal):
             original = page.viewport_size
@@ -9473,6 +9546,33 @@ def test_mobile_browser_photo_stays_on_device_and_only_sends_selected_text(tmp_p
         expect(page.locator("#personal-answer")).to_contain_text("请带合成出院小结")
         assert picture.is_visible()
 
+        context.set_offline(True)
+        report = page.get_by_label("想告诉护士的变化")
+        own_words = "今天按约填写这条合成近况。"
+        report.fill(own_words)
+        add_to_report = page.get_by_role("button", name="加入近况草稿", exact=True)
+        post_count = sum(method == "POST" for method, _ in requests)
+        text.fill(corrected + "\n另一行不加入近况")
+        text.evaluate("(node, end) => node.setSelectionRange(0, end)", len(corrected))
+        add_to_report.click(timeout=2500)
+        composed_report = own_words + "\n\n照片核对文字\n" + corrected
+        expect(report).to_have_value(composed_report)
+        expect(report).to_be_focused()
+        expect(page.get_by_text("已加入近况草稿。核对后可提交给医护。", exact=True)).to_be_visible()
+        add_to_report.click()
+        expect(report).to_have_value(composed_report)
+        assert sum(method == "POST" for method, _ in requests) == post_count
+        context.set_offline(False)
+        page.get_by_label("和上次比怎么样？").select_option("same")
+        with page.expect_response(lambda response: response.url.endswith("/checkins")
+                                  and response.request.method == "POST") as reported:
+            page.get_by_role("button", name="提交近况", exact=True).click()
+        assert reported.value.ok
+        assert reported.value.request.post_data_json["body"] == composed_report
+        assert reported.value.request.post_data_json["separate"] == "1"
+        expect(page.get_by_text(composed_report, exact=True)).to_be_visible()
+        assert picture.is_visible()
+
         page.evaluate("() => { window.holdPhoto = true; }")
         page.get_by_role("button", name="重新取字", exact=True).click()
         expect(page.locator("html")).to_have_attribute("data-ocr-held", "true")
@@ -9820,6 +9920,8 @@ def test_authenticated_plan_publication_and_patient_action(tmp_path, browser):
 
 
 def test_handoff_accessible_skip_does_not_reset_authentication(tmp_path, browser):
+    from sys import platform
+
     from continucare_v2.handoff_app import agent_key
 
     database = tmp_path / "desk.sqlite"
@@ -9829,7 +9931,7 @@ def test_handoff_accessible_skip_does_not_reset_authentication(tmp_path, browser
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.goto(address)
         expect(page.get_by_label("访问码", exact=True)).to_be_visible()
-        page.keyboard.press("Tab")
+        page.keyboard.press("Alt+Tab" if browser.browser_type.name == "webkit" and platform == "darwin" else "Tab")
         expect(page.get_by_text("跳到工作区", exact=True)).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.get_by_role("main")).to_be_focused()
