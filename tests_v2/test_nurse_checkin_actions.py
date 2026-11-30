@@ -5,6 +5,8 @@ import pytest
 from playwright.sync_api import expect
 from test_browser import browser as browser  # noqa: PLC0414
 from test_browser import voice_browser_server
+from test_followup_cadence import cadence as cadence  # noqa: PLC0414
+from test_patient_entry import team_case
 
 from continucare_v2.pilot_store import PilotStore, local_day
 from continucare_v2.store import WorkflowError
@@ -34,6 +36,47 @@ def open_case(page, address, nurse_code):
     page.get_by_label("访问码", exact=True).fill(nurse_code)
     page.get_by_role("button", name="进入工作区", exact=True).click()
     page.get_by_role("button", name="合成护士处理病例", exact=False).click()
+
+
+def test_nurse_opens_the_exact_amended_report_that_closed_the_callback(browser, cadence):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    day = move(0, 8).date()
+    visit, _, invite, nurse, nurse_key, _ = team_case(store, day, scheduler, fields)
+    patient = store.login(invite, role="patient")
+    store.detail(patient, visit)
+    move(0, 17)
+    task = next(item for item in scheduler.status(nurse, visit)["tasks"] if not item["closed_at"])
+    move(0, 17, 10)
+    reported = store.record_checkin(patient, visit, 1, "same", "这条合成补填结束了回访。", uuid4().hex)
+    move(0, 17, 12)
+    corrected = "这条结束回访的合成补填已经更正。"
+    store.amend_checkin(patient, visit, reported, "", "same", corrected, uuid4().hex)
+    move(0, 17, 15)
+    unrelated = store.record_checkin(patient, visit, 1, "same", "稍后提交的另一条独立近况。", uuid4().hex, separate=True)
+    assert store.checkins(nurse, visit)["entries"][0]["id"] == unrelated
+    with (
+        voice_browser_server(store.path, None) as address,
+        browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True) as phone,
+    ):
+        page = phone.new_page()
+        methods = []
+        page.on("request", lambda request: methods.append(request.method) if "/checkins" in request.url else None)
+        page.goto(address + "/preparation?visit=" + visit)
+        page.get_by_label("访问码", exact=True).fill(nurse_key)
+        page.get_by_role("button", name="进入工作区", exact=True).click()
+        card = page.get_by_role("region", name="患者已补填近况", exact=True)
+        card.get_by_role("button", name="查看患者补填", exact=True).click()
+        exact = page.locator("#checkin-" + reported)
+        expect(exact).to_be_focused(timeout=3000)
+        expect(exact.get_by_text(corrected, exact=True)).to_be_visible()
+        expect(page.locator("#checkin-" + unrelated)).not_to_be_focused()
+        assert "POST" not in methods
+    with pytest.raises(WorkflowError, match="当前回访的关联"):
+        store.checkins(nurse, visit, include=unrelated, contact=task["id"])
+    with store.tx() as db:
+        assert db.execute("SELECT outcome FROM followup_cadence_tasks WHERE id=?", (task["id"],)).fetchone()[0] == "reported"
+        assert db.execute("SELECT count(*) FROM followup_cadence_actions WHERE task_id=?", (task["id"],)).fetchone()[0] == 0
 
 
 @pytest.mark.parametrize("amended", [False, True], ids=["original", "amendment"])

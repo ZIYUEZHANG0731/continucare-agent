@@ -171,16 +171,17 @@ def asks_next_action(text: str) -> bool:
     return MY_NEXT_ACTION.fullmatch(re.sub(r"\s+", "", text).strip("，。？！?!、")) is not None
 
 
-def next_followup_action(state: dict, now: datetime, *, unread_question: bool) -> dict | None:
-    if any(not item["seen_at"] for item in state["replies"]):
-        return {"answer": "先看医生给你的新回复。", "source": "本次随访 · 医生署名回复",
-                "target": "#cadence-reply-heading", "target_label": "查看新回复"}
-    if any(not item["opened"] for item in state["direct_replies"]):
-        return {"answer": "你报的近况有一条新回复，可以先看医护怎么说。", "source": "本次随访 · 近况回复",
-                "target": "#patient-report-reply-notice", "target_label": "查看近况回复"}
-    if unread_question:
-        return {"answer": "随访团队回复了你的留言，可以先看这条回复。", "source": "本次随访 · 医护署名留言",
-                "target": "#patient-question-reply-notice", "target_label": "查看留言回复"}
+def next_followup_action(state: dict, now: datetime, *, unread_question: bool, skip_replies: bool = False) -> dict | None:
+    if not skip_replies:
+        if any(not item["seen_at"] for item in state["replies"]):
+            return {"answer": "先看医生给你的新回复。", "source": "本次随访 · 医生署名回复",
+                    "target": "#cadence-reply-heading", "target_label": "查看新回复"}
+        if any(not item["opened"] for item in state["direct_replies"]):
+            return {"answer": "你报的近况有一条新回复，可以先看医护怎么说。", "source": "本次随访 · 近况回复",
+                    "target": "#patient-report-reply-notice", "target_label": "查看近况回复"}
+        if unread_question:
+            return {"answer": "随访团队回复了你的留言，可以先看这条回复。", "source": "本次随访 · 医护署名留言",
+                    "target": "#patient-question-reply-notice", "target_label": "查看留言回复"}
     callback = state["callback"]
     if callback and callback["state"] == "due":
         return {"answer": "已到护士回拨时间，可以先查看回访进展。", "source": "本次随访 · 护士回访记录",

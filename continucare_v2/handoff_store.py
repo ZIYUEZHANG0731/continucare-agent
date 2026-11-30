@@ -114,6 +114,11 @@ ClinicalSource = Literal["record", "followup", "knowledge"]
 GlucoseSelector = Literal["fasting", "post-meal", "two-hours-after-meal"]
 
 
+class GlucoseLookup(TypedDict):
+    selector: GlucoseSelector
+    sources: list[ClinicalSource]
+
+
 class ClinicalQuery(TypedDict):
     kind: Literal["record", "followup", "knowledge", "combined"]
     topic: str
@@ -125,6 +130,7 @@ class ClinicalQuery(TypedDict):
     choose_topic: NotRequired[bool]
     fasting_glucose: NotRequired[bool]
     glucose_selector: NotRequired[GlucoseSelector]
+    glucose_pair: NotRequired[list[GlucoseLookup]]
 
 
 class ReviewTurn(TypedDict):

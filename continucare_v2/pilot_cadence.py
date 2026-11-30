@@ -534,6 +534,15 @@ class FollowupCadence:
                         db, task["id"], suggestions_after=stamp(now) if role == "nurse" and not row["withdrawn"] else "",
                     ))
                     task["callback_planned"] = bool(task["next_callback"] and task["next_callback"] > stamp(now))
+                    if task["outcome"] == "reported":
+                        reports = [dict(report) for report in db.execute(
+                            """SELECT DISTINCT f.id,f.at FROM followup_cadence_slots s
+                               JOIN followup_checkins f ON f.id=s.report_id AND f.visit_id=?
+                               WHERE s.contact_task=? ORDER BY f.at=? DESC,f.at DESC,f.id DESC LIMIT 40""",
+                            (row["id"], task["id"], completed),
+                        )]
+                        closing = [report for report in reports if report["at"] == completed]
+                        task["completion_reports"] = closing if len(closing) == 1 else reports
             result["latest_review"] = None
             if latest_review:
                 matching = next((task for task in result["tasks"] if task["id"] == latest_review["task_id"]), None)
@@ -553,6 +562,7 @@ class FollowupCadence:
             )]
         if role == "patient":
             result["next_action"] = None
+            result["after_reply_action"] = None
             if reception and not reception["stopped"]:
                 unread = db.execute(
                     """SELECT EXISTS (
@@ -568,6 +578,7 @@ class FollowupCadence:
                        )""", {"visit": row["id"], "revision": row["revision"], "patient": row["patient_id"]},
                 ).fetchone()[0]
                 result["next_action"] = next_followup_action(result, now, unread_question=bool(unread))
+                result["after_reply_action"] = next_followup_action(result, now, unread_question=False, skip_replies=True)
         return result
 
     def status(

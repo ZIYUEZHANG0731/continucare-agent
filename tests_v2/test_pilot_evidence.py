@@ -357,6 +357,54 @@ def test_two_hour_glucose_citation_needs_an_explicit_equivalent_time_per_row(evi
     assert calls == ["followup"]
 
 
+@pytest.mark.parametrize("same_source", [False, True])
+def test_two_explicit_glucose_measurements_remain_separate_through_follow_ups(evidence_case, same_source):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    fasting = "合成记录：空腹血糖。"
+    exact = "合成记录：餐后120分钟血糖。"
+    decoy = "其他测量：餐后30分钟血糖。"
+    chart = [doc(fasting, subject="TEST-A", identifier="fasting"), doc(decoy, subject="TEST-A", identifier="other-time")]
+    if same_source:
+        chart.append(doc(exact, subject="TEST-A", identifier="after-meal"))
+    values["record"] = (200, bundle(*chart))
+    values["followup"] = (200, bundle(
+        followup(exact, subject="TEST-A", identifier="after-meal"),
+        followup(fasting, subject="TEST-A", identifier="fasting"),
+    ))
+    source = "病历" if same_source else "随访问卷"
+    second_kind = "record" if same_source else "followup"
+    first = send(doctor, url, {
+        **fields, "question": f"病历里关于空腹血糖的记录；{source}里关于餐后2小时血糖的记录。",
+    })
+    assert first.is_success, first.text
+    result = first.json()
+    left, right = result["topic_groups"]
+    assert left["topic"] != right["topic"]
+    assert [group["title"] for group in (left, right)] == ["空腹血糖", "餐后2小时血糖"]
+    assert [item["text"] for item in sources(left)["record"]["citations"]] == [fasting]
+    assert [item["text"] for item in sources(right)[second_kind]["citations"]] == [exact]
+    assert sorted(calls) == (["record"] if same_source else ["followup", "record"])
+    before = len(calls)
+
+    def continue_with(question, continuation):
+        fetched = send(doctor, url, {**fields, "question": question, "continuation": continuation})
+        assert fetched.is_success, fetched.text
+        return fetched.json()
+
+    unclear = continue_with("这个指标的原文呢？", result["continuation"])
+    assert not unclear["topic_groups"] and len(calls) == before
+    assert "前者" in unclear["next_step"] and "后者" in unclear["next_step"]
+    second = continue_with("后者的原文。", unclear["continuation"])
+    [only_second] = second["topic_groups"]
+    assert only_second["title"] == "餐后2小时血糖" and calls[before:] == [second_kind]
+    assert [item["text"] for item in sources(only_second)[second_kind]["citations"]] == [exact]
+    mention = continue_with("前者的医学依据。", second["continuation"])
+    [only_first] = mention["topic_groups"]
+    assert only_first["title"] == "空腹血糖" and list(sources(only_first)) == ["knowledge"]
+    assert sources(only_first)["knowledge"]["citations"] and calls[before:] == [second_kind]
+
+
 @pytest.mark.parametrize("wording", [
     "查病历里的空腹和餐后血糖。",
     "查病历里的餐后1.2小时血糖。",

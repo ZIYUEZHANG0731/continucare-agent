@@ -517,7 +517,7 @@ function headingFocus() {
 }
 
 async function loadVisit(id, { change = false, preserve = false, background = false, retryVersion = true,
-  returnFocus = "", opening = false, timeoutMs } = {}) {
+  returnFocus = "", opening = false, timeoutMs, contactReport } = {}) {
   const sequence = ++visitReadSequence;
   activeVisitRead = sequence;
   const actor = overview?.actor;
@@ -531,7 +531,10 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
     if (next && (teamRole() || (actor.role === "patient" && "escalated" in next))) {
       const patient = actor.role === "patient";
       try {
-        nextUpdates = await request("/api/visits/" + id + "/checkins", undefined, {},
+        const query = contactReport ? "?" + new URLSearchParams({
+          include: contactReport.checkin, contact: contactReport.task,
+        }) : "";
+        nextUpdates = await request("/api/visits/" + id + "/checkins" + query, undefined, {},
           timeoutMs ?? (patient ? followupRequestTimeoutMs : undefined));
         if (!Array.isArray(nextUpdates?.entries)) throw errorMessage(0);
       } catch (problem) {
@@ -564,7 +567,9 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   const differentReception = reception && (reception.revision !== next.revision || reception.stopped !== next.stopped);
   if (differentDraftContext || differentReception) {
     if (differentDraftContext) staffCaseDrafts.delete(id);
-    if (retryVersion) return loadVisit(id, { change, preserve, background, retryVersion: false, returnFocus, opening, timeoutMs });
+    if (retryVersion) return loadVisit(id, {
+      change, preserve, background, retryVersion: false, returnFocus, opening, timeoutMs, contactReport,
+    });
     if (differentDraftContext) throw errorMessage(409, { error: "病例或接手权限正在更新，请重新打开。" });
     if (next.id === visit?.id && updates && applyPatientReception(reception)) updateCadenceReplies(false);
     throw errorMessage(409, { error: "随访安排正在更新，请重新读取。" });
@@ -3338,6 +3343,15 @@ function revealPatientReportReply(target, reply) {
   target.focus();
   if (document.activeElement !== target) return;
   recordPatientReportOpen(reply);
+  for (const previous of workspace.querySelectorAll("[data-after-signed-reply]")) {
+    previous.removeAttribute("data-after-signed-reply");
+    updateReplyActionLink(previous);
+  }
+  const link = target.querySelector("[data-reply-report-link]");
+  if (link) {
+    link.setAttribute("data-after-signed-reply", "");
+    updateReplyActionLink(link);
+  }
 }
 
 async function showPatientSignedReply(reply, current) {
@@ -4438,8 +4452,9 @@ function applyPatientReception(reception) {
   for (const control of planControls) control.hidden = ended;
   for (const control of workspace.querySelectorAll("[data-followup-record-link]")) {
     if (control.hasAttribute("data-reply-report-link")) {
-      control.hidden = ended && !reportSubmission;
+      updateReplyActionLink(control);
       if (control.hidden && control === previousFocus) workspace.querySelector("#checkin-title")?.focus({ preventScroll: true });
+      continue;
     }
     if (!reportSubmission) control.textContent = ended ? "查看近况记录" : control.dataset.followupRecordLink;
   }
@@ -6206,6 +6221,20 @@ function patientReplyLinks(contactId) {
   ];
 }
 
+function updateReplyActionLink(link) {
+  const action = link.hasAttribute("data-after-signed-reply")
+    ? safePatientAction(updates?.cadence?.after_reply_action) : null;
+  link.setAttribute("href", action?.target || (reportSubmission ? "#report-submission" : "#checkin-title"));
+  const label = action?.target_label || (reportSubmission ? "查看提交状态" : link.dataset.followupRecordLink);
+  if (link.textContent !== label) link.textContent = label;
+  link.hidden = !!(visit.stopped || updates?.planEnded) && !reportSubmission;
+}
+
+function refreshReplyActions(action) {
+  if (updates?.cadence) updates.cadence.after_reply_action = action;
+  for (const link of workspace.querySelectorAll("[data-after-signed-reply]")) updateReplyActionLink(link);
+}
+
 async function resolveReportReceipt(submission, action, { automatic = false } = {}) {
   submission.checking = true;
   try {
@@ -7888,6 +7917,14 @@ function cadenceTask(task, role, cancelledDraft = false) {
     : visit.recovery ? "备份时未结的回访" : "请电话核对近况";
   const canAct = role === "nurse" && !visit.recovery;
   const callback = canAct && callbackCanSchedule(task) && callbackEditor(task);
+  const reports = task.completion_reports || [];
+  const openReport = (label, report) => button(label, "secondary", control => run(control, async () => {
+    const contactReport = report && { task: task.id, checkin: report.id };
+    if (!await loadVisit(visit.id, { preserve: true, contactReport, timeoutMs: followupRequestTimeoutMs })) return;
+    const target = report ? document.getElementById("checkin-" + report.id) : workspace.querySelector("#checkin-title");
+    if (!target) throw new Error("暂时读不到这条补填近况。可以重试。");
+    target.focus();
+  }));
   return h("section", { id: "cadence-work-" + task.id, tabindex: "-1",
     class: "care-message cadence-task", "aria-label": heading },
     h("div", { class: "care-message-meta" }, h("strong", {}, submission && !task.closed_at ? "回访登记回执" : heading),
@@ -7902,10 +7939,10 @@ function cadenceTask(task, role, cancelledDraft = false) {
     reportClosed && h("p", { class: "helper", role: "status" },
       "患者于 " + when.format(new Date(task.closed_at)) + " 补填近况，回访待办已结束。"),
     cancelledDraft && h("p", { class: "helper" }, "你正在填写的回拨时间已取消。"),
-    reportClosed && button("查看患者补填", "secondary", control => run(control, async () => {
-      await loadVisit(visit.id, { preserve: true });
-      workspace.querySelector("#checkin-title")?.focus();
-    })),
+    reportClosed && (reports.length > 1
+      ? h("details", { class: "pilot-later" }, h("summary", {}, "查看患者补填"),
+          reports.map(report => openReport(when.format(new Date(report.at)) + " 提交的近况", report)))
+      : openReport(reports.length ? "查看患者补填" : "查看近况记录", reports[0])),
     callback,
     canAct && (!task.closed_at || callbackNotes.has(task.id)) && callbackNoteEditor(task),
     (task.attempts.length > 0 || task.bookings.length > 0) && callbackHistory(task),
@@ -8316,12 +8353,16 @@ function planAnswerContent() {
     replies.map(reply => planReply(reply, reply === contactReply)));
 }
 
-function patientHomeAction(action) {
+function safePatientAction(action) {
   if (!action || !updates || !visit || visit.stopped || updates.planEnded || updates.planNeedsRefresh || reportSubmission) return null;
   const checkin = action.target === "#reminder-checkin-title" && action.target_label === "填写今天的签到" && updates.available;
   const callback = action.target === "#patient-callback";
-  if (!checkin && !callback) return null;
-  return h("a", { class: "primary", href: action.target }, action.target_label);
+  return checkin || callback ? action : null;
+}
+
+function patientHomeAction(action) {
+  const next = safePatientAction(action);
+  return next && h("a", { class: "primary", href: next.target }, next.target_label);
 }
 
 function refreshPatientHomeAction(action) {
@@ -10746,6 +10787,7 @@ async function pollCadence() {
     refreshPatientCallback(panel, next.callback, false, next.callback_availability ?? null);
     if (overview.actor.role === "patient" && "next_action" in next && !updates.planNeedsRefresh) {
       refreshTodayAction(next.next_action);
+      refreshReplyActions(next.after_reply_action);
     }
     if (Array.isArray(next.direct_replies) && JSON.stringify(next.direct_replies) !== JSON.stringify(previousCadence.direct_replies)) {
       updates.cadence = { ...updates.cadence, direct_replies: next.direct_replies };
@@ -10808,7 +10850,10 @@ async function pollCadence() {
       if ([401, 404].includes(problem.status)) await handleConflict(problem);
       else {
         lastCadencePoll = sequence;
-        if (overview.actor.role === "patient") refreshTodayAction(undefined);
+        if (overview.actor.role === "patient") {
+          refreshTodayAction(undefined);
+          refreshReplyActions(undefined);
+        }
         if (updates.cadence.callback || workspace.querySelector("[data-callback-reply]")) {
           refreshPatientCallback(panel, updates.cadence.callback, true);
         }

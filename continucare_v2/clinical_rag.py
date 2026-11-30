@@ -12,6 +12,7 @@ from .handoff_store import (
     CaseView,
     ClinicalQuery,
     ClinicalSource,
+    GlucoseLookup,
     GlucoseSelector,
     Ledger,
     ReviewTurn,
@@ -114,6 +115,7 @@ class ExplicitIndicator:
     term: str
     topic: str
     sources: list[ClinicalSource]
+    glucose: GlucoseSelector | None = None
 
 
 def clinical_term(question: str) -> str:
@@ -125,9 +127,10 @@ def _glucose_text(text: str) -> str:
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text).casefold())
 
 
-def explicit_glucose_selector(text: str) -> GlucoseSelector | None:
+def explicit_glucose_selector(text: str, *, exact: bool = False) -> GlucoseSelector | None:
     normalized = _glucose_text(text)
-    return next((selector for selector, pattern in GLUCOSE_PATTERNS.items() if pattern.search(normalized)), None)
+    return next((selector for selector, pattern in GLUCOSE_PATTERNS.items()
+                 if (pattern.fullmatch(normalized) if exact else pattern.search(normalized))), None)
 
 
 def _known_term(term: str) -> str:
@@ -210,9 +213,31 @@ def scoped_indicators(question: str) -> list[ExplicitIndicator]:
             items.append(ExplicitIndicator(card.title, "", card.id, sources))
         else:
             return []
-    if items[0].term == items[1].term or all(item.topic for item in items):
+    if items[0].term == items[1].term:
         return []
+    if all(item.topic for item in items):
+        pair = [explicit_glucose_selector(item.title, exact=True) for item in items]
+        if None in pair or len(set(pair)) != 2 or "fasting" not in pair:
+            return []
     return items
+
+
+def glucose_pair_followup(question: str, pair: list[GlucoseLookup]) -> list[GlucoseLookup] | None:
+    if SCOPED_TERM.search(question) or base_topic(question):
+        return None
+    requested = _requested_sources(question)
+    ordinals = {ORDINAL_INDEX[match[0]] for match in TOPIC_ORDINAL.finditer(question)}
+    if not ordinals:
+        if TOPIC_PLURAL.search(question):
+            return [{**item, "sources": requested or item["sources"]} for item in pair]
+        return [] if FROM_HISTORY.search(question) else None
+    if len(ordinals) != 1:
+        return []
+    index = ordinals.pop()
+    if index >= len(pair):
+        return []
+    item = pair[index]
+    return [{**item, "sources": requested or item["sources"]}]
 
 
 def needs_separate_indicators(question: str) -> bool:

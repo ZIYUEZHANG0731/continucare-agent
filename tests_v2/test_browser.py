@@ -879,7 +879,7 @@ def test_scheduled_followup_journey_in_browser(tmp_path, browser, monkeypatch):
                 expect(draft_observer.get_by_text("这里会显示患者主动提交的近况。")).to_have_count(0)
                 capture(draft_observer, "cadence-nurse-patient-closed-callback", full_page=False)
                 closed.get_by_role("button", name="查看患者补填").click()
-                expect(draft_observer.locator("#checkin-title")).to_be_focused()
+                expect(draft_observer.locator("#checkin-" + recorded)).to_be_focused()
                 expect(draft_observer.get_by_text(note, exact=True)).to_be_visible()
                 draft_observer.close()
                 backup.bring_to_front()

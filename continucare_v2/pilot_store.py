@@ -1773,12 +1773,18 @@ class PilotStore:
                 self._audit(db, actor["id"], visit, "opened_checkin_memory")
             return result
 
-    def checkins(self, token: str, visit: str, *, include: str = "") -> dict:
+    def checkins(self, token: str, visit: str, *, include: str = "", contact: str = "") -> dict:
         with self.tx(write=True) as db:
             actor = self._actor(db, token, CLINICAL_STAFF + ("patient",))
-            if include and actor["role"] != "patient":
+            if include and actor["role"] != "patient" and not contact:
                 raise WorkflowError(403, "只有患者可以直接打开本人近况。")
             row = self._visit(db, actor, visit)
+            if contact and (actor["role"] not in CLINICAL_STAFF or not include or not db.execute(
+                """SELECT 1 FROM followup_cadence_tasks t JOIN followup_cadence_slots s ON s.contact_task=t.id
+                   WHERE t.id=? AND t.visit_id=? AND t.kind='contact' AND t.outcome='reported' AND s.report_id=?""",
+                (contact, visit, include),
+            ).fetchone()):
+                raise WorkflowError(403, "暂时无法确认这条近况与当前回访的关联。")
             now = datetime.now(UTC)
             summary_since = (now - timedelta(days=7)).isoformat()
             is_patient = actor["role"] == "patient"
@@ -1804,14 +1810,14 @@ class PilotStore:
                    LEFT JOIN followup_checkin_reply_sources x ON x.checkin_id=f.id
                    WHERE f.visit_id=:visit AND (NOT :patient OR EXISTS (
                      SELECT 1 FROM followup_checkins original WHERE original.id=f.id AND original.by_patient=:actor))
-                     AND ((:patient AND f.id=:include)
+                     AND (f.id=:include
                      OR f.at>=:since OR f.original_replied_at>=:since OR f.amended_at>=:since
                      OR (:patient AND f.original_replied_at IS NOT NULL)
                      OR EXISTS (SELECT 1 FROM followup_checkin_amendments c
                        JOIN followup_amendment_actions h ON h.amendment_id=c.id AND h.kind='reply'
                        WHERE c.checkin_id=f.id AND (:patient OR h.at>=:since))
                      OR f.doctor_pending OR (:staff AND f.reviewed_at IS NULL))
-                   ORDER BY CASE WHEN :patient AND f.id=:include THEN 0
+                   ORDER BY CASE WHEN f.id=:include THEN 0
                                  WHEN :doctor AND f.doctor_pending THEN 0
                                  WHEN :nurse AND f.reviewed_at IS NULL THEN CASE WHEN f.trend='worse' THEN 0 ELSE 1 END
                                  ELSE 2 END,

@@ -1428,8 +1428,10 @@ def create_pilot_app(
 
     async def checkins(request: Request) -> Response:
         include = request.query_params.get("include", "")
+        contact = request.query_params.get("contact", "")
         return JSONResponse(await run_in_threadpool(
             store.checkins, token(request), _uuid(request.path_params["visit"]), include=_uuid(include) if include else "",
+            **({"contact": _uuid(contact)} if contact else {}),
         ))
 
     async def patient_report_draft(request: Request) -> Response:

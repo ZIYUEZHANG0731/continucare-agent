@@ -17,6 +17,7 @@ from anyio import move_on_after, to_thread
 
 from .clinical_rag import (
     GLUCOSE_LABELS,
+    GLUCOSE_TOPIC,
     MEDICAL_DECISION,
     Citation,
     ExplicitIndicator,
@@ -25,6 +26,7 @@ from .clinical_rag import (
     clinical_term,
     explicit_glucose_selector,
     glucose_lookup_needs_clarification,
+    glucose_pair_followup,
     glucose_selector_for,
     knowledge_citation,
     match_clinical,
@@ -36,7 +38,7 @@ from .clinical_rag import (
 from .clinical_records import ClinicalRead, RecordKind, read_hospital_excerpts
 from .discharge import VisitAuthority, hospital_namespace
 from .handoff import HospitalDataError, HospitalReader
-from .handoff_store import ClinicalQuery, ClinicalSource, GlucoseSelector
+from .handoff_store import ClinicalQuery, ClinicalSource, GlucoseLookup, GlucoseSelector
 from .learning import base_topic
 from .pilot_cadence import FollowupCadence
 from .pilot_evidence_planning import (
@@ -311,14 +313,14 @@ class PilotEvidence:
         for index, item in enumerate(items, 1):
             lanes = [
                 self._hospital_group(kind, reads[kind], target, "", item.term,
-                                     glucose=explicit_glucose_selector(item.title))
+                                     glucose=item.glucose or explicit_glucose_selector(item.title))
                 for kind in plan.required if kind in item.sources
             ]
             if "knowledge" in item.sources:
                 card = active_clinical_card(item.topic)
                 lanes.append({"kind": "knowledge", "state": "available" if card else "empty",
                               "citations": [knowledge_citation(card)] if card else []})
-            groups.append({"topic": item.topic or f"indicator-{index}", "title": item.title,
+            groups.append({"topic": item.glucose or item.topic or f"indicator-{index}", "title": item.title,
                            "sources": lanes, "note": _encounter_note(lanes)})
         return {"sources": _patient_groups(scope) if plan.required else [], "topic_groups": groups, "next_step": ""}
 
@@ -371,13 +373,33 @@ class PilotEvidence:
         query, term = _requested(question, prior, scope.reports)
         medical_decision = MEDICAL_DECISION.search(question)
         indicators = scoped_indicators(question) if not medical_decision else []
+        named_pair: list[GlucoseLookup] = [
+            {"selector": selector, "sources": item.sources}
+            for item in indicators if (selector := explicit_glucose_selector(item.title, exact=True))
+        ]
+        is_new_pair = len(named_pair) == 2
+        old_pair = prior.get("glucose_pair", []) if prior and not medical_decision else []
+        requested_pair = named_pair if is_new_pair else glucose_pair_followup(question, old_pair) if old_pair else None
         remembered = query or prior
         receipts: list[str] = []
 
         def verify() -> None:
             self.current(session, target, scope.proof, deadline=deadline)
 
-        if not medical_decision and glucose_lookup_needs_clarification(question):
+        if requested_pair is not None:
+            if requested_pair:
+                items = [
+                    ExplicitIndicator(GLUCOSE_LABELS[item["selector"]], "", GLUCOSE_TOPIC,
+                                      item["sources"], item["selector"])
+                    for item in requested_pair
+                ]
+                result = await self._explicit_answer(scope, target, items, verify, receipts, reads_until)
+            else:
+                result = {"sources": _patient_groups(scope), "topic_groups": [],
+                          "next_step": "请写明查前者还是后者。"}
+            remembered = {"kind": "knowledge", "topic": "", "carry": "",
+                          "glucose_pair": named_pair if is_new_pair else old_pair}
+        elif not medical_decision and glucose_lookup_needs_clarification(question):
             result = {"sources": _patient_groups(scope), "topic_groups": [],
                       "next_step": "请分别写明测量时点。可核对空腹血糖、餐后血糖或餐后2小时血糖。"}
             remembered = None

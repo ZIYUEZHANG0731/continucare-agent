@@ -219,7 +219,7 @@ export function voiceInput({ h, button, input, target, transcribe, validate, lab
       item.pending = undefined;
       preview.value = text;
       item.phase = "reviewing";
-      paint("核对时间、数字和「没」「不」等词，再插入草稿。", replay);
+      paint("核对时间、数字、单位和「没」「不」等词，再插入草稿。", replay);
     } catch (problem) {
       if (!item.current()) return reconcileVoiceInput();
       if (!temporaryFailure(problem)) {

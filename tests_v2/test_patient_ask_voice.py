@@ -48,6 +48,7 @@ def test_patient_can_ask_about_symptoms_by_reviewed_voice_at_phone_width(tmp_pat
         assert response.value.ok and len(queries) == 0
         review = assistant.get_by_label("核对转写文字", exact=True)
         expect(review).to_have_value(voice.text)
+        expect(assistant.get_by_role("status").filter(has_text="时间、数字、单位")).to_be_visible()
         review.fill(spoken)
         assistant.get_by_role("button", name="我有点不舒服", exact=True).click()
         expect(assistant.get_by_text("请先插入转写文字或取消语音，再提交。", exact=True)).to_be_visible()
