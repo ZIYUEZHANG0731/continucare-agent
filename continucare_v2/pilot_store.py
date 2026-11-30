@@ -28,6 +28,7 @@ from .discharge import (
 )
 from .handoff import PATIENT_REF
 from .harness import EvidenceContext, KnowledgeResult
+from .pilot_appointment_notice import attach_pending_notices, latest_notice
 from .pilot_cadence import (
     SHANGHAI,
     SIGNED_REPLIES,
@@ -188,6 +189,7 @@ class PilotStore:
                 );
             """
             schema += Path(__file__).with_name("pilot_team.sql").read_text(encoding="utf-8")
+            schema += Path(__file__).with_name("pilot_appointment_notice.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_cadence.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_amendments.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_callback_contacts.sql").read_text(encoding="utf-8")
@@ -219,7 +221,7 @@ class PilotStore:
                           "followup_backup_snapshots", "followup_backup_cases", "followup_recovery_reviews",
                           "followup_backup_archive_holds", "followup_signed_summaries", "followup_summary_requests",
                           "followup_rebooking_events", "followup_guide_improvements", "followup_checkin_reply_context",
-                          "hospital_scope_pair_receipts"):
+                          "hospital_scope_pair_receipts", "followup_appointment_notice_events"):
                 for operation in ("UPDATE", "DELETE"):
                     schema += f"""
                         CREATE TRIGGER IF NOT EXISTS frozen_{table}_{operation.lower()}
@@ -371,6 +373,7 @@ class PilotStore:
                               OR EXISTS (SELECT 1 FROM followup_rebookings r WHERE r.visit_id=v.id AND r.phase IN ('nurse','doctor'))
                               OR EXISTS (SELECT 1 FROM followup_cadence_tasks t
                                          WHERE t.visit_id=v.id AND t.closed_at IS NULL)
+                              OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id)
                               OR EXISTS (SELECT 1 FROM followup_checkin_current f
                                          WHERE f.visit_id=v.id AND (f.reviewed_at IS NULL OR f.doctor_pending))
                               OR (SELECT a.action FROM actions a WHERE a.visit_id=v.id AND a.revision=v.revision
@@ -705,6 +708,7 @@ class PilotStore:
                 _add_checkin_work_versions(db, items, actor)
             if actor["role"] == "nurse":
                 self._add_callback_handoffs(db, items)
+                attach_pending_notices(db, items)
             for item in items:
                 item.pop("contact_opened_at")
                 hospital = item.pop("has_hospital_source")
@@ -803,6 +807,9 @@ class PilotStore:
                         detail["reply_draft_scope"] = self._reply_draft_scope(db, actor, visit, bound)
                         if actor["role"] == "nurse":
                             detail["invitation_version"] = self._invitation_version(db, row)
+                            if notice := latest_notice(db, visit):
+                                key = "appointment_notice" if notice["action"] in {"open", "unreached"} else "appointment_notice_result"
+                                detail[key] = notice
                         if row["withdrawn"] and (review := self._recovery_review(db, visit)):
                             detail["recovery"] = {key: review[key] for key in ("captured_at", "decision", "basis")}
                 elif actor["role"] == "patient":
@@ -1561,6 +1568,7 @@ class PilotStore:
                    WHERE (NOT v.withdrawn AND p.appointment>=:today) OR last_action='ask'
                       OR unread_checkins>0 OR referred_checkins>0 OR contact_due>0 OR trend_due>0 OR bkp.visit_id IS NOT NULL
                       OR rebooking_phase IS NOT NULL
+                      OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id)
                    ORDER BY (nurse_available AND doctor_available), escalated DESC, p.appointment, v.created_at, v.id""",
                 {"today": today},
             )]
@@ -1577,6 +1585,7 @@ class PilotStore:
             tick = db.execute("SELECT last_tick_at FROM followup_cadence_runtime WHERE id=1").fetchone()
             _add_checkin_work_versions(db, events, actor)
             self._add_callback_handoffs(db, events)
+            attach_pending_notices(db, events)
             last_tick = tick["last_tick_at"] if tick else None
             stalled = last_tick is None or now - datetime.fromisoformat(last_tick) > timedelta(seconds=90)
             return {"terminal_account": actor["id"], "as_of": at, "staff": people, "visits": events,

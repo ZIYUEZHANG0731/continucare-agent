@@ -75,6 +75,7 @@ from .patient_assist import (
     submitted_report_day,
     wound_record_question,
 )
+from .pilot_appointment_notice import AppointmentNotices, NoticeCommand
 from .pilot_bedside import BedsideAccess
 from .pilot_cadence import SHANGHAI, ContactRequestClosed, FollowupCadence
 from .pilot_callback_contacts import CallbackContacts
@@ -389,6 +390,7 @@ def create_pilot_app(
     cookie = "__Host-continucare" if secure else "continucare_pilot"
     store = PilotStore(path)
     bedside = BedsideAccess(store, origin)
+    appointment_notices = AppointmentNotices(store)
     passkeys = None
     if patient_passkeys:
         try:
@@ -797,6 +799,34 @@ def create_pilot_app(
                 {**entry, "result": _patient_guide(entry["result"])} for entry in cast(list[dict], state["guide"])
             ]
         return JSONResponse(state)
+
+    async def write_appointment_notice(request: Request) -> Response:
+        value, visit_id = token(request), _uuid(request.path_params["visit"])
+        fields = await _fields(request, {"revision": 7, "assignment": 64, "cycle": 36, "action": 10,
+                                         "source": 8, "request_id": 36}, omittable=("cycle", "source"))
+        action, source = fields["action"], fields["source"]
+        if (action not in {"open", "unreached", "informed", "stopped"} or (action == "open") == bool(fields["cycle"])
+                or (source not in {"current", "staff"} if action == "informed" else bool(source))):
+            raise WorkflowError(400, "请选择有效的复诊补告知操作。")
+        command = NoticeCommand(_integer(fields["revision"]), fields["assignment"],
+                                _uuid(fields["cycle"]) if fields["cycle"] else "",
+                                action, source, _uuid(fields["request_id"]))
+
+        def record() -> dict:
+            if saved := appointment_notices.replay(value, visit_id, command):
+                return saved
+            if action != "informed":
+                return appointment_notices.record(value, visit_id, command)
+            current = projected(value, visit_id, record_open=False)
+            slot = current.get("slot")
+            if (current["revision"] != command.revision or current["stopped"]
+                    or current.get("appointment_status") != source or not isinstance(slot, dict)
+                    or not all(slot.get(part) for part in ("day", "time", "place"))):
+                raise WorkflowError(409, "复诊安排需要重新核对，待补告知仍保留。")
+            checked = cast(str | None, current.get("checked_at")) or utc_now()
+            return appointment_notices.record(value, visit_id, command, checked_at=checked)
+
+        return JSONResponse(await run_in_threadpool(record))
 
     async def patient_appointment(request: Request) -> Response:
         value, visit_id = token(request), _uuid(request.path_params["visit"])
@@ -2033,6 +2063,7 @@ def create_pilot_app(
         Route("/api/visits", publish, methods=["POST"]),
         Route("/api/visits/{visit}", detail),
         Route("/api/visits/{visit}/appointment", patient_appointment),
+        Route("/api/visits/{visit}/appointment-notice", write_appointment_notice, methods=["POST"]),
         Route("/api/visits/{visit}/revise", revise, methods=["POST"]),
         Route("/api/visits/{visit}/preview-his", preview_refresh, methods=["POST"]),
         Route("/api/visits/{visit}/refresh-his", refresh_hospital, methods=["POST"]),
