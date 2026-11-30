@@ -319,6 +319,57 @@ def test_doctor_requests_distinct_measurements_when_two_glucose_scopes_share_a_t
     assert "分别" in result.json()["next_step"] and calls == []
 
 
+@pytest.mark.parametrize(("wording", "label"), [
+    ("查出院病历里的餐后血糖。", "餐后血糖"),
+    ("查病历里关于餐后两小时血糖的记录。", "餐后2小时血糖"),
+])
+def test_post_meal_citations_keep_requested_timing_in_follow_up(evidence_case, wording, label):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    exact = "合成病历：餐后120分钟血糖原文。"
+    decoy = "合成病历：空腹血糖原文。"
+    values["record"] = (200, bundle(
+        doc(decoy, subject="TEST-A", identifier="fasting"),
+        doc(exact, subject="TEST-A", identifier="two-hour"),
+    ))
+    url = path + "/evidence"
+    first = send(doctor, url, {**fields, "question": wording})
+    assert first.is_success, first.text
+    evidence = first.json()
+    assert evidence["topic"] == label
+    assert [item["text"] for item in sources(evidence)["record"]["citations"]] == [exact]
+    repeat = send(doctor, url, {**fields, "question": "刚才那项原文再查。", "continuation": evidence["continuation"]})
+    assert repeat.is_success, repeat.text
+    assert [item["text"] for item in sources(repeat.json())["record"]["citations"]] == [exact]
+    assert calls == ["record", "record"]
+
+
+def test_two_hour_glucose_citation_needs_an_explicit_equivalent_time_per_row(evidence_case):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    exact = "合成随访：饭后２ｈ血糖原文。"
+    rows = [exact, "餐后血糖原文。电话等了120分钟。", "餐后1.2小时血糖原文。", "餐后12小时血糖原文。",
+            "餐后1–2小时血糖原文。", "餐后220min血糖原文。", "空腹血糖原文。"]
+    values["followup"] = (200, bundle(*[
+        followup(text, subject="TEST-A", identifier=f"timing-{index}") for index, text in enumerate(rows)
+    ]))
+    result = send(doctor, path + "/evidence", {**fields, "question": "再查随访里的餐后120分钟血糖。"})
+    assert result.is_success, result.text
+    assert [item["text"] for item in sources(result.json())["followup"]["citations"]] == [exact]
+    assert calls == ["followup"]
+
+
+@pytest.mark.parametrize("wording", [
+    "查病历里的空腹和餐后血糖。",
+    "查病历里的餐后1.2小时血糖。",
+    "查病历里的餐后1–2小时血糖。",
+    "查病历里的非空腹血糖。",
+])
+def test_explicit_meal_timing_does_not_broaden_ambiguous_lookup(evidence_case, wording):
+    (_, _, doctor, _, path, *_), fields, _, calls, *_ = evidence_case
+    result = send(doctor, path + "/evidence", {**fields, "question": wording})
+    assert result.is_success, result.text
+    assert not calls and result.json()["next_step"]
+
+
 @pytest.mark.parametrize("same_source", [False, True])
 def test_independently_scoped_indicator_without_a_card_keeps_its_exact_source(evidence_case, same_source):
     (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case

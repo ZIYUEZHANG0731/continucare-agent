@@ -215,5 +215,12 @@ def test_doctor_can_recheck_one_exact_measurement_without_losing_reply(browser, 
             query("后者的原文")
             expect(panel.get_by_text("如需核对院内资料，请写明指标名称。", exact=True)).to_be_visible()
             assert reads - before == {"record": 3, "followup": 1}
+            for wording in ("查出院小结里的餐后血糖原文。", "刚才那项原文再查。"):
+                query(wording)
+                expect(panel.get_by_text("餐后血糖", exact=True)).to_be_visible()
+                panel.get_by_text("院内出院病历 · 1 条", exact=True).press("Enter")
+                expect(panel.get_by_text(decoy, exact=True)).to_be_visible()
+                expect(panel.get_by_text(exact, exact=True)).to_have_count(0)
+            assert reads - before == {"record": 5, "followup": 1}
             expect(draft).to_have_value("合成未签发回复。")
             assert draft.evaluate("node => node.selectionStart === 1 && node.selectionEnd === 4")
