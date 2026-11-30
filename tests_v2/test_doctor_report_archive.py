@@ -9,7 +9,7 @@ from test_followup_cadence import amend, report, send
 from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared controlled clock
 from test_followup_cadence import team as team  # noqa: PLC0414 — shared hospital fixture
 from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
-from test_followup_team import reassign
+from test_followup_team import nurse_checkin_action, reassign
 
 
 @pytest.mark.parametrize("version", ["signed-original", "signed-correction", "choice-only"])
@@ -193,12 +193,12 @@ def test_signed_archives_remain_pinned_to_the_current_doctor_and_request_version
     original_reply = "合成原始署名回复。"
     correction_reply = "合成更正署名回复。"
     checkin = report(patient, path, "worse", original).json()["id"]
-    assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
     assert send(doctor, path + "/checkins/reply", {"checkin": checkin, "body": original_reply}).is_success
     move(0, 10)
     amendment = amend(patient, path, checkin, "better", correction).json()["id"]
     action = {"checkin": checkin, "amendment": amendment, "kind": "refer", "body": ""}
-    assert send(nurse, path + "/checkins/amend/action", action).is_success
+    assert nurse_checkin_action(nurse, path, "amend/action", action).is_success
     assert send(doctor, path + "/checkins/amend/action", {**action, "kind": "reply", "body": correction_reply}).is_success
     move(0, 11)
     newest = path + "/checkins/signed-reply/" + checkin

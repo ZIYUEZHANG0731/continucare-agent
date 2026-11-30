@@ -8,7 +8,7 @@ from test_clinical_rag import FOLLOWUP_QUOTE, HOSPITAL_QUOTE, bundle, doc, follo
 from test_followup_cadence import amend, report, status
 from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared clock fixture
 from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
-from test_followup_team import reassign
+from test_followup_team import nurse_checkin_action, reassign
 from test_followup_team import team as team  # noqa: PLC0414 — shared case fixture
 from test_patient_discharge import ORIGIN, send
 
@@ -55,7 +55,7 @@ def evidence_case(evidence_hospital):
     team, values, calls, state, waiting, release = evidence_hospital
     patient, nurse, _, _, path, *_ = team
     checkin = report(patient, path, "same", LOCAL_QUOTE).json()["id"]
-    assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
     fields = {"revision": "1", "kind": "report", "item": checkin, "basis": "", "question": ""}
     return team, fields, values, calls, state, waiting, release
 
@@ -98,7 +98,7 @@ def test_doctor_evidence_uses_current_report_patient_his_and_public_sources(evid
     assert len(calls) == 2
 
     other = report(patient, path, "same", "另一条报告。").json()["id"]
-    assert send(nurse, path + "/checkins/refer", {"checkin": other}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": other}).is_success
     carried = {**fields, "question": "这两份再查一次，出处是什么？", "continuation": definition.json()["continuation"]}
     assert send(doctor, url, {**carried, "item": other}).status_code == 409
     assert len(calls) == 2

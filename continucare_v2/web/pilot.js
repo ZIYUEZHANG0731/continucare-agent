@@ -24,7 +24,7 @@ const reportOpenMarkerKey = "continu-patient-report-opens";
 const doctorReplyMarkerKey = "continu-doctor-reply-receipts";
 const callbackMarkerKey = "continu-nurse-callback-receipts";
 const opaqueId = /^[a-f0-9]{32}$/;
-const handoffTimeoutMs = 12_000;
+const followupRequestTimeoutMs = 12_000;
 let overview;
 let visit;
 let error;
@@ -490,7 +490,7 @@ function headingFocus() {
 }
 
 async function loadVisit(id, { change = false, preserve = false, background = false, retryVersion = true,
-  returnFocus = "", opening = false } = {}) {
+  returnFocus = "", opening = false, timeoutMs } = {}) {
   const sequence = ++visitReadSequence;
   activeVisitRead = sequence;
   const actor = overview?.actor;
@@ -498,12 +498,24 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
     && (!background || (!busy && !reportSubmission && !workspace.querySelector("textarea:focus, input:focus, select:focus")));
   let next, nextUpdates, nextReminders;
   try {
-    next = id ? await request("/api/visits/" + id, undefined, opening ? { "X-Continu-View": "patient-opening" } : {}) : null;
+    next = id ? await request("/api/visits/" + id, undefined, opening ? { "X-Continu-View": "patient-opening" } : {}, timeoutMs) : null;
     if (!current()) return false;
     if (id && next?.id !== id) throw errorMessage(0);
     if (next && (teamRole() || (actor.role === "patient" && "escalated" in next))) {
-      nextUpdates = await request("/api/visits/" + id + "/checkins");
-      if (!Array.isArray(nextUpdates?.entries)) throw errorMessage(0);
+      const patient = actor.role === "patient";
+      try {
+        nextUpdates = await request("/api/visits/" + id + "/checkins", undefined, {},
+          timeoutMs ?? (patient ? followupRequestTimeoutMs : undefined));
+        if (!Array.isArray(nextUpdates?.entries)) throw errorMessage(0);
+      } catch (problem) {
+        if (!current()) return false;
+        const unavailable = !problem.status || problem.status === 408 || problem.status >= 500;
+        if (!patient || !unavailable || next.id === visit?.id) throw problem;
+        const cadence = await request("/api/visits/" + id + "/cadence", undefined, {}, followupRequestTimeoutMs);
+        if (!Array.isArray(cadence?.replies) || typeof cadence.date !== "string" || !cadence.reception) throw problem;
+        nextUpdates = { entries: [], cadence, date: cadence.date, historyUnavailable: true,
+          available: cadence.reception.available, can_amend: cadence.reception.active };
+      }
     }
     if (!current()) return false;
     if (actor.role === "patient" && nextUpdates?.cadence?.schedule) {
@@ -525,7 +537,7 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   const differentReception = reception && (reception.revision !== next.revision || reception.stopped !== next.stopped);
   if (differentDraftContext || differentReception) {
     if (differentDraftContext) staffCaseDrafts.delete(id);
-    if (retryVersion) return loadVisit(id, { change, preserve, background, retryVersion: false, returnFocus, opening });
+    if (retryVersion) return loadVisit(id, { change, preserve, background, retryVersion: false, returnFocus, opening, timeoutMs });
     if (differentDraftContext) throw errorMessage(409, { error: "病例或接手权限正在更新，请重新打开。" });
     if (next.id === visit?.id && updates && applyPatientReception(reception)) updateCadenceReplies(false);
     throw errorMessage(409, { error: "随访安排正在更新，请重新读取。" });
@@ -3144,20 +3156,58 @@ function refreshPatientReportReplyNotice() {
 }
 
 async function openPatientReportReply(control, reply, { include = false } = {}) {
-  const mayFocus = () => [control, document.body].includes(document.activeElement);
+  const before = updates;
+  const current = () => before === updates && [control, document.body].includes(document.activeElement);
+  if (before.historyUnavailable) return showPatientSignedReply(reply, current);
   try {
-    if (!await readPatientCheckins(control, include ? reply.checkin : "") || !mayFocus()) return;
+    if (!await readPatientCheckins(control, include ? reply.checkin : "") || !current()) return;
   } catch (problem) {
-    if (mayFocus() || [401, 404].includes(problem.status)) throw problem;
-    return;
+    if ([401, 403, 404].includes(problem.status)) throw problem;
+    if (!current()) return;
+    return showPatientSignedReply(reply, current);
   }
-  const id = reportReplyAnchor(reply.checkin, reply.amendment);
-  const target = document.getElementById(id);
-  if (!target) throw new Error("这条回复暂时无法读取。请打开近况记录核对。");
+  const target = document.getElementById(reportReplyAnchor(reply.checkin, reply.amendment));
+  if (!target) return showPatientSignedReply(reply, current);
+  revealPatientReportReply(target, reply);
+}
+
+function revealPatientReportReply(target, reply) {
   const history = target.closest("details");
   if (history) history.open = true;
   target.focus();
   if (document.activeElement !== target) return;
+  recordPatientReportOpen(reply);
+}
+
+async function showPatientSignedReply(reply, current) {
+  let original;
+  try {
+    original = await readSignedReportVersion(reply, "patient-signed-reply");
+  } catch (problem) {
+    if (current()) throw problem;
+    return;
+  }
+  if (!current()) return;
+  const region = workspace.querySelector("#patient-signed-reply-preview");
+  if (!region) return;
+  const existing = document.getElementById(reportReplyAnchor(reply.checkin, reply.amendment));
+  if (existing) return revealPatientReportReply(existing, reply);
+  const signed = checkinReply(original.author, original.body, original.at, original.checkin, original.amendment);
+  region.replaceChildren(h("section", { class: "report-reply-archive", "aria-label": "这条近况的署名回复" },
+    h("h3", {}, original.amendment ? "你这次更正的近况" : "你当时报的近况"),
+    h("p", { class: "helper" }, h("time", { datetime: original.source_at }, when.format(new Date(original.source_at)))),
+    original.source ? h("blockquote", {}, original.source) : h("p", { class: "helper" }, "本次只选了变化。"),
+    signed,
+    button("收起这条回复", "subtle", () => {
+      region.replaceChildren();
+      region.hidden = true;
+      workspace.querySelector("#checkin-title")?.focus({ preventScroll: true });
+    })));
+  region.hidden = false;
+  revealPatientReportReply(signed, reply);
+}
+
+function recordPatientReportOpen(reply) {
   const opening = { actor: overview.actor.id, visit: visit.id, checkin: reply.checkin, amendment: reply.amendment || null };
   saveReportOpenMarkers([...reportOpenMarkers(), opening]);
   queueReportOpening(opening);
@@ -3544,6 +3594,7 @@ function checkinPanel() {
     isPatient && visit.stopped && checkinDraft.body && h("blockquote", {}, checkinDraft.body),
     isPatient && visit.recovered_history_at && h("p", { class: "helper" },
       "如果 " + when.format(new Date(visit.recovered_history_at)) + " 之后已报近况但这里找不到，可联系随访科室核对。"),
+    isPatient && h("div", { id: "patient-signed-reply-preview", hidden: true }),
     checkinEntries(isPatient),
     overview.actor.role === "doctor" && archivedReportReplies());
 }
@@ -3859,6 +3910,16 @@ function checkinEntries(isPatient) {
     ["nurse", "doctor"].includes(overview.actor.role) && checkinReadStatus(),
     isPatient && updates.entries.length > 0 && h("h3", {}, "已提交的近况"),
     updates.entries.length ? h("ol", { class: "checkin-list", id: "checkin-history", tabindex: "-1" }, updates.entries.map(checkinEntry))
+      : isPatient && updates.historyUnavailable ? h("div", { class: "care-outcome" },
+        h("p", { class: "helper", role: "status" }, "近况列表暂时无法读取。可以继续查看已有回复。"),
+        button("重新读取近况列表", "secondary", control => {
+          control.focus({ preventScroll: true });
+          return run(control, async () => {
+            if (await readPatientCheckins(control)) {
+              (workspace.querySelector("#checkin-history") || workspace.querySelector("#checkin-title"))?.focus({ preventScroll: true });
+            }
+          });
+        }))
       : h("p", { class: "helper team-inline" }, "这里会显示患者主动提交的近况。"));
 }
 
@@ -3866,13 +3927,19 @@ async function readPatientCheckins(control, include = "") {
   const before = updates;
   const entries = workspace.querySelector("#checkin-entries");
   const path = "checkins" + (include ? "?include=" + encodeURIComponent(include) : "");
-  const result = await request(endpoint(path), undefined, { "X-Continu-Actor": overview.actor.id });
+  const result = await request(endpoint(path), undefined, { "X-Continu-Actor": overview.actor.id }, followupRequestTimeoutMs);
   if (before !== updates || !control.isConnected || !entries?.isConnected
       || (entries.contains(document.activeElement) && document.activeElement !== control)) return false;
   if (!Array.isArray(result?.entries)) throw errorMessage(0);
   updates.entries = result.entries;
+  updates.historyUnavailable = false;
   if (Number.isInteger(result.cadence?.checkin_version) && updates.cadence) {
     updates.cadence = { ...updates.cadence, checkin_version: result.cadence.checkin_version };
+  }
+  const preview = workspace.querySelector("#patient-signed-reply-preview");
+  if (preview) {
+    preview.replaceChildren();
+    preview.hidden = true;
   }
   entries.replaceWith(checkinEntries(true));
   return true;
@@ -4013,7 +4080,8 @@ function checkinEntry(item) {
   const role = overview.actor.role;
   const updated = !!item.amendment_id;
   const latest = item.amendments?.[0];
-  return h("li", { class: "care-message", id: "checkin-" + item.id, tabindex: "-1" },
+  return h("li", { class: "care-message", id: "checkin-" + item.id, tabindex: "-1",
+    "data-checkin-amendment": item.amendment_id || "" },
     h("div", { class: "care-message-meta" },
       item.reply_context ? statusTag("open", updated ? "补充医生回复 · 已更正" : "补充医生回复")
         : statusTag(item.trend === "worse" ? "waiting" : "open", (updated ? "更正后 · " : "") + trends[item.trend]),
@@ -4043,11 +4111,7 @@ function checkinEntry(item) {
           render();
           workspace.querySelector((item.reply_context ? "#amend-body-" : "#amend-trend-") + item.id)?.focus();
         })))),
-    role === "nurse" && !visit.recovery && (updated || !item.referred_at) && h("div", { class: "care-actions team-inline" },
-      !item.reviewed_at && button(updated ? "核对这次更正" : "标记已核对", "subtle", control =>
-        run(control, () => handleCheckin(item, "review"))),
-      !item.doctor_pending && !latest?.replied_at && button(updated ? "转交这次更正" : item.reply_context ? "转交这条补充" : "转交这条近况", "secondary", control =>
-        run(control, () => handleCheckin(item, "refer")))),
+    role === "nurse" && !visit.recovery && nurseCheckinActions(item),
     role === "doctor" && !visit.recovery && reportReplyWork(item));
 }
 
@@ -4734,10 +4798,11 @@ function archivedReportReply(record) {
     h("blockquote", {}, record.body));
 }
 
-async function readArchivedReportVersion({ checkin, amendment, at }) {
-  const path = "checkins/signed-reply/" + checkin + (amendment ? "?" + new URLSearchParams({ amendment }) : "");
-  const record = await request(endpoint(path));
-  if (record?.checkin !== checkin || record?.amendment !== amendment || record?.at !== at
+async function readSignedReportVersion({ checkin, amendment, at }, route) {
+  const path = "checkins/" + route + "/" + checkin + (amendment ? "?" + new URLSearchParams({ amendment }) : "");
+  const record = await request(endpoint(path), undefined, {}, followupRequestTimeoutMs);
+  if (record?.checkin !== checkin || record?.amendment !== (amendment || null)
+    || !Number.isFinite(Date.parse(record.at)) || (at !== undefined && record.at !== at)
     || !Number.isFinite(Date.parse(record.source_at)) || !Object.hasOwn(trends, record.trend)
     || typeof record.source !== "string" || typeof record.body !== "string" || typeof record.author !== "string") throw errorMessage(0);
   return record;
@@ -4745,7 +4810,7 @@ async function readArchivedReportVersion({ checkin, amendment, at }) {
 
 async function openArchivedReportReply(submission) {
   const assignment = visit.reply_draft_scope;
-  const record = await readArchivedReportVersion(submission);
+  const record = await readSignedReportVersion(submission, "signed-reply");
   if (!isCurrentReportReply(submission) || visit.reply_draft_scope !== assignment) return;
   submission.archive = record;
   submission.sourceAt = record.source_at;
@@ -4775,7 +4840,7 @@ function archivedReportReplies() {
     const action = button("查看署名原文", "secondary", control => run(control, async () => {
       const selected = ++previewSequence;
       viewing.replaceChildren();
-      const record = await readArchivedReportVersion(item);
+      const record = await readSignedReportVersion(item, "signed-reply");
       if (!current() || selected !== previewSequence) return;
       const detail = archivedReportReply(record);
       viewing.replaceChildren(detail);
@@ -5004,26 +5069,79 @@ async function refreshAfterReportReply(submission, { automatic = false } = {}) {
   }
 }
 
-async function handleCheckin(item, kind) {
+async function handleCheckin(item, kind, assignment) {
+  if (assignment !== visit.reply_draft_scope) return;
+  const caseView = updates;
   const visitId = visit.id;
+  const fields = { checkin: item.id, assignment };
+  const current = () => caseView === updates && visit?.id === visitId;
+  const path = "checkins/" + (item.amendment_id ? "amend/action" : kind);
+  if (item.amendment_id) Object.assign(fields, { amendment: item.amendment_id, kind, body: "" });
   let changed;
   try {
-    if (item.amendment_id) {
-      await request(endpoint("checkins/amend/action"), { checkin: item.id, amendment: item.amendment_id, kind, body: "" });
-    } else {
-      await request(endpoint("checkins/" + kind), { checkin: item.id });
-    }
+    const result = await request(endpoint(path), fields, {}, followupRequestTimeoutMs);
+    if (result?.saved !== true) throw errorMessage(0);
   } catch (problem) {
-    if (problem.code !== "checkin_changed") throw problem;
-    changed = problem;
+    if (!current()) return;
+    if (["checkin_changed", "checkin_assignment_changed"].includes(problem.code)) changed = problem;
+    else if (!problem.status || problem.status === 408 || problem.status >= 500) {
+      showNurseCheckinReceipt(item, { kind, saved: false });
+      return;
+    } else throw problem;
   }
-  await refreshCheckinRecord(visitId, item.id, changed);
+  if (!current()) return;
+  if (!changed) showNurseCheckinReceipt(item, { kind, saved: true, reading: true });
+  try {
+    await refreshCheckinRecord(visitId, item.id, changed);
+  } catch (problem) {
+    if (!current()) return;
+    if (changed || [401, 403, 404].includes(problem.status)) throw problem;
+    showNurseCheckinReceipt(item, { kind, saved: true });
+  }
+}
+
+function nurseCheckinKey(item) {
+  return item.id + ":" + (item.amendment_id || "");
+}
+
+function nurseCheckinActions(item) {
+  const updated = !!item.amendment_id;
+  const actions = { class: "care-actions team-inline", "data-nurse-checkin-actions": "" };
+  const receipt = updates.nurseCheckinReceipts?.get(nurseCheckinKey(item));
+  if (receipt) {
+    const subject = updated ? "这次更正" : "这条近况";
+    const outcome = receipt.kind === "review" ? "已核对" : "已转交给医生";
+    const message = receipt.saved ? subject + outcome + "。" + (receipt.reading ? "正在读取最新近况。" : "暂时无法读取最新近况。")
+      : "这次提交的结果待核对。请先重新读取近况。";
+    return h("div", { ...actions, "data-nurse-checkin-receipt": "" },
+      h("p", { class: "helper", role: "status", tabindex: "-1" }, message),
+      !receipt.reading && button("重新读取近况", "secondary", control => run(control, () =>
+        refreshCheckinRecord(visit.id, item.id))));
+  }
+  if (!updated && item.referred_at) return null;
+  const assignment = visit.reply_draft_scope;
+  return h("div", actions,
+    !item.reviewed_at && button(updated ? "核对这次更正" : "标记已核对", "subtle", control =>
+      run(control, () => handleCheckin(item, "review", assignment))),
+    !item.doctor_pending && !item.amendments?.[0]?.replied_at
+      && button(updated ? "转交这次更正" : item.reply_context ? "转交这条补充" : "转交这条近况", "secondary",
+        control => run(control, () => handleCheckin(item, "refer", assignment))));
+}
+
+function showNurseCheckinReceipt(item, receipt) {
+  updates.nurseCheckinReceipts = new Map(updates.nurseCheckinReceipts);
+  updates.nurseCheckinReceipts.set(nurseCheckinKey(item), receipt);
+  const record = document.getElementById("checkin-" + item.id);
+  if (record?.dataset.checkinAmendment !== (item.amendment_id || "")) return;
+  const controls = nurseCheckinActions(item);
+  record?.querySelector("[data-nurse-checkin-actions]")?.replaceWith(controls);
+  if (!receipt.reading) controls.querySelector("[role=status]")?.focus({ preventScroll: true });
 }
 
 async function refreshCheckinRecord(visitId, id, changed) {
   const sourceId = "checkin-reply-source-" + id;
   const sourceOpen = document.getElementById(sourceId)?.open;
-  if (!await loadVisit(visitId, { preserve: true })) return;
+  if (!await loadVisit(visitId, { preserve: true, timeoutMs: followupRequestTimeoutMs })) return;
   const source = document.getElementById(sourceId);
   if (sourceOpen && source) source.open = true;
   const record = document.getElementById("checkin-" + id);
@@ -8365,7 +8483,7 @@ function terminalHandoff(item, role, choices) {
         if (!deskSearchQuery && onlyDueCallbacks && updated && !dueCallbacks([updated]).length) onlyDueCallbacks = false;
         if (completed || !updated) terminalHandoffDrafts.delete(key);
         else terminalHandoffDrafts.set(key, { ...terminalHandoffDrafts.get(key), reload: false, review: true });
-      }, handoffTimeoutMs);
+      }, followupRequestTimeoutMs);
       if (completed && terminalShiftReceipt === item.id) {
         workspace.querySelector("#terminal-shift-receipt")?.focus();
       } else if (!updated) {
@@ -8392,7 +8510,7 @@ function terminalHandoff(item, role, choices) {
       terminalHandoffDrafts.set(key, selection);
       try {
         const result = await request("/api/terminal/reassign" + (role === "doctor" ? "-doctor" : ""),
-          { visit: item.id, [role]: target, basis, request_id: requestId }, {}, handoffTimeoutMs);
+          { visit: item.id, [role]: target, basis, request_id: requestId }, {}, followupRequestTimeoutMs);
         if (result?.saved !== true) throw errorMessage(0);
       } catch (problem) {
         if (terminalHandoffDrafts.get(key) !== selection) throw problem;
@@ -9266,7 +9384,8 @@ async function refreshReportedCheckins({ control, version } = {}) {
   if (version !== undefined) read.wanted = version;
   if (read.inFlight) return;
   const target = read.wanted;
-  const current = () => before === updates;
+  const receipts = before.nurseCheckinReceipts;
+  const current = () => before === updates && receipts === before.nurseCheckinReceipts;
   const list = () => workspace.querySelector("#checkin-entries");
   const inNotice = () => document.activeElement.closest("#checkin-read-status");
   const mayReplace = node => !voiceInputActiveIn(node) && (inNotice()
@@ -9298,6 +9417,7 @@ async function refreshReportedCheckins({ control, version } = {}) {
       history => history.id));
     updates.entries = next.entries;
     updates.counts = next.counts;
+    updates.nurseCheckinReceipts = undefined;
     read.shown = next.cadence.checkin_version;
     read.message = undefined;
     const refreshed = checkinEntries(false);

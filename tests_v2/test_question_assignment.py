@@ -5,7 +5,7 @@ import pytest
 from playwright.sync_api import expect
 from test_browser import browser as browser  # noqa: PLC0414
 from test_browser import voice_browser_server
-from test_followup_team import question_assignment
+from test_followup_team import staff_assignment
 from test_followup_team import team as team  # noqa: PLC0414
 from test_patient_discharge import send
 
@@ -107,7 +107,7 @@ def test_grant_reissued_for_same_nurse_invalidates_old_question_proof_but_keeps_
         "revision": "1", "version": "0", "action": "ask", "detail": "复诊几点到？", "request_id": uuid4().hex,
     }).is_success
     basis = {"revision": "1", "version": "1"}
-    initial = question_assignment(nurse, path)
+    initial = staff_assignment(nurse, path)
     prior = send(nurse, draft, {**basis, **initial}).json()
     assert "09:40" in prior["text"]
     request = {**basis, "action": "answer", "detail": prior["text"], "request_id": uuid4().hex}
@@ -120,7 +120,7 @@ def test_grant_reissued_for_same_nurse_invalidates_old_question_proof_but_keeps_
         assert send(terminal, "/api/terminal/scope", {**grant, "label": "合成患者"}).is_success
 
     renew()
-    fresh = question_assignment(nurse, path)
+    fresh = staff_assignment(nurse, path)
     assert fresh != initial
     for route, fields in ((action, request), (path + "/escalate", basis), (draft, basis)):
         for assignment in ({}, initial):

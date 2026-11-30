@@ -1,0 +1,159 @@
+from datetime import timedelta
+from uuid import uuid4
+
+import pytest
+from playwright.sync_api import expect
+from test_browser import browser as browser  # noqa: PLC0414
+from test_browser import voice_browser_server
+
+from continucare_v2.pilot_store import PilotStore, local_day
+from continucare_v2.store import WorkflowError
+
+
+@pytest.fixture
+def case(tmp_path):
+    store = PilotStore(tmp_path / "synthetic-nurse-checkin-actions.sqlite")
+    _, doctor_code = store.issue_staff("合成医生", "doctor")
+    nurse_id, nurse_code = store.issue_staff("合成护士", "nurse")
+    successor, successor_code = store.issue_staff("合成接班护士", "nurse")
+    _, terminal_code = store.issue_staff("合成医院终端", "terminal")
+    doctor, nurse, terminal = map(store.login, (doctor_code, nurse_code, terminal_code))
+    visit = store.publish(doctor, {
+        "kind": "check-appointment", "label": "合成护士处理病例", "instruction": "合成出院安排。",
+        "provenance": "合成签发", "contact": "科室电话见出院小结",
+        "appointment": (local_day() + timedelta(days=3)).isoformat(),
+    }, uuid4().hex, nurse=nurse_id)["id"]
+    invite = store.release_invitation(nurse, visit, 1, uuid4().hex)
+    patient = store.login(invite, role="patient")
+    report = store.record_checkin(patient, visit, 1, "same", "合成近况原话。", uuid4().hex)
+    return store, visit, report, patient, terminal, nurse_id, nurse_code, successor, successor_code
+
+
+def open_case(page, address, nurse_code):
+    page.goto(address)
+    page.get_by_label("访问码", exact=True).fill(nurse_code)
+    page.get_by_role("button", name="进入工作区", exact=True).click()
+    page.get_by_role("button", name="合成护士处理病例", exact=False).click()
+
+
+@pytest.mark.parametrize("amended", [False, True], ids=["original", "amendment"])
+@pytest.mark.parametrize("action", ["review", "refer"])
+def test_nurse_knows_the_action_was_saved_when_the_report_list_cannot_be_read(case, browser, amended, action):
+    store, visit, report, patient, _, _, nurse_code, _, _ = case
+    if amended:
+        store.amend_checkin(patient, visit, report, "", "same", "合成更正原话。", uuid4().hex)
+    if action == "review":
+        label = "核对这次更正" if amended else "标记已核对"
+        confirmed = "已核对"
+    else:
+        label = "转交这次更正" if amended else "转交这条近况"
+        confirmed = "已转交"
+    path = "/checkins/" + ("amend/action" if amended else action)
+    event = ("amendment_" + action if amended else
+             "staff_reviewed_checkin" if action == "review" else "checkin_referred_to_doctor")
+    with voice_browser_server(store.path, None) as address, browser.new_context(viewport={"width": 390, "height": 780}) as ctx:
+        page = ctx.new_page()
+        open_case(page, address, nurse_code)
+        record = page.locator("#checkin-" + report)
+        button = record.get_by_role("button", name=label, exact=True)
+        expect(button).to_be_visible()
+        writes = []
+        page.evaluate("""() => {
+          const realFetch = window.fetch;
+          window.syntheticCheckinReads = [];
+          window.syntheticBlockCheckins = true;
+          window.fetch = (url, options) => {
+            if (!url.endsWith('/checkins') || options?.method === 'POST') return realFetch(url, options);
+            window.syntheticCheckinReads.push(options?.method || 'GET');
+            if (!window.syntheticBlockCheckins) return realFetch(url, options);
+            return Promise.resolve(new Response('{"error":"合成列表读取中断。"}',
+              { status: 503, headers: { 'Content-Type': 'application/json' } }));
+          };
+        }""")
+        page.on("request", lambda req: writes.append(req.method) if req.url.endswith(path) else None)
+        with page.expect_response("**" + path) as receipt:
+            button.click()
+        assert receipt.value.ok
+        display = record.locator("[data-nurse-checkin-receipt]")
+        expect(display).to_contain_text(confirmed, timeout=3500)
+        expect(display).to_contain_text("暂时无法读取")
+        expect(button).to_have_count(0)
+        assert page.evaluate("window.syntheticCheckinReads") == ["GET"]
+        page.evaluate("() => { window.syntheticBlockCheckins = false; }")
+        display.get_by_role("button", name="重新读取近况", exact=True).click()
+        expect(record).to_be_focused()
+        expect(display).to_have_count(0)
+        assert page.evaluate("window.syntheticCheckinReads") == ["GET", "GET"]
+        assert writes == ["POST"]
+        with store.tx() as db:
+            assert db.execute("SELECT count(*) FROM access_events WHERE visit_id=? AND action=?",
+                              (visit, event)).fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("amended", [False, True], ids=["original", "amendment"])
+def test_nurse_rechecks_the_same_report_when_a_prior_handoff_request_reaches_a_returned_assignment(case, browser, amended):
+    store, visit, report, patient, terminal, nurse_id, nurse_code, successor, _ = case
+    if amended:
+        store.amend_checkin(patient, visit, report, "", "same", "合成更正原话。", uuid4().hex)
+    path = "/checkins/" + ("amend/action" if amended else "refer")
+    label = "转交这次更正" if amended else "转交这条近况"
+
+    def transfer(account):
+        basis = next(item["nurse_basis"] for item in store.terminal_status(terminal)["visits"] if item["id"] == visit)
+        store.terminal_reassign(terminal, visit, "nurse", account, basis, uuid4().hex)
+
+    with voice_browser_server(store.path, None) as address, browser.new_context(viewport={"width": 390, "height": 780}) as ctx:
+        page = ctx.new_page()
+        open_case(page, address, nurse_code)
+        record = page.locator("#checkin-" + report)
+        page.evaluate("""route => {
+          const original = window.fetch;
+          window.fetch = (url, options) => {
+            if (!url.endsWith(route) || options?.method !== 'POST') return original(url, options);
+            window.fetch = original;
+            document.documentElement.dataset.actionHeld = 'true';
+            return new Promise(resolve => {
+              window.releaseOldNurseAction = () => resolve(original(url, options));
+            });
+          };
+        }""", path)
+        button = record.get_by_role("button", name=label, exact=True)
+        button.click()
+        expect(page.locator("html")).to_have_attribute("data-action-held", "true")
+        transfer(successor)
+        transfer(nurse_id)
+        with page.expect_response("**" + path) as stale:
+            page.evaluate("() => window.releaseOldNurseAction()")
+        assert stale.value.status == 409
+        ops = store.login(nurse_code)
+        assert not store.checkins(ops, visit)["entries"][0]["doctor_pending"]
+        expect(record.get_by_role("status")).to_contain_text("接手授权有变化")
+        with page.expect_response("**" + path) as now:
+            button.click()
+        assert now.value.ok
+        assert store.checkins(ops, visit)["entries"][0]["doctor_pending"]
+
+
+@pytest.mark.parametrize("action", ["review", "refer"])
+def test_same_nurse_can_reconcile_an_exact_prior_action_but_new_nurse_cannot_claim_it(case, action):
+    store, visit, report, _, terminal, nurse_id, nurse_code, successor, successor_code = case
+    first, incoming = map(store.login, (nurse_code, successor_code))
+    operate = store.review_checkin if action == "review" else store.refer_checkin
+    original_assignment = store.detail(first, visit)["reply_draft_scope"]
+    operate(first, visit, report, assignment=original_assignment)
+
+    def transfer(account):
+        basis = next(item["nurse_basis"] for item in store.terminal_status(terminal)["visits"] if item["id"] == visit)
+        store.terminal_reassign(terminal, visit, "nurse", account, basis, uuid4().hex)
+
+    transfer(successor)
+    new_assignment = store.detail(incoming, visit)["reply_draft_scope"]
+    with pytest.raises(WorkflowError, match="已由另一位护士") as conflict:
+        operate(incoming, visit, report, assignment=new_assignment)
+    assert conflict.value.status == 409
+    transfer(nurse_id)
+    operate(first, visit, report, assignment=original_assignment)
+    table = "followup_checkin_reviews" if action == "review" else "followup_checkin_referrals"
+    with store.tx() as db:
+        rows = db.execute("SELECT nurse_id FROM " + table + " WHERE checkin_id=?", (report,)).fetchall()
+        assert [row["nurse_id"] for row in rows] == [nurse_id]

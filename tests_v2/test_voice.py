@@ -8,7 +8,7 @@ import pytest
 from starlette.testclient import TestClient
 from test_followup_cadence import amend, report, respond, status
 from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared synthetic clock
-from test_followup_team import question_assignment, reassign
+from test_followup_team import nurse_checkin_action, reassign, staff_assignment
 from test_followup_team import team as team  # noqa: PLC0414 — shared synthetic hospital
 from test_patient_discharge import ORIGIN, send
 
@@ -97,7 +97,7 @@ def test_voice_authorizes_before_audio_and_drops_result_after_handoff(team, cade
             "request_id": uuid4().hex, "detail": "这是合成问单。",
         }).is_success
         assert post(clinical, "question", **{"X-Voice-Version": "1"}).status_code == 409
-        nurse_scope = question_assignment(nurse, path)
+        nurse_scope = staff_assignment(nurse, path)
         voice_headers = {"X-Voice-Version": "1", "X-Voice-Question-Assignment": nurse_scope["assignment"]}
         voice.held = True
         with ThreadPoolExecutor() as pool:
@@ -110,7 +110,7 @@ def test_voice_authorizes_before_audio_and_drops_result_after_handoff(team, cade
                 voice.release.set()
             obsolete = waiting.result(timeout=5)
         assert obsolete.status_code == 409 and "text" not in obsolete.json()
-        doctor_scope = question_assignment(doctor, path)["assignment"]
+        doctor_scope = staff_assignment(doctor, path)["assignment"]
         result = post(clinical, "question", **{"X-Voice-Version": "1", "X-Voice-Question-Assignment": doctor_scope})
         assert result.json() == {"text": voice.text, "basis": doctor_scope}
         voice.started.clear()
@@ -145,7 +145,7 @@ def test_question_voice_cannot_return_or_be_inserted_after_the_nurse_assignment_
     voice = SyntheticVoice()
     app = create_pilot_app(scheduler.store.path, origin=ORIGIN, voice=voice)
     url = path + "/voice/1/question"
-    assignment = question_assignment(nurse, path)["assignment"]
+    assignment = staff_assignment(nurse, path)["assignment"]
     headers = {"Origin": ORIGIN, "X-Continu-Actor": original, "Content-Type": "audio/wav",
                "X-Voice-Version": "1", "X-Voice-Question-Assignment": assignment}
     audio = synthetic_wave()
@@ -163,7 +163,7 @@ def test_question_voice_cannot_return_or_be_inserted_after_the_nurse_assignment_
             response = pending.result(timeout=5)
         assert response.status_code == 409 and "text" not in response.json()
         assert client.get(url, headers={**headers, "X-Voice-Question-Basis": assignment}).status_code == 409
-        fresh = question_assignment(nurse, path)["assignment"]
+        fresh = staff_assignment(nurse, path)["assignment"]
         fresh_headers = {**headers, "X-Voice-Question-Assignment": fresh}
         assert client.get(url, headers={**fresh_headers, "X-Voice-Question-Basis": assignment}).status_code == 409
         latest = client.post(url, content=audio, headers=fresh_headers)
@@ -319,7 +319,7 @@ def test_report_reply_voice_checks_amendment_pending_state_and_handoff_version(t
         assert record(workstation).status_code == 403
         assert record(clinical).status_code == 409
         assert voice.count == 0
-        assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+        assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
         original = record(clinical)
         assert original.json()["text"] == voice.text
         assert check(clinical, "", original.json()["basis"]).status_code == 204

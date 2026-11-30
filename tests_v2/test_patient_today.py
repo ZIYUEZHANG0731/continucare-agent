@@ -5,7 +5,7 @@ from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared
 from test_followup_cadence import report, send, status
 from test_followup_cadence import team as team  # noqa: PLC0414 — required by the controlled-clock team
 from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
-from test_followup_team import change, question_assignment
+from test_followup_team import change, nurse_checkin_action, staff_assignment
 from test_patient_entry import team_case
 
 from continucare_v2.knowledge import RELEASE
@@ -49,7 +49,7 @@ def test_today_first_action_is_grounded_in_private_live_state_and_continues_duri
     assert send(patient, path + "/action", change("ask", "合成的普通留言。")).is_success
     message = "这条合成留言已经核对。"
     assert send(nurse, path + "/action", {
-        **change("answer", message, version="1"), **question_assignment(nurse, path),
+        **change("answer", message, version="1"), **staff_assignment(nurse, path),
     }).is_success
     reply = ask()
     assert reply.json()["target"] == "#patient-question-reply-notice" and message not in reply.text
@@ -69,7 +69,7 @@ def test_today_first_action_is_grounded_in_private_live_state_and_continues_duri
     assert saved["checkin_memory"]["body"] == note
     recorded = ask().json()
     assert "已记录" in recorded["answer"] and recorded["target_label"] == "查看签到记录"
-    assert send(nurse, path + "/checkins/refer", {"checkin": entry}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": entry}).is_success
     reply_body = "签发的合成回复，只有打开时查看。"
     assert send(doctor, path + "/checkins/reply", {"checkin": entry, "body": reply_body}).is_success
     response = ask()

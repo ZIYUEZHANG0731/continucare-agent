@@ -137,6 +137,11 @@ class CheckinVersionChanged(WorkflowError):
         super().__init__(409, "患者已更正这条近况，请先核对最新版本。")
 
 
+class CheckinAssignmentChanged(WorkflowError):
+    def __init__(self):
+        super().__init__(409, "接手授权有变化。请核对当前近况后再办理。")
+
+
 class RosterPairChanged(WorkflowError):
     def __init__(self):
         super().__init__(409, "所选医护的名册已有变化。请重新核对患者和人员。")
@@ -1380,11 +1385,20 @@ class PilotStore:
     ) -> str:
         if actor["role"] not in {"nurse", "doctor"}:
             return "0:"
-        bound = self._bound_source(db, row["id"], row["revision"])
-        current = self._reply_draft_scope(db, actor, row["id"], bound)
+        current = self._staff_assignment(db, row, actor)
         if expected is not None and expected != current:
             raise QuestionAssignmentChanged()
         return current
+
+    def _staff_assignment(self, db: sqlite3.Connection, row: sqlite3.Row, actor: sqlite3.Row) -> str:
+        bound = self._bound_source(db, row["id"], row["revision"])
+        return self._reply_draft_scope(db, actor, row["id"], bound)
+
+    def _require_nurse_checkin_assignment(
+        self, db: sqlite3.Connection, row: sqlite3.Row, actor: sqlite3.Row, expected: str | None,
+    ) -> None:
+        if expected is not None and actor["role"] == "nurse" and expected != self._staff_assignment(db, row, actor):
+            raise CheckinAssignmentChanged()
 
     def answer_draft_question(
         self, token: str, visit: str, revision: int, version: int, assignment: str,
@@ -1849,16 +1863,29 @@ class PilotStore:
         with self.tx(write=True) as db:
             actor = self._actor(db, token, "doctor")
             row = self._visit(db, actor, visit)
-            signed = db.execute(
-                """SELECT checkin,amendment,source,trend,source_at,body,at,author
-                   FROM followup_signed_checkin_versions
-                   WHERE checkin=:checkin AND visit_id=:visit AND by_patient=:patient AND amendment IS :amendment""",
-                {"checkin": checkin, "amendment": amendment, "visit": visit, "patient": row["patient_id"]},
-            ).fetchone()
-            if not signed:
-                raise WorkflowError(404, "找不到这条近况的署名回复。")
+            signed = self._signed_checkin_reply(db, visit, row["patient_id"], checkin, amendment)
             self._audit(db, actor["id"], visit, "opened_archived_checkin_reply")
-            return dict(signed)
+            return signed
+
+    def patient_signed_checkin_reply(self, token: str, visit: str, checkin: str, amendment: str | None) -> dict:
+        with self.tx() as db:
+            actor = self._actor(db, token, "patient")
+            self._visit(db, actor, visit)
+            return self._signed_checkin_reply(db, visit, actor["id"], checkin, amendment)
+
+    @staticmethod
+    def _signed_checkin_reply(
+        db: sqlite3.Connection, visit: str, patient: str, checkin: str, amendment: str | None,
+    ) -> dict:
+        signed = db.execute(
+            """SELECT checkin,amendment,source,trend,source_at,body,at,author
+               FROM followup_signed_checkin_versions
+               WHERE checkin=:checkin AND visit_id=:visit AND by_patient=:patient AND amendment IS :amendment""",
+            {"checkin": checkin, "amendment": amendment, "visit": visit, "patient": patient},
+        ).fetchone()
+        if not signed:
+            raise WorkflowError(404, "找不到这条近况的署名回复。")
+        return dict(signed)
 
     def archived_checkin_replies(self, token: str, visit: str, before: tuple[str, str]) -> dict:
         page_size = 12
@@ -2014,7 +2041,7 @@ class PilotStore:
 
     def act_on_amendment(
         self, token: str, visit: str, checkin: str, amendment: str, kind: str, body: str, draft_basis: str = "",
-        *, request_id: str = "", expected_plan: ReplyPlan | None = None,
+        *, request_id: str = "", expected_plan: ReplyPlan | None = None, assignment: str | None = None,
     ) -> dict | None:
         roles = {"review": ("coordinator", "nurse"), "refer": ("nurse",), "reply": ("doctor",)}
         if kind not in roles or bool(body) != (kind == "reply") or (
@@ -2040,6 +2067,8 @@ class PilotStore:
             self._require_recovered_plan(db, row)
             if kind == "reply":
                 self._require_reply_plan(db, row, actor, expected_plan)
+            else:
+                self._require_nurse_checkin_assignment(db, row, actor, assignment)
             if current["amendment_id"] != amendment:
                 raise CheckinVersionChanged()
             if previous:
@@ -2062,36 +2091,42 @@ class PilotStore:
                 return self._add_report_reply_receipt(db, request_id, visit, actor["id"], checkin, amendment, fingerprint, at)
             return None
 
-    def review_checkin(self, token: str, visit: str, checkin: str) -> None:
+    def review_checkin(self, token: str, visit: str, checkin: str, *, assignment: str | None = None) -> None:
         with self.tx(write=True) as db:
             actor = self._actor(db, token, ("coordinator", "nurse"))
             row = self._visit(db, actor, visit)
             self._require_recovered_plan(db, row)
-            if self._current_checkin(db, visit, checkin)["amendment_id"]:
-                if db.execute("SELECT 1 FROM followup_checkin_reviews WHERE checkin_id=? AND nurse_id=?",
-                              (checkin, actor["id"])).fetchone():
-                    return
+            current = self._current_checkin(db, visit, checkin)
+            previous = db.execute("SELECT nurse_id FROM followup_checkin_reviews WHERE checkin_id=?", (checkin,)).fetchone()
+            if previous and previous["nurse_id"] == actor["id"]:
+                return
+            self._require_nurse_checkin_assignment(db, row, actor, assignment)
+            if current["amendment_id"]:
                 raise CheckinVersionChanged()
-            if db.execute("INSERT OR IGNORE INTO followup_checkin_reviews VALUES (?,?,?)",
-                          (checkin, actor["id"], utc_now())).rowcount:
-                self._audit(db, actor["id"], visit, "staff_reviewed_checkin")
+            if previous:
+                raise WorkflowError(409, "这条近况已由另一位护士核对。请重新读取。")
+            db.execute("INSERT INTO followup_checkin_reviews VALUES (?,?,?)", (checkin, actor["id"], utc_now()))
+            self._audit(db, actor["id"], visit, "staff_reviewed_checkin")
 
-    def refer_checkin(self, token: str, visit: str, checkin: str) -> None:
+    def refer_checkin(self, token: str, visit: str, checkin: str, *, assignment: str | None = None) -> None:
         with self.tx(write=True) as db:
             actor = self._actor(db, token, "nurse")
             row = self._visit(db, actor, visit)
             self._require_recovered_plan(db, row)
-            if self._current_checkin(db, visit, checkin)["amendment_id"]:
-                if db.execute("SELECT 1 FROM followup_checkin_referrals WHERE checkin_id=? AND nurse_id=?",
-                              (checkin, actor["id"])).fetchone():
-                    return
+            current = self._current_checkin(db, visit, checkin)
+            previous = db.execute("SELECT nurse_id FROM followup_checkin_referrals WHERE checkin_id=?", (checkin,)).fetchone()
+            if previous and previous["nurse_id"] == actor["id"]:
+                return
+            self._require_nurse_checkin_assignment(db, row, actor, assignment)
+            if current["amendment_id"]:
                 raise CheckinVersionChanged()
+            if previous:
+                raise WorkflowError(409, "这条近况已由另一位护士转交。请重新读取。")
             self._require_referral_doctor(db, row)
             at = utc_now()
-            if db.execute("INSERT OR IGNORE INTO followup_checkin_referrals VALUES (?,?,?)",
-                          (checkin, actor["id"], at)).rowcount:
-                db.execute("INSERT OR IGNORE INTO followup_checkin_reviews VALUES (?,?,?)", (checkin, actor["id"], at))
-                self._audit(db, actor["id"], visit, "checkin_referred_to_doctor")
+            db.execute("INSERT INTO followup_checkin_referrals VALUES (?,?,?)", (checkin, actor["id"], at))
+            db.execute("INSERT OR IGNORE INTO followup_checkin_reviews VALUES (?,?,?)", (checkin, actor["id"], at))
+            self._audit(db, actor["id"], visit, "checkin_referred_to_doctor")
 
     def require_checkin_reply(self, token: str, visit: str, revision: int, checkin: str, amendment: str) -> str:
         with self.tx() as db:

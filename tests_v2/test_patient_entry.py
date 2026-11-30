@@ -16,6 +16,7 @@ from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared
 from uvicorn import Config, Server
 
 from continucare_v2.pilot import create_pilot_app
+from continucare_v2.pilot_cadence import FollowupCadence
 from continucare_v2.pilot_store import PilotStore, local_day
 from continucare_v2.store import WorkflowError
 
@@ -90,19 +91,26 @@ def test_redeemed_invite_recovers_without_reusing_code_or_another_patient(browse
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
 
 
-def test_patient_retries_the_initial_data_read_without_seeing_staff_ui(browser, cadence, monkeypatch):
+def test_patient_retries_when_both_initial_followup_reads_are_unavailable(browser, cadence, monkeypatch):
     _, _, scheduler = cadence
     store = scheduler.store
     visit, _, invite, _, _, _ = team_case(store, local_day())
     blocked = False
-    original = PilotStore.checkins
+    original_checkins = PilotStore.checkins
+    original_cadence = FollowupCadence.status
 
     def read_checkins(self, token, identifier, **kwargs):
         if identifier == visit and blocked:
             raise WorkflowError(503, "合成临时中断")
-        return original(self, token, identifier, **kwargs)
+        return original_checkins(self, token, identifier, **kwargs)
+
+    def read_cadence(self, token, identifier, *args, **kwargs):
+        if identifier == visit and blocked:
+            raise WorkflowError(503, "合成备用随访读取中断")
+        return original_cadence(self, token, identifier, *args, **kwargs)
 
     monkeypatch.setattr(PilotStore, "checkins", read_checkins)
+    monkeypatch.setattr(FollowupCadence, "status", read_cadence)
     with voice_browser_server(store.path, None) as address, browser.new_context(
         viewport={"width": 320, "height": 568}, is_mobile=True, has_touch=True,
     ) as phone:

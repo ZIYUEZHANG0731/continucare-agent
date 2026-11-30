@@ -61,7 +61,7 @@ python -m continucare_v2 --pilot --port 8789 --ocr-binary tmp/continucare-ocr/re
 
 ## 验证
 
-在重构工作区，**613 项串行测试通过**。同一份合成病例在 Chromium 和 WebKit 都走完了患者两次断网、中途换班、护士核对与转交、医生署名和患者重连后查看原回复。第二份尚未发送的草稿及选区保留在原页面。
+当前版本验证了 **625 项测试**。同一份合成病例在 Chromium 和 WebKit 都走完了患者两次断网、中途换班、护士核对与转交、医生署名和患者重连后查看原回复。第二份尚未发送的草稿及选区保留在原页面。另用 10 个同组故障场景对照初版和当前版，覆盖列表读不到、响应挂起、交接后旧请求到达。
 
 ```bash
 python -m pip install -r requirements-v2-dev.txt \
@@ -70,11 +70,12 @@ python -m playwright install chromium webkit
 python -m pytest -q
 ```
 
-只复跑上述四角色链路和患者进度，运行：
+复跑四角色链路、医生回复恢复和护士回执：
 
 ```bash
 CONTINUCARE_V2_BROWSER_ENGINE=webkit python -m pytest -q \
-  tests_v2/test_four_role_continuity.py tests_v2/test_patient_review_status.py
+  tests_v2/test_four_role_continuity.py tests_v2/test_patient_review_status.py \
+  tests_v2/test_nurse_checkin_actions.py
 ```
 
 上述结果来自合成病例、受控院内接口和本地浏览器。接入真实医院、手机扫码和锁屏通知仍需在机构环境验收。当前未提交草稿可在同一页面跨断网保留，页面关闭后的草稿恢复仍在计划中。临床判断与签发由医护负责。

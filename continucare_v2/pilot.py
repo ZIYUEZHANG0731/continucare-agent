@@ -94,6 +94,7 @@ from .pilot_store import (
     LIMIT,
     PUBLISHERS,
     SESSION_SECONDS,
+    CheckinAssignmentChanged,
     CheckinVersionChanged,
     FollowupUnavailable,
     PaperAppointmentBasis,
@@ -462,6 +463,8 @@ def create_pilot_app(
                 body["code"] = "followup_unavailable"
             elif isinstance(error, CheckinVersionChanged):
                 body["code"] = "checkin_changed"
+            elif isinstance(error, CheckinAssignmentChanged):
+                body["code"] = "checkin_assignment_changed"
             elif isinstance(error, ReplyDraftChanged):
                 body["code"] = "reply_draft_changed"
             elif isinstance(error, QuestionAssignmentChanged):
@@ -1419,15 +1422,15 @@ def create_pilot_app(
         return await submit_checkin(request, scheduled=True)
 
     async def checkin_review(request: Request) -> Response:
-        fields = await _fields(request, {"checkin": 36})
+        fields = await _fields(request, {"checkin": 36, "assignment": 64}, omittable=("assignment",))
         await run_in_threadpool(store.review_checkin, token(request), _uuid(request.path_params["visit"]),
-                                _uuid(fields["checkin"]))
+                                _uuid(fields["checkin"]), assignment=fields["assignment"])
         return JSONResponse({"saved": True})
 
     async def checkin_refer(request: Request) -> Response:
-        fields = await _fields(request, {"checkin": 36})
+        fields = await _fields(request, {"checkin": 36, "assignment": 64}, omittable=("assignment",))
         await run_in_threadpool(store.refer_checkin, token(request), _uuid(request.path_params["visit"]),
-                                _uuid(fields["checkin"]))
+                                _uuid(fields["checkin"]), assignment=fields["assignment"])
         return JSONResponse({"saved": True})
 
     async def checkin_reply(request: Request) -> Response:
@@ -1464,6 +1467,14 @@ def create_pilot_app(
             store.archived_checkin_reply, token(request), _uuid(request.path_params["visit"]),
             _uuid(request.path_params["checkin"]), _uuid(amendment) if amendment else None,
         ))
+
+    async def patient_signed_checkin_reply(request: Request) -> Response:
+        amendment = request.query_params.get("amendment", "")
+        record = await run_in_threadpool(
+            store.patient_signed_checkin_reply, token(request), _uuid(request.path_params["visit"]),
+            _uuid(request.path_params["checkin"]), _uuid(amendment) if amendment else None,
+        )
+        return JSONResponse(record)
 
     async def archived_checkin_replies(request: Request) -> Response:
         cursor = request.query_params.get("before", "")
@@ -1529,14 +1540,14 @@ def create_pilot_app(
     async def checkin_amend_action(request: Request) -> Response:
         fields = await _fields(
             request, {"checkin": 36, "amendment": 36, "kind": 6, "body": 800, "draft_basis": 64, "request_id": 36,
-                      "revision": 7, "stopped": 1, "scope": 60},
-            optional=("body",), omittable=("draft_basis", "request_id", "revision", "stopped", "scope"),
+                      "revision": 7, "stopped": 1, "scope": 60, "assignment": 64},
+            optional=("body",), omittable=("draft_basis", "request_id", "revision", "stopped", "scope", "assignment"),
         )
         receipt = await run_in_threadpool(
             store.act_on_amendment, token(request), _uuid(request.path_params["visit"]), _uuid(fields["checkin"]),
             _uuid(fields["amendment"]), fields["kind"], fields["body"], _followup_draft_proof(fields),
             request_id=_uuid(fields["request_id"]) if fields["request_id"] else "",
-            expected_plan=_reply_plan(fields),
+            expected_plan=_reply_plan(fields), assignment=fields["assignment"],
         )
         return JSONResponse(receipt or {"saved": True})
 
@@ -2043,6 +2054,7 @@ def create_pilot_app(
         Route("/api/visits/{visit}/checkins/signed-reply/{checkin}", archived_checkin_reply, methods=["GET"]),
         Route("/api/visits/{visit}/checkins/signed-replies", archived_checkin_replies, methods=["GET"]),
         Route("/api/visits/{visit}/checkins/reply-open", open_checkin_reply, methods=["POST"]),
+        Route("/api/visits/{visit}/checkins/patient-signed-reply/{checkin}", patient_signed_checkin_reply, methods=["GET"]),
         Route("/api/visits/{visit}/checkins/amend", checkin_amend, methods=["POST"]),
         Route("/api/visits/{visit}/checkins/amend/action", checkin_amend_action, methods=["POST"]),
         Route("/api/visits/{visit}/cadence", cadence_sign, methods=["POST"]),

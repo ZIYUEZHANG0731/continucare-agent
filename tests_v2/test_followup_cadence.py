@@ -6,7 +6,13 @@ from uuid import uuid4
 
 import pytest
 from starlette.testclient import TestClient
-from test_followup_team import change, question_assignment, reassign, staffing
+from test_followup_team import (
+    change,
+    nurse_checkin_action,
+    reassign,
+    staff_assignment,
+    staffing,
+)
 from test_followup_team import team as team  # noqa: PLC0414 — shared pytest fixture
 from test_patient_discharge import ORIGIN, send
 
@@ -62,7 +68,7 @@ def test_report_reply_draft_tracks_current_report_and_doctor_assignment(team_on_
     draft_path = path + "/checkins/reply-draft"
     fields = {"revision": "1", "checkin": checkin, "amendment": ""}
     assert send(doctor, draft_path, fields).status_code == 409
-    assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
     assert send(nurse, draft_path, fields).status_code == 403
     original = send(doctor, draft_path, fields).json()
     assert original["source"]["label"] == "患者提交的近况"
@@ -153,9 +159,9 @@ def test_patient_report_memory_reads_current_version_without_his(team_on_control
     assert "reply" not in received["checkin_memory"]
 
     move(0, 11)
-    assert send(nurse, path + "/checkins/review", {"checkin": entry}).is_success
+    assert nurse_checkin_action(nurse, path, "review", {"checkin": entry}).is_success
     assert ask("那护士看了吗？", entry).json()["checkin_memory"]["status"] == "reviewed"
-    assert send(nurse, path + "/checkins/refer", {"checkin": entry}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": entry}).is_success
     assert ask("那医生回了吗？", entry).json()["checkin_memory"]["status"] == "referred"
     reply = "收到你的合成近况，方便时再说说变化。"
     assert send(doctor, path + "/checkins/reply", {"checkin": entry, "body": reply}).is_success
@@ -206,7 +212,7 @@ def test_patient_report_memory_reads_current_version_without_his(team_on_control
     for actor in (nurse, doctor, terminal):
         assert send(actor, route, {"revision": "1", "question": "上次报了什么？"}).status_code == 403
     move(0, 13)
-    assert send(nurse, path + "/checkins/refer", {"checkin": newer}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": newer}).is_success
     newest_amendment = amend(patient, path, newer, "same", "这次更正尚未转给医生。").json()["id"]
     info = ask("这条近况医生回复了吗？", newer).json()["checkin_memory"]
     assert (info["amendment"], info["status"]) == (newest_amendment, "recorded")
@@ -240,7 +246,7 @@ def test_original_and_corrected_report_replies_have_distinct_private_receipts(te
     _, move, _ = cadence
     move(0, 10)
     checkin = report(patient, path, "same", "合成近况。").json()["id"]
-    assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
     original_path = path + "/checkins/reply"
     amendment_path = path + "/checkins/amend/action"
     lookup = path + "/checkins/reply-receipt"
@@ -291,7 +297,7 @@ def test_unopened_report_replies_outlast_weekly_summary_and_are_version_specific
     move(0, 10)
     checkin = report(patient, path, "same", "合成旧近况。").json()["id"]
     body = "合成署名回复。"
-    assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
     assert send(doctor, path + "/checkins/reply", {"checkin": checkin, "body": body}).is_success
     move(0, 11)
     correction = amend(patient, path, checkin, "better", "合成旧更正。").json()["id"]
@@ -335,7 +341,7 @@ def test_more_than_one_page_of_unopened_report_replies_can_be_read(team_on_contr
     for number in range(13):
         checkin = report(patient, path, "same", f"第 {number} 条合成近况。").json()["id"]
         published.add(checkin)
-        assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+        assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
         assert send(doctor, path + "/checkins/reply", {"checkin": checkin, "body": "合成回复。"}).is_success
     pointers = status(patient, path)["direct_replies"]
     assert len(pointers) == 12
@@ -356,7 +362,7 @@ def test_unopened_reply_remains_reachable_in_a_full_checkin_history(team_on_cont
     move(0, 10)
     old = report(patient, path, "same", "第一天的合成近况。").json()["id"]
     reply = "第一天的合成署名回复。"
-    assert send(nurse, path + "/checkins/refer", {"checkin": old}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": old}).is_success
     assert send(doctor, path + "/checkins/reply", {"checkin": old, "body": reply}).is_success
     move(2, 10)
     for number in range(119):
@@ -375,7 +381,7 @@ def test_unopened_reply_remains_reachable_in_a_full_checkin_history(team_on_cont
 def test_doctor_can_close_an_unknown_reply_without_erasing_an_existing_signature(team, amended, close_first):
     patient, nurse, doctor, terminal, path, visit, provision, _ = team
     checkin = report(patient, path, "same", "合成近况。").json()["id"]
-    assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
     amendment = ""
     original = {"checkin": checkin, "body": "合成待核对医生回复。", "request_id": uuid4().hex}
     reply_path = path + "/checkins/reply"
@@ -415,7 +421,7 @@ def test_doctor_can_close_an_unknown_reply_without_erasing_an_existing_signature
 def test_same_identifier_signed_by_another_doctor_does_not_hide_own_closed_reply(team):
     patient, nurse, doctor, terminal, path, visit, provision, _ = team
     checkin = report(patient, path, "same", "合成交接近况。").json()["id"]
-    assert send(nurse, path + "/checkins/refer", {"checkin": checkin}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
     own = doctor.get("/api/visits").json()["actor"]["id"]
     lookup = {"request_id": uuid4().hex}
     receipt_path = path + "/checkins/reply-receipt"
@@ -474,7 +480,7 @@ def test_nurse_detail_orders_unreviewed_reports_before_review_history(team_on_co
     worse = report(patient, path, "worse", "合成患者自报变差。").json()["id"]
     move(0, 12)
     reviewed = report(patient, path, "same", "中午已核对的合成近况。").json()["id"]
-    assert send(nurse, path + "/checkins/review", {"checkin": reviewed}).is_success
+    assert nurse_checkin_action(nurse, path, "review", {"checkin": reviewed}).is_success
     staff_entries = nurse.get(path + "/checkins").json()["entries"]
     assert [entry["id"] for entry in staff_entries] == [worse, routine, reviewed]
     patient_entries = patient.get(path + "/checkins").json()["entries"]
@@ -670,9 +676,10 @@ def test_separate_reports_stay_readable_without_resolving_a_missed_checkin_or_en
 
 
 def amendment_action(client, path, checkin, amendment, kind, body=""):
-    return send(client, path + "/checkins/amend/action", {
-        "checkin": checkin, "amendment": amendment, "kind": kind, "body": body,
-    })
+    fields = {"checkin": checkin, "amendment": amendment, "kind": kind, "body": body}
+    if kind != "reply":
+        return nurse_checkin_action(client, path, "amend/action", fields)
+    return send(client, path + "/checkins/amend/action", fields)
 
 
 def pause_patient(client, path, schedule, through, request_id=None):
@@ -1740,7 +1747,7 @@ def test_trigger_evidence_survives_seven_day_window_and_doctor_can_reply(team, c
     for day, body in enumerate(("第一条合成原话。", "第二条合成原话。")):
         move(day, 10)
         checkin = report(patient, path, "worse", body).json()["id"]
-        assert send(nurse, path + "/checkins/review", {"checkin": checkin}).is_success
+        assert nurse_checkin_action(nurse, path, "review", {"checkin": checkin}).is_success
     move(9, 10)
     assert doctor.get(path + "/checkins").json()["entries"] == []
     tasks = status(doctor, path)["tasks"]
@@ -2095,7 +2102,7 @@ def test_question_source_and_exact_retry_survive_plan_revision_and_doctor_handof
         assert nurse.get(path).json()["task"]["events"][0]["reply_source"] == context
 
         assert send(nurse, path + "/escalate", {
-            "revision": "1", "version": "1", **question_assignment(nurse, path),
+            "revision": "1", "version": "1", **staff_assignment(nurse, path),
         }).is_success
         nurse_event = nurse.get(path).json()["task"]["events"][0]
         assert nurse_event["transfer"]["author"] == "演练护士"
@@ -2117,7 +2124,7 @@ def test_question_source_and_exact_retry_survive_plan_revision_and_doctor_handof
         answer = {"action": "answer", "revision": "2", "version": "1", "request_id": uuid4().hex,
                   "detail": "接班医生已核对原回复和这个问题。"}
         assert send(nurse, route, answer).status_code == 409
-        assert send(successor, route, {**answer, **question_assignment(successor, path)}).is_success
+        assert send(successor, route, {**answer, **staff_assignment(successor, path)}).is_success
         task = patient.get(path).json()["task"]
         assert task["status"] == "returned" and [item["action"] for item in task["events"]] == ["ask", "answer"]
         assert task["events"][0]["reply_source"] == context
@@ -2147,7 +2154,7 @@ def test_question_draft_rechecks_hospital_evidence_and_keeps_exact_saved_replay(
     assert send(terminal, draft_path, base).status_code == 403
     assert send(doctor, draft_path, base).status_code == 409
     assert send(nurse, draft_path, {**base, "version": "0"}).status_code == 409
-    nurse_basis = {**base, **question_assignment(nurse, path)}
+    nurse_basis = {**base, **staff_assignment(nurse, path)}
     draft_response = send(nurse, draft_path, nurse_basis)
     assert draft_response.is_success
     draft = draft_response.json()
@@ -2228,7 +2235,7 @@ def test_question_draft_discards_result_if_question_is_transferred_during_hospit
         assert release.wait(5)
 
     source["before_response"] = paused
-    fields = {"revision": "1", "version": "1", **question_assignment(nurse, path)}
+    fields = {"revision": "1", "version": "1", **staff_assignment(nurse, path)}
     with ThreadPoolExecutor() as pool:
         result = pool.submit(send, nurse, path + "/question-draft", fields)
         try:
@@ -2239,7 +2246,7 @@ def test_question_draft_discards_result_if_question_is_transferred_during_hospit
             release.set()
             source.pop("before_response")
         assert result.result(timeout=5).status_code == 409
-    current = send(doctor, path + "/question-draft", {**fields, **question_assignment(doctor, path)})
+    current = send(doctor, path + "/question-draft", {**fields, **staff_assignment(doctor, path)})
     assert current.is_success and "09:40" in current.json()["text"]
     assert patient.get(path).json()["task"]["status"] == "waiting"
 
@@ -2259,12 +2266,12 @@ def test_staff_answer_receipt_stays_with_its_author_request_and_original_revisio
     def check(client, submission):
         return send(client, receipt, {"request_id": submission["request_id"]})
 
-    first = {**action("answer", 1, "护士答复第一条合成问单。"), **question_assignment(nurse, path)}
-    second = {**action("answer", 3, "医生答复第二条合成问单。"), **question_assignment(doctor, path)}
+    first = {**action("answer", 1, "护士答复第一条合成问单。"), **staff_assignment(nurse, path)}
+    second = {**action("answer", 3, "医生答复第二条合成问单。"), **staff_assignment(doctor, path)}
     assert send(patient, route, action("ask", 0, "第一条合成问单。")).is_success
     assert send(nurse, route, first).json() == {"saved": True}
     assert send(patient, route, action("ask", 2, "第二条合成问单。")).is_success
-    assert send(nurse, path + "/escalate", {"revision": "1", "version": "3", **question_assignment(nurse, path)}).is_success
+    assert send(nurse, path + "/escalate", {"revision": "1", "version": "3", **staff_assignment(nurse, path)}).is_success
     assert send(nurse, route, first).json() == {"saved": True}
     assert send(nurse, route, second).status_code == 409
     assert check(nurse, second).json() == {"saved": False}
@@ -2313,7 +2320,7 @@ def test_only_patient_can_persist_opening_an_exact_question_answer(team, cadence
     def message(client, action, version, detail):
         fields = {"action": action, "version": str(version), "revision": "1", "detail": detail, "request_id": uuid4().hex}
         if action == "answer":
-            fields.update(question_assignment(client, path))
+            fields.update(staff_assignment(client, path))
         return send(client, path + "/action", fields)
 
     assert message(patient, "ask", 0, "第一条合成留言。").is_success
@@ -2367,7 +2374,7 @@ def test_question_inbox_projects_changed_task_and_role_without_reading_hospital(
     assert awaiting["question"] == 1 and awaiting["task"]["version"] == 1
     assert awaiting["task"]["status"] == "waiting" and not awaiting["escalated"]
     nurse_before = nurse.get(path).json()["inbox"]
-    assert send(nurse, path + "/escalate", {"revision": "1", "version": "1", **question_assignment(nurse, path)}).is_success
+    assert send(nurse, path + "/escalate", {"revision": "1", "version": "1", **staff_assignment(nurse, path)}).is_success
     routed = poll(patient, awaiting)["inbox"]
     assert routed["marker"] != awaiting["marker"] and routed["question"] == awaiting["question"]
     assert routed["escalated"] and routed["task"]["version"] == awaiting["task"]["version"]
@@ -2384,7 +2391,7 @@ def test_question_inbox_projects_changed_task_and_role_without_reading_hospital(
     }).is_success
     source["available"] = False
     answer = {"action": "answer", "revision": "1", "version": "1", "request_id": uuid4().hex, "detail": "合成接续答复。"}
-    assert send(doctor, path + "/action", {**answer, **question_assignment(doctor, path)}).is_success
+    assert send(doctor, path + "/action", {**answer, **staff_assignment(doctor, path)}).is_success
     answered = poll(patient, paused)["inbox"]
     assert answered["task"]["status"] == "returned" and answered["task"]["version"] == 2
     assert answered["task"]["events"][-1]["answer_author"] == "演练医生"
@@ -2660,7 +2667,7 @@ def test_after_midnight_correction_preserves_old_observation_day_and_blocks_stal
     move(1, 23, 57)
     second = report(patient, path, "worse", "这是误选时的原话。").json()["id"]
     for report_id in (first, second):
-        assert send(nurse, path + "/checkins/review", {"checkin": report_id}).is_success
+        assert nurse_checkin_action(nurse, path, "review", {"checkin": report_id}).is_success
     before = status(doctor, path)["tasks"][0]
     assert before["kind"] == "trend" and before["basis"] == ""
 
@@ -2682,7 +2689,7 @@ def test_after_midnight_correction_preserves_old_observation_day_and_blocks_stal
     assert original["body"] == text and original["original_body"] == "这是误选时的原话。"
     assert original["original_reviewed_at"] and not original["reviewed_at"]
     assert len(original["amendments"]) == 1
-    assert send(nurse, path + "/checkins/review", {"checkin": second}).is_success
+    assert nurse_checkin_action(nurse, path, "review", {"checkin": second}).is_success
     assert nurse.get("/api/visits").json()["visits"][0]["amended_checkins"] == 1
     assert text not in terminal.get("/api/terminal").text
     assert act(doctor, path, before, "reviewed", message="合成草稿。").status_code == 409
@@ -2706,7 +2713,7 @@ def test_after_midnight_correction_preserves_old_observation_day_and_blocks_stal
 def test_original_nurse_action_cannot_apply_after_patient_correction(team, action):
     patient, nurse, doctor, terminal, path, visit, provision, _ = team
     original = report(patient, path, "worse", "原始的合成近况。").json()["id"]
-    pointer = {"checkin": original}
+    pointer = {"checkin": original, **staff_assignment(nurse, path)}
     assert nurse.get(path + "/checkins").json()["entries"][0]["amendment_id"] is None
     correction = amend(patient, path, original, "same", "患者已更正原选项。").json()["id"]
     stale = send(nurse, path + "/checkins/" + action, pointer)
@@ -2719,20 +2726,20 @@ def test_original_nurse_action_cannot_apply_after_patient_correction(team, actio
     assert patient.get(path + "/checkins").json()["entries"][0]["doctor_pending"] == (action == "refer")
 
     another = report(patient, path, "worse", "先处理后更正的合成近况。").json()["id"]
-    assert send(nurse, path + "/checkins/" + action, {"checkin": another}).is_success
+    assert nurse_checkin_action(nurse, path, action, {"checkin": another}).is_success
     assert amend(patient, path, another, "same", "处理后的患者更正。").is_success
-    assert send(nurse, path + "/checkins/" + action, {"checkin": another}).is_success
+    assert send(nurse, path + "/checkins/" + action, {"checkin": another, **staff_assignment(nurse, path)}).is_success
     successor, incoming = provision("nurse", "合成接班护士")
     with incoming:
         assert reassign(terminal, visit, "nurse", successor).is_success
         assert send(nurse, path + "/checkins/" + action, {"checkin": another}).status_code == 404
-        assert send(incoming, path + "/checkins/" + action, {"checkin": another}).status_code == 409
+        assert nurse_checkin_action(incoming, path, action, {"checkin": another}).status_code == 409
 
 
 def test_manual_doctor_handoff_survives_newer_correction_and_retains_previous_replies(team):
     patient, nurse, doctor, terminal, path, *_ = team
     original = report(patient, path, "worse", "原记录。").json()["id"]
-    assert send(nurse, path + "/checkins/refer", {"checkin": original}).is_success
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": original}).is_success
     first = amend(patient, path, original, "same", "第一版更正。").json()["id"]
     assert send(doctor, path + "/checkins/reply", {"checkin": original, "body": "旧页面的回复。"}).status_code == 409
     assert amendment_action(doctor, path, original, first, "reply", "第一版回复。").is_success
