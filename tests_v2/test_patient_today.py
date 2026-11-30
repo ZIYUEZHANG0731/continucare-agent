@@ -1,5 +1,6 @@
-from datetime import date
+from datetime import date, datetime, timedelta
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 from playwright.sync_api import expect
@@ -10,8 +11,12 @@ from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared
 from test_followup_cadence import team as team  # noqa: PLC0414 — required by the controlled-clock team
 from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
 from test_followup_team import change, nurse_checkin_action, staff_assignment
+from test_handoff_review import stub_api
+from test_patient_discharge import hospital_bundle
 from test_patient_entry import team_case
 
+from continucare_v2.discharge import read_visit
+from continucare_v2.handoff import HospitalReader
 from continucare_v2.knowledge import RELEASE
 from continucare_v2.patient_assist import (
     asks_next_action,
@@ -99,6 +104,48 @@ def test_agent_answers_dated_callback_outcomes_separately_from_the_next_booking(
     assert source["appointment_reads"] == reads
 
 
+def test_agent_uses_exact_beijing_callback_dayparts_without_broadening_the_query(team_on_controlled_clock, cadence):
+    patient, nurse, doctor, _, path, _, _, source = team_on_controlled_clock
+    fields, move, _ = cadence
+    move(0, 8)
+    assert send(doctor, path + "/cadence", fields).is_success
+    assert patient.get(path).is_success
+    move(0, 17, 30)
+    for hour, minute in ((0, 0), (5, 59), (6, 0), (11, 59), (12, 0), (17, 59), (18, 0)):
+        move(1, hour, minute)
+        task = status(nurse, path)["tasks"][0]
+        assert act(nurse, path, task, "no_answer").is_success
+    dated = move(1, 19).date().isoformat()
+    move(2, 10)
+    source["available"] = False
+    before = source["appointment_reads"]
+
+    def ask(question, **context):
+        reply = send(patient, path + "/ask-plan", {"revision": "1", "question": question, **context})
+        assert reply.is_success
+        return reply.json()
+
+    expected = (
+        ("昨天凌晨护士打过电话吗？", "overnight", ("00:00", "05:59")),
+        ("昨天上午护士打过电话吗？", "morning", ("06:00", "11:59")),
+        ("昨天下午护士回访了吗？", "afternoon", ("12:00", "17:59")),
+        ("昨天晚上护士打过电话吗？", "evening", ("18:00",)),
+    )
+    for question, period, times in expected:
+        selected = ask(question)["callback_history"]
+        assert selected["day"] == dated and selected["period"] == period
+        assert [datetime.fromisoformat(item["at"]).astimezone(ZoneInfo("Asia/Shanghai")).strftime("%H:%M")
+                for item in selected["attempts"]] == list(times)
+    inherited = ask("那天后来接通了吗？", callback_context_day=dated, callback_context_period="afternoon")
+    assert inherited["callback_history"]["period"] == "afternoon"
+    changed = ask("那天上午后来接通了吗？", callback_context_day=dated, callback_context_period="afternoon")
+    assert changed["callback_history"]["period"] == "morning"
+    for wording in ("昨天上午和下午护士打过电话吗？", "昨晚十二点左右护士打过电话吗？", "上午护士打过电话吗？"):
+        uncertain = ask(wording)
+        assert "callback_history" not in uncertain and ("时段" in uncertain["answer"] or "哪一天" in uncertain["answer"])
+    assert source["appointment_reads"] == before
+
+
 def test_phone_keeps_yesterdays_calls_visible_when_todays_booking_changes(browser, cadence):
     fields, move, scheduler = cadence
     first = move(0, 8).date()
@@ -156,6 +203,12 @@ def test_phone_keeps_yesterdays_calls_visible_when_todays_booking_changes(browse
         assert continued.request.post_data_json["callback_context_day"] == first.isoformat()
         assert continued.json()["callback_history"]["period"] == "evening"
         assert len(continued.json()["callback_history"]["attempts"]) == 2
+        afternoon = ask("昨天下午护士回访了吗？")
+        assert afternoon.json()["callback_history"]["period"] == "afternoon"
+        expect(history).to_contain_text("12:00–18:00")
+        expect(history).to_contain_text("该时段未查到")
+        assert ask("那天晚上后来接通了吗？").json()["callback_history"]["period"] == "evening"
+        expect(history).to_contain_text("18:45")
         ambiguous = ask("后来接通了吗？")
         assert "callback_history" not in ambiguous.json() and "哪一天" in ambiguous.json()["answer"]
         assert ask("那今天护士打过电话了吗？").json()["callback_history"] == {
@@ -271,6 +324,70 @@ def test_phone_can_open_yesterdays_exact_checkin_from_the_agent_even_when_today_
         assert asked.value.json()["checkin_memory"]["id"] == record
         assert asked.value.request.post_data_json["report_context"] == record
         expect(draft).to_have_value("仍在写的另一条合成草稿。")
+
+
+@pytest.mark.parametrize("ask_appointment", [False, True], ids=["history-only", "mixed-with-appointment"])
+def test_returning_phone_keeps_verified_checkin_history_during_hospital_outage(browser, cadence, ask_appointment):
+    _, move, scheduler = cadence
+    first = move(0, 10).date()
+    day = (first + timedelta(days=4)).isoformat()
+    store = scheduler.store
+    doctor_id, doctor_key = store.issue_staff("合成医生", "doctor")
+    nurse_id, nurse_key = store.issue_staff("合成护士", "nurse")
+    doctor, nurse = map(store.login, (doctor_key, nurse_key))
+    online = True
+
+    def hospital(*_args):
+        return (200, hospital_bundle(day)) if online else (503, {})
+
+    with stub_api(hospital) as upstream:
+        reader = HospitalReader(upstream)
+        authority = read_visit(reader, "TEST-A")
+        for owner in (doctor_id, nurse_id):
+            store.set_hospital_scope(owner, authority["namespace"], "TEST-A", "合成随访")
+        visit = store.publish(doctor, {
+            "kind": "check-appointment", "label": "合成随访", "instruction": "合成准备材料。",
+            "provenance": "合成院内签署", "contact": "010-55550123", "appointment": day,
+        }, uuid4().hex, authority, nurse=nurse_id)["id"]
+        invite = store.release_invitation(nurse, visit, 1, uuid4().hex)
+        actor = store.login(invite, role="patient")
+        store.detail(actor, visit)
+        saved = "已提交的合成近况原文。"
+        report_id = store.record_checkin(actor, visit, 1, "same", saved, uuid4().hex, separate=True)
+        with (
+            voice_browser_server(store.path, None, hospital=reader) as address,
+            browser.new_context(viewport={"width": 320, "height": 700}, has_touch=True) as device,
+        ):
+            page = device.new_page()
+            page.clock.install()
+            page.goto(address + "/preparation#invite=" + invite)
+            expect(page.locator('[data-appointment="time"]')).to_have_text("09:40")
+            draft = page.get_by_label("想告诉护士的变化", exact=True)
+            draft.fill("另一条未发送的合成草稿。")
+            question = "我上次报了什么？"
+            if ask_appointment:
+                question += "复诊几点到？"
+            page.get_by_label("我想问", exact=True).fill(question)
+            page.get_by_role("button", name="提问", exact=True).click()
+            answer = page.locator("#personal-answer")
+            history = answer.get_by_role("region", name="已提交近况", exact=True)
+            expect(history).to_be_visible()
+            expect(answer.locator("[data-hospital-appointment]")).to_have_count(int(ask_appointment))
+            online = False
+            page.clock.fast_forward(31000)
+            page.locator("#guide-title").focus()
+            with page.expect_response(lambda response: response.url.endswith("/api/visits/" + visit)) as refreshed:
+                page.evaluate('document.dispatchEvent(new Event("visibilitychange"))')
+            assert refreshed.value.json()["appointment_status"] == "unavailable"
+            expect(page.locator("#appointment-verification-notice")).to_contain_text("现在无法核对医院预约")
+            expect(answer.locator("[data-hospital-appointment]")).to_have_count(0)
+            expect(history).to_be_visible()
+            expect(draft).to_have_value("另一条未发送的合成草稿。")
+            with page.expect_response(lambda response: response.url.endswith("/checkins?include=" + report_id)) as exact:
+                history.get_by_role("button", name="查看这条近况", exact=True).click()
+            assert exact.value.request.method == "GET"
+            expect(page.locator("#checkin-" + report_id)).to_contain_text(saved)
+            expect(page.locator("#checkin-" + report_id)).to_be_focused()
 
 
 def test_today_first_action_is_grounded_in_private_live_state_and_continues_during_his_503(

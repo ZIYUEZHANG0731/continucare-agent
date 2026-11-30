@@ -20,7 +20,7 @@ from continucare_v2.pilot_evidence_planning import EvidencePlanning
 from continucare_v2.pilot_store import PilotStore, local_day
 
 
-@pytest.mark.parametrize("mode", ["fixed", "bounded", "local-load"])
+@pytest.mark.parametrize("mode", ["fixed", "bounded", "local-load", "peak-flow"])
 def test_doctor_can_keep_writing_when_evidence_is_incomplete(browser, tmp_path, monkeypatch, mode):
     store = PilotStore(tmp_path / "plan-and-execute.sqlite")
     doctor_id, doctor_key = store.issue_staff("合成查证医生", "doctor")
@@ -35,6 +35,14 @@ def test_doctor_can_keep_writing_when_evidence_is_incomplete(browser, tmp_path, 
             return 200, hospital_bundle(day)
         kind = "record" if source.endswith("/DocumentReference") else "followup"
         reads[kind] += 1
+        if mode == "peak-flow" and kind == "followup":
+            questionnaire = followup(subject="TEST-A", encounter="current-visit")
+            questionnaire["resource"]["item"] = [
+                {"linkId": "fev1", "text": "FEV1", "answer": [{"valueQuantity": {"value": 1.8, "unit": "L"}}]},
+                {"linkId": "pef", "text": "Peak expiratory flow",
+                 "answer": [{"valueQuantity": {"value": "WIRE_DECIMAL", "unit": "L/min"}}]},
+            ]
+            return 200, json.dumps(bundle(questionnaire)).replace('"WIRE_DECIMAL"', "360.00").encode()
         if mode == "local-load":
             item = doc if kind == "record" else followup
             return 200, bundle(item(subject="TEST-A", encounter="current-visit"))
@@ -43,7 +51,7 @@ def test_doctor_can_keep_writing_when_evidence_is_incomplete(browser, tmp_path, 
         return 503, {}
 
     overloaded = mode == "local-load"
-    planning = mode != "fixed"
+    planning = mode in {"bounded", "local-load"}
     if overloaded:
         monkeypatch.setattr("continucare_v2.pilot_evidence_planning.SOURCE_SLOTS", 2)
     first = Choice({"retry": "record"})
@@ -59,7 +67,8 @@ def test_doctor_can_keep_writing_when_evidence_is_incomplete(browser, tmp_path, 
             "contact": "010-55550123", "appointment": day}, uuid4().hex, authority, nurse=nurse_id)["id"]
         invite = store.release_invitation(nurse, visit, 1, uuid4().hex)
         patient = store.login(invite, role="patient")
-        item = store.record_checkin(patient, visit, 1, "same", LOCAL_QUOTE, uuid4().hex)
+        note = "合成家庭呼气峰流速 360.0（单位待核对）。" if mode == "peak-flow" else LOCAL_QUOTE
+        item = store.record_checkin(patient, visit, 1, "same", note, uuid4().hex)
         store.refer_checkin(nurse, visit, item)
         with (
             voice_browser_server(store.path, None, hospital=reader, enable_his_evidence=True, evidence_planning=workflow) as origin,
@@ -106,6 +115,14 @@ def test_doctor_can_keep_writing_when_evidence_is_incomplete(browser, tmp_path, 
                 assert recovered.value.ok and recovered.value.request.post_data_json == request_body
                 expect(panel.get_by_text("院内随访问卷 · 1 条", exact=True)).to_be_visible()
                 expect(check_again).to_be_focused()
+                assert reads == {"record": 1, "followup": 1} and not first.inputs and not review.inputs
+            elif mode == "peak-flow":
+                assert states["record"] == "offline" and states["followup"] == "available"
+                panel.get_by_text("院内随访问卷 · 1 条", exact=True).press("Enter")
+                expect(panel.get_by_text("Peak expiratory flow：360.00 L/min", exact=True)).to_be_visible()
+                expect(panel.get_by_text("FEV1", exact=False)).to_have_count(0)
+                assert [citation["url"] for source in result["sources"] if source["kind"] == "knowledge"
+                        for citation in source["citations"]] == ["https://www.pumch.cn/detail/14051.html"]
                 assert reads == {"record": 1, "followup": 1} and not first.inputs and not review.inputs
             elif planning:
                 assert states["record"] == "offline" and states["followup"] == "available"

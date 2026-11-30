@@ -2,6 +2,7 @@
 
 import re
 from datetime import date, datetime, timedelta
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 from .knowledge import RELEASE, compact
@@ -19,6 +20,21 @@ TEMPERATURE_RECORD = re.compile(
     r"(?:怎么|怎样|如何)(?:记(?:录)?|写|登记)(?:给(?:护士|医生)|到(?:居家记录|近况))?"
     r"|(?:在家|家里|居家)用体温计(?:测|量)完(?:了)?(?:随访)?(?:要|需要)?记下什么)"
 )
+OXYGEN_MEASUREMENT = re.compile(r"血氧|指氧|指脉氧|脉氧仪|spo2|吸氧|用氧|制氧机|氧气机|氧流量")
+OXYGEN_CURRENT_SYMPTOM = re.compile(
+    r"越来越喘|喘(?:得)?更厉害|(?:越来越|明显)气短|气短.{0,4}加重|呼吸.{0,4}(?:吃力|费劲)|"
+    r"(?:今天|刚才|现在|这会儿|刚刚).{0,12}(?:比(?:平时|昨天)喘|更喘|有点喘|有些喘|喘起来|气短|喘憋)"
+)
+OXYGEN_ASSESSMENT = re.compile(
+    r"怎么办|偏高吗|偏低吗|偏不偏低|正常吗|算不算正常|行不行|能不能等|要紧吗|危险吗|"
+    r"(?:要不要|需不需要|可以|得不|用不用).{0,6}(?:吸氧|加氧|补氧|就医|去医院)|"
+    r"(?:吸氧|用氧|制氧机|氧气机|氧流量).{0,8}(?:调|开大|关小|开到|加到|改到|减少|多少|几档)|"
+    r"(?:测|量)(?:几次|几回)|多久测|怎么测|"
+    r"(?:比|较).{0,8}(?:低了|降了|掉了|少了)|(?:掉|降)(?:了)?很多|"
+    r"(?:报警|警报).{0,12}(?:阈值|设(?:成|为)?多少|低到多少|高到多少)"
+)
+OXYGEN_OTHER_MEASUREMENT = re.compile(r"手环|腕表|手表|血气|pao2|sao2|脉搏数|脉率|心率|(?<![a-z])(?:pr|pi)(?![a-z])")
+OXYGEN_REFERENCE = re.compile(r"^(?:那|所以)?(?:这个(?:数值?|读数|百分比)|这项)|(?:报警|警报).{0,12}(?:设|阈值|多少)")
 WOUND_WHEN = re.compile(
     r"昨晚|今早|(?:今天|昨天|前天)(?:早上|上午|中午|下午|晚上)|"
     r"(?:凌晨|清晨|早上|上午|中午|下午|晚上)[零一二两三四五六七八九十\d]{1,3}点|\d{1,2}[:：]\d{2}"
@@ -65,13 +81,23 @@ REPORT_DAYS_AGO = re.compile(r"(?<![0-9])([0-9]+|[一二两三四五六七八九
 REPORT_EXPLICIT_DAY = (
     f"{REPORT_CALENDAR_DAY.pattern}|{REPORT_WEEK_DAY.pattern}|{REPORT_DAYS_AGO.pattern}|今天|昨天|前天"
 )
-CALLBACK_HISTORY_DAYS = re.compile(rf"{REPORT_EXPLICIT_DAY}|昨晚|今日|昨日|今儿")
+CALLBACK_HISTORY_HOURS = {
+    "day": (0, 24), "overnight": (0, 6), "morning": (6, 12), "afternoon": (12, 18), "evening": (18, 24),
+}
+CALLBACK_DAYPARTS = {"凌晨": "overnight", "早上": "morning", "上午": "morning", "下午": "afternoon", "晚上": "evening"}
+CALLBACK_SHORTCUTS = {"昨晚": ("昨天", "evening"), "今早": ("今天", "morning"), "今晚": ("今天", "evening")}
+CALLBACK_HISTORY_SCOPE = re.compile(
+    rf"{REPORT_EXPLICIT_DAY}|今日|昨日|今儿|明天|后天|{'|'.join(CALLBACK_SHORTCUTS)}|"
+    rf"{'|'.join(CALLBACK_DAYPARTS)}|中午|傍晚|半夜|夜里|[0-9]{{1,2}}[:：][0-9]{{2}}|[0-9零一二两三四五六七八九十]{{1,3}}点"
+)
 CALLBACK_HISTORY_RESULT = re.compile(
     r"(?:电话|回访|回拨|护士|随访人员).{0,22}(?:结果|登记|打过|打了|来电|联系过|有没有打|接通了|没接到)"
     r"|(?:打过|打了|漏接|没接到).{0,8}(?:电话|回访|回拨)"
+    r"|(?:回访|回拨)了(?:吗|没)"
 )
 CALLBACK_HISTORY_FOLLOWUP = re.compile(
-    r"(?P<reference>那天晚上|那晚|那天|那一通|那通|那次)?(?:护士|随访人员)?(?:后来|之后|随后)?"
+    rf"(?P<reference>那天(?:{'|'.join(CALLBACK_DAYPARTS)})?|那晚|那一通|那通|那次)?"
+    r"(?:护士|随访人员)?(?:后来|之后|随后)?"
     r"(?:有(?:没有)?)?(?:接通|打通|联系上)(?:的?记录)?(?:了)?(?:吗|没有|没)?[？?。]*"
 )
 SCHEDULED_CHECKIN_DAY = f"(?:{REPORT_EXPLICIT_DAY}|今日|昨日|今儿|明天|后天)"
@@ -147,17 +173,27 @@ def scheduled_checkin_days(wording: tuple[str, ...], today: date) -> tuple[date,
 
 
 def callback_history_question(text: str) -> tuple[str, ...]:
-    return tuple(match[0] for match in CALLBACK_HISTORY_DAYS.finditer(text)) if (
+    return tuple(match[0] for match in CALLBACK_HISTORY_SCOPE.finditer(text)) if (
         CALLBACK_HISTORY_RESULT.search(text) and not CALLBACK_CHANGE.search(text) and not describes_symptom(text)
+        and not callback_history_followup(text)
     ) else ()
 
 
-def callback_history_day(wording: tuple[str, ...], today: date) -> tuple[date, bool] | None:
-    if len(wording) != 1:
+def callback_history_day(wording: tuple[str, ...], today: date) -> tuple[date, str] | None:
+    days, periods = [], set()
+    for word in wording:
+        if word in CALLBACK_SHORTCUTS:
+            relative, period = CALLBACK_SHORTCUTS[word]
+            days.append(relative)
+            periods.add(period)
+        elif word in CALLBACK_DAYPARTS:
+            periods.add(CALLBACK_DAYPARTS[word])
+        else:
+            days.append(word)
+    if len(days) != 1 or len(periods) > 1:
         return None
-    evening = wording[0] == "昨晚"
-    day = _report_day("昨天" if evening else wording[0], today)
-    return (day, evening) if day else None
+    day = _report_day(days[0], today)
+    return (day, next(iter(periods), "day")) if day else None
 
 
 def callback_history_followup(text: str) -> str:
@@ -165,17 +201,20 @@ def callback_history_followup(text: str) -> str:
     match = CALLBACK_HISTORY_FOLLOWUP.fullmatch(wording) if re.search(r"[？?]|吗|没", wording) else None
     if not match:
         return ""
-    return {"那天": "day", "那晚": "evening", "那天晚上": "evening"}.get(match["reference"], "clarify")
+    reference = match["reference"]
+    if reference in {"那天", "那晚"}:
+        return "day" if reference == "那天" else "evening"
+    return CALLBACK_DAYPARTS.get((reference or "")[2:], "clarify")
 
 
-def callback_followup_window(day: str, period: str, reference: str, today: date) -> tuple[date, bool] | None:
-    if reference == "clarify" or period not in {"day", "evening"}:
+def callback_followup_window(day: str, period: str, reference: str, today: date) -> tuple[date, str] | None:
+    if reference not in CALLBACK_HISTORY_HOURS or period not in CALLBACK_HISTORY_HOURS:
         return None
     try:
         previous = date.fromisoformat(day)
     except ValueError:
         return None
-    return (previous, period == "evening" or reference == "evening") if previous <= today and previous.isoformat() == day else None
+    return (previous, period if reference == "day" else reference) if previous <= today and previous.isoformat() == day else None
 
 
 def _report_day(exact: str, today: date) -> date | None:
@@ -213,6 +252,28 @@ def wound_record_question(question: str) -> bool:
 
 def temperature_record_question(question: str) -> bool:
     return TEMPERATURE_RECORD.fullmatch(compact(question)) is not None
+
+
+def oxygen_symptom_question(question: str) -> bool:
+    wording = compact(question)
+    return bool(OXYGEN_MEASUREMENT.search(wording) and OXYGEN_CURRENT_SYMPTOM.search(wording))
+
+
+def oxygen_question_guard(question: str) -> Literal["care", "clarify"] | None:
+    if oxygen_symptom_question(question):
+        return "care"
+    clarify = False
+    previous_oxygen = False
+    for part in re.split(r"[?？。！!\r\n]+", question):
+        wording = compact(part)
+        oxygen = bool(OXYGEN_MEASUREMENT.search(wording) or (previous_oxygen and OXYGEN_REFERENCE.search(wording)))
+        previous_oxygen = oxygen
+        if oxygen:
+            if OXYGEN_ASSESSMENT.search(wording):
+                return "care"
+            if OXYGEN_OTHER_MEASUREMENT.search(wording):
+                clarify = True
+    return "clarify" if clarify else None
 
 
 def callback_question(text: str) -> str:
@@ -284,8 +345,12 @@ def patient_assist(question: str, state: dict, today: date) -> dict | None:
     task = state["task"]
     can_draft = state["coordinator_active"] and task["status"] in {"open", "returned", "later", "done"}
     draft = {"draft": question[:800]} if can_draft else {}
-    if describes_symptom(question):
+    oxygen_symptom = oxygen_symptom_question(question)
+    if oxygen_symptom or describes_symptom(question):
         result = {"contact": True, **draft, "report": question}
+        if oxygen_symptom:
+            return {**result, "answer": "请把这次呼吸不适和变化告诉负责随访的医护。",
+                    "prompt": "可以写下什么时候开始，以及当时已经测得的读数。"}
         if not WOUND.search(question):
             return {**result, "answer": "请把你的不适告诉负责随访的医护。可以补充什么时候开始、哪里不舒服、有没有加重。",
                     "prompt": "什么时候开始？和昨天比有什么变化？如有测量结果，可以写下数值和时间。"}

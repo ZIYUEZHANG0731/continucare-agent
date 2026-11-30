@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from .patient_assist import next_followup_action
+from .patient_assist import CALLBACK_HISTORY_HOURS, next_followup_action
 from .pilot_bedside import expire_bedside_codes
 from .pilot_callback_contacts import current_callback_number, expire_callback_contacts
 from .pilot_rebooking import project as project_rebooking
@@ -630,23 +630,25 @@ class FollowupCadence:
             return _patient_callback(db, visit, datetime.now(UTC), nurse_available=self.store._can_route_to_nurse(db, row))
 
     def patient_callback_history(
-        self, token: str, visit: str, revision: int, windows: tuple[tuple[date, bool], ...],
-    ) -> dict[tuple[date, bool], list[dict]]:
+        self, token: str, visit: str, revision: int, windows: tuple[tuple[date, str], ...],
+    ) -> dict[tuple[date, str], list[dict]]:
         with self.store.tx() as db:
             patient = self.store._actor(db, token, "patient")
             self.store._plan_open(self.store._visit(db, patient, visit), revision)
-            return {
-                (day, evening): [dict(entry) for entry in db.execute(
+            history = {}
+            for day, period in windows:
+                midnight = datetime.combine(day, time.min, SHANGHAI)
+                first, last = CALLBACK_HISTORY_HOURS[period]
+                history[(day, period)] = [dict(entry) for entry in db.execute(
                     """SELECT a.at,a.outcome FROM followup_cadence_tasks t
                        JOIN followup_cadence_actions a ON a.task_id=t.id
                        WHERE t.visit_id=:visit AND t.kind='contact' AND a.at>=:first AND a.at<:last
                          AND a.outcome IN ('no_answer','reached','contacted','declined')
                        ORDER BY a.at,a.rowid""",
-                    {"visit": visit, "first": stamp(datetime.combine(day, time(18) if evening else time.min, SHANGHAI)),
-                     "last": stamp(datetime.combine(day + timedelta(days=1), time.min, SHANGHAI))},
+                    {"visit": visit, "first": stamp(midnight + timedelta(hours=first)),
+                     "last": stamp(midnight + timedelta(hours=last))},
                 )]
-                for day, evening in windows
-            }
+            return history
 
     def patient_checkin_days(self, token: str, visit: str, revision: int, days: tuple[date, ...]) -> list[dict]:
         with self.store.tx() as db:

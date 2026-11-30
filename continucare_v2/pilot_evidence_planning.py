@@ -13,6 +13,7 @@ from .handoff_review import Planner
 
 PLAN_SECONDS = 8.0
 MODEL_SECONDS = 1.25
+REPAIR_READ_RESERVE_SECONDS = 1.25
 MODEL_SLOTS = 4
 SOURCE_SLOTS = 8
 PLAN_PROMPT = (
@@ -109,16 +110,18 @@ class EvidencePlanning:
             {"kind": kind, "state": reads[kind]["state"], "requirements": plan.requirements[kind]}
             for kind in plan.required
         ], "candidates": list(candidates), "tool_budget": 1}
+        # Models share a deadline that leaves time for the one hospital read.
+        model_deadline = deadline - REPAIR_READ_RESERVE_SECONDS
         receipts = []
         if len(candidates) > 1 and self.planner:
-            choice = await self._pick(self.planner, PLAN_PROMPT, outcomes, candidates, deadline)
+            choice = await self._pick(self.planner, PLAN_PROMPT, outcomes, candidates, model_deadline)
             planned = next((kind for kind in candidates if kind == choice), None)
             receipts.append("planner:used" if planned else "planner:fallback")
             if planned:
                 priority = planned
         if len(candidates) > 1 and self.reviewer:
             choice = await self._pick(self.reviewer, REVIEW_PROMPT, {**outcomes, "suggested": priority},
-                                      (*candidates, ""), deadline)
+                                      (*candidates, ""), model_deadline)
             receipts.append("reviewer:used" if choice is not None else "reviewer:fallback")
             if choice == "":
                 return (*receipts, "repair:stopped")

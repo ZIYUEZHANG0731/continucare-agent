@@ -7,6 +7,7 @@ from test_browser import browser as browser  # noqa: PLC0414
 from test_browser import capture, voice_browser_server
 from test_followup_team import team as team  # noqa: PLC0414
 from test_patient_discharge import send
+from test_patient_entry import team_case
 
 from continucare_v2.harness import CareHarness
 from continucare_v2.pilot_store import PilotStore, local_day
@@ -14,6 +15,69 @@ from continucare_v2.pilot_store import PilotStore, local_day
 SECTION = "第三部分 · 警惕异常信号"
 SOURCE = "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202609/t20260915_4864560.html"
 CARD = "wound-observation-recording"
+
+
+def test_patient_can_explicitly_continue_one_symptom_in_the_same_chat_after_interruption(tmp_path, browser):
+    store = PilotStore(tmp_path / "explicit-symptom-continuation.sqlite")
+    visit, _, invite, nurse, *_ = team_case(store, local_day())
+    original = "我今天发现手术切口边缘有点红。"
+    continuation = "补充刚才的情况：今早醒来看到的，刚量过体温。"
+    independent = "另一件还没提交的合成近况。"
+    with (
+        voice_browser_server(store.path, None) as origin,
+        browser.new_context(viewport={"width": 320, "height": 710}, has_touch=True) as phone,
+    ):
+        page = phone.new_page()
+        page.goto(origin + "/preparation#invite=" + invite)
+        question = page.get_by_label("我想问", exact=True)
+        draft = page.get_by_label("想告诉护士的变化", exact=True)
+        draft.fill(independent)
+
+        def ask(text):
+            question.fill(text)
+            with page.expect_response("**/ask-plan") as response:
+                page.get_by_role("button", name="提问", exact=True).click()
+            return response.value
+
+        assert ask(original).json()["report"] == original
+        answer = page.locator("#personal-answer")
+        expect(answer.get_by_role("button", name="补充情况", exact=True)).to_be_visible()
+        question.fill(continuation)
+        page.evaluate("""() => {
+          const fetchOnce = window.fetch;
+          window.fetch = async (url, options) => {
+            if (!url.endsWith('/ask-plan')) return fetchOnce(url, options);
+            window.fetch = fetchOnce;
+            throw new TypeError('synthetic connection interruption');
+          };
+        }""")
+        page.get_by_role("button", name="提问", exact=True).click()
+        expect(page.locator(".pilot-error")).not_to_be_empty()
+        expect(question).to_have_value(continuation)
+        expect(draft).to_have_value(independent)
+        expect(page.get_by_role("button", name="提问", exact=True)).to_be_enabled()
+        received = ask(continuation)
+        assert received.request.post_data_json["symptom_context"] == original
+        assert received.json()["report"] == original + "\n\n" + continuation
+        answer.get_by_text("查看已整理的原话", exact=True).click()
+        expect(answer.locator(".record-text")).to_contain_text(continuation)
+        expect(draft).to_have_value(independent)
+        assert store.checkins(nurse, visit)["entries"] == []
+
+        unrelated = ask("这次复诊要准备什么？")
+        assert "symptom_context" not in unrelated.request.post_data_json
+        assert not unrelated.json().get("report")
+        expect(draft).to_have_value(independent)
+        assert store.checkins(nurse, visit)["entries"] == []
+
+        assert ask(original).json()["report"] == original
+        assert ask("我现在喘不上气。").json().keys() == {"notice"}
+        expect(page.locator("#urgent-result")).to_be_focused()
+        after_notice = ask("补充刚才的情况：我今天另外记下膝盖疼。")
+        assert "symptom_context" not in after_notice.request.post_data_json
+        assert original not in after_notice.json().get("report", "")
+        expect(draft).to_have_value(independent)
+        assert store.checkins(nurse, visit)["entries"] == []
 
 
 @pytest.mark.parametrize("question", [

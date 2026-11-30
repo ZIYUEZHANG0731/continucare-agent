@@ -641,13 +641,8 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
     reportSubmission = restoredReport;
     restoredReport.checking = true;
   }
-  if (["changed", "unavailable"].includes(next?.appointment_status) && personalAnswer
-      && !personalAnswer.report && !personalAnswer.today_action && !("callback_status" in personalAnswer)) {
-    const stillVerified = personalAnswer.replies?.filter(reply => reply.report || reply.today_action || "callback_status" in reply);
-    if (!stillVerified?.length) personalAnswer = null;
-    else if (personalAnswer.appointment_status !== next.appointment_status) {
-      personalAnswer = { replies: stillVerified, appointment_status: next.appointment_status };
-    }
+  if (["changed", "unavailable"].includes(next?.appointment_status)) {
+    personalAnswer = withoutHospitalAppointmentAnswers(personalAnswer);
   }
   visitLoadedAt = Date.now();
   if (change) {
@@ -1544,8 +1539,8 @@ function metric(label, value) {
   return h("div", { class: "panel team-metric" }, h("span", {}, label), h("strong", {}, String(value)));
 }
 
-function selector(name, label, options, { id = name, initial = "", placeholder = "请选择" } = {}) {
-  const control = h("select", { id, name, required: true },
+function selector(name, label, options, { id = name, initial = "", placeholder = "请选择", required = true } = {}) {
+  const control = h("select", { id, name, required },
     placeholder && h("option", { value: "" }, placeholder),
     options.map(([value, text]) => h("option", { value }, text)));
   control.value = initial;
@@ -4059,6 +4054,7 @@ function checkinPanel() {
         homeMeasurementDrafts["home-glucose-panel"] && bloodGlucosePanel(),
         homeMeasurementDrafts["home-temperature-panel"] && bodyTemperaturePanel(),
         homeMeasurementDrafts["home-peak-flow-panel"] && peakFlowPanel(),
+        homeMeasurementDrafts["home-oxygen-panel"] && oxygenPanel(),
       ],
       h("p", { id: "report-insert-status", class: "helper", role: "status" }),
       report,
@@ -4414,6 +4410,29 @@ function peakFlowPanel() {
       const shown = units.find(([key]) => key === unit)?.[1];
       if (!/^[0-9]+(?:\.[0-9]+)?$/.test(reading) || !shown) return "";
       return "家庭呼气峰流速 " + time + "\n" + reading + (unit === "unknown" ? "（单位待核对）" : " " + shown);
+    },
+  });
+}
+
+function oxygenPanel() {
+  const oxygenUse = [["no", "未吸氧"], ["yes", "在吸氧"], ["unknown", "不清楚"]];
+  return homeMeasurementPanel({
+    id: "home-oxygen-panel", title: "记录一次指夹血氧", independent: true,
+    fields: draft => [
+      field("reading", "血氧仪显示的 SpO₂（%）", draft.reading || "", {
+        id: "home-oxygen-reading", inputmode: "decimal", maxlength: 10,
+      }),
+      selector("oxygen", "测量时是否在吸氧（选填）", oxygenUse, {
+        id: "home-oxygen-use", initial: draft.oxygen || "", required: false,
+      }),
+    ],
+    hint: "填写仪器 SpO₂ 栏的百分比。PR 是脉搏。近况里会显示这是你用指夹血氧仪测得的读数。",
+    invalid: "请核对 SpO₂ 百分比和你测量的时间。",
+    format: (values, time) => {
+      const reading = String(values.get("reading")).normalize("NFKC").trim().replace(/%$/, "").trimEnd();
+      if (!/^[0-9]+(?:\.[0-9]+)?$/.test(reading) || !(Number(reading) > 0 && Number(reading) <= 100)) return "";
+      const use = oxygenUse.find(([key]) => key === values.get("oxygen"))?.[1];
+      return "家庭指夹血氧 " + time + "\nSpO₂ " + reading + "%" + (use ? "\n测量时是否吸氧：" + use : "");
     },
   });
 }
@@ -8434,14 +8453,14 @@ function datedCheckinStatusAnswer(reply) {
 }
 
 function datedCallbackHistoryAnswer(reply) {
-  const { day, period, attempts } = reply.callback_history;
+  const { day, hours, attempts } = reply.callback_history;
   const labels = {
     no_answer: "护士登记未接通", reached: "护士登记已接通，待后续回访",
     contacted: "护士登记已完成回访", declined: "护士登记暂不接受回访",
   };
   return h("section", { class: "pilot-evidence", "aria-label": "指定日期的回访记录" },
     h("p", {}, h("time", { datetime: day }, dateDisplay.format(new Date(day + "T12:00:00+08:00"))),
-      period === "evening" && " · 北京时间 18:00 以后"),
+      hours && (" · 北京时间 " + hours.map(hour => String(hour).padStart(2, "0") + ":00").join("–"))),
     attempts.length ? h("ol", { class: "checkin-list" }, attempts.map(item =>
       h("li", { class: "care-message" },
         h("time", { datetime: item.at }, when.format(new Date(item.at))),
@@ -8818,13 +8837,21 @@ function clearGuideSource() {
   workspace.querySelector("#guide-source-context")?.replaceChildren();
 }
 
+function typedSymptomReply(question) {
+  if (urgent || !personalAnswer?.report || personalAnswer.replies || symptomSupplement?.text.trim()) return undefined;
+  const continuation = /^(?:我想|我再|再)?补充(?:一下)?(?:刚才(?:的情况|的症状|那条)?|上一条(?:情况|症状)?)[：:，,\s]+\S/u;
+  if (continuation.test(question.trim())) return personalAnswer;
+  return undefined;
+}
+
 async function lookup(mode, question, symptomReply, chosenReport = "") {
   const { id, revision } = visit;
   const actor = overview.actor.id;
   const headers = { "X-Continu-Actor": actor };
   const current = () => overview?.actor.id === actor && visit?.id === id && visit.revision === revision && !visit.stopped;
   const waitingFocus = document.activeElement;
-  const source = mode === "local" && !symptomReply ? sharedGuideSource() : undefined;
+  const continuedSymptom = symptomReply || (mode === "local" && !chosenReport && typedSymptomReply(question));
+  const source = mode === "local" && !continuedSymptom ? sharedGuideSource() : undefined;
   const evidence = source ? { evidence_run: source.run, evidence_card: source.card } : {};
   if (mode === "local" && visit.appointment_status === "checking"
       && ["复诊在哪儿", "几点到", "需要带什么"].includes(question)) {
@@ -8842,7 +8869,7 @@ async function lookup(mode, question, symptomReply, chosenReport = "") {
     throw problem;
   };
   if (mode === "local") {
-    const symptomContext = symptomReply?.report;
+    const symptomContext = continuedSymptom?.report;
     const previousAnswer = personalAnswer;
     const reportContext = !symptomContext && (chosenReport || (focusedReport?.immediate && focusedReport.id));
     const reportFocus = !symptomContext && !reportContext && focusedReport?.id;
@@ -8869,9 +8896,9 @@ async function lookup(mode, question, symptomReply, chosenReport = "") {
       "checkin_memory" in reply || reply.checkin_choice || reply.checkin_archive || reply.checkin_options
         || reply.scheduled_checkin_days || reply.callback_history);
     const notesChanged = !symptomContext && retainSymptomText({ unfinishedOnly: true });
-    if (personal.answer && previousAnswer?.replies?.includes(symptomReply)) {
+    if (personal.answer && previousAnswer?.replies?.includes(continuedSymptom)) {
       personalAnswer = { ...previousAnswer, replies: previousAnswer.replies.map(reply =>
-        reply === symptomReply ? { ...personal, question: reply.question } : reply) };
+        reply === continuedSymptom ? { ...personal, question: reply.question } : reply) };
     } else personalAnswer = personal.answer || personal.replies?.length ? personal : null;
     if (personalAnswer) {
       guideThreadRun = null;
@@ -8982,6 +9009,8 @@ function knowledgeReply(answer, showQuestion, run, cardId) {
         () => showHomeMeasurement("home-temperature-panel", bodyTemperaturePanel)),
       canRecord && card.reference === "home-peak-flow-recording" && button("把峰流速记录加到近况", "subtle",
         () => showHomeMeasurement("home-peak-flow-panel", peakFlowPanel)),
+      canRecord && card.reference === "home-oxygen-recording" && button("把指夹血氧加到近况", "subtle",
+        () => showHomeMeasurement("home-oxygen-panel", oxygenPanel)),
       canRecord && card.reference === "heart-failure-weight" && button("记录一次居家体重", "subtle",
         () => showHomeMeasurement("home-weight-panel", bodyWeightPanel)),
       run && card.reference && (!cardId || card.reference === cardId) && !pastReview && button("追问这条资料", "subtle", () => {
@@ -9458,6 +9487,13 @@ function paperCheckPanel() {
   return panel;
 }
 
+function withoutHospitalAppointmentAnswers(answer) {
+  if (!answer?.replies) return answer?.hospital_appointment ? null : answer;
+  const available = answer.replies.filter(reply => !reply.hospital_appointment);
+  if (available.length === answer.replies.length) return answer;
+  return available.length ? { ...answer, replies: available } : null;
+}
+
 function markAppointmentUnverified(status) {
   if (status !== "changed" && status !== "unavailable") return;
   Object.assign(visit, { appointment_status: status, slot: undefined, appointment: undefined,
@@ -9466,10 +9502,9 @@ function markAppointmentUnverified(status) {
   for (const section of workspace.querySelectorAll("[data-followup-slot]")) section.hidden = true;
   const label = workspace.querySelector("#followup-appointment-source");
   if (label) label.textContent = appointmentSource();
-  const answers = personalAnswer?.replies || (personalAnswer ? [personalAnswer] : []);
-  const valid = answers.filter(reply => !reply.hospital_appointment);
-  if (valid.length !== answers.length) {
-    personalAnswer = valid.length ? { ...personalAnswer, replies: valid } : null;
+  const available = withoutHospitalAppointmentAnswers(personalAnswer);
+  if (available !== personalAnswer) {
+    personalAnswer = available;
     for (const stale of workspace.querySelectorAll("#personal-answer [data-hospital-appointment]")) {
       if (stale.contains(document.activeElement)) workspace.querySelector("#guide-title")?.focus();
       stale.remove();

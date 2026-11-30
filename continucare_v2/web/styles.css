@@ -1034,10 +1034,17 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
   border-inline-start: 2px solid var(--line); background: var(--card); border-radius: var(--control-radius);
 }
 .amendment-form > button { justify-self: start; }
+@media (max-width: 520px) {
+  .pilot-nav { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .pilot-nav > .brand { flex: none; }
+  .pilot-nav > .brand > span:last-child { white-space: nowrap; }
+  .pilot-account { margin-inline-start: auto; max-inline-size: 100%; flex-wrap: wrap; justify-content: flex-end; }
+}
 @media (max-width: 360px) {
   .pilot-nav .brand { gap: 6px; font-size: 17px; }
   .pilot-nav .brand-mark { width: 30px; height: 30px; flex-basis: 30px; }
   .pilot-account { gap: 5px; }
+  .pilot-account > span { max-inline-size: min(18ch, 24vw); }
   .care-detail-heading { flex-wrap: wrap; }
 }
 .pilot-case-grid.has-updates { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }

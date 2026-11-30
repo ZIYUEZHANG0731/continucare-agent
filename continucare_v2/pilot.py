@@ -64,6 +64,7 @@ from .knowledge import RELEASE, URGENT_NOTICE, URGENT_URL, candidates
 from .models import EvidenceRanker
 from .ocr import IMAGE_TYPES, MAX_IMAGE, LocalOCR, OCRError
 from .patient_assist import (
+    CALLBACK_HISTORY_HOURS,
     NEXT,
     REPORT_CONTENT,
     REPORT_FOCUS_REFERENCE,
@@ -75,6 +76,8 @@ from .patient_assist import (
     callback_history_question,
     callback_question,
     describes_symptom,
+    oxygen_question_guard,
+    oxygen_symptom_question,
     patient_assist,
     report_question,
     scheduled_checkin_days,
@@ -214,7 +217,7 @@ PATIENT_CONDITION = re.compile(r"如果|要是|万一|假如")
 PATIENT_LOCAL_GUIDE_CARDS = {
     "copy-medical-records", "community-followup", "home-bp-recording", "home-glucose-recording", "wound-observation-recording",
     "home-temperature-recording",
-    "home-peak-flow-recording", "stroke-rehab-log",
+    "home-peak-flow-recording", "home-oxygen-recording", "stroke-rehab-log",
 }
 
 
@@ -1117,7 +1120,7 @@ def create_pilot_app(
         value, visit_id = token(request), _uuid(request.path_params["visit"])
         fields = await _fields(
             request, {"question": 800, "revision": 7, "symptom_context": 800, "report_context": 36,
-                      "report_focus": 36, "callback_context_day": 10, "callback_context_period": 7, **GUIDE_REFERENCE_FIELDS},
+                      "report_focus": 36, "callback_context_day": 10, "callback_context_period": 9, **GUIDE_REFERENCE_FIELDS},
             omittable=("symptom_context", "report_context", "report_focus", "callback_context_day",
                        "callback_context_period", *GUIDE_REFERENCE_FIELDS),
         )
@@ -1132,12 +1135,15 @@ def create_pilot_app(
             notice = (urgent_notice(question) or urgent_notice(previous)) if previous else education_urgent_notice(question)
             if notice:
                 return {"notice": notice}
-            if improvements and not previous and catalog_expression(question):
+            oxygen_symptom = oxygen_symptom_question(question)
+            if improvements and not previous and not oxygen_symptom and catalog_expression(question):
                 return {"answer": None}
-            if previous:
-                if not describes_symptom(previous):
+            if previous or oxygen_symptom:
+                if previous and not (describes_symptom(previous) or oxygen_symptom_question(previous)):
                     raise WorkflowError(400, "请从要补充的症状答复打开。")
-                report = previous if question in previous.split("\n\n") else previous + "\n\n" + question
+                report = previous or question
+                if previous and question not in previous.split("\n\n"):
+                    report += "\n\n" + question
                 if notice := urgent_notice(report):
                     return {"notice": notice}
                 if len(report) > 800:
@@ -1146,11 +1152,13 @@ def create_pilot_app(
                 if state["revision"] != revision or state["stopped"]:
                     raise WorkflowError(409, "计划已更新或已撤下。请重新打开。")
                 return patient_assist(report, state, local_day()) or {"answer": None}
+            if oxygen_question_guard(question):
+                return {"answer": None}
             parts = _split_plan_questions(question)
             report_queries: dict[int, str | date] = {}
             results: dict[int, dict | None] = {}
             callback_intents: dict[int, str] = {}
-            callback_history: dict[int, tuple[date, bool]] = {}
+            callback_history: dict[int, tuple[date, str]] = {}
             scheduled_intents: dict[int, tuple[date, ...]] = {}
             next_questions: list[int] = []
             active_report: str | date | None = report_id or None
@@ -1161,7 +1169,7 @@ def create_pilot_app(
                     if window := callback_history_day(wording, today):
                         callback_history[i] = window
                     else:
-                        results[i] = {"answer": "请说一下要查哪一天的回访结果，例如「昨天护士打过电话吗」。"}
+                        results[i] = {"answer": "请说清要查哪一天或哪个时段，例如「昨天下午护士打过电话吗」。"}
                     continue
                 if relative_window := callback_history_followup(part):
                     window = callback_followup_window(
@@ -1238,12 +1246,13 @@ def create_pilot_app(
                 windows = tuple(dict.fromkeys(callback_history.values()))
                 histories = cadence.patient_callback_history(value, visit_id, revision, windows)
                 for i, window in callback_history.items():
-                    day, evening = window
+                    day, period = window
                     attempts = histories[window]
                     results[i] = {
                         "answer": "该时段登记的回访结果。" if attempts else "该时段未查到回访结果登记。",
                         "source": "本次随访 · 护士登记",
-                        "callback_history": {"day": day.isoformat(), "period": "evening" if evening else "day", "attempts": attempts},
+                        "callback_history": {"day": day.isoformat(), "period": period, "attempts": attempts,
+                                             **({"hours": CALLBACK_HISTORY_HOURS[period]} if period != "day" else {})},
                     }
             if results and len(results) == len(parts):
                 if len(facts := [value for value in results.values() if value]) == 1:

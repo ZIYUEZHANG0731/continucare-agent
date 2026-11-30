@@ -37,7 +37,7 @@ def ask(client, question, *, parent="", card="", request=None):
 def test_release_citations_reproduce_and_expiry_is_enforced(tmp_path):
     release = load_release()
     assert release.digest == RELEASE.digest
-    assert len(release.cards) == 23
+    assert len(release.cards) == 24
     assert len({card.digest for card in release.cards}) == len(release.cards)
     assert all(card.section for card in release.cards)
     card = release.get("medication-list")
@@ -83,7 +83,7 @@ def test_release_citations_reproduce_and_expiry_is_enforced(tmp_path):
     def version_parts(value):
         return tuple(int(part) for part in value.split("."))
 
-    for version, count in (("2026.11.8", 18), ("2026.11.9", 19), ("2026.12.1", 21), ("2026.12.2", 22)):
+    for version, count in (("2026.11.8", 18), ("2026.11.9", 19), ("2026.12.1", 21), ("2026.12.2", 22), ("2026.12.3", 23)):
         previous = json.loads(PACK.read_text())
         previous["release"] = version
         bound = version_parts(version)

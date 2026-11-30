@@ -12,10 +12,16 @@ from .handoff import today
 from .knowledge import RELEASE, candidates, compact, load_release
 
 _CLINICAL_PACK = load_release(Path(__file__).with_name("data") / "clinical_followup.json")
-_SHARED_FOLLOWUP_IDS = {"heart-failure-weight", "stroke-rehab-log"}
-# The medical source and its version stay canonical. Clinicians can also search by diagnosis alone.
+_SHARED_FOLLOWUP_TERMS = {
+    "heart-failure-weight": (),
+    "stroke-rehab-log": (),
+    "home-peak-flow-recording": ("呼气峰流速", "呼气流量峰值", "峰流速", "峰流量", "PEF", "peak expiratory flow"),
+    "home-oxygen-recording": ("血氧饱和度", "指脉氧", "指夹血氧", "SpO₂"),
+}
+# Search terms can differ by role while the published source and version stay the same.
 _SHARED_FOLLOWUP_CARDS = tuple(
-    replace(card, terms=card.terms + card.scope_groups[0]) for card in RELEASE.cards if card.id in _SHARED_FOLLOWUP_IDS
+    replace(card, terms=_SHARED_FOLLOWUP_TERMS[card.id] or card.terms + card.scope_groups[0])
+    for card in RELEASE.cards if card.id in _SHARED_FOLLOWUP_TERMS
 )
 CLINICAL_RELEASE = replace(
     _CLINICAL_PACK, cards=_CLINICAL_PACK.cards + _SHARED_FOLLOWUP_CARDS,

@@ -36,7 +36,7 @@ AGE_TAG = "age:"
 SOURCE_HOSTS = {
     "medlineplus.gov", "www.ahrq.gov", "www.fda.gov", "telehealth.hhs.gov", "www.ezhou.gov.cn",
     "www.nhc.gov.cn", "www.cdc.gov", "wjw.changzhi.gov.cn", "wjw.beijing.gov.cn", "www.zhoukou.gov.cn",
-    "www.pumch.cn",
+    "www.pumch.cn", "www.btch.edu.cn",
 }
 
 

@@ -23,6 +23,7 @@ from .dialogue import (
 )
 from .knowledge import RELEASE, Candidate, Release, candidates, compact
 from .models import EvidenceRanker
+from .patient_assist import oxygen_question_guard
 
 HARNESS_VERSION = "care-harness/2.1"
 MAX_QUESTIONS = 5
@@ -230,6 +231,11 @@ class CareHarness:
         if notice:
             result["answers"] = [_answer(question, "urgent", "urgent_notice")]
             trace.append(_step("result", "safety_notice", 1))
+            return result
+        if oxygen_guard := oxygen_question_guard(question):
+            reason = "individual_care" if oxygen_guard == "care" else "choose_measurement"
+            result["answers"] = [_answer(question, oxygen_guard, reason)]
+            trace.append(_step("result", reason, 1))
             return result
 
         trace.append(_step("context", "explicit_reference" if context else "none"))

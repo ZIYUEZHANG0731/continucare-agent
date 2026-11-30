@@ -215,6 +215,8 @@ def test_doctor_can_read_new_mainland_reference_without_hospital_call(evidence_c
 @pytest.mark.parametrize(("question", "card_id"), [
     ("心力衰竭的体重记录医学依据是什么？", "heart-failure-weight"),
     ("脑卒中出院后康复的医学依据是什么？", "stroke-rehab-log"),
+    ("呼气峰流速记录的医学依据是什么？", "home-peak-flow-recording"),
+    ("家用指夹血氧记录的医学依据是什么？", "home-oxygen-recording"),
 ])
 def test_doctor_reads_the_same_versioned_recovery_source_as_the_patient(evidence_case, question, card_id):
     from continucare_v2.knowledge import RELEASE
@@ -229,6 +231,78 @@ def test_doctor_reads_the_same_versioned_recovery_source_as_the_patient(evidence
     assert public_card and citation["text"] == public_card.summary and citation["url"] == public_card.url
     assert citation["reference"] == f"knowledge:{public_card.version}:{card_id}:{public_card.digest[:12]}"
 
+
+def test_peak_flow_reuses_the_exact_patient_report_chart_and_questionnaire_without_matching_fev1(evidence_hospital):
+    (patient, nurse, doctor, _, path, *_), values, calls, *_ = evidence_hospital
+    patient_report = "合成家庭呼气峰流速 360.0（单位待核对）。"
+    checkin = report(patient, path, "same", patient_report).json()["id"]
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
+    request = {"revision": "1", "kind": "report", "item": checkin, "basis": "", "question": ""}
+    chart_text = "合成出院病历：呼气峰流量原话记录。"
+    decoy = "FEV1 1.8 L，合成哮喘日记的其他肺功能项目。"
+    values["record"] = (200, bundle(doc(chart_text, subject="TEST-A"),
+                                   doc(decoy, subject="TEST-A", identifier="different-indicator")))
+    response = followup(subject="TEST-A", encounter="asthma-followup")
+    response["resource"]["item"] = [
+        {"linkId": "fev1", "text": "FEV1", "answer": [{"valueQuantity": {"value": 1.8, "unit": "L"}}]},
+        {"linkId": "pef", "text": "PEF", "answer": [{"valueQuantity": {"value": "WIRE_DECIMAL", "unit": "L/min"}}]},
+    ]
+    raw = json.dumps(bundle(response), ensure_ascii=False).replace('"WIRE_DECIMAL"', "360.00").encode()
+    values["followup"] = (200, raw)
+    initial = send(doctor, path + "/evidence", request)
+    assert initial.is_success
+    evidence = initial.json()
+    lane = sources(evidence)
+    assert list(lane) == ["patient", "record", "followup", "knowledge"]
+    assert [item["text"] for item in lane["patient"]["citations"]] == [patient_report]
+    assert [item["text"] for item in lane["record"]["citations"]] == [chart_text]
+    [saved] = lane["followup"]["citations"]
+    assert saved["text"] == "PEF：360.00 L/min"
+    assert saved["reference"] == "v1:QuestionnaireResponse/call-a.item[1].answer[0].valueQuantity@2"
+    assert saved["encounter"] == "Encounter/asthma-followup"
+    assert lane["knowledge"]["citations"][0]["url"] == "https://www.pumch.cn/detail/14051.html"
+    assert sorted(calls) == ["followup", "record"]
+
+    values["record"] = (503, {})
+    retry = send(doctor, path + "/evidence", {
+        **request, "question": "再查出院病历和随访记录。", "continuation": evidence["continuation"],
+    })
+    assert retry.is_success
+    lane = sources(retry.json())
+    assert lane["record"]["state"] == "offline" and lane["record"]["citations"] == []
+    assert [item["text"] for item in lane["followup"]["citations"]] == ["PEF：360.00 L/min"]
+    assert decoy not in retry.text
+    assert sorted(calls) == ["followup", "followup", "record", "record"]
+
+
+
+def test_fingertip_oxygen_retrieval_preserves_patient_provenance_and_does_not_read_pr_as_spo2(evidence_hospital):
+    (patient, nurse, doctor, _, path, *_), values, calls, *_ = evidence_hospital
+    patient_report = "合成家庭指夹血氧 2026-11-30 20:20（北京时间）\nSpO₂ 97.0%\n测量时是否吸氧：不清楚"
+    checkin = report(patient, path, "same", patient_report).json()["id"]
+    assert nurse_checkin_action(nurse, path, "refer", {"checkin": checkin}).is_success
+    chart_text = "合成院内病历原文：指夹血氧饱和度 96%。"
+    chart_decoy = "合成院内病历原文：PR 75 次/分。"
+    values["record"] = (200, bundle(doc(chart_text, subject="TEST-A"),
+                                   doc(chart_decoy, subject="TEST-A", identifier="pulse-not-oxygen")))
+    response = followup(subject="TEST-A", encounter="home-observation")
+    response["resource"]["item"] = [
+        {"linkId": "pr", "text": "PR 脉率", "answer": [{"valueQuantity": {"value": 76, "unit": "次/分"}}]},
+        {"linkId": "spo2", "text": "SpO2", "answer": [{"valueQuantity": {"value": "WIRE_DECIMAL", "unit": "%"}}]},
+    ]
+    body = json.dumps(bundle(response), ensure_ascii=False).replace('"WIRE_DECIMAL"', "95.00").encode()
+    values["followup"] = (200, body)
+    reply = send(doctor, path + "/evidence", {"revision": "1", "kind": "report", "item": checkin, "basis": "", "question": ""})
+    assert reply.is_success, reply.text
+    current = sources(reply.json())
+    actual = current["patient"]["citations"][0]
+    assert actual["text"] == patient_report and checkin in actual["reference"] and actual["label"].startswith("患者自报")
+    assert [item["text"] for item in current["record"]["citations"]] == [chart_text]
+    assert [item["text"] for item in current["followup"]["citations"]] == ["SpO2：95.00 %"]
+    [public] = current["knowledge"]["citations"]
+    assert public["reference"].startswith("knowledge:2026.12.4:home-oxygen-recording:")
+    assert "btch.edu.cn" in public["url"]
+    assert sorted(calls) == ["followup", "record"]
 
 
 def test_three_topic_continuation_and_wrong_encounter_stay_explicit(evidence_case):

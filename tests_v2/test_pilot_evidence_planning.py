@@ -279,3 +279,23 @@ def test_busy_repair_keeps_the_observed_hospital_failure(monkeypatch):
     receipt = asyncio.run(planning.repair(plan, reads, lambda _: {}, lambda: None, monotonic() + 1))
     assert receipt == ("repair:record:busy",)
     assert reads == {"record": offline, "followup": available}
+
+
+def test_late_dual_outage_uses_remaining_time_on_the_evidence_read():
+    planner = Choice({"retry": "followup"})
+    reviewer = Choice({"retry": ""})
+    planning = EvidencePlanning(planner=planner, reviewer=reviewer)
+    offline = {"state": "offline", "excerpts": [], "read_at": ""}
+    live = {"state": "live", "excerpts": [], "read_at": "synthetic"}
+    reads = {"record": offline, "followup": offline}
+    plan = EvidenceReadPlan(("record", "followup"), {"record": 2, "followup": 1})
+    calls = []
+
+    def read(kind):
+        calls.append(kind)
+        return live
+
+    receipt = asyncio.run(planning.repair(plan, reads, read, lambda: None, monotonic() + 0.8))
+    assert receipt[-1] == "repair:record:live"
+    assert calls == ["record"] and reads == {"record": live, "followup": offline}
+    assert not planner.inputs and not reviewer.inputs

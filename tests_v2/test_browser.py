@@ -8953,6 +8953,36 @@ def test_desktop_zero_key_followup_loop(demo_url, browser):
     context.close()
 
 
+def test_pilot_masthead_keeps_the_name_together_when_staff_text_enlarges(tmp_path, browser):
+    store = PilotStore(tmp_path / "long-staff-header.sqlite")
+    _, credential = store.issue_staff("合成病区超长显示名字的当班护士", "nurse")
+    with voice_browser_server(store.path, None) as origin, browser.new_context(
+        viewport={"width": 320, "height": 600}, has_touch=True,
+    ) as phone:
+        page = phone.new_page()
+        page.goto(origin + "/preparation")
+        page.get_by_label("访问码", exact=True).fill(credential)
+        page.get_by_role("button", name="进入工作区").click()
+        expect(page.get_by_role("heading", name="今日随访", exact=True)).to_be_visible()
+        brand = page.locator(".pilot-nav .brand > span:last-child")
+        count_lines = """node => {
+          const text = [...node.childNodes].find(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          return new Set([...range.getClientRects()].filter(rect => rect.width).map(rect => rect.top)).size;
+        }"""
+        assert brand.evaluate(count_lines) == 1
+        page.locator(".pilot-nav").evaluate("""header => {
+          const sizes = [...header.querySelectorAll('*')].map(node => [node, parseFloat(getComputedStyle(node).fontSize)]);
+          for (const [node, size] of sizes) node.style.fontSize = (size * 2) + 'px';
+        }""")
+        assert brand.evaluate(count_lines) == 1
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        logout = page.get_by_role("button", name="退出", exact=True)
+        expect(logout).to_be_visible()
+        assert logout.bounding_box()["height"] >= 44
+
+
 def test_mobile_keyboard_and_viewport_with_long_text(demo_url, browser):
     context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce", has_touch=True)
     page = context.new_page()
