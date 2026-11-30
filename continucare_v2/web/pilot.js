@@ -1257,7 +1257,10 @@ function deskSearchForm(terminalOnly = false) {
       form.elements.search.focus();
       return;
     }
-    await refreshDesk(() => { deskSearchQuery = query; });
+    await refreshDesk(() => {
+      deskSearchQuery = query;
+      if (terminalOnly) terminalWindow.openedFrom = undefined;
+    });
     workspace.querySelector("#desk-queue-title")?.focus();
   });
   form.classList.add("desk-search");
@@ -1265,9 +1268,16 @@ function deskSearchForm(terminalOnly = false) {
   form.setAttribute("aria-label", "查找随访");
   form.elements.search.addEventListener("input", () => { deskSearchDraft = form.elements.search.value; });
   if (deskSearchQuery) {
-    form.querySelector(".care-actions").append(button("清除查找", "subtle", () => {
+    const actions = form.querySelector(".care-actions");
+    const windowCase = terminalOnly && terminalWindow.openedFrom;
+    if (windowCase && deskSearchQuery === caseRef(windowCase)) {
+      actions.append(button("返回交班事项", "secondary", control =>
+        run(control, () => resumeTerminalWindow(terminalWindow))));
+    }
+    actions.append(button("清除查找", "subtle", () => {
       if (busy) return;
       deskSearchDraft = deskSearchQuery = "";
+      if (terminalOnly) terminalWindow.openedFrom = undefined;
       render();
       document.getElementById(fieldId)?.focus({ preventScroll: true });
     }));
@@ -1276,6 +1286,8 @@ function deskSearchForm(terminalOnly = false) {
 }
 
 function matchingDeskVisits(visits, terminalOnly = false) {
+  const windowCase = terminalOnly && terminalWindow.openedFrom;
+  if (windowCase && deskSearchQuery === caseRef(windowCase)) return visits.filter(item => item.id === windowCase);
   const reference = deskSearchQuery.replace(/^随访编号/, "").replace(/[\s-]/g, "");
   const canMatchReference = /^[A-F0-9]{1,32}$/.test(reference);
   return visits.filter(item =>
@@ -9802,6 +9814,44 @@ function terminalRecoveryCase(item) {
     }));
 }
 
+async function readTerminalWindow(range) {
+  const next = await request("/api/terminal/shift-window?" + new URLSearchParams(range),
+    undefined, {}, followupRequestTimeoutMs);
+  if (!Array.isArray(next?.cases) || ![next.start, next.end, next.as_of].every(value => Number.isFinite(Date.parse(value)))) {
+    throw errorMessage(0);
+  }
+  return next;
+}
+
+async function resumeTerminalWindow(view) {
+  const from = view.openedFrom;
+  const nurse = view.openedFromNurse;
+  const previous = view.result.cases;
+  try {
+    const next = await readTerminalWindow(view.range);
+    if (terminalWindow !== view) return;
+    view.result = next;
+    view.needsRefresh = false;
+  } catch (problem) {
+    if (terminalWindow !== view) return;
+    if (problem.status === 401) throw problem;
+    view.needsRefresh = true;
+  }
+  deskSearchDraft = deskSearchQuery = "";
+  view.open = true;
+  if (!view.needsRefresh) view.openedFrom = undefined;
+  render();
+  const after = previous.findIndex(item => item.id === from);
+  const remaining = view.result.cases.filter(item => item.id !== from && item.eligible_successor);
+  const requiresHandoff = remaining.filter(item => !item.nurse_available);
+  const sameNurse = remaining.filter(item => nurse && item.nurse_id === nurse);
+  const upcoming = new Set(previous.slice(after + 1).map(item => item.id));
+  const nextId = (requiresHandoff.find(item => upcoming.has(item.id))
+    ?? requiresHandoff[0] ?? sameNurse.find(item => upcoming.has(item.id)) ?? sameNurse[0])?.id;
+  const target = view.needsRefresh ? "terminal-window-retry" : nextId ? "terminal-window-case-" + nextId : "terminal-window-title";
+  workspace.querySelector("#" + target)?.focus();
+}
+
 function terminalWindowPanel() {
   const view = terminalWindow;
   function eventText(event) {
@@ -9820,6 +9870,10 @@ function terminalWindowPanel() {
     h("h3", { id: "terminal-window-title", tabindex: "-1" }, "交班事项"),
     h("p", { class: "helper" }, when.format(new Date(result.start)) + " 至 " + when.format(new Date(result.end))
       + "（截止前） · 核对于 " + when.format(new Date(result.as_of))),
+    view.needsRefresh && h("div", { class: "care-outcome" },
+      h("p", { role: "status" }, "暂时无法更新，以下是上次核对的交班事项。"),
+      button("重新读取这段交班事项", "secondary", control => run(control, () => resumeTerminalWindow(view)),
+        { id: "terminal-window-retry" })),
     result.checkins?.total > 0 && h("section", { class: "care-outcome" },
       h("h4", {}, "已到截止的签到 · " + result.checkins.total + " 次"),
       h("ul", { class: "shift-event-list" },
@@ -9830,9 +9884,9 @@ function terminalWindowPanel() {
     result.cases.length ? h("ol", { class: "checkin-list" }, result.cases.map(item =>
       h("li", { class: "care-message" },
         h("strong", {}, "随访 " + caseRef(item.id)),
-        h("p", {}, "当前负责护士 " + item.nurse),
+        h("p", {}, (view.needsRefresh ? "上次核对护士 " : "当前负责护士 ") + item.nurse),
         h("div", { class: "team-tags" },
-          !item.nurse_available && statusTag("waiting", item.eligible_successor ? "护士需交接" : "暂无有权限的接手护士"),
+          !view.needsRefresh && !item.nurse_available && statusTag("waiting", item.eligible_successor ? "护士需交接" : "暂无有权限的接手护士"),
           item.patient_entry_stopped && statusTag("waiting", "患者入口已停用 · 先核实")),
         h("ul", { class: "shift-event-list" }, item.events.map(event =>
           h("li", {}, event.at && h("time", { datetime: event.at }, when.format(new Date(event.at)) + " "), eventText(event),
@@ -9841,21 +9895,23 @@ function terminalWindowPanel() {
         button("打开原随访交接", "secondary", control => run(control, async () => {
           await refreshDesk(() => {
             deskSearchDraft = deskSearchQuery = caseRef(item.id);
+            view.openedFrom = item.id;
+            view.openedFromNurse = item.nurse_id;
             onlyDueCallbacks = false;
-          });
+          }, followupRequestTimeoutMs);
           workspace.querySelector("#staffing-" + item.id)?.focus();
-        }))))) : h("p", { class: "helper" }, "这个时段没有需要核对的预约、签到截止或待约回拨。"));
+        }), { id: "terminal-window-case-" + item.id })))) : h("p", { class: "helper" }, "这个时段没有需要核对的预约、签到截止或待约回拨。"));
   const form = formNode([
     field("start", "开始时间", view.start, { id: "terminal-window-start", type: "datetime-local" }),
     field("end", "结束时间", view.end, { id: "terminal-window-end", type: "datetime-local" }),
   ], "查看交班事项", async values => {
-    const query = new URLSearchParams(values);
-    const next = await request("/api/terminal/shift-window?" + query);
+    const range = { start: values.start, end: values.end };
+    const next = await readTerminalWindow(range);
     if (terminalWindow !== view) return;
-    if (!Array.isArray(next?.cases) || ![next.start, next.end, next.as_of].every(value => Number.isFinite(Date.parse(value)))) {
-      throw errorMessage(0);
-    }
+    view.range = range;
     view.result = next;
+    view.needsRefresh = false;
+    view.openedFrom = undefined;
     render();
     workspace.querySelector("#terminal-window-title")?.focus();
   });

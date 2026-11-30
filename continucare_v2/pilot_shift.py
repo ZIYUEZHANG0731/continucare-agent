@@ -98,7 +98,7 @@ def read_shift_window(store: "PilotStore", token: str, start: str, end: str) -> 
                    FROM contact_cutoffs s JOIN followup_cadence_contact_state c ON c.id=s.task_id
                    WHERE c.closed_at IS NULL
                )
-               SELECT v.id,a.label AS nurse,p.revoked_at IS NOT NULL AS patient_entry_stopped,e.kind,e.at,
+               SELECT v.id,v.nurse_id,a.label AS nurse,p.revoked_at IS NOT NULL AS patient_entry_stopped,e.kind,e.at,
                       e.contact_status,e.next_callback,e.last_no_answer,
                       a.revoked_at IS NULL AND (h.visit_id IS NULL OR s.account_id IS NOT NULL) AS nurse_available,
                       EXISTS (SELECT 1 FROM staff_roles r JOIN accounts b ON b.id=r.account_id
@@ -119,7 +119,8 @@ def read_shift_window(store: "PilotStore", token: str, start: str, end: str) -> 
     cases: dict[str, dict] = {}
     for row in rows:
         item = cases.setdefault(row["id"], {
-            "id": row["id"], "nurse": row["nurse"], "nurse_available": bool(row["nurse_available"]),
+            "id": row["id"], "nurse_id": row["nurse_id"], "nurse": row["nurse"],
+            "nurse_available": bool(row["nurse_available"]),
             "eligible_successor": bool(row["eligible_successor"]), "patient_entry_stopped": bool(row["patient_entry_stopped"]),
             "events": [],
         })

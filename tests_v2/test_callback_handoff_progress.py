@@ -15,6 +15,97 @@ def visible_handoff(terminal, visit):
     return staffing(terminal, visit).get("callback_handoff")
 
 
+@pytest.mark.parametrize("deactivate_outgoing", [False, True], ids=["planned-shift", "unavailable-owner"])
+def test_terminal_resumes_the_same_shift_window_after_each_handoff(browser, cadence, deactivate_outgoing):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    day = move(0, 8).date().isoformat()
+    _, doctor_key = store.issue_staff("合成班次医生", "doctor")
+    outgoing_id, _ = store.issue_staff("原班护士", "nurse")
+    first_nurse, _ = store.issue_staff("合成接班护士甲", "nurse")
+    second_nurse, _ = store.issue_staff("合成接班护士乙", "nurse")
+    _, terminal_key = store.issue_staff("合成交班终端", "terminal")
+    doctor = store.login(doctor_key)
+    visits = set()
+    for index in range(6):
+        visit = store.publish(doctor, {
+            "kind": "check-appointment", "label": f"合成随访人{index}", "instruction": "合成说明。",
+            "provenance": "合成签署", "contact": "010-55550123", "appointment": fields["ends"],
+        }, uuid4().hex, nurse=outgoing_id)["id"]
+        visits.add(visit)
+        scheduler.sign(doctor, visit, fields)
+    move(0, 17)
+    if deactivate_outgoing:
+        store.revoke(outgoing_id)
+    start = day + "T15:00"
+    end = day + "T23:00"
+
+    with voice_browser_server(store.path, None) as origin, browser.new_context() as context:
+        page = context.new_page()
+        page.goto(origin + "/preparation")
+        page.get_by_label("访问码", exact=True).fill(terminal_key)
+        page.get_by_role("button", name="进入工作区", exact=True).click()
+        page.get_by_text("按时间看交班事项", exact=True).click()
+        page.get_by_label("开始时间", exact=True).fill(start)
+        page.get_by_label("结束时间", exact=True).fill(end)
+        with page.expect_response("**/api/terminal/shift-window?*") as listed:
+            page.get_by_role("button", name="查看交班事项", exact=True).click()
+        case_order = [case["id"] for case in listed.value.json()["cases"]]
+        assert set(case_order) == visits
+        first, second, *_ = case_order
+        results = page.get_by_role("region", name="交班时段事项")
+
+        def window_row(visit):
+            return results.get_by_role("listitem").filter(has=page.get_by_text(visit[:12].upper(), exact=False)).first
+
+        def transfer(visit, incoming):
+            window_row(visit).get_by_role("button", name="打开原随访交接", exact=True).click()
+            staff = page.locator("#staffing-" + visit)
+            expect(staff).to_be_focused()
+            row = page.get_by_role("region", name="随访运营").get_by_role("listitem").first
+            row.get_by_text("交接给另一位护士", exact=True).click()
+            row.get_by_label("接手护士", exact=True).select_option(incoming)
+            with page.expect_response("**/api/terminal/reassign") as saved:
+                row.get_by_role("button", name="确认交接", exact=True).click()
+            assert saved.value.ok
+            expect(staff).to_be_focused()
+
+        transfer(first, first_nurse)
+        back = page.get_by_role("button", name="返回交班事项", exact=True)
+        expect(back).to_be_visible(timeout=2500)
+        with page.expect_response("**/api/terminal/shift-window?*") as returned:
+            back.click()
+        assert returned.value.url == listed.value.url
+        assert returned.value.request.method == "GET"
+        expect(window_row(first)).to_contain_text("当前负责护士 合成接班护士甲")
+        expect(window_row(second).get_by_role("button", name="打开原随访交接")).to_be_focused()
+        expect(page.get_by_label("开始时间", exact=True)).to_have_value(start)
+        expect(page.get_by_label("结束时间", exact=True)).to_have_value(end)
+
+        transfer(second, second_nurse)
+        page.evaluate("""() => {
+          const onlineFetch = window.fetch;
+          window.fetch = (url, options) => {
+            if (!url.startsWith("/api/terminal/shift-window?")) return onlineFetch(url, options);
+            window.fetch = onlineFetch;
+            return Promise.reject(new TypeError("交班时段暂时无法读取"));
+          };
+        }""")
+        back.click()
+        retry = results.get_by_role("button", name="重新读取这段交班事项", exact=True)
+        expect(retry).to_be_focused()
+        expect(window_row(second)).to_contain_text("上次核对护士 原班护士")
+        expect(results.get_by_text("护士需交接", exact=True)).to_have_count(0)
+        with page.expect_response("**/api/terminal/shift-window?*") as recovered:
+            retry.click()
+        assert recovered.value.url == listed.value.url
+        expect(window_row(second)).to_contain_text("当前负责护士 合成接班护士乙")
+        expect(window_row(case_order[2]).get_by_role("button", name="打开原随访交接")).to_be_focused()
+        expect(results.get_by_text("护士需交接", exact=True)).to_have_count(4 if deactivate_outgoing else 0)
+        with store.tx() as db:
+            assert db.execute("SELECT count(*) FROM followup_staff_transfers").fetchone()[0] == 2
+
+
 @pytest.mark.parametrize("scenario", ["opened-only", "saved-contact", "saved-booking", "patient-reports", "transferred-twice"])
 def test_callback_handoff_tracks_the_actual_work_on_the_original_case(team_on_controlled_clock, cadence, scenario):
     patient, original, doctor, terminal, path, visit, provision, source = team_on_controlled_clock
