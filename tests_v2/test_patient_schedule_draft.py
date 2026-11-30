@@ -1,9 +1,112 @@
+from uuid import uuid4
+
 import pytest
 from playwright.sync_api import expect
 from test_browser import browser as browser  # noqa: PLC0414
 from test_browser import voice_browser_server
 from test_followup_cadence import cadence as cadence  # noqa: PLC0414
 from test_patient_entry import team_case
+
+
+def test_phone_can_check_and_correct_the_exact_saved_checkin(browser, cadence):
+    fields, move, scheduler = cadence
+    day = move(0, 8).date()
+    store = scheduler.store
+    visit, _, invite, nurse, _, _ = team_case(store, day, scheduler, fields)
+    actor = store.login(invite, role="patient")
+    store.detail(actor, visit)
+    move(0, 10)
+    with (
+        voice_browser_server(store.path, None) as address,
+        browser.new_context(viewport={"width": 320, "height": 700}, has_touch=True) as device,
+    ):
+        page = device.new_page()
+        page.goto(address + "/preparation#invite=" + invite)
+        card = page.get_by_role("region", name="出院计划签到", exact=True)
+        card.get_by_label("选择今天的变化", exact=True).select_option("better")
+        writes = []
+        page.on("request", lambda request: writes.append((request.url.rsplit("/", 1)[-1], request.post_data_json))
+                if request.method == "POST" and request.url.endswith(("/cadence/report", "/checkins/amend")) else None)
+        with page.expect_response("**/cadence/report") as posted:
+            card.get_by_role("button", name="确认签到", exact=True).click()
+        report = posted.value.json()["id"]
+        expect(card.get_by_role("heading", name="今天已记录", exact=True)).to_be_visible()
+        expect(card.get_by_text("这次签到选择 · 好些了", exact=True)).to_be_visible(timeout=2500)
+        expect(card.get_by_text("已记录 · 等待护士查看", exact=True)).to_be_visible()
+        move(0, 10, 1)
+        separate = store.record_checkin(actor, visit, 1, "worse", "合成独立近况", uuid4().hex, separate=True)
+        assert separate != report
+
+        draft = page.get_by_label("想告诉护士的变化", exact=True)
+        draft.fill("另一条尚未发送的合成草稿。")
+        correct = card.get_by_role("link", name="更正这次签到", exact=True)
+        assert correct.evaluate("node => node.getBoundingClientRect().height") >= 44
+        with page.expect_response(lambda response: "/checkins?include=" + report in response.url) as source:
+            correct.click()
+        assert source.value.ok and source.value.request.method == "GET"
+        record = page.locator("#checkin-" + report)
+        change = record.get_by_label("更正后的变化", exact=True)
+        expect(change).to_be_focused()
+        expect(change).to_have_value("better")
+        change.select_option("same")
+        with page.expect_response("**/checkins/amend") as saved:
+            record.get_by_role("button", name="保存更正", exact=True).click()
+        assert saved.value.ok
+        expect(card.get_by_text("这次签到选择 · 差不多", exact=True)).to_be_visible()
+        expect(card.get_by_text("更正待核对", exact=True)).to_be_visible()
+        expect(draft).to_have_value("另一条尚未发送的合成草稿。")
+        assert [operation for operation, _ in writes] == ["report", "amend"]
+        assert writes[1][1]["checkin"] == report
+        rows = {row["id"]: row for row in store.checkins(nurse, visit)["entries"]}
+        assert rows[report]["trend"] == "same" and rows[report]["amendment_id"] == saved.value.json()["id"]
+        assert rows[separate]["trend"] == "worse" and rows[separate]["amendment_id"] is None
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+
+@pytest.mark.parametrize("proceed", [False, True], ids=["cancel", "confirm"])
+def test_skipping_today_requires_a_separate_confirmation(browser, cadence, proceed):
+    fields, move, scheduler = cadence
+    day = move(0, 8).date()
+    visit, _, invite, *_ = team_case(scheduler.store, day, scheduler, fields)
+    actor = scheduler.store.login(invite, role="patient")
+    scheduler.store.detail(actor, visit)
+    move(0, 10)
+    with (
+        voice_browser_server(scheduler.store.path, None) as address,
+        browser.new_context(viewport={"width": 320, "height": 700}, has_touch=True) as device,
+    ):
+        page = device.new_page()
+        page.goto(address + "/preparation#invite=" + invite)
+        card = page.get_by_role("region", name="出院计划签到", exact=True)
+        choice = card.get_by_label("选择今天的变化", exact=True)
+        choice.select_option("same")
+        skips = []
+        page.on("request", lambda request: skips.append(request.method) if request.url.endswith("/cadence/skip") else None)
+        skip = card.get_by_text("今天先跳过", exact=True)
+        assert skip.evaluate("node => node.getBoundingClientRect().height") >= 44
+        if proceed:
+            skip.press("Enter")
+        else:
+            skip.tap()
+        confirm = card.get_by_role("button", name="确认跳过今天", exact=True)
+        expect(confirm).to_be_visible(timeout=2500)
+        assert not skips
+        if proceed:
+            with page.expect_response("**/cadence/skip") as saved:
+                confirm.click()
+            assert saved.value.ok and skips == ["POST"]
+            expect(card.get_by_role("heading", name="已跳过今天", exact=True)).to_be_visible()
+            assert scheduler.status(actor, visit)["today"]["stage"] == "skipped"
+        else:
+            card.get_by_role("button", name="继续填签到", exact=True).click()
+            expect(choice).to_have_value("same")
+            expect(choice).to_be_focused()
+            expect(confirm).not_to_be_visible()
+            assert not skips and scheduler.status(actor, visit)["today"]["stage"] == "due"
+            with page.expect_response("**/cadence/report") as posted:
+                card.get_by_role("button", name="确认签到", exact=True).click()
+            assert posted.value.status == 201 and posted.value.request.post_data_json["trend"] == "same"
+            assert not skips
 
 
 @pytest.mark.parametrize("first_choice", ["better", "unsure", ""])

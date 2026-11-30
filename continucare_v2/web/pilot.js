@@ -1234,7 +1234,8 @@ function appointmentNoticeText(notice) {
 
 function callbackTag(item, initial) {
   if (!item.contact_due) return null;
-  if (!item.callback_at) return statusTag("waiting", item.callback_needs_booking ? "已接通 · 待安排回拨" : initial);
+  if (!item.callback_at) return statusTag("waiting", item.callback_not_reached ? "未接通 · 待安排回拨"
+    : item.callback_needs_booking ? "已接通 · 待安排回拨" : initial);
   return statusTag(item.callback_planned ? "open" : "waiting",
     (item.callback_planned ? "下次回拨 · " : "已到回拨时间 · ") + when.format(new Date(item.callback_at)));
 }
@@ -4608,6 +4609,7 @@ async function readPatientCheckins(control, include = "") {
     preview.hidden = true;
   }
   entries.replaceWith(checkinEntries(true));
+  paintScheduledRecordSummary();
   return true;
 }
 
@@ -4617,8 +4619,9 @@ async function readScheduledCheckin(link, target) {
   if (!notice) return;
   const initialFocus = document.activeElement;
   const mayFocus = () => document.activeElement === initialFocus || document.activeElement === document.body;
+  const reportId = /^checkin-([a-f0-9]{32})$/.exec(target)?.[1];
   try {
-    if (!await readPatientCheckins(link)) return;
+    if (!await readPatientCheckins(link, reportId)) return;
   } catch (problem) {
     if (before !== updates || !link.isConnected) return;
     if ([401, 404].includes(problem.status)) throw problem;
@@ -4631,6 +4634,11 @@ async function readScheduledCheckin(link, target) {
   if (record) {
     notice.hidden = true;
     if (mayFocus()) {
+      const item = reportId && updates.entries.find(entry => entry.id === reportId);
+      if (link.dataset.scheduledRecord === "amend" && item && !amendmentAwaitingHistory(item)) {
+        openCheckinAmendment(item);
+        return;
+      }
       record.scrollIntoView({ block: "start" });
       record.focus({ preventScroll: true });
     }
@@ -4760,6 +4768,22 @@ function updatePatientCheckinStages(version, statuses) {
       action.remove();
     }
   }
+  paintScheduledRecordSummary();
+}
+
+function openCheckinAmendment(item) {
+  if (amendmentDraft?.pending) {
+    document.getElementById("amend-receipt-" + amendmentDraft.id)?.focus();
+    return;
+  }
+  if (amendmentDraft?.id !== item.id) {
+    if (amendmentDraft && (amendmentDraft.trend !== amendmentDraft.from.trend || amendmentDraft.body !== amendmentDraft.from.body)
+        && !window.confirm("要放弃另一条近况中未保存的更正吗？")) return;
+    amendmentDraft = { id: item.id, previous: item.amendment_id || "",
+      from: { trend: item.trend, body: item.body }, trend: item.trend, body: item.body };
+    render();
+  }
+  workspace.querySelector((item.reply_context ? "#amend-body-" : "#amend-trend-") + item.id)?.focus();
 }
 
 function checkinEntry(item) {
@@ -4788,17 +4812,7 @@ function checkinEntry(item) {
       ? amendmentForm(item)
       : !amendmentAwaitingHistory(item) && h("div", { class: "care-actions team-inline" },
         receptionRequired(button(item.reply_context ? "更正这条补充" : "更正这条近况", "subtle", () => {
-          if (busy) return;
-          if (amendmentDraft?.pending) {
-            document.getElementById("amend-receipt-" + amendmentDraft.id)?.focus();
-            return;
-          }
-          if (amendmentDraft && (amendmentDraft.trend !== amendmentDraft.from.trend || amendmentDraft.body !== amendmentDraft.from.body)
-              && !window.confirm("要放弃另一条近况中未保存的更正吗？")) return;
-          amendmentDraft = { id: item.id, previous: item.amendment_id || "",
-            from: { trend: item.trend, body: item.body }, trend: item.trend, body: item.body };
-          render();
-          workspace.querySelector((item.reply_context ? "#amend-body-" : "#amend-trend-") + item.id)?.focus();
+          if (!busy) openCheckinAmendment(item);
         })))),
     role === "nurse" && !visit.recovery && nurseCheckinActions(item),
     role === "doctor" && !visit.recovery && reportReplyWork(item));
@@ -4809,13 +4823,18 @@ function canSendReplyFollowup() {
 }
 
 function checkinReplyContext(item, prefix = "checkin") {
-  const { author, at, body } = item.reply_context;
+  const { author, at, body, signed_source: source } = item.reply_context;
   return h("details", { class: "pilot-later", id: prefix + "-reply-source-" + item.id },
     h("summary", {}, "查看对应医生原回复"),
     h("div", { class: "amendment-history" },
-      h("strong", {}, author + " · 医生回复"),
-      h("p", {}, body),
-      h("time", { datetime: at }, when.format(new Date(at)))));
+      source && h("div", {},
+        h("strong", {}, source.trend ? "签发时对应的患者自述 · " + trends[source.trend] : "签发时对应的患者补充"),
+        h("p", {}, source.body || (source.trend ? "本次只选了变化。" : "暂无原补充文字。")),
+        h("time", { datetime: source.at }, when.format(new Date(source.at)))),
+      h("div", {},
+        h("strong", {}, author + " · 医生回复"),
+        h("p", {}, body),
+        h("time", { datetime: at }, when.format(new Date(at))))));
 }
 
 function replyFollowupEditor(checkin, amendment, anchor) {
@@ -4953,6 +4972,7 @@ function paintAmendmentRecord(item) {
   const focus = record.contains(document.activeElement) || document.activeElement === document.body;
   const next = checkinEntry(item);
   record.replaceWith(next);
+  paintScheduledRecordSummary();
   for (const id of opened) document.getElementById(id)?.setAttribute("open", "");
   const receipt = next.querySelector("#amend-receipt-" + item.id);
   if (focus) (receipt || next).focus({ preventScroll: true });
@@ -7117,6 +7137,7 @@ function cadencePanel() {
           }, "仍可补填。")),
         ["answered", "paused", "skipped"].includes(today.stage) && state.next && h("p", {}, "下次签到 ", nextCheckinTime(state)),
         canFill && scheduledReportForm(occurrence),
+        today.stage === "answered" && scheduledRecordSummary(today.report_id),
         today.stage === "answered" && h("p", { id: "scheduled-record-read", class: "helper", role: "status",
           tabindex: "-1", hidden: true }),
         h("div", { class: "care-actions" },
@@ -7124,18 +7145,16 @@ function cadencePanel() {
             href: today.report_id ? "#checkin-" + today.report_id : "#checkin-history",
             "data-scheduled-record": "", class: "source-link",
           }, "查看这次签到的近况"),
+          today.stage === "answered" && today.report_id && h("a", {
+            href: "#checkin-" + today.report_id, "data-scheduled-record": "amend", class: "source-link",
+          }, "更正这次签到"),
           canFill && reportEntryLink("填写今天的近况", "source-link",
             { "data-checkin-schedule": occurrence.schedule, "data-checkin-day": occurrence.day }),
           awaitingToday && reportEntryLink("查看提交状态"),
-          !reportSubmission && ["due", "reminded"].includes(today.stage) && button("今天先跳过", "subtle", control =>
-            run(control, async () => {
-              await request(endpoint("cadence/skip"), { schedule: String(schedule.id), day: today.day });
-              await loadVisit(visit.id, { preserve: true });
-              workspace.querySelector("#cadence-status")?.focus();
-            })),
           (["answered", "overdue"].includes(today.stage) || !updates.available) &&
             h("a", { href: "#followup-contact", class: "source-link", "data-callback-fallback": "",
               hidden: !!state.callback }, "联系随访人员")),
+        !reportSubmission && ["due", "reminded"].includes(today.stage) && scheduledSkip(occurrence),
         !awaitingToday && state.schedule.active && patientPauseEditor(state)),
       !ended && !state.patient_pause && !today && state.next && h("section", {
         class: "panel cadence-card", "aria-label": "下一次签到", "data-active-followup": "",
@@ -7181,6 +7200,43 @@ function cadencePanel() {
       h("p", {}, "签到 " + schedule.prompt + " · 补问 " + schedule.reminder + " · 回访 " + schedule.cutoff)),
     role === "doctor" && !visit.stopped && cadenceForm(state),
     role === "nurse" && !ownTasks.length && !hiddenReceipts.length && h("p", { class: "helper" }, "暂无签到回访。"));
+}
+
+function scheduledRecordSummary(reportId) {
+  const item = reportId && updates.entries.find(entry => entry.id === reportId);
+  return h("div", { id: "scheduled-record-summary", hidden: !item },
+    item && (amendmentAwaitingHistory(item)
+      ? h("p", { class: "helper" }, "更正已保存，最新签到内容待核对。")
+      : [
+        !item.newerAmendment && h("p", {}, "这次签到选择 · " + trends[item.trend]),
+        h("p", { class: "helper" }, checkinStage(item)),
+      ]));
+}
+
+function paintScheduledRecordSummary() {
+  const summary = workspace.querySelector("#scheduled-record-summary");
+  if (!summary) return;
+  const next = scheduledRecordSummary(updates.cadence?.today?.report_id);
+  if (next.textContent !== summary.textContent || next.hidden !== summary.hidden) summary.replaceWith(next);
+}
+
+function scheduledSkip(occurrence) {
+  const details = h("details", { class: "pilot-later", id: "scheduled-skip" },
+    h("summary", {}, "今天先跳过"),
+    h("p", { class: "helper" }, "今天会记为跳过。之后有新情况仍可另报近况。"),
+    h("div", { class: "care-actions" },
+      button("继续填签到", "secondary", () => {
+        if (busy) return;
+        details.open = false;
+        workspace.querySelector("#scheduled-trend")?.focus();
+      }),
+      button("确认跳过今天", "subtle", control => run(control, async () => {
+        await request(endpoint("cadence/skip"), { schedule: occurrence.schedule, day: occurrence.day },
+          {}, followupRequestTimeoutMs);
+        await loadVisit(visit.id, { preserve: true, timeoutMs: followupRequestTimeoutMs });
+        workspace.querySelector("#cadence-status")?.focus();
+      }))));
+  return details;
 }
 
 function latestTrendReview(review) {
@@ -10870,9 +10926,10 @@ async function pollCadence() {
         if (active.id === "latest-trend-evidence-reload") recent.querySelector("#" + active.id)?.focus({ preventScroll: true });
       }
     }
-    const occurrenceChanged = overview.actor.role === "patient" && cadenceCheckinChanged(previousCadence, next, {
+    const pendingSkip = panel.querySelector("#scheduled-skip[open]");
+    const occurrenceChanged = overview.actor.role === "patient" && (cadenceCheckinChanged(previousCadence, next, {
       awaitingReceipt: panel.hasAttribute("data-awaiting-cadence"),
-    });
+    }) || (pendingSkip && !["due", "reminded"].includes(next.today?.stage)));
     if (refreshFocusedTrend(panel, next, active) || updates.planNeedsRefresh
         || retireOpenCallback(panel, next, active) || refreshFocusedCallback(panel, next, active)
         || recent?.contains(active)
@@ -10888,6 +10945,7 @@ async function pollCadence() {
       if (reportSubmission?.saved) reportSubmission.cadenceRead = true;
       const refreshed = cadencePanel();
       for (const id of openHistories) refreshed.querySelector("#" + id)?.setAttribute("open", "");
+      if (pendingSkip && !occurrenceChanged) refreshed.querySelector("#scheduled-skip")?.setAttribute("open", "");
       if (keepPauseOpen) refreshed.querySelector(".cadence-editor")?.setAttribute("open", "");
       panel.replaceWith(refreshed);
       if (active === panel) refreshed.focus({ preventScroll: true });

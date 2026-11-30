@@ -91,11 +91,7 @@ def _snapshot(db: sqlite3.Connection, row: sqlite3.Row, window: SummaryWindow) -
            FROM followup_checkin_current f LEFT JOIN followup_checkin_submissions s ON s.checkin_id=f.id
            WHERE f.visit_id=:visit AND f.at>=:first AND f.at<:last ORDER BY f.at,f.id""", bounds,
     )]
-    related = {item["checkin_id"]: {key: item[key] for key in ("checkin", "amendment", "body", "at", "author")}
-               for item in db.execute(
-                   """SELECT x.* FROM followup_checkin_reply_sources x JOIN followup_checkins f ON f.id=x.checkin_id
-                   WHERE f.visit_id=:visit AND f.at>=:first AND f.at<:last""", bounds,
-               )}
+    related = PilotStore._signed_reply_contexts(db, visit, row["patient_id"], [report["id"] for report in reports])
     for report in reports:
         if report["id"] in related:
             report["reply_context"] = related[report["id"]]
@@ -240,6 +236,12 @@ def printable(record: dict, reader: str) -> str:
             row += (f"\n{stamp}　{label}{trend}\n"
                     f"{item['body'] or '本次只选了变化。'}\n更正版本 {item['amendment_id'][:12].upper()}")
         if related:
+            if historical := related.get("signed_source"):
+                trend = historical["trend"]
+                label = "患者自述" if trend else "患者补充"
+                detail = f" · {TRENDS[trend]}" if trend else ""
+                text = historical["body"] or ("本次只选了变化。" if trend else "暂无原补充文字。")
+                row += f"\n签发时对应的{label}　{_shown_at(historical['at'])}{detail}\n{text}"
             row += (f"\n对应医生原回复　{_shown_at(related['at'])} · {related['author']}\n"
                     f"{related['body']}\n原记录 {related['checkin'][:12].upper()}")
             if related["amendment"]:

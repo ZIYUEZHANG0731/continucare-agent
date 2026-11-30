@@ -997,6 +997,8 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
 .cadence-card p { margin-block: .55rem; }
 .cadence-card .care-actions { margin-top: .45rem; }
 .cadence-card .source-link:not([hidden]) { display: inline-flex; align-items: center; }
+.cadence-card [data-scheduled-record], #scheduled-skip > summary { min-height: 44px; }
+#scheduled-skip > summary { padding-block: 10px; }
 .staff-cadence { display: grid; gap: 8px; border-block: 1px solid var(--line); padding-block: 11px; margin-block: 12px; }
 .cadence-task { background: #f1f4eb; }
 .callback-receipt {

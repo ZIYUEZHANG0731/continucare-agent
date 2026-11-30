@@ -839,23 +839,23 @@ def test_scheduled_followup_journey_in_browser(tmp_path, browser, monkeypatch):
                 view_record = other_phone.get_by_role("link", name="查看这次签到的近况")
                 expect(view_record).to_have_attribute("href", "#checkin-" + recorded, timeout=8500)
                 assert other_phone.locator("#checkin-" + recorded).count() == 0
-                other_phone.evaluate("""() => {
+                other_phone.evaluate("""checkin => {
                   const realFetch = window.fetch;
                   window.fetch = async (url, options) => {
-                    if (url.endsWith("/checkins") && !options?.method) {
+                    if (url.endsWith("/checkins?include=" + checkin) && !options?.method) {
                       window.fetch = realFetch;
                       throw new TypeError("synthetic checkin read disconnect");
                     }
                     return realFetch(url, options);
                   };
-                }""")
+                }""", recorded)
                 view_record.press("Enter")
                 record_notice = other_phone.locator("#scheduled-record-read")
                 expect(record_notice).to_be_focused()
                 expect(record_notice).to_contain_text("近况暂时无法读取")
                 other_phone.keyboard.press("Alt+Tab" if browser.browser_type.name == "webkit" else "Tab")
                 expect(view_record).to_be_focused()
-                with other_phone.expect_response("**/checkins") as retrieved:
+                with other_phone.expect_response("**/checkins?include=" + recorded) as retrieved:
                     other_phone.keyboard.press("Enter")
                 assert retrieved.value.request.method == "GET"
                 expect(other_phone.locator("#checkin-" + recorded)).to_be_focused()
@@ -905,8 +905,8 @@ def test_scheduled_followup_journey_in_browser(tmp_path, browser, monkeypatch):
                 record_visit = posted.value.url.split("/api/visits/", 1)[1].split("/", 1)[0]
                 store.review_checkin(store.login(backup_key), record_visit, recorded)
                 reads = []
-                duplicate.on("request", lambda outgoing, reads=reads: reads.append(outgoing.url)
-                             if outgoing.url.endswith("/checkins") else None)
+                duplicate.on("request", lambda outgoing, reads=reads, checkin=recorded: reads.append(outgoing.url)
+                             if outgoing.url.endswith("/checkins?include=" + checkin) else None)
                 existing.press("Enter")
                 expect(saved_record).to_be_focused()
                 expect(saved_record).to_contain_text("护士已核对")
@@ -2580,6 +2580,12 @@ def test_callback_queue_preserves_due_order_and_new_terminal_assignment(browser,
         expect(show_all).to_be_visible()
         show_all.click()
         expect(cards).to_have_count(6)
+        expect(cards.nth(0)).to_contain_text(labels[0], timeout=2500)
+        expect(cards.nth(1)).to_contain_text(labels[1])
+        expect(cards.nth(2)).to_contain_text(labels[3])
+        attempted = cards.filter(has_text=labels[4])
+        expect(attempted).to_contain_text("未接通 · 待安排回拨")
+        expect(attempted).not_to_contain_text("需要电话回访")
         filter_button.click()
 
         terminal = enter(terminal_key, 1280)
@@ -2909,7 +2915,7 @@ def test_terminal_surfaces_work_outside_callback_filter_without_interrupting_han
             view_updates.click()
         assert "if-none-match" not in opened.value.request.headers
         expect(incoming).to_contain_text("1 条近况未核对")
-        expect(edited).to_contain_text("签到待回访")
+        expect(edited).to_contain_text("未接通 · 待安排回拨")
         expect(selected).to_have_value(backup_id)
         expect(notice).to_have_count(0)
         stable = unchanged_read(opened.value.headers["etag"])
@@ -7555,6 +7561,8 @@ def test_patient_can_answer_a_specific_signed_report_reply_while_another_arrives
                 row = staff.locator("#checkin-" + checkin)
                 expect(row.get_by_text(supplement_text, exact=True)).to_be_visible()
                 row.get_by_text("查看对应医生原回复", exact=True).click()
+                expect(row.get_by_text("周末步行中途停了一下。", exact=True)).to_be_visible(timeout=2500)
+                expect(row.get_by_text("第二段合成记录。", exact=True)).to_have_count(0)
                 expect(row.get_by_text(a, exact=True)).to_be_visible()
                 expect(row.get_by_text(b, exact=True)).to_have_count(0)
                 expect(row.get_by_text("合成署名医生 · 医生回复", exact=True)).to_be_visible()

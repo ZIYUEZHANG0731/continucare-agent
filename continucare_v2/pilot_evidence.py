@@ -137,11 +137,15 @@ def _previous_query(key: bytes, session: str, proof: str, continuation: str) -> 
     return previous["query"]
 
 
-def _self_report(checkin: str, amendment: str | None, body: str, trend: str, at: str, day: str = "") -> Citation:
+def _self_report(
+    checkin: str, amendment: str | None, body: str, trend: str | None, at: str, day: str = "", *, historical: bool = False,
+) -> Citation:
     version = amendment or "original"
-    return {"reference": f"checkin:{checkin}:{version}", "source_type": "patient",
-            "label": f"患者{('更正' if amendment else '自报')} · {TREND_LABELS[trend]}",
-            "text": body or "患者仅选择了变化。", "dated": day or at, "version": version}
+    label = f"患者{'更正' if amendment else '自报'} · {TREND_LABELS[trend]}" if trend else "患者补充"
+    return {"reference": f"checkin:{checkin}:{version}", "source_type": "patient_history" if historical else "patient",
+            "label": "签发时对应的" + label if historical else label,
+            "text": body or ("患者仅选择了变化。" if trend else "暂无原补充文字。"),
+            "dated": day or at, "version": version}
 
 
 def _requested(question: str, previous: ClinicalQuery | None, reports: list[Citation]) -> tuple[ClinicalQuery | None, str]:
@@ -186,12 +190,12 @@ class PilotEvidence:
             version = report["amendment_id"]
             reports = [_self_report(report["id"], version, report["body"], report["trend"],
                                     report["amended_at"] if version else report["at"])]
-            related = db.execute(
-                "SELECT checkin,amendment,body,at,author FROM followup_checkin_reply_sources WHERE checkin_id=?",
-                (report["id"],),
-            ).fetchone()
+            related = self.store._signed_reply_contexts(db, row["id"], row["patient_id"], [report["id"]]).get(report["id"])
             if related:
                 reports[0]["label"] = "患者更正的补充" if version else "患者对医生回复的补充"
+                historical = related["signed_source"]
+                reports.append(_self_report(related["checkin"], related["amendment"], historical["body"],
+                                            historical["trend"], historical["at"], historical=True))
                 reports.append({
                     "reference": f"checkin-reply:{related['checkin']}:{related['amendment'] or 'original'}",
                     "label": f"对应医生原回复 · {related['author']}", "text": related["body"], "dated": related["at"],

@@ -88,10 +88,16 @@ def _staff_queue_order(item: dict, role: str) -> tuple:
         work = (item["trend_due"], item["referred_checkins"], item.get("rebooking_phase") == "doctor",
                 waiting and item["escalated"])
     if item.get("recovery_history"):
-        return (len(work) + 1, "", True, item["appointment"], item["id"])
+        return (len(work) + 1, 0, "", True, item["appointment"], item["id"])
     first = next((index for index, pending in enumerate(work) if pending), len(work))
-    tie = (item["callback_at"] or item["contact_opened_at"] or "") if role == "nurse" and first == 0 else ""
-    return first, tie, first == len(work) and item["stopped"], item["appointment"], item["id"]
+    contact_order, time = 0, ""
+    if role == "nurse" and first == 0:
+        if item["callback_at"]:
+            time = item["callback_at"]
+        else:
+            contact_order = 2 if item["callback_needs_booking"] or item["callback_not_reached"] else 1
+            time = item["contact_opened_at"] or ""
+    return first, contact_order, time, first == len(work) and item["stopped"], item["appointment"], item["id"]
 
 
 def _add_checkin_work_versions(db: sqlite3.Connection, visits: list[dict], actor: sqlite3.Row) -> None:
@@ -639,6 +645,9 @@ class PilotStore:
                           EXISTS (SELECT 1 FROM followup_cadence_contact_state w WHERE w.visit_id=v.id
                             AND w.closed_at IS NULL AND w.next_callback IS NULL
                             AND w.last_attempt_outcome='reached') AS callback_needs_booking,
+                          EXISTS (SELECT 1 FROM followup_cadence_contact_state w WHERE :nurse AND w.visit_id=v.id
+                            AND w.closed_at IS NULL AND w.next_callback IS NULL
+                            AND w.last_attempt_outcome='no_answer') AS callback_not_reached,
                           CASE WHEN t.nurse_id=:actor AND NOT v.withdrawn THEN suggestions.marker END AS callback_suggestion,
                           CASE WHEN t.nurse_id=:actor AND NOT v.withdrawn THEN suggestions.suggested_at END AS callback_suggested_at,
                           (SELECT count(*) FROM followup_cadence_tasks w
@@ -700,6 +709,7 @@ class PilotStore:
                 if actor["role"] != "nurse":
                     visible.pop("contact_task")
                     visible.pop("callback_needs_booking")
+                    visible.pop("callback_not_reached")
                     visible.pop("callback_suggestion")
                 if not visible.get("callback_suggestion"):
                     visible.pop("callback_suggested_at")
@@ -1547,6 +1557,9 @@ class PilotStore:
                           EXISTS (SELECT 1 FROM followup_cadence_contact_state w WHERE w.visit_id=v.id
                             AND w.closed_at IS NULL AND w.next_callback IS NULL
                             AND w.last_attempt_outcome='reached') AS callback_needs_booking,
+                          EXISTS (SELECT 1 FROM followup_cadence_contact_state w WHERE w.visit_id=v.id
+                            AND w.closed_at IS NULL AND w.next_callback IS NULL
+                            AND w.last_attempt_outcome='no_answer') AS callback_not_reached,
                           (SELECT count(*) FROM followup_cadence_tasks w
                             WHERE w.visit_id=v.id AND w.kind='trend' AND w.closed_at IS NULL) AS trend_due,
                           n.revoked_at IS NULL AND (b.visit_id IS NULL OR sn.account_id IS NOT NULL) AS nurse_available,
@@ -1800,14 +1813,11 @@ class PilotStore:
                           f.original_referred_at AS referred_at,f.original_replied_at AS replied_at,
                           f.original_reply AS reply,f.original_reply_by AS reply_by,
                           f.original_reviewed_at,f.original_trend,f.original_body,f.amendment_id,f.amended_at,
-                          x.checkin AS source_checkin,x.amendment AS source_amendment,
-                          x.body AS source_reply_body,x.at AS source_reply_at,x.author AS source_reply_author,
                           EXISTS (SELECT 1 FROM followup_checkin_submissions s
                             WHERE s.checkin_id=f.id AND s.mode='separate') AS separate,
                           (SELECT s.day FROM followup_checkin_submissions s
                             WHERE s.checkin_id=f.id AND s.mode='separate') AS draft_day
                    FROM followup_checkin_current f
-                   LEFT JOIN followup_checkin_reply_sources x ON x.checkin_id=f.id
                    WHERE f.visit_id=:visit AND (NOT :patient OR EXISTS (
                      SELECT 1 FROM followup_checkins original WHERE original.id=f.id AND original.by_patient=:actor))
                      AND (f.id=:include
@@ -1826,12 +1836,10 @@ class PilotStore:
                  "doctor": actor["role"] == "doctor", "nurse": actor["role"] == "nurse", "limit": LIMIT,
                  "actor": actor["id"], "include": include},
             )]
+            contexts = self._signed_reply_contexts(db, visit, row["patient_id"], [entry["id"] for entry in entries])
             for entry in entries:
-                pointer = {"checkin": entry.pop("source_checkin"), "amendment": entry.pop("source_amendment"),
-                           "body": entry.pop("source_reply_body"), "at": entry.pop("source_reply_at"),
-                           "author": entry.pop("source_reply_author")}
-                if pointer["checkin"]:
-                    entry["reply_context"] = pointer
+                if reply_context := contexts.get(entry["id"]):
+                    entry["reply_context"] = reply_context
                 if entry["amendment_id"]:
                     entry["amendments"] = [dict(item) for item in db.execute(
                         """SELECT c.id,c.trend,c.body,c.at,r.body AS reply,r.at AS replied_at,d.label AS reply_by
@@ -1895,6 +1903,32 @@ class PilotStore:
             actor = self._actor(db, token, "patient")
             self._visit(db, actor, visit)
             return self._signed_checkin_reply(db, visit, actor["id"], checkin, amendment)
+
+    @staticmethod
+    def _signed_reply_contexts(
+        db: sqlite3.Connection, visit: str, patient: str, checkins: list[str],
+    ) -> dict[str, dict]:
+        if not checkins:
+            return {}
+        return {
+            row["child"]: {
+                **{key: row[key] for key in ("checkin", "amendment", "body", "at", "author")},
+                "signed_source": {"body": row["source"], "at": row["source_at"], "trend": row["trend"]},
+            }
+            for row in db.execute(
+                """SELECT x.checkin_id AS child,s.checkin,s.amendment,s.body,s.at,s.author,s.source,s.source_at,
+                          CASE WHEN EXISTS (SELECT 1 FROM followup_checkin_reply_context extra WHERE extra.checkin_id=s.checkin)
+                               THEN NULL ELSE s.trend END AS trend
+                   FROM followup_checkin_reply_context x
+                   JOIN followup_checkins child ON child.id=x.checkin_id
+                   JOIN followup_signed_checkin_versions s
+                     ON s.visit_id=child.visit_id AND s.by_patient=child.by_patient
+                     AND s.checkin=x.source_checkin_id AND s.amendment IS x.source_amendment_id
+                   WHERE child.visit_id=:visit AND child.by_patient=:patient
+                     AND x.checkin_id IN (SELECT value FROM json_each(:checkins))""",
+                {"visit": visit, "patient": patient, "checkins": json.dumps(checkins)},
+            )
+        }
 
     @staticmethod
     def _signed_checkin_reply(

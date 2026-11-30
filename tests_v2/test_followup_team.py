@@ -727,6 +727,8 @@ def test_patient_supplement_is_bound_to_the_exact_signed_report_reply(team, monk
     day = local_day().isoformat()
     old = (datetime.now(UTC) - timedelta(days=2)).isoformat(timespec="milliseconds")
     report = {"revision": "1", "trend": "same", "body": "合成原始自报。", "request_id": uuid4().hex}
+    amended_text = "合成原始自报的更正。"
+    newer_text = "合成后续更正，医生早先签发时没有这一份。"
     a, b = "合成原回复 A，停下来过了多久？", "合成更正回复 B，当时在哪里？"
     with monkeypatch.context() as clocks:
         clocks.setattr("continucare_v2.pilot_store.utc_now", lambda: old)
@@ -734,13 +736,18 @@ def test_patient_supplement_is_bound_to_the_exact_signed_report_reply(team, monk
         assert nurse_checkin_action(nurse, path, "refer", original).is_success
         assert send(doctor, path + "/checkins/reply", {**original, "body": a}).is_success
         changed = send(patient, path + "/checkins/amend", {
-            **original, "previous": "", "body": "合成原始自报的更正。", "trend": "same", "request_id": uuid4().hex,
+            **original, "previous": "", "body": amended_text, "trend": "same", "request_id": uuid4().hex,
         })
         assert changed.status_code == 201
         amendment = changed.json()["id"]
         version = {**original, "amendment": amendment}
         assert nurse_checkin_action(nurse, path, "amend/action", {**version, "kind": "refer", "body": ""}).is_success
         assert send(doctor, path + "/checkins/amend/action", {**version, "kind": "reply", "body": b}).is_success
+        later = (datetime.fromisoformat(old) + timedelta(days=1)).isoformat(timespec="milliseconds")
+        clocks.setattr("continucare_v2.pilot_store.utc_now", lambda: later)
+        assert send(patient, path + "/checkins/amend", {
+            **original, "previous": amendment, "body": newer_text, "trend": "same", "request_id": uuid4().hex,
+        }).status_code == 201
 
     source["available"] = False
     fields = {"revision": "1", "trend": "unsure", "body": "大约三分钟。", "request_id": uuid4().hex,
@@ -761,14 +768,15 @@ def test_patient_supplement_is_bound_to_the_exact_signed_report_reply(team, monk
     }).status_code == 409
     assert send(patient, path + "/checkin-receipt", {"action": "lookup", "request_id": fields["request_id"]}).json()["id"] == child
     assert nurse.get(path + "/cadence").json()["checkin_version"] == count + 1
+    signed_text = amended_text if amended else report["body"]
     expected = {"checkin": original["checkin"], "amendment": amendment if amended else None, "author": "演练医生",
-                "body": b if amended else a, "at": old}
+                "body": b if amended else a, "at": old, "signed_source": {"body": signed_text, "at": old, "trend": "same"}}
     for client in (patient, nurse, doctor):
         read = client.get(path + "/checkins").json()
         assert read["counts"] == {"same": 1}
         entry = next(item for item in read["entries"] if item["id"] == child)
         assert entry["reply_context"] == expected and entry["separate"]
-    assert not any(text in terminal.get("/api/terminal").text for text in (a, b, fields["body"]))
+    assert not any(text in terminal.get("/api/terminal").text for text in (a, b, fields["body"], signed_text))
     _, unassigned = provision("nurse", "另一名未接手护士")
     with unassigned:
         assert unassigned.get(path + "/checkins").status_code == 404
@@ -786,8 +794,11 @@ def test_patient_supplement_is_bound_to_the_exact_signed_report_reply(team, monk
                                                 "basis": revised.json()["id"], "question": ""})
     assert evidence.is_success
     citations = evidence.json()["sources"][0]["citations"]
-    assert [entry["text"] for entry in citations] == [change["body"], expected["body"]]
-    assert citations[1]["reference"] == "checkin-reply:" + original["checkin"] + ":" + (expected["amendment"] or "original")
+    assert [entry["text"] for entry in citations] == [change["body"], signed_text, expected["body"]]
+    suffix = original["checkin"] + ":" + (expected["amendment"] or "original")
+    assert citations[1]["reference"] == "checkin:" + suffix and citations[1]["dated"] == old
+    assert citations[1]["source_type"] == "patient_history"
+    assert citations[2]["reference"] == "checkin-reply:" + suffix
     window = {"start": day, "end": day}
     summary = doctor.get(path + "/summary", params=window).json()
     snap = summary["snapshot"]
@@ -798,4 +809,27 @@ def test_patient_supplement_is_bound_to_the_exact_signed_report_reply(team, monk
     assert signed.status_code == 201
     printable = doctor.get(path + "/summary/" + signed.json()["id"] + "/print")
     assert printable.is_success and expected["body"] in printable.text
+    assert signed_text in printable.text and newer_text not in printable.text
     assert "患者对医生回复的补充" in printable.text
+    if amended:
+        child_version = revised.json()["id"]
+        followup_reply = "医生已核对这条合成补充。"
+        assert send(doctor, path + "/checkins/amend/action", {
+            "checkin": child, "amendment": child_version, "kind": "reply", "body": followup_reply,
+        }).is_success
+        next_report = send(patient, path + "/checkins", {
+            **fields, "request_id": uuid4().hex, "reply_checkin": child, "reply_amendment": child_version,
+            "body": "按说明补充第二条记录。",
+        })
+        assert next_report.status_code == 201
+        next_id = next_report.json()["id"]
+        row = next(item for item in nurse.get(path + "/checkins").json()["entries"] if item["id"] == next_id)
+        assert row["reply_context"]["signed_source"]["body"] == change["body"]
+        assert row["reply_context"]["signed_source"]["trend"] is None
+        assert nurse_checkin_action(nurse, path, "refer", {"checkin": next_id}).is_success
+        next_evidence = send(doctor, path + "/evidence", {
+            "revision": "1", "kind": "report", "item": next_id, "basis": "", "question": "",
+        })
+        assert next_evidence.is_success
+        historical = next_evidence.json()["sources"][0]["citations"][1]
+        assert historical["label"] == "签发时对应的患者补充" and historical["text"] == change["body"]
