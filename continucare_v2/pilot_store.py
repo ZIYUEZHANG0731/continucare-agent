@@ -252,6 +252,17 @@ class PilotStore:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db
 
+    def terminal_handoff_receipt(
+        self, token: str, visit: str, role: Literal["nurse", "doctor"], recipient: str, basis: str, request_id: str,
+    ) -> bool:
+        with self.tx() as db:
+            terminal = self._actor(db, token, "terminal")
+            return db.execute(
+                """SELECT 1 FROM followup_staff_transfers
+                   WHERE request_id=? AND visit_id=? AND role=? AND actor_id=? AND new_owner=? AND basis=?""",
+                (request_id, visit, role, terminal["id"], recipient, basis),
+            ).fetchone() is not None
+
     @staticmethod
     def _audit(db: sqlite3.Connection, actor: str, visit: str | None, operation: str) -> None:
         db.execute(

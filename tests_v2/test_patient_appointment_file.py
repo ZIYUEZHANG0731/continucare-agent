@@ -172,3 +172,125 @@ def test_replacing_the_signed_plan_discards_an_inflight_travel_file(browser, tra
             expect(draft).to_be_focused()
         expect(draft).to_have_value("继续填写另一段合成近况。")
         assert not downloads
+
+
+def install_clipboard_probe(page):
+    page.evaluate("""() => {
+      window.syntheticClipboard = { writes: [], reject: false, hold: false };
+      window.ClipboardItem = class { constructor(content) { this.content = content; } };
+      Object.defineProperty(navigator, "clipboard", { value: {
+        async write(items) {
+          const contents = await items[0].content["text/plain"];
+          if (window.syntheticClipboard.hold) await new Promise(resolve => {
+            window.releaseClipboard = resolve;
+            document.documentElement.dataset.clipboardWaiting = "1";
+          });
+          if (window.syntheticClipboard.reject) throw new Error("合成平台不允许复制");
+          window.syntheticClipboard.writes.push(await contents.text());
+        },
+      } });
+    }""")
+
+
+@pytest.mark.parametrize("travel_case", ["his", "signed", "incomplete"], indirect=True)
+def test_copy_shares_only_the_currently_verified_place_and_keeps_the_draft(browser, travel_case, request):
+    kind = request.node.callspec.params["travel_case"]
+    with browser.new_context(viewport={"width": 320, "height": 750}, has_touch=True) as phone:
+        page = visit_page(phone, travel_case)
+        expect(page.locator("#followup-appointment-source")).to_have_text(
+            "已核对院内预约" if kind == "his" else "医护已确认"
+        )
+        install_clipboard_probe(page)
+        copy = page.get_by_role("button", name="复制到诊地点", exact=True)
+        draft = page.get_by_label("想告诉护士的变化", exact=True)
+        draft.fill("写给护士的合成草稿保留。")
+        if kind == "incomplete":
+            expect(page.get_by_role("button", name="下载到院信息", exact=True)).to_have_count(0)
+        with page.expect_response("**/appointment?revision=1") as checked:
+            copy.click(timeout=4000)
+        assert checked.value.ok and checked.value.headers["cache-control"] == "no-store"
+        status = page.locator("#appointment-copy-status")
+        expect(status).to_have_text("已复制到诊地点。")
+        assert page.evaluate("window.syntheticClipboard.writes") == [travel_case["place"]]
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        expect(draft).to_have_value("写给护士的合成草稿保留。")
+        if kind == "his":
+            travel_case["reads"]["status"] = 503
+            with page.expect_response("**/appointment?revision=1"):
+                copy.click()
+            expect(status).to_have_text("暂时无法核对医院预约。本次没有复制。")
+            expect(copy).to_be_hidden()
+            assert page.evaluate("window.syntheticClipboard.writes") == [travel_case["place"]]
+            expect(draft).to_have_value("写给护士的合成草稿保留。")
+        if kind == "signed":
+            page.evaluate("Object.assign(window.syntheticClipboard, { reject: true, hold: true })")
+            copy.click()
+            expect(page.locator("html")).to_have_attribute("data-clipboard-waiting", "1")
+            with page.expect_download() as downloaded:
+                page.get_by_role("button", name="下载到院信息", exact=True).click()
+            assert downloaded.value.suggested_filename == "复诊到院信息.txt"
+            page.evaluate("window.releaseClipboard()")
+            fallback = page.get_by_role("textbox", name="已核对的到诊地点", exact=True)
+            expect(fallback).to_have_value(travel_case["place"])
+            expect(status).to_have_text("可以手动复制已核对的地点。")
+            expect(draft).to_have_value("写给护士的合成草稿保留。")
+            assert page.evaluate("window.syntheticClipboard.writes") == [travel_case["place"]]
+
+
+@pytest.mark.parametrize("travel_case", ["his"], indirect=True)
+def test_copy_discards_the_hospital_place_when_the_signed_plan_changes_during_the_read(browser, travel_case):
+    with browser.new_context(viewport={"width": 320, "height": 750}, has_touch=True) as phone:
+        page = visit_page(phone, travel_case)
+        expect(page.locator("#followup-appointment-source")).to_have_text("已核对院内预约")
+        install_clipboard_probe(page)
+        entered, release = Event(), Event()
+
+        def pause():
+            entered.set()
+            assert release.wait(6)
+
+        travel_case["reads"]["before"] = pause
+        copy = page.get_by_role("button", name="复制到诊地点", exact=True)
+        draft = page.get_by_label("想告诉护士的变化", exact=True)
+        draft.fill("等核对地点时继续填写的合成草稿。")
+        with page.expect_response("**/appointment?revision=1") as stale:
+            copy.click()
+            try:
+                assert entered.wait(6)
+                travel_case["revise"]()
+            finally:
+                release.set()
+        assert stale.value.status == 409
+        expect(page.locator("#appointment-copy-status")).to_contain_text("本次没有复制")
+        expect(copy).to_be_hidden()
+        expect(page.get_by_role("textbox", name="已核对的到诊地点", exact=True)).to_have_count(0)
+        assert page.evaluate("window.syntheticClipboard.writes") == []
+        expect(draft).to_have_value("等核对地点时继续填写的合成草稿。")
+
+
+@pytest.mark.parametrize("travel_case", ["signed"], indirect=True)
+@pytest.mark.parametrize(("label", "action", "selector"), [
+    ("复制到诊地点", "复制", "#appointment-copy-status"),
+    ("下载到院信息", "下载", "#appointment-download-status"),
+])
+def test_travel_actions_show_a_recovery_path_when_the_address_cannot_be_read(browser, travel_case, label, action, selector):
+    with browser.new_context(viewport={"width": 320, "height": 750}, has_touch=True) as phone:
+        page = visit_page(phone, travel_case)
+        install_clipboard_probe(page)
+        page.evaluate("""() => {
+          const fetchNow = window.fetch;
+          window.fetch = (url, options) => {
+            if (!url.endsWith("/appointment?revision=1")) return fetchNow(url, options);
+            document.documentElement.dataset.appointmentUnavailable = "1";
+            return Promise.resolve(new Response('{"error":"合成不可用"}', {
+              status: 403, headers: { "Content-Type": "application/json" },
+            }));
+          };
+        }""")
+        button = page.get_by_role("button", name=label, exact=True)
+        button.click()
+        expect(page.locator("html")).to_have_attribute("data-appointment-unavailable", "1")
+        expect(page.locator(selector)).to_have_text("当前无法核对这份预约，请更新计划或联系随访科室。本次没有" + action + "。")
+        expect(button).to_be_hidden()
+        expect(page.get_by_role("button", name="更新计划", exact=True)).to_be_enabled()
+        assert page.evaluate("window.syntheticClipboard.writes") == []

@@ -194,8 +194,10 @@ def test_recovered_hospital_can_replace_a_cancelled_appointment_without_a_new_pa
             offline = False
             source = bundle(cancelled, replacement)
             before_sign = patient.get(root)
-            assert before_sign.json()["appointment_status"] == "changed" and "slot" not in before_sign.json()
-            assert "11:25" not in before_sign.text and "09:40" not in before_sign.text
+            unverified = before_sign.json()
+            assert unverified["appointment_status"] == "changed"
+            assert unverified.keys().isdisjoint({"slot", "appointment", "checked_at", "instruction", "provenance"})
+            assert all(place not in before_sign.text for place in ("西区门诊", "合成改约新院区"))
             paper = {"day": new_day, "time": "11:25", "place": "合成改约新院区"}
             before_paper = send(patient, root + "/compare-paper", {"revision": "1", **paper}).json()
             assert before_paper["state"] == "unavailable" and before_paper["appointment_status"] == "changed"
@@ -241,7 +243,7 @@ def test_recovered_hospital_can_replace_a_cancelled_appointment_without_a_new_pa
             assert signed["revision"] == 2 and signed["task"]["events"][0]["detail"] == note
             assert send(patient, root + "/compare-paper", {"revision": "2", **paper}).json()["state"] == "matching"
             answer = send(patient, root + "/ask-plan", {"revision": "2", "question": "复诊几点到？"})
-            assert "11:25" in answer.text and "09:40" not in answer.text
+            assert "11:25" in answer.json()["answer"] and "09:40" not in answer.json()["answer"]
             assert all(item == ["Patient/TEST-A"] for item in reads)
 
 

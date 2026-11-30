@@ -639,12 +639,19 @@ def test_staff_handoff_rejects_old_versions_and_replays_exact_receipts(team, tmp
     def payload(target, basis=initial[role + "_basis"]):
         return {"visit": visit, role: target, "basis": basis, "request_id": uuid4().hex}
 
+    def receipt(client, attempt, **changes):
+        params = {"visit": attempt["visit"], "role": role, "recipient": attempt[role],
+                  "basis": attempt["basis"], "request_id": attempt["request_id"]}
+        return client.get("/api/terminal/reassign-receipt", params={**params, **changes})
+
     with first, second, TestClient(terminal.app, base_url=ORIGIN) as other:
         assert send(other, "/api/login", {"code": other_key}).is_success
         assert staffing(other, visit) == initial
         assert send(other, endpoint, {"visit": visit, role: first_id}).status_code == 409
         same_owner = payload(previous)
+        assert receipt(terminal, same_owner).json() == {"saved": False}
         assert send(terminal, endpoint, same_owner).is_success
+        assert receipt(terminal, same_owner).json() == {"saved": True}
         assert staffing(terminal, visit)[role + "_basis"] == initial[role + "_basis"]
 
         attempts = [(terminal, payload(first_id)), (other, payload(second_id))]
@@ -663,6 +670,15 @@ def test_staff_handoff_rejects_old_versions_and_replays_exact_receipts(team, tmp
         assert again[role + "_id"] == previous and again[role + "_basis"] != initial[role + "_basis"]
         assert send(loser, endpoint, lost).status_code == 409
         assert send(winner, endpoint, won).is_success
+        verified = receipt(winner, won)
+        assert verified.is_success and verified.json() == {"saved": True}
+        assert "no-store" in verified.headers["cache-control"]
+        assert receipt(loser, won).json() == {"saved": False}
+        assert receipt(winner, lost).json() == {"saved": False}
+        assert receipt(winner, won, basis=again[role + "_basis"]).json() == {"saved": False}
+        assert receipt(winner, won, recipient=previous).json() == {"saved": False}
+        assert receipt(winner, won, visit=uuid4().hex).json() == {"saved": False}
+        assert receipt(patient, won).status_code == 403
         assert send(terminal, endpoint, same_owner).is_success
         assert send(winner, endpoint, {**won, role: previous}).status_code == 409
         assert staffing(terminal, visit) == again

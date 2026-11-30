@@ -217,6 +217,57 @@ def test_phone_keeps_yesterdays_calls_visible_when_todays_booking_changes(browse
         expect(draft).to_have_value("还没有发出的合成近况草稿。")
 
 
+@pytest.mark.parametrize("prior_draft", [False, True], ids=["new-message", "existing-unsent-message"])
+def test_after_a_missed_call_patient_can_offer_a_time_without_creating_a_booking(browser, cadence, prior_draft):
+    fields, move, scheduler = cadence
+    day = move(0, 8).date()
+    store = scheduler.store
+    visit, _, invite, nurse, nurse_code, _ = team_case(store, day, scheduler, fields)
+    patient = store.login(invite, role="patient")
+    store.detail(patient, visit)
+    move(0, 17, 30)
+    task = scheduler.status(nurse, visit)["tasks"][0]
+    scheduler.act(nurse, visit, task["id"], "no_answer", uuid4().hex, "", task["basis"])
+    note = "合成：周二下午 2 点到 4 点方便接听。"
+    previous = "已经写好、还没发送的合成留言。"
+
+    with (
+        voice_browser_server(store.path, None) as origin,
+        browser.new_context(viewport={"width": 320, "height": 700}, has_touch=True) as phone,
+        browser.new_context(viewport={"width": 1280, "height": 830}) as desk,
+    ):
+        page = phone.new_page()
+        page.goto(origin + "/preparation#invite=" + invite)
+        message = page.get_by_label("想请护士确认什么？", exact=True)
+        if prior_draft:
+            page.get_by_role("button", name="给随访护士留言", exact=True).click()
+            message.fill(previous)
+            page.get_by_role("button", name="收起草稿", exact=True).click()
+        callback = page.get_by_role("region", name="护士回访进展", exact=True)
+        expect(callback).to_contain_text("下一次回拨时间待安排")
+        action = callback.get_by_role("button", name="留言告诉护士方便接听时间", exact=True)
+        action.click()
+        expect(message).to_be_focused()
+        expect(message).to_have_attribute("placeholder", "例如：周二下午 2 点到 4 点方便接听。")
+        expect(message).to_have_value(previous if prior_draft else "")
+        assert store.detail(patient, visit)["task"]["events"] == []
+        message.fill(note)
+        with page.expect_response("**/action") as sent:
+            page.get_by_role("button", name="确认发送", exact=True).click()
+        assert sent.value.ok and sent.value.request.post_data_json["detail"] == note
+        expect(action).to_have_count(0)
+        expect(callback).to_contain_text("下一次回拨时间待安排")
+
+        workstation = desk.new_page()
+        workstation.goto(origin + "/preparation?visit=" + visit)
+        workstation.get_by_label("访问码", exact=True).fill(nurse_code)
+        workstation.get_by_role("button", name="进入工作区", exact=True).click()
+        expect(workstation.get_by_text(note, exact=True)).to_be_visible()
+        saved = scheduler.status(nurse, visit)["tasks"][0]
+        assert saved["id"] == task["id"] and saved["next_callback"] is None and saved["bookings"] == []
+        assert [event["detail"] for event in store.detail(patient, visit)["task"]["events"] if event["action"] == "ask"] == [note]
+
+
 @pytest.mark.parametrize("when_reported", [10, 17, 18, None], ids=["on-time", "at-cutoff", "late", "skipped"])
 def test_agent_reads_the_signed_schedule_for_each_day_without_counting_independent_reports(
     team_on_controlled_clock, cadence, when_reported,

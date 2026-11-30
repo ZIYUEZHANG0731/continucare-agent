@@ -861,7 +861,7 @@ def create_pilot_app(
             if state["revision"] != revision or state["stopped"]:
                 raise WorkflowError(409, "随访安排已更新，请重新打开。")
             status = state["appointment_status"]
-            signed_slot = state["slot"] if status == "staff" and all(state["slot"].values()) else None
+            signed_slot = state["slot"] if status == "staff" and state["slot"].get("place") else None
             return {"id": visit_id, "revision": revision, "appointment_status": status,
                     "checked_at": utc_now() if signed_slot else state.get("checked_at"),
                     **({"signed_slot": signed_slot} if signed_slot else {}),
@@ -1476,6 +1476,18 @@ def create_pilot_app(
 
     async def terminal_reassign_doctor(request: Request) -> Response:
         return await reassign(request, "doctor")
+
+    async def terminal_handoff_receipt(request: Request) -> Response:
+        fields = request.query_params
+        role, basis = fields.get("role", ""), fields.get("basis", "")
+        if role not in {"nurse", "doctor"} or not 1 <= len(basis) <= 30:
+            raise WorkflowError(400, "请提供这次交接的原始请求。")
+        saved = await run_in_threadpool(
+            store.terminal_handoff_receipt, token(request), _uuid(fields.get("visit", "")),
+            cast(Literal["nurse", "doctor"], role), _uuid(fields.get("recipient", "")), basis,
+            _uuid(fields.get("request_id", "")),
+        )
+        return JSONResponse({"saved": saved})
 
     async def terminal_revoke(request: Request) -> Response:
         fields = await _fields(request, {"account": 36})
@@ -2180,6 +2192,7 @@ def create_pilot_app(
         Route("/api/terminal/scope-team", terminal_scope_team, methods=["POST"]),
         Route("/api/terminal/reassign", terminal_reassign, methods=["POST"]),
         Route("/api/terminal/reassign-doctor", terminal_reassign_doctor, methods=["POST"]),
+        Route("/api/terminal/reassign-receipt", terminal_handoff_receipt, methods=["GET"]),
         Route("/api/terminal/revoke", terminal_revoke, methods=["POST"]),
         Route("/api/terminal/shift-window", terminal_shift_window, methods=["GET"]),
         Route("/api/terminal/recovery", terminal_recovery, methods=["POST"]),

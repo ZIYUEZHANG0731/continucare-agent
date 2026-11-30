@@ -1,5 +1,7 @@
+from datetime import timedelta
 from uuid import uuid4
 
+import pytest
 from playwright.sync_api import expect
 from starlette.testclient import TestClient
 from test_browser import browser as browser  # noqa: PLC0414
@@ -138,8 +140,6 @@ def test_checkin_consumes_a_known_draft_intent_even_when_the_original_write_is_d
 
 
 def test_re_signed_plan_does_not_adopt_an_older_ordinary_draft_as_its_checkin(cadence):
-    from datetime import timedelta
-
     _, move, scheduler = cadence
     day = move(0, 8).date()
     store = scheduler.store
@@ -208,3 +208,127 @@ def test_phone_can_send_after_unknown_draft_receipt_without_leaving_already_subm
         assert phone.request.get(path).json() == {"generation": 2, "draft": None}
         expect(phone.get_by_role("button", name="继续上次草稿", exact=True)).to_have_count(0)
         expect(phone.get_by_role("button", name="重试保存草稿", exact=True)).to_have_count(0)
+
+
+@pytest.mark.parametrize("interrupt", [False, True], ids=["connected", "first-read-fails"])
+def test_browser_return_retains_unsaved_patient_text_across_a_read_failure_and_shift_change(browser, cadence, interrupt):
+    _, move, scheduler = cadence
+    day = move(0, 8).date()
+    store = scheduler.store
+    visit, _, invite, _, _, _ = team_case(store, day)
+    new_nurse, new_code = store.issue_staff("合成接班人员", "nurse")
+    _, terminal_code = store.issue_staff("合成终端", "terminal")
+    terminal = store.login(terminal_code)
+    next_session = store.login(new_code)
+    saved = "第一段已保存的合成近况。"
+    unsaved = saved + "后来补写的一段，仍在编辑。"
+    path = "/api/visits/" + visit
+    with voice_browser_server(store.path, None) as origin, browser.new_context(
+        viewport={"width": 320, "height": 750}, has_touch=True,
+    ) as phone:
+        patient = phone.new_page()
+        patient.goto(origin + "/preparation#invite=" + invite)
+        note = patient.get_by_label("想告诉护士的变化", exact=True)
+        note.fill(saved)
+        patient.get_by_role("button", name="保存草稿", exact=True).click()
+        expect(patient.get_by_text("草稿已保存到随访账号", exact=False)).to_be_visible()
+        note.fill(unsaved)
+        note.evaluate("node => node.setSelectionRange(3, 9, 'backward')")
+        if interrupt:
+            patient.evaluate("""() => {
+              const available = window.fetch;
+              window.fetch = (url, options) => {
+                if (url !== "/api/visits") return available(url, options);
+                window.fetch = available;
+                return Promise.reject(new Error("合成断网"));
+              };
+              window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+            }""")
+            expect(patient.get_by_role("alert")).to_contain_text("连接暂时中断")
+            expect(note).to_have_value(unsaved)
+            expect(note).to_be_focused()
+            assert note.evaluate("node => [node.selectionStart, node.selectionEnd, node.selectionDirection]") == [3, 9, "backward"]
+
+        current = next(item for item in store.terminal_status(terminal)["visits"] if item["id"] == visit)
+        store.terminal_reassign(terminal, visit, "nurse", new_nurse, current["nurse_basis"], uuid4().hex)
+        with patient.expect_response("**" + path + "/checkins", timeout=8_000) as revalidated:
+            patient.evaluate("""(hadFailure) => window.dispatchEvent(hadFailure ? new PopStateEvent("popstate")
+              : new PageTransitionEvent("pageshow", { persisted: true }))""", interrupt)
+        assert revalidated.value.ok
+        expect(patient.locator(".pilot-error")).to_be_empty()
+        expect(note).to_have_value(unsaved)
+        expect(note).to_be_focused()
+        assert note.evaluate("node => [node.selectionStart, node.selectionEnd, node.selectionDirection]") == [3, 9, "backward"]
+        assert patient.request.get(origin + path + "/report-draft").json()["draft"]["body"] == saved
+        assert not patient.evaluate("""(text) => [localStorage, sessionStorage].some(storage =>
+          Object.values(storage).some(value => value.includes(text)))""", unsaved)
+        assert not store.checkins(next_session, visit)["entries"]
+
+        patient.get_by_role("button", name="提交近况", exact=True).click()
+        expect(patient.get_by_text(unsaved, exact=True)).to_be_visible()
+        assert [item["body"] for item in store.checkins(next_session, visit)["entries"]] == [unsaved]
+
+
+def test_browser_return_revalidates_a_replaced_patient_account_before_restoring_any_text(browser, cadence):
+    _, move, scheduler = cadence
+    day = move(0, 8).date()
+    store = scheduler.store
+    _, _, original, _, _, _ = team_case(store, day)
+    other_visit, _, other, _, _, _ = team_case(store, day)
+    note_text = "前一位合成患者未保存的私有近况。"
+    with voice_browser_server(store.path, None) as origin, browser.new_context(
+        viewport={"width": 320, "height": 750}, has_touch=True,
+    ) as phone:
+        page = phone.new_page()
+        page.goto(origin + "/preparation#invite=" + original)
+        note = page.get_by_label("想告诉护士的变化", exact=True)
+        note.fill(note_text)
+        assert phone.request.post(origin + "/api/invite", data={"code": other}, headers={"Origin": origin}).ok
+        with page.expect_response("**/api/visits/" + other_visit + "/checkins", timeout=8_000) as checked:
+            page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))")
+        assert checked.value.ok
+        expect(note).to_have_value("")
+        expect(page.get_by_text(note_text, exact=True)).to_have_count(0)
+
+
+def test_browser_return_preserves_the_original_plan_of_an_unsaved_draft(browser, cadence):
+    _, move, scheduler = cadence
+    day = move(0, 8).date()
+    store = scheduler.store
+    _, doctor_code = store.issue_staff("合成重签医生", "doctor")
+    nurse_id, nurse_code = store.issue_staff("合成接收护士", "nurse")
+    doctor, nurse = map(store.login, (doctor_code, nurse_code))
+    fields = {"kind": "check-appointment", "instruction": "合成原版安排。", "provenance": "合成原版签署",
+              "appointment": (day + timedelta(days=4)).isoformat(), "contact": "010-55550123"}
+    visit = store.publish(doctor, {**fields, "label": "合成同日换版"}, uuid4().hex, nurse=nurse_id)["id"]
+    invite = store.release_invitation(nurse, visit, 1, uuid4().hex)
+    note_text = "原计划仍有效时填写的合成近况。"
+    path = "/api/visits/" + visit
+    with voice_browser_server(store.path, None) as origin, browser.new_context(
+        viewport={"width": 320, "height": 750}, has_touch=True,
+    ) as phone:
+        page = phone.new_page()
+        page.goto(origin + "/preparation#invite=" + invite)
+        note = page.get_by_label("想告诉护士的变化", exact=True)
+        note.fill(note_text)
+        submit = page.get_by_role("button", name="提交近况", exact=True)
+        expect(submit).to_be_enabled()
+        store.replace(doctor, visit, 1, False, {**fields, "instruction": "合成同日新版安排。"})
+        with page.expect_response("**" + path + "/checkins", timeout=8_000) as checked:
+            page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))")
+        assert checked.value.ok
+        expect(page.get_by_text("合成同日新版安排。", exact=True)).to_be_visible()
+        expect(note).to_have_value(note_text)
+        expect(submit).to_be_disabled()
+        expect(page.locator("#scheduled-draft-warning")).to_contain_text("这份草稿采用了之前的随访安排")
+        page.get_by_role("button", name="保存草稿", exact=True).click()
+        expect(page.get_by_text("草稿已保存到随访账号", exact=False)).to_be_visible()
+        saved = page.request.get(origin + path + "/report-draft").json()["draft"]
+        assert saved["origin_revision"] == 1 and saved["body"] == note_text
+        assert not store.checkins(nurse, visit)["entries"]
+        page.get_by_role("button", name="作为独立近况继续", exact=True).click()
+        with page.expect_response("**" + path + "/checkins") as submitted:
+            submit.click()
+        assert submitted.value.ok
+        assert submitted.value.request.post_data_json["separate"] == "1"
+        assert [entry["body"] for entry in store.checkins(nurse, visit)["entries"]] == [note_text]

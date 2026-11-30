@@ -79,6 +79,47 @@ def test_nurse_opens_the_exact_amended_report_that_closed_the_callback(browser, 
         assert db.execute("SELECT count(*) FROM followup_cadence_actions WHERE task_id=?", (task["id"],)).fetchone()[0] == 0
 
 
+def test_nurse_can_open_a_worsening_report_without_leaving_the_open_callback(browser, cadence):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    day = move(0, 8).date()
+    visit, _, invite, nurse, nurse_key, _ = team_case(store, day, scheduler, fields)
+    patient = store.login(invite, role="patient")
+    store.detail(patient, visit)
+    move(0, 17)
+    callback = next(task for task in scheduler.status(nurse, visit)["tasks"] if not task["closed_at"])
+    move(0, 17, 8)
+    wording = "合成患者独立提交的加重原话。"
+    report = store.record_checkin(patient, visit, 1, "worse", wording, uuid4().hex, separate=True)
+    move(0, 17, 9)
+    other = store.record_checkin(patient, visit, 1, "same", "更新的另一条合成近况。", uuid4().hex, separate=True)
+    with voice_browser_server(store.path, None) as address, browser.new_context(
+        viewport={"width": 320, "height": 750}, has_touch=True,
+    ) as phone:
+        page = phone.new_page()
+        writes = []
+        page.on("request", lambda req: writes.append(req.url) if req.method == "POST" and "/api/visits/" in req.url else None)
+        page.goto(address)
+        page.get_by_label("访问码", exact=True).fill(nurse_key)
+        page.get_by_role("button", name="进入工作区", exact=True).click()
+        row = page.get_by_role("button", name="验收用随访", exact=False)
+        expect(row).to_contain_text("1 条自报加重")
+        row.click()
+        expect(page.locator("#cadence-work-" + callback["id"])).to_be_focused()
+        page.get_by_role("button", name="返回计划列表", exact=True).click()
+        button = page.get_by_role("button", name="查看待核对近况", exact=True)
+        button.click(timeout=4000)
+        exact = page.locator("#checkin-" + report)
+        expect(exact).to_be_focused()
+        expect(exact.get_by_text(wording, exact=True)).to_be_in_viewport()
+        expect(page.locator("#checkin-" + other)).not_to_be_focused()
+        assert not writes
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not any(item["reviewed_at"] for item in store.checkins(nurse, visit)["entries"])
+    actual = next(task for task in scheduler.status(nurse, visit)["tasks"] if task["id"] == callback["id"])
+    assert not actual["closed_at"] and not actual["callback_planned"]
+
+
 @pytest.mark.parametrize("amended", [False, True], ids=["original", "amendment"])
 @pytest.mark.parametrize("action", ["review", "refer"])
 def test_nurse_knows_the_action_was_saved_when_the_report_list_cannot_be_read(case, browser, amended, action):

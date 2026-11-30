@@ -3097,17 +3097,29 @@ def test_terminal_shift_handoff_covers_quiet_followups_and_keeps_ineligible_case
         page.evaluate("""() => {
           const fetchNow = window.fetch;
           window.shiftSyntheticRequests = [];
+          window.shiftSyntheticCommit = null;
           window.fetch = async (url, options) => {
             if (url !== "/api/terminal/reassign") return fetchNow(url, options);
             window.shiftSyntheticRequests.push(JSON.parse(options.body));
             const response = await fetchNow(url, options);
-            if (response.ok && window.shiftSyntheticRequests.length === 1) return Response.json({}, { status: 502 });
+            if (window.shiftSyntheticRequests.length === 1) {
+              window.shiftSyntheticCommit = { status: response.status, body: await response.clone().json() };
+              if (response.ok) return Response.json({}, { status: 502 });
+            }
             return response;
           };
         }""")
         choose("B")
         row("B").get_by_role("button", name="确认交接", exact=True).click()
         expect(row("B").get_by_text("交接结果待确认。", exact=False)).to_be_focused()
+        assert page.evaluate("window.shiftSyntheticCommit") == {"status": 200, "body": {"saved": True}}
+        committed = page.evaluate("window.shiftSyntheticRequests[0]")
+        with store.tx() as db:
+            saved = db.execute(
+                "SELECT visit_id,new_owner,basis FROM followup_staff_transfers WHERE request_id=?",
+                (committed["request_id"].replace("-", ""),),
+            ).fetchone()
+            assert saved and tuple(saved) == (visits["B"], late_id, committed["basis"])
         page.get_by_role("button", name="立即更新", exact=True).click()
         expect(row("B")).to_contain_text("清单当前显示由 " + late_label + " 负责。")
         expect(row("B").get_by_role("button", name="确认交接", exact=True)).to_have_count(0)
@@ -6972,9 +6984,39 @@ def test_patient_symptom_supplement_keeps_both_quotes_through_hospital_failure_a
 
             later = "合成：伤口的变化还要再说明。"
             pending = "这一句在签新版前还没加入。"
+            phone.evaluate("""path => {
+              const fetchNow = window.fetch;
+              window.fetch = async (url, options) => {
+                if (url !== path) return fetchNow(url, options);
+                window.fetch = fetchNow;
+                const result = await fetchNow(url, options);
+                return new Promise(resolve => {
+                  window.releaseBackgroundVisit = () => {
+                    window.fetch = (url, options) => {
+                      if (url === path + "/checkins") document.documentElement.dataset.obsoleteVisitRead = "1";
+                      return fetchNow(url, options);
+                    };
+                    resolve(result);
+                    setTimeout(() => document.documentElement.dataset.backgroundVisitReleased = "1", 0);
+                  };
+                  document.documentElement.dataset.backgroundVisitHeld = "1";
+                });
+              };
+              const now = Date.now;
+              Date.now = () => now() + 31_000;
+              try { document.dispatchEvent(new Event("visibilitychange")); }
+              finally { Date.now = now; }
+            }""", "/api/visits/" + visit)
+            expect(phone.locator("html")).to_have_attribute("data-background-visit-held", "1")
             phone.get_by_label("我想问").fill(later)
             phone.get_by_role("button", name="提问", exact=True).click()
             answer.get_by_role("button", name="补充情况", exact=True).click()
+            supplement.evaluate("node => node.dataset.originalSymptomEditor = '1'")
+            phone.locator("#guide-title").focus()
+            phone.evaluate("window.releaseBackgroundVisit()")
+            expect(phone.locator("html")).to_have_attribute("data-background-visit-released", "1")
+            assert phone.locator("html").get_attribute("data-obsolete-visit-read") is None
+            expect(supplement).to_have_attribute("data-original-symptom-editor", "1")
             supplement.fill(pending)
             store.replace(doctor, visit, 1, False, {**plan, "instruction": "合成新版出院说明。"}, source)
             archived = phone.get_by_text("查看之前填写的症状", exact=True)
@@ -6982,15 +7024,21 @@ def test_patient_symptom_supplement_keeps_both_quotes_through_hospital_failure_a
             archived.press("Enter")
             expect(phone.locator("#previous-symptom-notes")).to_contain_text(later)
             expect(phone.locator("#previous-symptom-notes")).to_contain_text(pending)
-            phone.get_by_role("button", name="更新计划", exact=True).click()
+            update = phone.get_by_role("button", name="更新计划", exact=True)
+            with phone.expect_response(lambda response: response.url == address + "/api/visits/" + visit) as renewed:
+                update.click()
+            assert renewed.value.ok and renewed.value.json()["revision"] == 2
+            expect(update).to_be_enabled(timeout=9000)
             expect(archived).to_be_visible()
             notes = phone.locator("#previous-symptom-notes")
-            archived.click()
+            if not notes.locator("details").evaluate("node => node.open"):
+                archived.click()
             report = phone.get_by_label("想告诉护士的变化")
             own_words = "今天另外写了这条合成近况。"
             report.fill(own_words)
             attach = notes.get_by_role("button", name="加到近况草稿", exact=True)
-            attach.click(timeout=2_500)
+            expect(attach).to_be_visible()
+            attach.click()
             composed = own_words + "\n\n之前填写的症状\n" + later + "\n\n" + pending
             expect(report).to_have_value(composed)
             expect(report).to_be_focused()
