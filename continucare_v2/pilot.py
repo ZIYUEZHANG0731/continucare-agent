@@ -60,7 +60,7 @@ from .harness import (
     KnowledgeResult,
     contains_source_reference,
 )
-from .knowledge import URGENT_NOTICE, URGENT_URL, candidates
+from .knowledge import RELEASE, URGENT_NOTICE, URGENT_URL, candidates
 from .models import EvidenceRanker
 from .ocr import IMAGE_TYPES, MAX_IMAGE, LocalOCR, OCRError
 from .patient_assist import (
@@ -80,6 +80,7 @@ from .pilot_bedside import BedsideAccess
 from .pilot_cadence import SHANGHAI, ContactRequestClosed, FollowupCadence
 from .pilot_callback_contacts import CallbackContacts
 from .pilot_evidence import EvidenceContinuationChanged, EvidenceTarget, PilotEvidence
+from .pilot_evidence_planning import EvidencePlanning
 from .pilot_learning import (
     GuideLearning,
     GuideLearningChanged,
@@ -205,6 +206,10 @@ PATIENT_LOCAL_GUIDE_CARDS = {
 }
 
 
+def _guide_citation(card: dict[str, str]) -> dict[str, str]:
+    return {"reference": card["id"], **{key: card[key] for key in GUIDE_CITATION_FIELDS if key in card}}
+
+
 def _patient_guide(result: KnowledgeResult) -> dict:
     """Project saved and immediate answers without exposing retrieval diagnostics."""
     if notice := result["notice"]:
@@ -219,10 +224,7 @@ def _patient_guide(result: KnowledgeResult) -> dict:
             citations = sorted(citations, key=lambda card: positions.get(card["id"], len(positions)))
         presented: dict = {
             "question": answer["question"],
-            "citations": [
-                {"reference": card["id"], **{key: card[key] for key in GUIDE_CITATION_FIELDS if key in card}}
-                for card in citations
-            ],
+            "citations": [_guide_citation(card) for card in citations],
         }
         if not citations:
             presented["next_step"] = GUIDE_NEXT.get(answer["reason"], "暂无能回答这个问题的资料。可以请随访人员确认。")
@@ -379,7 +381,7 @@ def create_pilot_app(
     ranker: EvidenceRanker | None = None, focus: FocusProvider | None = None, hospital: HospitalReader | None = None,
     push_transport: PushTransport | None = None, voice: VoiceProvider | None = None,
     enable_his_evidence: bool = False, browser_ocr_assets: Path | None = None, patient_passkeys: bool = False,
-    enable_guide_improvements: bool = False,
+    enable_guide_improvements: bool = False, evidence_planning: EvidencePlanning | None = None,
 ) -> Starlette:
     host, secure = _origin(origin)
     local_ocr = ocr if not secure else None
@@ -403,7 +405,7 @@ def create_pilot_app(
     callback_contacts = CallbackContacts(store)
     summaries = HandoffSummaries(store)
     rebookings = Rebookings(store)
-    evidence = PilotEvidence(store, cadence, hospital, enabled=enable_his_evidence)
+    evidence = PilotEvidence(store, cadence, hospital, enabled=enable_his_evidence, planning=evidence_planning)
     reminders = DeviceReminders(store, push_transport, origin)
     alignment = AlignmentStore(store, focus)
     local = CareHarness(ranker=ranker)
@@ -1805,6 +1807,14 @@ def create_pilot_app(
         )
         return JSONResponse({"opened": True})
 
+    async def stroke_recovery_education(request: Request) -> Response:
+        revision = _integer(request.query_params.get("revision", ""))
+        await run_in_threadpool(store.require_patient, token(request), _uuid(request.path_params["visit"]), revision)
+        card = RELEASE.get("stroke-rehab-log")
+        if not card or not card.active(local_day()):
+            raise WorkflowError(409, "这份康复记录资料正在复核。")
+        return JSONResponse(_guide_citation(card.public()))
+
     async def guide_window(request: Request) -> Response:
         revision = _integer(request.query_params.get("revision", ""))
         if revision < 1:
@@ -2119,6 +2129,7 @@ def create_pilot_app(
         Route("/api/visits/{visit}/device-reminders", device_reminders, methods=["GET", "POST"]),
         Route("/api/visits/{visit}/device-reminders/disable", disable_reminders, methods=["POST"]),
         Route("/api/visits/{visit}/guide", guide, methods=["POST"]),
+        Route("/api/visits/{visit}/education/stroke-rehab-log", stroke_recovery_education, methods=["GET"]),
         Route("/api/visits/{visit}/guide", guide_window, methods=["GET"]),
         Route("/api/visits/{visit}/summary", summary_preview),
         Route("/api/visits/{visit}/summary", sign_summary, methods=["POST"]),

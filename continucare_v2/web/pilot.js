@@ -33,6 +33,8 @@ let guideDraft = "";
 let guideAttempt;
 let guideThreadRun;
 let selectedGuideSource;
+let guideSourceMissing = false;
+const guideSourceMarkerKey = "continu-guide-source-v1";
 let actionAttempt;
 let publishAttempt;
 let receipt;
@@ -59,6 +61,7 @@ let cadencePollSequence = 0;
 let lastCadencePoll = 0;
 let callbackReadFailed = false;
 let patientCallbackDraft;
+let callbackNumberEditor;
 let patientCallbackReceipt;
 const openedReportReplies = new Set();
 const pendingReportOpens = new Map();
@@ -119,6 +122,7 @@ let deskNotice;
 let onlyDueCallbacks = false;
 let onlyUnopenedInvitations = false;
 let onlyAppointmentNotices = false;
+let onlyCallbackSuggestions = false;
 let deskSearchDraft = "";
 let deskSearchQuery = "";
 let outsideDeskState;
@@ -414,10 +418,12 @@ function reset({ preserveReplies = false, preserveCallbackReceipts = false, pres
   cancelVoiceInput();
   stopSignedReplyAudio();
   guideThreadRun = selectedGuideSource = undefined;
+  guideSourceMissing = false;
   visitReadSequence += 1;
   visit = undefined;
   callbackReadFailed = false;
   patientCallbackDraft = undefined;
+  callbackNumberEditor = undefined;
   patientCallbackReceipt = undefined;
   homeMeasurementDrafts = {};
   if (!preserveReplies) {
@@ -431,8 +437,7 @@ function reset({ preserveReplies = false, preserveCallbackReceipts = false, pres
     outsideDeskState = undefined;
     deskSearchDraft = deskSearchQuery = "";
     terminalScopePair = undefined;
-    onlyUnopenedInvitations = false;
-    onlyAppointmentNotices = false;
+    onlyUnopenedInvitations = onlyAppointmentNotices = onlyCallbackSuggestions = false;
   }
   urgent = null;
   sharing = false;
@@ -568,6 +573,7 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
     const paper = sameCase && actor.role === "patient" && !next.stopped && paperCheck
       ? { ...paperCheck, result: undefined } : undefined;
     const measuredDrafts = sameCase && actor.role === "patient" ? homeMeasurementDrafts : undefined;
+    const callbackNumber = sameCase && actor.role === "patient" ? callbackNumberEditor : undefined;
     const preserveSymptoms = actor.role === "patient" && next?.id && next.id === visit?.id;
     if (preserveSymptoms) retainSymptomText();
     const symptoms = preserveSymptoms ? previousSymptoms : null;
@@ -580,9 +586,11 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
     if (question) ({ sharing, draftQuestion, draftReply, questionSwitch, questionAttempt, guideDraft } = question);
     if (paper) paperCheck = paper;
     if (measuredDrafts) homeMeasurementDrafts = measuredDrafts;
+    if (callbackNumber) callbackNumberEditor = callbackNumber;
     if (symptoms) previousSymptoms = symptoms;
   }
   visit = next || undefined;
+  if (visit && actor.role === "patient") restoreGuideSource();
   if (actor.role === "nurse" && visit) discardOldInvitationReceipt(visit.invitation_version);
   if (nextUpdates && actor.role === "patient" && preserve && !changedVisit) {
     nextUpdates.entries = retainAmendmentRecords(nextUpdates.entries);
@@ -692,8 +700,7 @@ function useOverview(next, { checkOutsideWork = false } = {}) {
   if (changed) {
     if (overview) clearAccountWorkspace();
     onlyDueCallbacks = false;
-    onlyUnopenedInvitations = false;
-    onlyAppointmentNotices = false;
+    onlyUnopenedInvitations = onlyAppointmentNotices = onlyCallbackSuggestions = false;
     callbackSubmissions.clear();
     staffAnswerSubmissions.clear();
     terminal = staffCredential = undefined;
@@ -715,6 +722,7 @@ function clearAccountWorkspace({ retainRecoveryMarkers = false } = {}) {
   if (overview?.actor.id && history.state?.bedsideAftercare === overview.actor.id) setBedsideAftercare(undefined);
   expiredCallbackMarkers = retainRecoveryMarkers && overview?.actor.role === "nurse" ? currentCallbackMarkers() : [];
   if (!retainRecoveryMarkers) {
+    saveGuideSourceMarker(undefined);
     paperNoticeAttempts.clear();
     savePaperNoticeAttempts();
   }
@@ -1123,7 +1131,7 @@ function updateDeskNotice(next) {
     if (hadFocus && action.hidden) {
       const filter = onlyUnopenedInvitations ? "#nurse-invitation-filter"
         : onlyAppointmentNotices ? "#nurse-appointment-notice-filter"
-          : onlyPendingHandoffs ? "#terminal-handoff-filter" : "#due-callback-filter";
+          : onlyCallbackSuggestions ? "#nurse-suggestion-filter" : onlyPendingHandoffs ? "#terminal-handoff-filter" : "#due-callback-filter";
       workspace.querySelector(filter)?.focus({ preventScroll: true });
     }
   }
@@ -1139,7 +1147,7 @@ async function showFullDesk() {
     onlyDueCallbacks = false;
     onlyUnopenedInvitations = false;
     onlyPendingHandoffs = false;
-    onlyAppointmentNotices = false;
+    onlyAppointmentNotices = onlyCallbackSuggestions = false;
     deskSearchDraft = deskSearchQuery = "";
     deskNotice = undefined;
   });
@@ -1165,8 +1173,7 @@ function invitationFilter(count) {
   return button("邀请尚未打开 · " + count, "secondary callback-filter", () => {
     if (busy) return;
     onlyUnopenedInvitations = !onlyUnopenedInvitations;
-    onlyDueCallbacks = false;
-    onlyAppointmentNotices = false;
+    onlyDueCallbacks = onlyAppointmentNotices = onlyCallbackSuggestions = false;
     outsideDeskState = deskNotice = undefined;
     render();
     workspace.querySelector("#nurse-invitation-filter")?.focus();
@@ -1178,11 +1185,23 @@ function appointmentNoticeFilter(count) {
     if (busy) return;
     onlyAppointmentNotices = !onlyAppointmentNotices || !!deskSearchQuery;
     deskSearchDraft = deskSearchQuery = "";
-    onlyDueCallbacks = onlyUnopenedInvitations = false;
+    onlyDueCallbacks = onlyUnopenedInvitations = onlyCallbackSuggestions = false;
     outsideDeskState = deskNotice = undefined;
     render();
     workspace.querySelector("#nurse-appointment-notice-filter")?.focus();
   }, { id: "nurse-appointment-notice-filter", "aria-pressed": String(onlyAppointmentNotices) });
+}
+
+function callbackSuggestionFilter(count) {
+  return button("待核对改时 · " + count, "secondary callback-filter", () => {
+    if (busy) return;
+    onlyCallbackSuggestions = !onlyCallbackSuggestions || !!deskSearchQuery;
+    deskSearchDraft = deskSearchQuery = "";
+    onlyDueCallbacks = onlyUnopenedInvitations = onlyAppointmentNotices = false;
+    outsideDeskState = deskNotice = undefined;
+    render();
+    workspace.querySelector("#nurse-suggestion-filter")?.focus();
+  }, { id: "nurse-suggestion-filter", "aria-pressed": String(onlyCallbackSuggestions) });
 }
 
 function appointmentNoticeText(notice) {
@@ -1308,11 +1327,15 @@ function teamOverview() {
   const appointmentNotices = isNurse ? current.filter(item => item.appointment_notice || paperNoticeAttempts.has(item.id))
     .sort((a, b) => (a.appointment_notice?.at || "").localeCompare(b.appointment_notice?.at || "") || a.id.localeCompare(b.id)) : [];
   const paper = isNurse && onlyAppointmentNotices && !deskSearchQuery;
+  const suggestionRows = isNurse ? current.filter(item => item.callback_suggestion && item.callback_suggested_at)
+    .sort((a, b) => a.callback_suggested_at.localeCompare(b.callback_suggested_at) || a.id.localeCompare(b.id)) : [];
+  const suggestions = isNurse && onlyCallbackSuggestions && !deskSearchQuery;
   const invites = isNurse && onlyUnopenedInvitations && !deskSearchQuery;
   const filtered = isNurse && onlyDueCallbacks && !deskSearchQuery;
   const visits = overview.visits;
   const queue = [...visits.filter(item => pending.has(item.id)), ...visits.filter(item => !pending.has(item.id))];
-  const rows = deskSearchQuery ? matchingDeskVisits(queue) : invites ? unopened : filtered ? due : paper ? appointmentNotices : queue;
+  const rows = deskSearchQuery ? matchingDeskVisits(queue)
+    : invites ? unopened : filtered ? due : paper ? appointmentNotices : suggestions ? suggestionRows : queue;
   const ownQuestion = item => !item.recovery_history && item.last_request === "ask" && !!item.escalated !== isNurse;
   const owned = current.filter(ownQuestion).length;
   const reload = button("立即更新", "subtle", control => run(control, refreshDesk));
@@ -1320,10 +1343,11 @@ function teamOverview() {
   deskSearchForm(),
   isNurse && h("div", { class: "nurse-queue-filters", role: "group", "aria-label": "患者队列筛选" },
     !deskSearchQuery && [
-      callbackFilter(due.length, "查看全部患者", () => { onlyUnopenedInvitations = onlyAppointmentNotices = false; }),
+      callbackFilter(due.length, "查看全部患者", () => { onlyUnopenedInvitations = onlyAppointmentNotices = onlyCallbackSuggestions = false; }),
+      (suggestionRows.length || suggestions) && callbackSuggestionFilter(suggestionRows.length),
       invitationFilter(unopened.length),
     ], appointmentNoticeFilter(appointmentNotices.length)),
-  !deskSearchQuery && !filtered && !invites && !paper && h("div", { class: "team-metrics" },
+  !deskSearchQuery && !filtered && !invites && !paper && !suggestions && h("div", { class: "team-metrics" },
     metric(isNurse ? "待护士回复" : "待医生回复", owned),
     metric(isNurse ? "待回访" : "连续变化待复核",
       current.reduce((total, item) => total + (isNurse
@@ -1340,7 +1364,8 @@ function teamOverview() {
       id: deskSearchQuery ? "desk-team-search-results" : null },
       h("h2", { id: "desk-queue-title", tabindex: "-1" }, deskSearchQuery ? deskQueueTitle(rows)
         : filtered ? "到时回拨 · " + due.length : invites ? "患者尚未打开的邀请"
-          : paper ? "复诊待补告知 · " + appointmentNotices.length : "患者队列"),
+          : paper ? "复诊待补告知 · " + appointmentNotices.length
+            : suggestions ? "患者建议接听时间 · " + suggestionRows.length : "患者队列"),
       rows.length ? rows.map(item => {
         const pendingReceipt = isNurse && pending.get(item.id);
         const work = isNurse ? [] : Object.keys(item.doctor_work || {});
@@ -1366,6 +1391,21 @@ function teamOverview() {
               }
               return;
             }
+            if (suggestions) {
+              const task = updates?.cadence?.tasks.find(task => task.id === item.contact_task && !task.closed_at);
+              const target = task?.patient_suggestion && document.getElementById("cadence-work-" + task.id)?.querySelector(".callback-suggestion");
+              if (target) {
+                if (task.patient_suggestion.id !== item.callback_suggestion) target.prepend(
+                  h("p", { class: "helper", role: "status" }, "患者已更新建议。请核对新的接听时间。"));
+                target.focus();
+              } else {
+                const notice = h("p", { class: "care-outcome", role: "status", tabindex: "-1" },
+                  "这条改时建议已变化。请核对当前回拨安排，或返回列表。");
+                workspace.querySelector(".page-heading")?.after(notice);
+                notice.focus();
+              }
+              return;
+            }
             const receipt = pendingReceipt && !filtered && document.getElementById("callback-receipt-" + pendingReceipt.payload.task);
             if (receipt) {
               receipt.focus();
@@ -1385,11 +1425,13 @@ function teamOverview() {
                 : canAnswerQuestion() ? "question-history" : nextReport ? "checkin-" + nextReport.id : task && "cadence-work-" + task.id;
             if (target) document.getElementById(target)?.focus();
           }), { "data-search-visit": direct ? null : searchKey,
-            id: invites ? "nurse-invite-" + item.id : paper ? "nurse-paper-" + item.id : null });
+            id: invites ? "nurse-invite-" + item.id : paper ? "nurse-paper-" + item.id
+              : suggestions ? "nurse-suggestion-" + item.id : null });
         open.append(h("small", {}, (item.stopped ? "原复诊 " : "复诊 ") + item.appointment));
         if (deskSearchQuery) open.append(h("small", {}, "随访编号 " + caseRef(item.id)));
         if (invites) open.append(h("small", {}, "邀请生成于 " + when.format(new Date(item.invitation_unopened_since))));
         if (paper && item.appointment_notice) open.append(h("small", {}, appointmentNoticeText(item.appointment_notice)));
+        if (suggestions) open.append(h("small", {}, "患者建议 " + when.format(new Date(item.callback_suggested_at)) + " 接听"));
         open.append(h("span", { class: "team-tags" },
             item.stopped && statusTag("closed", item.recovery_history ? "备份记录待核对" : item.withdrawn ? "已撤下" : "已结束"),
             !item.recovery_history && isNurse && !callbackSubmissions.has(item.contact_task) && callbackTag(item, "需要电话回访"),
@@ -1417,7 +1459,8 @@ function teamOverview() {
       }) : deskSearchQuery ? emptyStaffSearch()
         : h("div", { class: "panel care-detail" }, filtered ? "当前没有已到时的回拨。"
           : invites ? "当前没有尚未记录患者打开的邀请。"
-            : paper ? "当前没有待补告知的复诊安排。" : "当前没有分配给你的随访计划。")),
+            : paper ? "当前没有待补告知的复诊安排。"
+              : suggestions ? "当前没有待核对的改时建议。" : "当前没有分配给你的随访计划。")),
     !isNurse && !deskSearchQuery && h("section", { class: "panel pilot-form-sheet" }, h("h2", {}, "核对一份复诊安排"),
       overview.hospital ? [hospitalForm(),
         h("details", { class: "pilot-later" }, h("summary", {}, "使用已核实的纸质安排"), planForm())] : planForm())));
@@ -1929,54 +1972,82 @@ function familyContact() {
 
 
 function patientCallbackContactSettings() {
-  const scope = patientPlanContext();
+  const scope = patientPlanContext({ trackAction: false });
   const route = "/api/visits/" + scope.id + "/callback-contact";
+  if (callbackNumberEditor?.visit !== scope.id || callbackNumberEditor?.actor !== scope.actor) {
+    callbackNumberEditor = { visit: scope.id, actor: scope.actor, revision: scope.revision, number: "", consent: false };
+  }
+  const state = callbackNumberEditor;
+  if (state.revision !== scope.revision) {
+    Object.assign(state, { revision: scope.revision, info: undefined, attempt: undefined, consent: false });
+  }
   const status = h("p", { class: "helper", role: "status", tabindex: "-1" });
   const body = h("div", {});
-  const section = h("details", { class: "pilot-later callback-contact-settings" }, h("summary", {}, "我的回访号码"),
+  const section = h("details", { class: "pilot-later callback-contact-settings", open: state.open },
+    h("summary", {}, "我的回访号码"),
     h("p", { class: "helper" }, "自愿填写。负责本次随访的护士可在处理回访时使用。保存后最多保留 30 天，可随时撤回。"),
     status, body);
-  let info;
-  let attempt;
   let reading = false;
-  const active = () => section.isConnected && section.open && overview?.actor.id === scope.actor && visit?.id === scope.id;
+  const current = () => section.isConnected && callbackNumberEditor === state && overview?.actor.id === scope.actor && visit?.id === scope.id;
+  const active = () => current() && section.open;
+  const pendingText = () => state.attempt?.action === "revoke" ? "撤回结果待确认。连接恢复后可核对本次登记。"
+    : "保存结果待确认。连接恢复后可核对本次登记。";
 
   function paint() {
+    const info = state.info;
     if (!active() || !info) return;
-    const displayed = info.ending && h("p", {}, "已保存尾号 ", h("strong", {}, info.ending),
-      " · 有效至 ", when.format(new Date(info.expires_at)));
-    const editable = info.can_save && visit.revision === scope.revision && !updates?.planNeedsRefresh && !updates?.planEnded;
+    const displayed = info.ending && h("p", {},
+      h("span", { class: "callback-number-confirmation" }, state.attempt ? "上次确认尾号 " : "已保存尾号 "),
+      h("strong", {}, info.ending), " · 有效至 ", when.format(new Date(info.expires_at)));
+    const editable = info.can_save && scope.current();
     const form = editable && formNode([
-      field("number", info.ending ? "更换回访号码" : "可接听回访的号码", "", {
+      field("number", info.ending ? "更换回访号码" : "可接听回访的号码", state.number, {
         id: "patient-callback-number", type: "tel", inputmode: "tel", maxlength: 30, autocomplete: "off",
+        readonly: !!state.attempt,
       }),
       h("label", { class: "checklist-item callback-contact-consent" },
-        h("input", { type: "checkbox", name: "consent", value: "1", required: true }),
+        h("input", { type: "checkbox", name: "consent", value: "1", required: true,
+          checked: state.consent, disabled: !!state.attempt }),
         "我同意本次随访护士使用这个号码回拨"),
     ], "保存回访号码", values => update("save", values));
-    body.replaceChildren(...[displayed, form,
-      info.ending && button("撤回回访号码", "subtle", control => run(control, () => update("revoke", {}))),
+    if (form) {
+      form.querySelector("button[type=submit]").disabled = reading || !!state.attempt;
+      form.addEventListener("input", () => {
+        state.number = form.elements.number.value;
+        state.consent = form.elements.consent.checked;
+      });
+    }
+    body.replaceChildren(...[displayed, form, state.attempt
+      ? button("核对本次登记", "secondary", control => run(control, () => update(state.attempt?.action, {})))
+      : info.ending && button("撤回回访号码", "subtle", control => run(control, () => update("revoke", {})), { disabled: reading }),
     ].filter(Boolean));
   }
 
   async function read() {
     if (reading || !active()) return;
+    if (state.attempt) {
+      status.textContent = pendingText();
+      paint();
+      return;
+    }
     reading = true;
     status.textContent = "正在核对回访号码…";
+    if (state.info) paint();
     try {
-      const result = await request(route);
-      if (!active()) return;
+      const result = await request(route, undefined, {}, followupRequestTimeoutMs);
+      if (!current()) return;
       if (!Number.isInteger(result?.generation) || typeof result.can_save !== "boolean") throw errorMessage(0);
-      info = result;
-      status.textContent = !info.can_save && !info.ending ? "当前随访暂不能保存回访号码。" : "";
+      state.info = result;
+      reading = false;
+      status.textContent = !result.can_save && !result.ending ? "当前随访暂不能保存回访号码。" : "";
       paint();
     } catch (problem) {
-      if (!active()) return;
+      if (!current()) return;
       if ([401, 404].includes(problem.status)) {
         await handleConflict(problem);
         return;
       }
-      status.textContent = "暂时无法读取。";
+      status.textContent = "暂时无法读取回访号码。";
       body.replaceChildren(button("重新核对回访号码", "secondary", () => void read()));
     } finally {
       reading = false;
@@ -1984,49 +2055,59 @@ function patientCallbackContactSettings() {
   }
 
   async function update(action, values) {
-    if (!active() || !info) return;
-    if (action === "save" && (visit.revision !== scope.revision || updates?.planNeedsRefresh || updates?.planEnded)) {
+    if (!active() || reading || !state.info || !action) return;
+    if (action === "save" && !state.attempt && !scope.current()) {
       status.textContent = "安排已更新。请更新计划后再保存回访号码。";
       status.focus({ preventScroll: true });
       return;
     }
-    const intent = { revision: String(scope.revision), generation: String(info.generation), action, ...values };
-    const key = JSON.stringify(intent);
-    if (attempt?.key !== key) attempt = { key, id: crypto.randomUUID() };
+    if (!state.attempt) {
+      if (action === "save") {
+        state.number = values.number;
+        state.consent = values.consent === "1";
+      }
+      state.attempt = { revision: String(scope.revision), generation: String(state.info.generation), action,
+        ...values, request_id: crypto.randomUUID() };
+    }
+    const attempt = state.attempt;
+    const previous = body.querySelector(".callback-number-confirmation");
+    if (previous) previous.textContent = "上次确认尾号 ";
+    status.textContent = action === "save" ? "正在保存回访号码…" : "正在撤回回访号码…";
     try {
-      const result = await request(route, { ...intent, request_id: attempt.id });
-      if (!active()) return;
-      if (!Number.isInteger(result?.generation) || typeof result.can_save !== "boolean") throw errorMessage(0);
+      const result = await request(route, attempt, {}, followupRequestTimeoutMs);
+      if (!current()) return;
+      if (result?.generation !== Number(attempt.generation) + 1 || typeof result.can_save !== "boolean") throw errorMessage(0);
       if (action === "save" && !/^[0-9]{4}$/.test(result.ending || "")) throw errorMessage(0);
-      info = result;
-      attempt = undefined;
+      state.info = result;
+      state.attempt = undefined;
+      state.number = "";
+      state.consent = false;
       paint();
       status.textContent = action === "save" ? "回访号码已保存。" : "回访号码已撤回。";
     } catch (problem) {
-      if (!active()) return;
+      if (!current()) return;
       if (problem.status === 409) {
-        attempt = undefined;
-        const form = body.querySelector("form");
-        const draft = form?.elements.number?.value;
+        state.attempt = undefined;
+        state.consent = false;
         await read();
-        if (!active()) return;
-        const input = body.querySelector("#patient-callback-number");
-        if (input && draft) input.value = draft;
+        if (!current()) return;
         status.textContent = problem.message;
-      } else if (!problem.status || problem.status >= 500) {
-        status.textContent = "保存结果待确认。连接恢复后，可以再次提交核对。";
-      } else throw problem;
+      } else if (!problem.status || problem.status === 408 || problem.status >= 500) {
+        paint();
+        status.textContent = pendingText();
+      } else {
+        state.attempt = undefined;
+        paint();
+        throw problem;
+      }
     }
     if (active()) status.focus({ preventScroll: true });
   }
 
   section.addEventListener("toggle", () => {
+    if (!current()) return;
+    state.open = section.open;
     if (section.open) void read();
-    else {
-      info = attempt = undefined;
-      body.replaceChildren();
-      status.textContent = "";
-    }
   });
   return section;
 }
@@ -3866,7 +3947,7 @@ function checkinPanel() {
     report && [
       h("div", { id: "scheduled-draft-warning", "aria-live": "polite" },
         detailedReportNotice(stale)),
-      !updates.planEnded && !updates.planNeedsRefresh && bloodPressurePanel(),
+      !updates.planEnded && !updates.planNeedsRefresh && [bloodPressurePanel(), bodyWeightPanel()],
       !updates.planEnded && !updates.planNeedsRefresh && homeMeasurementDrafts["home-glucose-panel"] && bloodGlucosePanel(),
       report,
     ],
@@ -3878,13 +3959,13 @@ function checkinPanel() {
     overview.actor.role === "doctor" && archivedReportReplies());
 }
 
-function homeMeasurementPanel({ id, title, fields, hint, format, invalid }) {
+function homeMeasurementPanel({ id, title, fields, hint, format, invalid, independent = false, timeLabel = "测量时间（北京时间）" }) {
   const scope = patientPlanContext({ trackAction: false });
   const draft = homeMeasurementDrafts[id] ??= { open: false };
   const status = h("p", { class: "helper", role: "status", tabindex: "-1", hidden: true });
   const form = h("form", { class: "care-form pilot-form home-measurement-form" },
     fields(draft),
-    field("measured_at", "测量时间（北京时间）", draft.measured_at || "", {
+    field("measured_at", timeLabel, draft.measured_at || "", {
       id: id.replace("-panel", "-time"), type: "datetime-local",
     }),
     h("p", { class: "helper" }, hint),
@@ -3893,7 +3974,8 @@ function homeMeasurementPanel({ id, title, fields, hint, format, invalid }) {
         if (busy || !scope.current()) return;
         form.elements.measured_at.value = draft.measured_at = shanghaiDateTimeInput(Date.now());
       }),
-      h("button", { type: "submit", class: "secondary" }, "加到近况草稿")), status);
+      h("button", { type: "submit", class: "secondary", "data-measurement-mode": independent ? "" : null },
+        independent && !selectedOccurrence ? "加到独立近况" : "加到近况草稿")), status);
   const panel = h("details", { id, class: "pilot-later", "data-home-measurement": "", open: draft.open },
     h("summary", {}, title), form);
   panel.addEventListener("measurement-plan-update", () => {
@@ -3927,6 +4009,7 @@ function homeMeasurementPanel({ id, title, fields, hint, format, invalid }) {
       return;
     }
     if (addQuestionToReport(note, status)) {
+      if (independent && !selectedOccurrence) keepIndependentReport();
       form.reset();
       for (const control of form.elements) if (control.name) control.value = draft[control.name] = "";
       draft.open = false;
@@ -3955,6 +4038,27 @@ function bloodPressurePanel() {
   });
 }
 
+function bodyWeightPanel() {
+  const units = { kg: "kg", jin: "斤" };
+  return homeMeasurementPanel({
+    id: "home-weight-panel", title: "记录一次居家体重", independent: true, timeLabel: "称重时间（北京时间）",
+    fields: draft => [
+      field("reading", "体重秤读数", draft.reading || "", { id: "home-weight-reading", inputmode: "decimal", maxlength: 12 }),
+      selector("unit", "体重秤显示的单位", [["kg", "公斤（kg）"], ["jin", "斤"]], {
+        id: "home-weight-unit", initial: draft.unit || "",
+      }),
+    ],
+    hint: "照体重秤填写原数与单位。加入草稿后可以检查，再提交给随访人员。",
+    invalid: "请核对读数、单位和测量时间。",
+    format: (values, time) => {
+      const reading = String(values.get("reading")).normalize("NFKC").trim();
+      const unit = values.get("unit");
+      if (!/^[0-9]+(?:\.[0-9]+)?$/.test(reading) || Number(reading) <= 0 || !Object.hasOwn(units, unit)) return "";
+      return "居家体重 " + time + "\n读数 " + reading + " " + units[unit];
+    },
+  });
+}
+
 function bloodGlucosePanel() {
   const units = [["mmol/L", "mmol/L"], ["mg/dL", "mg/dL"], ["unknown", "单位待核对"]];
   return homeMeasurementPanel({
@@ -3974,13 +4078,13 @@ function bloodGlucosePanel() {
   });
 }
 
-function showHomeGlucose() {
+function showHomeMeasurement(id, create) {
   if (busy || !patientPlanContext({ trackAction: false }).current()) return;
   const report = workspace.querySelector("#patient-checkin-form");
   if (!report) return;
-  let panel = workspace.querySelector("#home-glucose-panel");
+  let panel = document.getElementById(id);
   if (!panel) {
-    panel = bloodGlucosePanel();
+    panel = create();
     report.before(panel);
   }
   panel.open = true;
@@ -4307,6 +4411,9 @@ function refreshScheduledDraftGate() {
   const warning = workspace.querySelector("#scheduled-draft-warning");
   const submit = workspace.querySelector('#patient-checkin-form button[type="submit"]');
   if (!warning || !submit) return;
+  for (const control of workspace.querySelectorAll("[data-measurement-mode]")) {
+    control.textContent = selectedOccurrence ? "加到近况草稿" : "加到独立近况";
+  }
   const stale = staleDetailedReport();
   const focus = stale && document.activeElement === submit;
   submit.disabled = stale || !!checkinDraft.requireIndependent || !!reportSubmission || !updates.available;
@@ -6947,7 +7054,7 @@ function callbackSnapshot(task) {
         when.format(new Date(task.latest_staff_note.at)))),
     !task.closed_at && task.next_callback && h("p", { class: "helper", role: "status" },
       (task.callback_planned ? "下次回拨 · " : "已到回拨时间 · ") + when.format(new Date(task.next_callback))),
-    task.patient_suggestion && h("div", { class: "callback-suggestion", "aria-label": "患者建议接听时间", role: "region" },
+    task.patient_suggestion && h("div", { class: "callback-suggestion", "aria-label": "患者建议接听时间", role: "region", tabindex: "-1" },
       h("p", { class: "helper" }, "患者建议 ", h("time", { datetime: task.patient_suggestion.suggested_at },
         when.format(new Date(task.patient_suggestion.suggested_at))), " 接听。"),
       button("填入患者建议时间", "secondary", control => {
@@ -7915,6 +8022,46 @@ function refreshTodayAction(action, paint = true) {
   });
 }
 
+function strokeRecoveryEducation() {
+  const scope = patientPlanContext({ trackAction: false });
+  const url = "/api/visits/" + scope.id + "/education/stroke-rehab-log?revision=" + scope.revision;
+  const body = h("div", { id: "stroke-rehabilitation-source" });
+  const status = h("p", { class: "helper", role: "status" });
+  const panel = h("details", { class: "pilot-later" },
+    h("summary", {}, "查看中风（脑卒中）出院后康复记录"), status, body);
+  let reading = false;
+
+  async function read() {
+    if (reading || !scope.current() || !panel.open) return;
+    reading = true;
+    body.replaceChildren();
+    status.textContent = "正在读取公开资料…";
+    const isCurrent = () => panel.isConnected && scope.current();
+    try {
+      const card = await request(url, undefined, {}, followupRequestTimeoutMs);
+      if (!isCurrent()) return;
+      if (card?.reference !== "stroke-rehab-log" || typeof card.summary !== "string") throw errorMessage(0);
+      body.replaceChildren(h("p", {}, card.summary),
+        safeLink(card.source_title + " · " + card.publisher, card.url),
+        h("p", { class: "helper" }, "原文位置 " + card.section + " · 复核期限 " + card.review_by));
+      status.textContent = "";
+    } catch (problem) {
+      if (!isCurrent()) return;
+      if ([401, 404].includes(problem.status)) {
+        await handleConflict(problem);
+        return;
+      }
+      status.textContent = problem.status === 409 ? problem.message : "暂时无法读取，可以重试。";
+      body.replaceChildren(button("重新读取资料", "subtle", () => void read()));
+    } finally {
+      reading = false;
+    }
+  }
+
+  panel.addEventListener("toggle", () => { if (panel.open) void read(); });
+  return panel;
+}
+
 function guidePanel() {
   const question = h("textarea", {
     id: "guide-question", name: "question", rows: 3, maxlength: 800,
@@ -7955,12 +8102,15 @@ function guidePanel() {
     canReadPhoto && paperCheckPanel(),
     h("div", { id: "personal-answer-slot" }, planAnswerContent()),
     publicHelp,
+    canReadPhoto && strokeRecoveryEducation(),
     canReadPhoto && !browserPhoto && overview.ocr_ready && photoPanel(question, false),
     h("div", { id: "patient-guide-history" }, visit.guide.length > 0 && guideRuns()),
   );
 }
 
 function guideSourceContext() {
+  if (guideSourceMissing) return h("p", { class: "helper", role: "status" },
+    "原来选的资料暂时找不到。你可以重新选一条资料，或直接问一个新问题。");
   if (!selectedGuideSource) return null;
   return h("div", { class: "guide-source-context" },
     h("p", { class: "helper" }, "接着问 · " + selectedGuideSource.title),
@@ -7971,11 +8121,47 @@ function guideSourceContext() {
     }));
 }
 
-function setGuideSource(source) {
+function saveGuideSourceMarker(source) {
+  try {
+    if (source) sessionStorage.setItem(guideSourceMarkerKey, JSON.stringify({
+      actor: overview.actor.id, visit: visit.id, revision: visit.revision, run: source.run, card: source.card,
+    }));
+    else sessionStorage.removeItem(guideSourceMarkerKey);
+  } catch {
+    // Browsers without tab storage can continue within the current page.
+  }
+}
+
+function restoreGuideSource() {
+  let marker;
+  try {
+    const saved = sessionStorage.getItem(guideSourceMarkerKey);
+    marker = saved && saved.length <= 512 ? JSON.parse(saved) : undefined;
+  } catch {
+    return;
+  }
+  if (!marker) return;
+  if (marker.actor !== overview.actor.id || marker.visit !== visit.id || marker.revision !== visit.revision || visit.stopped
+      || !opaqueId.test(marker.run || "") || !/^[a-z][a-z0-9-]{1,59}$/.test(marker.card || "")) {
+    saveGuideSourceMarker(undefined);
+    return;
+  }
+  const run = visit.guide.find(item => item.id === marker.run);
+  const card = run?.result.answers.flatMap(answer => answer.citations || []).find(item => item.reference === marker.card);
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+  const available = card && (!card.review_by || card.review_by >= today);
+  guideThreadRun = available ? run.id : null;
+  setGuideSource(available ? { run: run.id, card: card.reference, title: card.title } : undefined, false);
+  guideSourceMissing = !available;
+}
+
+function setGuideSource(source, persist = true) {
   if (selectedGuideSource !== source && voiceInputActiveIn(workspace.querySelector("#patient-question-form"))) {
     cancelVoiceInput();
   }
   selectedGuideSource = source;
+  guideSourceMissing = false;
+  if (persist) saveGuideSourceMarker(source);
 }
 
 function selectGuideSource(source) {
@@ -8153,14 +8339,12 @@ function knowledgeReply(answer, showQuestion, run, cardId) {
       return h("div", {}, pastReview
         ? h("p", { class: "helper" }, "这条资料已过复核日期。请以当前随访安排为准。")
         : h("p", {}, card.summary), safeLink(card.title + " · " + card.publisher, card.url),
-      canRecord && card.reference === "home-bp-recording" && button("把自测血压加到近况", "subtle", () => {
-          if (busy) return;
-          const panel = workspace.querySelector("#home-bp-panel");
-          if (!panel) return;
-          panel.open = true;
-          panel.querySelector("input")?.focus();
-        }),
-      canRecord && card.reference === "home-glucose-recording" && button("把自测血糖加到近况", "subtle", showHomeGlucose),
+      canRecord && card.reference === "home-bp-recording" && button("把自测血压加到近况", "subtle",
+        () => showHomeMeasurement("home-bp-panel", bloodPressurePanel)),
+      canRecord && card.reference === "home-glucose-recording" && button("把自测血糖加到近况", "subtle",
+        () => showHomeMeasurement("home-glucose-panel", bloodGlucosePanel)),
+      canRecord && card.reference === "heart-failure-weight" && button("记录一次居家体重", "subtle",
+        () => showHomeMeasurement("home-weight-panel", bodyWeightPanel)),
       run && card.reference && (!cardId || card.reference === cardId) && !pastReview && button("追问这条资料", "subtle", () => {
         if (!busy) selectGuideSource({ run, card: card.reference, title: card.title });
       }, { "aria-label": "追问这条资料 · " + card.title }));
@@ -8579,7 +8763,8 @@ function appointmentVerificationText(status) {
 function anchorPatientEditor() {
   const editor = document.activeElement;
   if (!editor?.matches("#patient-checkin-form textarea, #guide-question, #patient-question-actions textarea, " +
-      ".checkin-reply-followup textarea, #verify-photo-text, #suggested-callback-time, #home-bp-panel input")) return;
+      ".checkin-reply-followup textarea, #verify-photo-text, #suggested-callback-time, " +
+      "[data-home-measurement] input, [data-home-measurement] select")) return;
   const box = editor.getBoundingClientRect();
   const top = window.visualViewport?.offsetTop || 0;
   const bottom = top + (window.visualViewport?.height || window.innerHeight);
@@ -9550,7 +9735,8 @@ function terminalPage() {
 }
 
 function staffQueueFiltered(isTerminal) {
-  return !deskSearchQuery && (onlyDueCallbacks || (isTerminal ? onlyPendingHandoffs : onlyUnopenedInvitations || onlyAppointmentNotices));
+  return !deskSearchQuery && (onlyDueCallbacks || (isTerminal ? onlyPendingHandoffs
+    : onlyUnopenedInvitations || onlyAppointmentNotices || onlyCallbackSuggestions));
 }
 
 function outsideWorkKeys(desk, isTerminal) {
@@ -9558,7 +9744,8 @@ function outsideWorkKeys(desk, isTerminal) {
   const paper = !isTerminal && onlyAppointmentNotices;
   const keys = new Set();
   for (const row of desk?.visits || []) {
-    const inside = paper ? row.appointment_notice : invites ? row.invitation_unopened_since : isTerminal && onlyPendingHandoffs
+    const inside = paper ? row.appointment_notice : invites ? row.invitation_unopened_since
+      : !isTerminal && onlyCallbackSuggestions ? row.callback_suggestion : isTerminal && onlyPendingHandoffs
       ? row.callback_handoff?.state === "pending"
       : row.contact_due && row.callback_at && !row.callback_planned && !callbackSubmissions.has(row.contact_task);
     if (row.recovery_history || inside) continue;
@@ -9682,9 +9869,13 @@ async function pollDesk() {
     const outside = trackOutsideWork(previous, desk, isTerminal);
     const focus = document.activeElement;
     const filterFocused = ["due-callback-filter", "terminal-handoff-filter"].includes(focus?.id);
-    const nurseFilterFocus = !isTerminal && before.actor.role === "nurse" && !deskSearchQuery && focus?.id
-      && ((onlyUnopenedInvitations && (["nurse-invitation-filter", "desk-queue-title"].includes(focus.id) || focus.id.startsWith("nurse-invite-")))
-        || (onlyAppointmentNotices && (["nurse-appointment-notice-filter", "desk-queue-title"].includes(focus.id) || focus.id.startsWith("nurse-paper-"))));
+    const nurseFilter = !isTerminal && before.actor.role === "nurse" && !deskSearchQuery && [
+      [onlyUnopenedInvitations, "nurse-invitation-filter", "nurse-invite-"],
+      [onlyAppointmentNotices, "nurse-appointment-notice-filter", "nurse-paper-"],
+      [onlyCallbackSuggestions, "nurse-suggestion-filter", "nurse-suggestion-"],
+    ].find(([selected]) => selected);
+    const nurseFilterFocus = nurseFilter && focus?.id &&
+      (focus.id === "desk-queue-title" || focus.id === nurseFilter[1] || focus.id.startsWith(nurseFilter[2]));
     const editing = staffCredential || hospitalDraft || workspace.querySelector("details[open]")
       || (workspace.contains(focus) && !filterFocused && focus.matches("button, a, input, textarea, select, summary"));
     updateDeskNotice(outside ? "outside" : changed && editing && !nurseFilterFocus ? "changed" : undefined);
@@ -10102,7 +10293,10 @@ function render() {
         stopSignedReplyAudio();
         await withAccountWrite(() => request("/api/logout", {}));
         if (!current()) return;
-        if (patient) clearOwnedReportMarkers();
+        if (patient) {
+          clearOwnedReportMarkers();
+          saveGuideSourceMarker(undefined);
+        }
         clearReportMarker();
         saveReportOpenMarkers([]);
         saveDoctorReplyMarkers([]);

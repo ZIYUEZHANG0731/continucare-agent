@@ -230,8 +230,8 @@ class PilotStore:
                         END;"""
             db.executescript(f"BEGIN IMMEDIATE; {schema} COMMIT;")
 
-    def connect(self) -> sqlite3.Connection:
-        db = sqlite3.connect(self.path, timeout=5)
+    def connect(self, *, timeout: float = 5) -> sqlite3.Connection:
+        db = sqlite3.connect(self.path, timeout=timeout)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         db.execute("PRAGMA recursive_triggers = ON")
@@ -239,8 +239,8 @@ class PilotStore:
         return db
 
     @contextmanager
-    def tx(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
-        with closing(self.connect()) as db, db:
+    def tx(self, *, write: bool = False, timeout: float = 5) -> Iterator[sqlite3.Connection]:
+        with closing(self.connect(timeout=timeout)) as db, db:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db
 
@@ -599,7 +599,7 @@ class PilotStore:
                        FROM assigned a CROSS JOIN followup_checkin_current f ON f.visit_id=a.id
                        GROUP BY f.visit_id
                    ), upcoming_suggestions AS (
-                       SELECT w.visit_id,max(s.id) AS marker
+                       SELECT w.visit_id,max(s.id) AS marker,min(s.suggested_at) AS suggested_at
                        FROM followup_cadence_callback_suggestions s
                        JOIN followup_cadence_callbacks booking ON booking.id=s.booking_id
                        JOIN followup_cadence_contact_state w ON w.id=booking.task_id AND w.booking_id=booking.id
@@ -637,6 +637,7 @@ class PilotStore:
                             AND w.closed_at IS NULL AND w.next_callback IS NULL
                             AND w.last_attempt_outcome='reached') AS callback_needs_booking,
                           CASE WHEN t.nurse_id=:actor AND NOT v.withdrawn THEN suggestions.marker END AS callback_suggestion,
+                          CASE WHEN t.nurse_id=:actor AND NOT v.withdrawn THEN suggestions.suggested_at END AS callback_suggested_at,
                           (SELECT count(*) FROM followup_cadence_tasks w
                             WHERE w.visit_id=v.id AND w.kind='trend' AND w.closed_at IS NULL) AS trend_due,
                           CASE WHEN :doctor THEN (SELECT w.id FROM followup_cadence_tasks w
@@ -697,6 +698,8 @@ class PilotStore:
                     visible.pop("contact_task")
                     visible.pop("callback_needs_booking")
                     visible.pop("callback_suggestion")
+                if not visible.get("callback_suggestion"):
+                    visible.pop("callback_suggested_at")
                 if not visible["invitation_unopened_since"]:
                     visible.pop("invitation_unopened_since")
                 if not visible["rebooking_phase"] or visible.get("recovery_history"):

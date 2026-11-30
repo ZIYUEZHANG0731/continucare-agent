@@ -47,6 +47,8 @@ python -m continucare_v2 --pilot --port 8789 --dialogue-model compatible \
   --model your-model-name
 ```
 
+医生的多来源查证可以开启 Plan and Execute。院内来源暂时读不到时，系统保留已核对的出处，最多补查一次。两个来源都中断时，可分别配置规划和复核模型。本机和机构部署使用同一套模型接口。
+
 本机模型可指定诸如 `http://127.0.0.1:11434/v1` 的兼容服务地址。配置、工作流与证据读取方式见 [Agent 架构](docs/agent-v2.1.md)。
 
 ### 本地启用照片取字
@@ -63,7 +65,7 @@ python -m continucare_v2 --pilot --port 8789 --ocr-binary tmp/continucare-ocr/re
 
 ## 验证
 
-当前版本通过了 **659 项测试**。同一份合成病例在 Chromium 和 WebKit 都走完了患者两次断网、中途换班、护士核对与转交、医生署名和患者重连后查看原回复。第二份尚未发送的草稿及选区保留在原页面。另用 10 个同组故障场景对照初版和当前版，覆盖列表读不到、响应挂起、交接后旧请求到达。纸面指引、签到与说明合并提交、未接通跨班和提醒发送状态也已在两个浏览器的相关套件中复测。
+当前版本通过了 **689 项测试**。同一份合成病例在 Chromium 和 WebKit 都走完了患者两次断网、中途换班、护士核对与转交、医生署名和患者重连后查看原回复。第二份尚未发送的草稿及选区保留在原页面。另用 10 个同组故障场景对照初版和当前版，覆盖列表读不到、响应挂起、交接后旧请求到达。纸面指引、签到与说明合并提交、未接通跨班和提醒发送状态也已在两个浏览器的相关套件中复测。
 
 患者手机首屏会显示当前可办的随访事项。院内接口中断时，患者追问可沿用已打开的公开资料，医生则可保留草稿并重读院内依据。这些流程在 Chromium 和 WebKit 各通过 31 个相关用例。心衰和脑卒中康复记录的固定问法与安全对照覆盖 11 项，本地资料更新后从通过 5 项提升到 10 项。含「中风」的一条既往病史问法仍会触发急症提示。
 
@@ -80,6 +82,13 @@ python -m pytest -q
 CONTINUCARE_V2_BROWSER_ENGINE=webkit python -m pytest -q \
   tests_v2/test_four_role_continuity.py tests_v2/test_patient_review_status.py \
   tests_v2/test_nurse_checkin_actions.py
+```
+
+以下命令复跑医生查证的来源缺失、超时、补查和签署依据核对。
+
+```bash
+python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
+  tests_v2/test_pilot_evidence.py tests_v2/test_doctor_evidence_plan_browser.py
 ```
 
 上述结果来自合成病例、受控院内接口和本地浏览器。接入真实医院、手机扫码和锁屏通知仍需在机构环境验收。当前未提交草稿可在同一页面跨断网保留，页面关闭后的草稿恢复仍在计划中。临床判断与签发由医护负责。

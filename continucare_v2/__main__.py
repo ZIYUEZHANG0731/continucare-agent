@@ -12,6 +12,7 @@ from .handoff_app import agent_key, create_handoff_app
 from .models import ChatRanker, hosted_lingsante
 from .ocr import DEFAULT_OCR, LocalOCR
 from .pilot import create_pilot_app
+from .pilot_evidence_planning import EvidencePlanning
 from .pilot_push import web_push_transport
 from .pilot_store import PilotStore
 from .server import create_app
@@ -36,6 +37,13 @@ def main() -> None:
                         help="Enable reviewed local improvements to public education retrieval wording.")
     parser.add_argument("--pilot-clinical-evidence", action="store_true",
                         help="Allow evidence lookups against an approved clinical HIS endpoint in --pilot.")
+    parser.add_argument("--pilot-evidence-planning", action="store_true",
+                        help="Enable bounded repair for incomplete cross-source clinical evidence.")
+    evidence_roles = ("planner", "reviewer")
+    for role in evidence_roles:
+        prefix = f"CONTINUCARE_EVIDENCE_{role.upper()}"
+        parser.add_argument(f"--evidence-{role}-base-url", default=os.environ.get(f"{prefix}_BASE_URL"))
+        parser.add_argument(f"--evidence-{role}-model", default=os.environ.get(f"{prefix}_MODEL"))
     parser.add_argument("--model-base-url", default=os.environ.get("CONTINUCARE_MODEL_BASE_URL"))
     parser.add_argument("--model", default=os.environ.get("CONTINUCARE_MODEL_NAME"))
     operator = parser.add_mutually_exclusive_group()
@@ -74,6 +82,15 @@ def main() -> None:
         parser.error("pilot options require --pilot")
     if args.pilot_clinical_evidence and not args.his_base_url:
         parser.error("pilot clinical evidence requires an authorized HIS endpoint")
+    if args.pilot_evidence_planning and not (args.pilot and args.pilot_clinical_evidence):
+        parser.error("pilot evidence planning requires --pilot and --pilot-clinical-evidence")
+    evidence_settings = {
+        role: (getattr(args, f"evidence_{role}_base_url"), getattr(args, f"evidence_{role}_model"))
+        for role in evidence_roles
+    }
+    for role, (url, model) in evidence_settings.items():
+        if (url or model) and not (url and model and args.pilot_evidence_planning):
+            parser.error(f"evidence {role} needs an endpoint, a model, and --pilot-evidence-planning")
     if args.pilot and (args.local_qwen or args.evidence_model == "lingsante"):
         parser.error("pilot supports the scoped knowledge assistant with offline or local ranking")
     if (args.model_base_url or args.model) and not ((args.pilot or args.agent) and args.model_base_url and args.model):
@@ -145,6 +162,13 @@ def main() -> None:
             args.model_base_url, args.model, os.environ.get("CONTINUCARE_MODEL_API_KEY", ""),
             deepseek_env=args.deepseek_env if args.agent else None,
         ) if args.model_base_url and args.model else None
+        evidence_planning = None
+        if args.pilot_evidence_planning:
+            evidence_models = {
+                role: CompatibleFocus(url, model, os.environ.get(f"CONTINUCARE_EVIDENCE_{role.upper()}_API_KEY", ""))
+                for role, (url, model) in evidence_settings.items() if url
+            }
+            evidence_planning = EvidencePlanning(**evidence_models)
         hospital = HospitalReader(
                 args.his_base_url, os.environ.get("CONTINUCARE_HIS_TOKEN", ""),
                 followup_form=os.environ.get("CONTINUCARE_HIS_FOLLOWUP_FORM", DEFAULT_FOLLOWUP_FORM),
@@ -172,7 +196,7 @@ def main() -> None:
                 database, origin=origin, dialogue=dialogue, ocr=ocr, ranker=ranker, focus=focus, hospital=hospital,
                 push_transport=transport, voice=voice, enable_his_evidence=args.pilot_clinical_evidence,
                 browser_ocr_assets=args.browser_ocr_assets, patient_passkeys=args.patient_passkeys,
-                enable_guide_improvements=args.pilot_guide_improvements,
+                enable_guide_improvements=args.pilot_guide_improvements, evidence_planning=evidence_planning,
             )
         else:
             app = create_app(

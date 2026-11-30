@@ -167,7 +167,7 @@ def interrupt_report(page, endpoint, *, lose_receipt=False):
 
 @contextmanager
 def voice_browser_server(database, voice, *, hospital=None, enable_his_evidence=False, ocr=None, push_transport=None,
-                         browser_ocr_assets=None, enable_guide_improvements=False):
+                         browser_ocr_assets=None, enable_guide_improvements=False, evidence_planning=None):
     from threading import Thread
 
     from uvicorn import Config, Server
@@ -180,7 +180,7 @@ def voice_browser_server(database, voice, *, hospital=None, enable_his_evidence=
         app = create_pilot_app(
             database, origin=address, voice=voice, hospital=hospital, enable_his_evidence=enable_his_evidence, ocr=ocr,
             push_transport=push_transport, browser_ocr_assets=browser_ocr_assets,
-            enable_guide_improvements=enable_guide_improvements,
+            enable_guide_improvements=enable_guide_improvements, evidence_planning=evidence_planning,
         )
         server = Server(Config(app, log_level="warning"))
         thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)

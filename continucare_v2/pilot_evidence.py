@@ -1,6 +1,5 @@
 """Read the evidence for a doctor's current report or trend review."""
 
-import asyncio
 import base64
 import hashlib
 import hmac
@@ -9,10 +8,12 @@ import re
 import secrets
 import sqlite3
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from typing import Literal, TypedDict
 
-from starlette.concurrency import run_in_threadpool
+from anyio import move_on_after, to_thread
 
 from .clinical_rag import (
     MEDICAL_DECISION,
@@ -32,16 +33,35 @@ from .handoff import HospitalDataError, HospitalReader
 from .handoff_store import ClinicalQuery
 from .learning import base_topic
 from .pilot_cadence import FollowupCadence
+from .pilot_evidence_planning import (
+    PLAN_SECONDS,
+    EvidencePlanning,
+    EvidenceReadPlan,
+    execute_evidence_plan,
+)
 from .pilot_store import PilotStore
 from .store import WorkflowError, utc_now
 
 CONTEXT_SECONDS = 15 * 60
+FINAL_CHECK_SECONDS = 0.5
 TREND_LABELS = {"better": "好些了", "same": "差不多", "worse": "变重了", "unsure": "说不清"}
 
 
 class EvidenceContinuationChanged(WorkflowError):
     def __init__(self):
         super().__init__(409, "请写明要核对的指标再查。")
+
+
+class EvidenceReadBusy(WorkflowError):
+    def __init__(self):
+        super().__init__(503, "暂时无法核对近况和资料是否仍为当前版本，请重试。")
+
+
+def _evidence_time_left(deadline: float) -> float:
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise EvidenceReadBusy()
+    return remaining
 
 
 @dataclass(frozen=True)
@@ -127,8 +147,11 @@ def _requested(question: str, previous: ClinicalQuery | None, reports: list[Cita
 
 
 class PilotEvidence:
-    def __init__(self, store: PilotStore, cadence: FollowupCadence, hospital: HospitalReader | None, *, enabled: bool):
+    def __init__(self, store: PilotStore, cadence: FollowupCadence, hospital: HospitalReader | None, *, enabled: bool,
+                 planning: EvidencePlanning | None = None):
         self.store = store
+        self.planning = planning
+        self.execution = planning or EvidencePlanning()
         self._context_key = secrets.token_bytes(32)
         self.cadence = cadence
         self.hospital = hospital
@@ -167,16 +190,35 @@ class PilotEvidence:
         proof = hashlib.sha256(f"{proof}:{withdrawn}".encode()).hexdigest()
         return EvidenceScope(proof, self.store._bound_source(db, target.visit, target.revision), withdrawn, reports)
 
-    def current(self, session: str, target: EvidenceTarget, proof: str = "", *, audit: bool = False) -> EvidenceScope:
-        with self.store.tx(write=audit) as db:
-            scope = self._snapshot(db, session, target)
-            if proof and scope.proof != proof:
-                raise WorkflowError(409, "病例归属或依据已更新，请重新核对。")
-            if audit:
-                actor = self.store._actor(db, session, "doctor")
-                event = f"doctor_read_followup_evidence_{target.kind}:{target.item}:{scope.proof}"
-                self.store._audit(db, actor["id"], target.visit, event)
-            return scope
+    def current(self, session: str, target: EvidenceTarget, proof: str = "", *, audit: bool = False,
+                receipts: tuple[str, ...] = (), deadline: float | None = None) -> EvidenceScope:
+        try:
+            timeout = min(5, _evidence_time_left(deadline)) if deadline is not None else 5
+            with self.store.tx(write=audit, timeout=timeout) as db:
+                scope = self._snapshot(db, session, target)
+                if proof and scope.proof != proof:
+                    raise WorkflowError(409, "病例归属或依据已更新，请重新核对。")
+                if deadline is not None:
+                    _evidence_time_left(deadline)
+                if audit:
+                    actor = self.store._actor(db, session, "doctor")
+                    event = f"doctor_read_followup_evidence_{target.kind}:{target.item}:{scope.proof}"
+                    self.store._audit(db, actor["id"], target.visit, event)
+                    for step in receipts:
+                        self.store._audit(db, actor["id"], target.visit, f"doctor_evidence_plan:{step}")
+                return scope
+        except sqlite3.OperationalError as problem:
+            if (getattr(problem, "sqlite_errorcode", 0) & 0xFF) not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                raise
+            raise EvidenceReadBusy() from problem
+
+    async def _current_before(self, deadline: float, *args, **kwargs) -> EvidenceScope:
+        work = partial(self.current, *args, **kwargs, deadline=deadline)
+        with move_on_after(_evidence_time_left(deadline)) as limit:
+            scope = await to_thread.run_sync(work, abandon_on_cancel=True)
+        if limit.cancel_called:
+            raise EvidenceReadBusy()
+        return scope
 
     def _read(self, scope: EvidenceScope, kind: RecordKind) -> ClinicalRead:
         binding = scope.binding
@@ -204,7 +246,17 @@ class PilotEvidence:
             citations.append(citation)
         return {"kind": kind, "state": "available" if citations else "empty", "citations": citations}
 
-    async def _grouped_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery) -> dict:
+    async def _read_plan(self, scope: EvidenceScope, plan: EvidenceReadPlan, verify: Callable[[], None],
+                         receipts: list[str], deadline: float) -> dict[RecordKind, ClinicalRead]:
+        read = partial(self._read, scope)
+        reads = await execute_evidence_plan(plan, lambda kind: self.execution.read_source(read, kind, verify, deadline))
+        if (self.planning and len(plan.required) > 1
+                and self.hospital and scope.binding and self.namespace == scope.binding["namespace"]):
+            receipts.extend(await self.planning.repair(plan, reads, read, verify, deadline))
+        return reads
+
+    async def _grouped_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery,
+                              verify: Callable[[], None], receipts: list[str], deadline: float) -> dict:
         by_topic = {topic: sources_for_topic(query, topic) for topic in query.get("topics", [])}
         if query.get("choose_topic"):
             options = [
@@ -217,9 +269,8 @@ class PilotEvidence:
         cards = {topic: card for topic in by_topic if (card := active_clinical_card(topic))}
         records: tuple[RecordKind, ...] = ("record", "followup")
         required: tuple[RecordKind, ...] = tuple(kind for kind in records if any(kind in by_topic[topic] for topic in cards))
-        reads: dict[RecordKind, ClinicalRead] = dict(zip(required, await asyncio.gather(
-            *(run_in_threadpool(self._read, scope, kind) for kind in required)
-        ), strict=True))
+        plan = EvidenceReadPlan(required, {kind: sum(kind in by_topic[topic] for topic in cards) for kind in required})
+        reads = await self._read_plan(scope, plan, verify, receipts, deadline)
         groups = []
         for topic, wanted in by_topic.items():
             card = cards.get(topic)
@@ -234,7 +285,8 @@ class PilotEvidence:
         return {"sources": _patient_groups(scope) if required else [], "topic_groups": groups, "next_step": ""}
 
     async def _single_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery | None,
-                             term: str, question: str) -> dict:
+                             term: str, question: str, verify: Callable[[], None], receipts: list[str],
+                             deadline: float) -> dict:
         topic = query["topic"] if query else ""
         groups = _patient_groups(scope) if not query or query["kind"] != "knowledge" else []
         card = active_clinical_card(topic)
@@ -248,9 +300,9 @@ class PilotEvidence:
             elif query["kind"] == "followup":
                 reads = ("followup",)
         if reads:
-            results = await asyncio.gather(*(run_in_threadpool(self._read, scope, kind) for kind in reads))
-            groups.extend(self._hospital_group(kind, result, target, topic, term)
-                          for kind, result in zip(reads, results, strict=True))
+            plan = EvidenceReadPlan(reads, dict.fromkeys(reads, 1))
+            results = await self._read_plan(scope, plan, verify, receipts, deadline)
+            groups.extend(self._hospital_group(kind, result, target, topic, term) for kind, result in results.items())
         if query and have_indicator:
             groups.append({"kind": "knowledge", "state": "available" if card else "empty",
                            "citations": [knowledge_citation(card)] if card else []})
@@ -271,21 +323,28 @@ class PilotEvidence:
         return {"sources": groups, "next_step": next_step, "topic": card.title if card else ""}
 
     async def ask(self, session: str, target: EvidenceTarget, question: str, continuation: str) -> dict:
-        scope = await run_in_threadpool(self.current, session, target)
+        deadline = time.monotonic() + PLAN_SECONDS
+        reads_until = deadline - min(FINAL_CHECK_SECONDS, PLAN_SECONDS / 4)
+        scope = await self._current_before(deadline, session, target)
         prior = _previous_query(self._context_key, session, scope.proof, continuation)
         query, term = _requested(question, prior, scope.reports)
         remembered = query or prior
+        receipts: list[str] = []
+
+        def verify() -> None:
+            self.current(session, target, scope.proof, deadline=deadline)
+
         if question and not MEDICAL_DECISION.search(question) and needs_separate_indicators(question):
             result = {"sources": _patient_groups(scope), "topic_groups": [],
                       "next_step": "请分别写明每次要核对的指标和来源，再查证。"}
             remembered = None
         elif query and query.get("topics"):
-            result = await self._grouped_answer(scope, target, query)
+            result = await self._grouped_answer(scope, target, query, verify, receipts, reads_until)
             if query.get("choose_topic") and prior and query.get("topics") == prior.get("topics"):
                 remembered = prior
         else:
-            result = await self._single_answer(scope, target, query, term, question)
+            result = await self._single_answer(scope, target, query, term, question, verify, receipts, reads_until)
         # Verify the same assignment and evidence after I/O and audit only the scope.
-        await run_in_threadpool(self.current, session, target, scope.proof, audit=True)
+        await self._current_before(deadline, session, target, scope.proof, audit=True, receipts=tuple(receipts))
         return {**result, "scope": scope.proof,
                 "continuation": _continuation(self._context_key, session, scope.proof, remembered)}

@@ -56,3 +56,23 @@ python -m pytest -q tests_v2
 - [个案证据](../continucare_v2/pilot_evidence.py) 读取医生当前任务所需的授权依据。
 - [可配置模型接口](../continucare_v2/dialogue.py) 校验公开资料组织计划。
 - [四角色操作手册](pilot.md) 包含运行与复测说明。
+
+## 按需规划医生查证
+
+四角色工作区在负责医生当前打开的近况或连续复核中读取证据。默认按题目并行读取所需的院内来源。开启 `--pilot-evidence-planning` 后，复杂请求先生成只读计划，并行执行。两个院内来源都在计划中时，临时读不到的一项可在本次查证最多补读一次。一次查证给院内读取、补查和最终版本核对共八秒。某项读取太慢时，显示已核对的其他出处。若最终版本无法核对，医生会看到重试提示。
+
+只有一项暂时中断时，本地规则直接补读。两项都中断时，部署方可以让规划模型排序，复核模型再从允许的来源中选择补查项。每个角色可使用独立的 Chat Completions 兼容服务。只开启规划开关时使用本地规则。模型输入仅包含来源类别、读取状态和所需条目数。真实院内原文、患者自述、病例编号和医生草稿留在工作区。工具执行层核对负责医生、病例、原始待办和计划版次，再读取院内资料。返回结果前再次核对，界面显示实际出处和未核实项。
+
+启动时加上这些选项。密钥分别放在服务端的 `CONTINUCARE_EVIDENCE_PLANNER_API_KEY` 和 `CONTINUCARE_EVIDENCE_REVIEWER_API_KEY` 环境变量里，使用本机无密钥服务时可省略对应变量。
+
+```bash
+python -m continucare_v2 --pilot --port 8789 \
+  --his-base-url https://his.your-institution.example/fhir \
+  --pilot-clinical-evidence --pilot-evidence-planning \
+  --evidence-planner-base-url http://127.0.0.1:11434/v1 \
+  --evidence-planner-model your-planning-model \
+  --evidence-reviewer-base-url https://review.your-institution.example/v1 \
+  --evidence-reviewer-model your-review-model
+```
+
+合成对照覆盖正常并行、单源短暂中断、双源失败、模型不同选择、超时和查证过程中患者更正。在七组固定的合成来源状态中，固定查证读通十四个位置中的四个，本地规则补读读通九个，两种模型协作同样读通九个。来源状态对照衡量的是读取覆盖。真实部署可按机构病例另外核对引用准确性、补查次数和医生操作用时。 [LangChain 的规划流程](https://www.langchain.com/blog/planning-agents) · [Anthropic 的 Agent 工作流](https://www.anthropic.com/research/building-effective-agents)
