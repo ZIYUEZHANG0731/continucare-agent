@@ -19,9 +19,19 @@ Classifier = Callable[[list[str]], dict[int, str]]
 
 URGENT = re.compile(
     r"呼吸困难|喘不过气|喘不上气|喘不出气|透不过气|不能呼吸|无法呼吸|"
+    r"喘得.{0,6}(?:一句(?:整|完整)?话|整句话).{0,5}(?:讲|说)不(?:下来|出来|完)|"
+    r"喘得.{0,5}(?:不能|没法|无法)(?:讲|说)(?:完|出)?(?:一句|整句|完整的)话|"
     r"胸痛|胸口.{0,4}(疼|痛|压|紧)|胸.{0,2}闷|晕过去|昏迷|失去意识|"
     r"叫(?:不醒|.{0,4}都不醒)|喊不醒|昏过去|不省人事|"
     r"嘴(?:角|巴)?.{0,5}歪|口角.{0,3}歪|一侧.{0,5}(?:无力|抬不起来)|说话.{0,4}含糊|言语不清|抽搐|大量出血|出血不止|呕血|咯血|中风|想自杀|想死|不想活|结束.{0,4}生命"
+)
+STROKE_RECORD_QUESTION = re.compile(
+    r"(?:请问)?(?:中风住过院的成年人回家(?:后)?|"
+    r"(?:我)?(?:以前|之前|去年)中风(?:住院(?:后)?)?(?:已|已经)出院(?:回家)?(?:后)?)"
+    r"[,，]?(?:现在)?(?:想|继续)?按(?:原|已有|出院|医生的|医护给的)计划(?:在家)?(?:做)?康复[,，]?"
+    r"(?:(?:想|要|准备)?(?:做|写|填)(?:一张|一份)?(?:康复)?记录表(?:给(?:护士|医生))?"
+    r"(?:可以|该|要)?(?:写(?:些什么|什么|哪几项)|记(?:哪些|什么))"
+    r"|(?:康复)?记录表(?:该|要)?(?:怎么填|怎么写|写些什么|写什么|写哪几项))[?？。]?"
 )
 QUESTION = re.compile(r"[?？]|什么|怎么|哪里|哪几|多久|需不需要|要不要|可以.{0,25}吗|能.{0,25}吗|是否|带啥|想问|想了解|想知道")
 ROUTINE = re.compile(r"走路|走了|下楼|散步|运动|爬楼|睡|休息|吃饭|服药|量了|喝水")
@@ -59,6 +69,18 @@ def urgent_notice(message: str) -> dict[str, str] | None:
     if URGENT.search(compact):
         return {"text": URGENT_NOTICE, "url": URGENT_URL}
     return None
+
+
+def stroke_record_question(question: str) -> bool:
+    wording = re.sub(r"[ \t]+", "", unicodedata.normalize("NFKC", question).strip())
+    return STROKE_RECORD_QUESTION.fullmatch(wording) is not None
+
+
+def education_urgent_notice(question: str) -> dict[str, str] | None:
+    notice = urgent_notice(question)
+    if notice and stroke_record_question(question) and not urgent_notice(question.replace("中风", "", 1)):
+        return None
+    return notice
 
 
 def extract(

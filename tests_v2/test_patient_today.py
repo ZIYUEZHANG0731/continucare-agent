@@ -1,11 +1,12 @@
 from datetime import date
+from uuid import uuid4
 
 import pytest
 from playwright.sync_api import expect
 from test_browser import browser as browser  # noqa: PLC0414 — shared browser fixture
 from test_browser import capture, voice_browser_server
+from test_followup_cadence import act, book, report, respond, send, status
 from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared scenario clock
-from test_followup_cadence import report, send, status
 from test_followup_cadence import team as team  # noqa: PLC0414 — required by the controlled-clock team
 from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
 from test_followup_team import change, nurse_checkin_action, staff_assignment
@@ -15,6 +16,8 @@ from continucare_v2.knowledge import RELEASE
 from continucare_v2.patient_assist import (
     asks_next_action,
     report_question,
+    scheduled_checkin_days,
+    scheduled_checkin_question,
     submitted_report_day,
 )
 
@@ -48,6 +51,226 @@ def test_report_calendar_dates_are_exact_and_do_not_guess(wording, expected):
 def test_report_relative_date_does_not_fall_back_to_unrelated_latest_record(wording, expected):
     assert report_question(wording) == "dated"
     assert submitted_report_day(wording, date(2026, 12, 1)) == expected
+
+
+def test_dated_checkin_route_keeps_only_the_two_explicit_requested_dates():
+    question = "上周三和两天前，我都按计划签到了吗？"
+    wording = scheduled_checkin_question(question)
+    assert wording == ("上周三", "两天前")
+    assert scheduled_checkin_days(wording, date(2026, 12, 1)) == (date(2026, 11, 25), date(2026, 11, 29))
+
+
+def test_agent_answers_dated_callback_outcomes_separately_from_the_next_booking(team_on_controlled_clock, cadence):
+    patient, nurse, doctor, _, path, _, _, source = team_on_controlled_clock
+    fields, move, _ = cadence
+    first = move(0, 8).date().isoformat()
+    assert send(doctor, path + "/cadence", fields).is_success
+    assert patient.get(path).is_success
+    move(0, 17, 30)
+    task = status(nurse, path)["tasks"][0]
+    assert act(nurse, path, task, "no_answer").is_success
+    move(0, 18, 20)
+    assert act(nurse, path, status(nurse, path)["tasks"][0], "no_answer").is_success
+    move(0, 18, 45)
+    assert act(nurse, path, status(nurse, path)["tasks"][0], "reached").is_success
+    today = move(1, 10).date().isoformat()
+    assert book(nurse, path, status(nurse, path)["tasks"][0], today + "T14:00").is_success
+    source["available"] = False
+    reads = source["appointment_reads"]
+
+    def ask(question, actor=patient):
+        return send(actor, path + "/ask-plan", {"revision": "1", "question": question})
+
+    history, future = ask("昨晚护士的电话打了吗？今天几点回拨？").json()["replies"]
+    assert history["callback_history"]["day"] == first and history["callback_history"]["period"] == "evening"
+    assert [item["outcome"] for item in history["callback_history"]["attempts"]] == ["no_answer", "reached"]
+    assert "callback_status" not in history and "14:00" in future["answer"]
+    asked = ask("昨天护士有给我打过电话吗？").json()["callback_history"]
+    assert [item["outcome"] for item in asked["attempts"]] == ["no_answer", "no_answer", "reached"]
+    assert ask("前天的电话回访有结果了吗？").json()["callback_history"]["attempts"] == []
+    assert ask("昨天护士有给我打过电话吗？", nurse).status_code == 403
+    assert ask("昨晚护士的电话打了吗？我现在喘不上气。").json().keys() == {"notice"}
+    move(1, 14)
+    assert act(nurse, path, status(nurse, path)["tasks"][0], "contacted").is_success
+    assert ask("今天几点回拨？").json()["callback_status"] is None
+    assert ask("昨天护士有给我打过电话吗？").json()["callback_history"] == asked
+    closed = ask("今天的电话回访有结果了吗？").json()["callback_history"]
+    assert [item["outcome"] for item in closed["attempts"]] == ["contacted"]
+    assert source["appointment_reads"] == reads
+
+
+def test_phone_keeps_yesterdays_calls_visible_when_todays_booking_changes(browser, cadence):
+    fields, move, scheduler = cadence
+    first = move(0, 8).date()
+    store = scheduler.store
+    visit, _, invite, nurse, *_ = team_case(store, first, scheduler, fields)
+    actor = store.login(invite, role="patient")
+    store.detail(actor, visit)
+    move(0, 18, 20)
+    task = scheduler.status(nurse, visit)["tasks"][0]
+    scheduler.act(nurse, visit, task["id"], "no_answer", uuid4().hex, "", task["basis"])
+    move(0, 18, 45)
+    task = scheduler.status(nurse, visit)["tasks"][0]
+    scheduler.act(nurse, visit, task["id"], "reached", uuid4().hex, "", task["basis"])
+    today = move(1, 10).date().isoformat()
+    task = scheduler.status(nurse, visit)["tasks"][0]
+    scheduler.plan_callback(nurse, visit, task["id"], today + "T14:00", uuid4().hex, task["basis"])
+    with (
+        voice_browser_server(store.path, None) as address,
+        browser.new_context(viewport={"width": 320, "height": 740}, has_touch=True) as device,
+    ):
+        page = device.new_page()
+        page.clock.install()
+        page.goto(address + "/preparation#invite=" + invite)
+        draft = page.get_by_label("想告诉护士的变化", exact=True)
+        draft.fill("还没有发出的合成近况草稿。")
+        page.get_by_label("我想问", exact=True).fill("昨晚护士的电话打了吗？今天几点回拨？")
+        page.get_by_role("button", name="提问", exact=True).click()
+        history = page.get_by_role("region", name="指定日期的回访记录")
+        expect(history.get_by_text("护士登记未接通", exact=True)).to_be_visible(timeout=2500)
+        expect(history.get_by_text("护士登记已接通，待后续回访", exact=True)).to_be_visible()
+        expect(history).to_contain_text("18:20")
+        expect(history).to_contain_text("18:45")
+        current = page.locator("#personal-answer [data-callback-reply]")
+        expect(current).to_contain_text("14:00")
+        task = scheduler.status(nurse, visit)["tasks"][0]
+        scheduler.plan_callback(nurse, visit, task["id"], today + "T15:00", uuid4().hex, task["basis"])
+        page.clock.fast_forward(6000)
+        expect(current).to_contain_text("15:00")
+        expect(history).to_contain_text("18:20")
+        expect(history).not_to_contain_text("15:00")
+        expect(draft).to_have_value("还没有发出的合成近况草稿。")
+
+        def ask(text):
+            page.get_by_label("我想问", exact=True).fill(text)
+            with page.expect_response("**/ask-plan") as response:
+                page.get_by_role("button", name="提问", exact=True).click()
+            return response.value
+
+        mixed = ask("那晚后来接通了吗？")
+        assert "callback_context_day" not in mixed.request.post_data_json
+        assert "哪一天" in mixed.json()["answer"]
+        assert ask("昨晚护士的电话打了吗？").json()["callback_history"]["period"] == "evening"
+        expect(history.get_by_text("护士登记已接通，待后续回访", exact=True)).to_be_visible()
+        continued = ask("那晚后来接通了吗？")
+        assert continued.request.post_data_json["callback_context_day"] == first.isoformat()
+        assert continued.json()["callback_history"]["period"] == "evening"
+        assert len(continued.json()["callback_history"]["attempts"]) == 2
+        ambiguous = ask("后来接通了吗？")
+        assert "callback_history" not in ambiguous.json() and "哪一天" in ambiguous.json()["answer"]
+        assert ask("那今天护士打过电话了吗？").json()["callback_history"] == {
+            "day": today, "period": "day", "attempts": [],
+        }
+        expect(draft).to_have_value("还没有发出的合成近况草稿。")
+
+
+@pytest.mark.parametrize("when_reported", [10, 17, 18, None], ids=["on-time", "at-cutoff", "late", "skipped"])
+def test_agent_reads_the_signed_schedule_for_each_day_without_counting_independent_reports(
+    team_on_controlled_clock, cadence, when_reported,
+):
+    patient, nurse, doctor, _, path, _, _, source = team_on_controlled_clock
+    fields, move, scheduler = cadence
+    first = move(0, 8).date().isoformat()
+    assert send(doctor, path + "/cadence", {**fields, "ends": first}).is_success
+    assert patient.get(path).is_success
+    move(0, 10)
+    first_state = status(patient, path)
+    if when_reported is None:
+        assert send(patient, path + "/cadence/skip", {
+            "schedule": str(first_state["schedule"]["id"]), "day": first,
+        }).is_success
+        expected, record = "skipped", None
+    else:
+        move(0, when_reported)
+        saved = respond(patient, path, status(patient, path), "same")
+        assert saved.status_code == 201
+        expected, record = ("late" if when_reported >= 17 else "on_time"), saved.json()["id"]
+    today = move(1, 10).date().isoformat()
+    separate = send(patient, path + "/checkins", {
+        "revision": "1", "trend": "better", "body": "今天单独补充的合成近况。",
+        "separate": "1", "request_id": uuid4().hex,
+    }).json()["id"]
+    source["available"] = False
+    reads = source["appointment_reads"]
+
+    def ask(question, actor=patient, revision="1"):
+        return send(actor, path + "/ask-plan", {"revision": revision, "question": question})
+
+    response = ask("我昨天和今天都按计划签到了吗？")
+    assert response.is_success
+    rows = response.json()["scheduled_checkin_days"]
+    assert [(row["day"], row["state"], row.get("report_id")) for row in rows] == [
+        (first, expected, record), (today, "no_schedule", None),
+    ]
+    assert separate not in response.text
+    assert ask("我昨天和今天都按计划签到了吗？", nurse).status_code == 403
+    assert ask("我昨天和今天都按计划签到了吗？", revision="2").status_code == 409
+    assert ask("昨天签到了吗？我突然喘不上气。").json().keys() == {"notice"}
+    assert source["appointment_reads"] == reads
+    with scheduler.store.tx() as db:
+        assert db.execute("SELECT count(*) FROM followup_checkins").fetchone()[0] == (2 if record else 1)
+
+
+def test_resigning_does_not_erase_a_prior_checkin_that_already_became_nurse_work(team_on_controlled_clock, cadence):
+    patient, nurse, doctor, _, path, _, _, _ = team_on_controlled_clock
+    fields, move, _ = cadence
+    first = move(0, 8).date().isoformat()
+    assert send(doctor, path + "/cadence", fields).is_success
+    assert patient.get(path).is_success
+    previous = status(patient, path)["schedule"]["id"]
+    last = move(1, 10, tick=False).date().isoformat()
+    move(0, 18)
+    assert status(nurse, path)["tasks"][0]["kind"] == "contact"
+    assert send(doctor, path + "/cadence", {
+        **fields, "schedule": str(previous), "starts": last, "ends": last,
+    }).is_success
+    move(1, 10)
+    sent = send(patient, path + "/ask-plan", {"revision": "1", "question": "我昨天，今天都按计划签到了吗？"})
+    assert sent.is_success
+    assert [(row["day"], row["state"]) for row in sent.json()["scheduled_checkin_days"]] == [
+        (first, "cutoff_passed"), (last, "pending"),
+    ]
+
+
+def test_phone_can_open_yesterdays_exact_checkin_from_the_agent_even_when_today_is_unscheduled(browser, cadence):
+    fields, move, scheduler = cadence
+    first = move(0, 8).date()
+    store = scheduler.store
+    visit, _, invite, _, _, _ = team_case(store, first, scheduler, {**fields, "ends": first.isoformat()})
+    actor = store.login(invite, role="patient")
+    store.detail(actor, visit)
+    move(0, 10)
+    schedule = scheduler.status(actor, visit)["schedule"]["id"]
+    saved_text = "昨天按计划提交的合成说明。"
+    record = store.record_checkin(actor, visit, 1, "same", saved_text, uuid4().hex,
+                                  occurrence=(schedule, first.isoformat()))
+    move(1, 10)
+    separate = store.record_checkin(actor, visit, 1, "better", "今天单独补充的合成近况。", uuid4().hex, separate=True)
+    with (
+        voice_browser_server(store.path, None) as address,
+        browser.new_context(viewport={"width": 320, "height": 700}, has_touch=True) as device,
+    ):
+        page = device.new_page()
+        page.goto(address + "/preparation#invite=" + invite)
+        draft = page.get_by_label("想告诉护士的变化", exact=True)
+        draft.fill("仍在写的另一条合成草稿。")
+        page.get_by_label("我想问", exact=True).fill("昨天和今天，我都签到没？")
+        page.get_by_role("button", name="提问", exact=True).click()
+        result = page.get_by_role("region", name="分日签到状态", exact=True)
+        expect(result.get_by_text("已按时签到", exact=True)).to_be_visible(timeout=2500)
+        expect(result.get_by_text("未查到当天有签到安排", exact=True)).to_be_visible()
+        with page.expect_response(lambda reply: reply.url.endswith("/checkins?include=" + record)) as exact:
+            result.get_by_role("button", name="查看该次签到", exact=False).click()
+        assert exact.value.request.method == "GET"
+        expect(page.locator("#checkin-" + record)).to_be_focused()
+        expect(page.locator("#checkin-" + record)).to_contain_text(saved_text)
+        expect(page.locator("#checkin-" + separate)).not_to_be_focused()
+        page.get_by_label("我想问", exact=True).fill("护士核对这条签到记录了吗？")
+        with page.expect_response("**/ask-plan") as asked:
+            page.get_by_role("button", name="提问", exact=True).click()
+        assert asked.value.json()["checkin_memory"]["id"] == record
+        assert asked.value.request.post_data_json["report_context"] == record
+        expect(draft).to_have_value("仍在写的另一条合成草稿。")
 
 
 def test_today_first_action_is_grounded_in_private_live_state_and_continues_during_his_503(

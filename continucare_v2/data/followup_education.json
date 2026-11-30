@@ -1,5 +1,5 @@
 {
-  "release": "2026.12.2",
+  "release": "2026.12.3",
   "checked_on": "2026-11-29",
   "review_by": "2027-11-27",
   "sources": {
@@ -72,6 +72,11 @@
       "title": "选好家用体温计 准确测量体温",
       "publisher": "周口市中心医院 · 周口市人民政府网站",
       "url": "https://www.zhoukou.gov.cn/page_pc/zwgk/zdlygk/shgysy/jbylws/jkkp/article26aac295aee94bdebbee92e355b96e58.html"
+    },
+    "pumch-peak-flow-2017": {
+      "title": "如何进行峰流速测定和记录哮喘日记",
+      "publisher": "北京协和医院 · 变态反应科",
+      "url": "https://www.pumch.cn/detail/14051.html"
     },
     "beijing-xiaotangshan-wound-2026": {
       "title": "术后伤口愈合的科学护理：避开误区，助力快速康复",
@@ -412,6 +417,31 @@
       "excluded_phrases": [
         "正常吗", "是不是正常", "偏高吗", "偏低吗", "算发烧", "要紧吗", "帮我判断", "退烧药",
         "要去急诊", "要不要去医院", "怎么换算", "要不要吃药"
+      ]
+    },
+    {
+      "id": "home-peak-flow-recording",
+      "version": "2026.12.3",
+      "checked_on": "2026-12-01",
+      "review_by": "2027-11-30",
+      "title": "峰流速和哮喘日记怎样记录",
+      "category": "居家自测",
+      "source": "pumch-peak-flow-2017",
+      "section": "峰流速值与日记内容",
+      "summary": "成年患者按随访安排测量后，可以记下实测日期、测量时间、峰流速仪读数和仪器显示的单位。也可以写当时已经观察到的不适或正在做的事。记不准的项目可注明待核对，复诊时带给医生。",
+      "terms": ["峰流速读数怎样记录", "哮喘日记怎么写"],
+      "keywords": ["喘息", "日记", "读数", "测量时间", "单位", "随访"],
+      "related": ["symptom-log"],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": [
+        ["呼气峰流速", "峰流速仪", "峰流速", "峰流量", "PEF", "哮喘日记"],
+        ["怎么记", "怎样记", "如何记录", "怎么记录", "怎么写", "怎样写", "写哪几项", "写些什么", "要记下什么", "怎么登记", "怎样登记"]
+      ],
+      "minimum_age": 18,
+      "excluded_phrases": [
+        "儿童", "婴儿", "幼儿", "小孩", "孩子", "少年", "未成年", "指夹", "血氧", "呼吸频率",
+        "怎么换算", "怎么测", "测几次", "吹几次", "多久测一次", "偏低吗", "偏高吗", "正常吗", "算正常", "要紧吗"
       ]
     },
     {

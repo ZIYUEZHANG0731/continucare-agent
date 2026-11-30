@@ -37,7 +37,7 @@ def ask(client, question, *, parent="", card="", request=None):
 def test_release_citations_reproduce_and_expiry_is_enforced(tmp_path):
     release = load_release()
     assert release.digest == RELEASE.digest
-    assert len(release.cards) == 22
+    assert len(release.cards) == 23
     assert len({card.digest for card in release.cards}) == len(release.cards)
     assert all(card.section for card in release.cards)
     card = release.get("medication-list")
@@ -80,34 +80,20 @@ def test_release_citations_reproduce_and_expiry_is_enforced(tmp_path):
         card.id: card.digest for card in release.cards if card.version in {"2026.11.5", "2026.11.6", "2026.11.7"}
     }
 
-    last = json.loads(PACK.read_text())
-    last["release"] = "2026.11.8"
-    last["cards"] = [entry for entry in last["cards"] if entry["version"] not in {"2026.11.9", "2026.12.1", "2026.12.2"}]
-    old_pack.write_text(json.dumps(last), encoding="utf-8")
-    old = load_release(old_pack)
-    assert len(old.cards) == 18
-    assert {card.id: card.digest for card in old.cards} == {
-        card.id: card.digest for card in release.cards if card.version not in {"2026.11.9", "2026.12.1", "2026.12.2"}
-    }
+    def version_parts(value):
+        return tuple(int(part) for part in value.split("."))
 
-    previous = json.loads(PACK.read_text())
-    previous["release"] = "2026.11.9"
-    previous["cards"] = [entry for entry in previous["cards"] if entry["version"] not in {"2026.12.1", "2026.12.2"}]
-    old_pack.write_text(json.dumps(previous), encoding="utf-8")
-    old = load_release(old_pack)
-    assert len(old.cards) == 19
-    assert {card.id: card.digest for card in old.cards} == {
-        card.id: card.digest for card in release.cards if card.version not in {"2026.12.1", "2026.12.2"}
-    }
-    prior_december = json.loads(PACK.read_text())
-    prior_december["release"] = "2026.12.1"
-    prior_december["cards"] = [entry for entry in prior_december["cards"] if entry["version"] != release.version]
-    old_pack.write_text(json.dumps(prior_december), encoding="utf-8")
-    old = load_release(old_pack)
-    assert len(old.cards) == 21
-    assert {card.id: card.digest for card in old.cards} == {
-        card.id: card.digest for card in release.cards if card.version != release.version
-    }
+    for version, count in (("2026.11.8", 18), ("2026.11.9", 19), ("2026.12.1", 21), ("2026.12.2", 22)):
+        previous = json.loads(PACK.read_text())
+        previous["release"] = version
+        bound = version_parts(version)
+        previous["cards"] = [entry for entry in previous["cards"] if version_parts(entry["version"]) <= bound]
+        old_pack.write_text(json.dumps(previous), encoding="utf-8")
+        old = load_release(old_pack)
+        assert len(old.cards) == count
+        assert {card.id: card.digest for card in old.cards} == {
+            card.id: card.digest for card in release.cards if version_parts(card.version) <= bound
+        }
     wound = release.get("wound-observation-recording")
     assert wound and wound.checked_on.isoformat() == "2026-11-30"
     assert not wound.active(wound.checked_on - timedelta(days=1))

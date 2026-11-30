@@ -15,6 +15,99 @@ def visible_handoff(terminal, visit):
     return staffing(terminal, visit).get("callback_handoff")
 
 
+@pytest.mark.parametrize("peer_finishes_next", [False, True], ids=["same-order", "another-nurse-finishes"])
+def test_nurse_can_continue_from_a_confirmed_callback_to_the_next_due_case(browser, cadence, peer_finishes_next):
+    fields, move, scheduler = cadence
+    day = move(0, 8).date().isoformat()
+    store = scheduler.store
+    _, doctor_key = store.issue_staff("合成随访医生", "doctor")
+    assigned, nurse_key = store.issue_staff("合成接手护士", "nurse")
+    doctor, nurse = map(store.login, (doctor_key, nurse_key))
+    relief_id, relief_key = store.issue_staff("合成另一位接手护士", "nurse")
+    _, terminal_key = store.issue_staff("合成班次终端", "terminal")
+    visits = []
+    for label in ("合成来电甲", "合成来电乙", "合成来电丙"):
+        visit = store.publish(doctor, {
+            "kind": "check-appointment", "label": label, "instruction": "合成出院安排。",
+            "provenance": "合成签发", "contact": "010-55550123", "appointment": fields["ends"],
+        }, uuid4().hex, nurse=assigned)["id"]
+        visits.append(visit)
+        scheduler.sign(doctor, visit, {**fields, "ends": day})
+    move(0, 17)
+    for visit, hour_minute in zip(visits, ("17:15", "17:30", "18:00"), strict=True):
+        task = scheduler.status(nurse, visit)["tasks"][0]
+        scheduler.act(nurse, visit, task["id"], "no_answer", uuid4().hex, "", task["basis"])
+        task = scheduler.status(nurse, visit)["tasks"][0]
+        scheduler.plan_callback(nurse, visit, task["id"], day + "T" + hour_minute, uuid4().hex, task["basis"])
+    move(0, 18, 5)
+
+    with voice_browser_server(store.path, None) as origin, browser.new_context(
+        viewport={"width": 320, "height": 700}, has_touch=True,
+    ) as device:
+        page = device.new_page()
+        page.goto(origin + "/preparation")
+        page.get_by_label("访问码", exact=True).fill(nurse_key)
+        page.get_by_role("button", name="进入工作区", exact=True).click()
+        page.get_by_role("button", name="到时回拨 · 3", exact=True).click()
+        queue = page.get_by_role("region", name="患者队列", exact=True)
+        queue.get_by_role("button", name="合成来电甲", exact=False).click()
+        open_card = page.get_by_role("region", name="请电话核对近况", exact=True)
+        expect(open_card).to_be_focused()
+        writes = []
+        page.on("request", lambda requested: writes.append(requested.url)
+                if requested.method == "POST" and requested.url.endswith("/cadence/action") else None)
+
+        def finish():
+            with page.expect_response("**/cadence/action") as saved:
+                open_card.get_by_role("button", name="已联系并完成回访", exact=True).click()
+            assert saved.value.ok
+            expect(page.get_by_role("region", name="回访已结束", exact=True)).to_be_focused()
+
+        finish()
+        next_case = page.get_by_role("button", name="打开下一位到时回拨", exact=True)
+        expect(next_case).to_be_visible(timeout=2500)
+        if peer_finishes_next:
+            page.evaluate("""() => {
+              const onlineFetch = window.fetch;
+              window.fetch = async (url, options) => {
+                if (url !== "/api/visits" || options?.method) return onlineFetch(url, options);
+                window.fetch = onlineFetch;
+                const snapshot = await onlineFetch(url, options);
+                return new Promise(resolve => {
+                  document.documentElement.dataset.dueSnapshot = "held";
+                  window.releaseDueSnapshot = () => resolve(snapshot);
+                });
+              };
+            }""")
+        with page.expect_response("**/api/visits") as fresh:
+            next_case.click()
+        assert fresh.value.request.method == "GET"
+        if peer_finishes_next:
+            expect(page.locator("html")).to_have_attribute("data-due-snapshot", "held")
+            terminal = store.login(terminal_key)
+            basis = next(row["nurse_basis"] for row in store.terminal_status(terminal)["visits"] if row["id"] == visits[1])
+            store.terminal_reassign(terminal, visits[1], "nurse", relief_id, basis, uuid4().hex)
+            relief = store.login(relief_key)
+            task = scheduler.status(relief, visits[1])["tasks"][0]
+            scheduler.act(relief, visits[1], task["id"], "contacted", uuid4().hex, "", task["basis"])
+            page.evaluate("window.releaseDueSnapshot()")
+        expect(open_card).to_be_focused()
+        next_index = 2 if peer_finishes_next else 1
+        assert page.url.endswith("visit=" + visits[next_index])
+        assert len(writes) == 1
+        finish()
+        next_case.click()
+        if not peer_finishes_next:
+            expect(open_card).to_be_focused()
+            assert page.url.endswith("visit=" + visits[2])
+            assert len(writes) == 2
+            finish()
+            next_case.click()
+        expect(queue.get_by_role("heading", name="到时回拨 · 0", exact=True)).to_be_focused()
+        expect(queue.get_by_text("当前没有已到时的回拨。", exact=True)).to_be_visible()
+        assert len(writes) == (2 if peer_finishes_next else 3)
+
+
 @pytest.mark.parametrize("deactivate_outgoing", [False, True], ids=["planned-shift", "unavailable-owner"])
 def test_terminal_resumes_the_same_shift_window_after_each_handoff(browser, cadence, deactivate_outgoing):
     fields, move, scheduler = cadence

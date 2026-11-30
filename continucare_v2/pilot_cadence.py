@@ -629,6 +629,70 @@ class FollowupCadence:
             self.store._plan_open(row, revision)
             return _patient_callback(db, visit, datetime.now(UTC), nurse_available=self.store._can_route_to_nurse(db, row))
 
+    def patient_callback_history(
+        self, token: str, visit: str, revision: int, windows: tuple[tuple[date, bool], ...],
+    ) -> dict[tuple[date, bool], list[dict]]:
+        with self.store.tx() as db:
+            patient = self.store._actor(db, token, "patient")
+            self.store._plan_open(self.store._visit(db, patient, visit), revision)
+            return {
+                (day, evening): [dict(entry) for entry in db.execute(
+                    """SELECT a.at,a.outcome FROM followup_cadence_tasks t
+                       JOIN followup_cadence_actions a ON a.task_id=t.id
+                       WHERE t.visit_id=:visit AND t.kind='contact' AND a.at>=:first AND a.at<:last
+                         AND a.outcome IN ('no_answer','reached','contacted','declined')
+                       ORDER BY a.at,a.rowid""",
+                    {"visit": visit, "first": stamp(datetime.combine(day, time(18) if evening else time.min, SHANGHAI)),
+                     "last": stamp(datetime.combine(day + timedelta(days=1), time.min, SHANGHAI))},
+                )]
+                for day, evening in windows
+            }
+
+    def patient_checkin_days(self, token: str, visit: str, revision: int, days: tuple[date, ...]) -> list[dict]:
+        with self.store.tx() as db:
+            patient = self.store._actor(db, token, "patient")
+            self.store._plan_open(self.store._visit(db, patient, visit), revision)
+            now = datetime.now(UTC)
+            now_stamp = stamp(now)
+            result = []
+            for day in days:
+                last = datetime.combine(day + timedelta(days=1), time.min, SHANGHAI) - timedelta(milliseconds=1)
+                edge = stamp(min(now, last))
+                candidates = db.execute(
+                    """SELECT c.enabled,c.revision=(SELECT p.revision FROM plans p
+                               WHERE p.visit_id=:visit AND p.published_at<=:edge ORDER BY p.revision DESC LIMIT 1
+                           ) AS plan_was_current,
+                           s.due_at,s.cutoff_at,s.skipped_at,s.contact_task,r.id AS report_id,r.at AS reported_at,
+                           EXISTS (SELECT 1 FROM followup_cadence_quiet_slots q WHERE q.cadence_id=c.id AND q.day=:day) AS quiet
+                       FROM followup_cadences c
+                       LEFT JOIN followup_cadence_slots s ON s.cadence_id=c.id AND s.day=:day
+                       LEFT JOIN followup_checkins r ON r.id=s.report_id AND r.visit_id=c.visit_id AND r.by_patient=:patient
+                       WHERE c.visit_id=:visit AND c.signed_at<=:edge
+                         AND (c.id=(SELECT max(latest.id) FROM followup_cadences latest
+                                    WHERE latest.visit_id=:visit AND latest.signed_at<=:edge)
+                              OR r.id IS NOT NULL OR s.skipped_at IS NOT NULL OR s.contact_task IS NOT NULL)
+                       ORDER BY c.id DESC""",
+                    {"visit": visit, "patient": patient["id"], "day": day.isoformat(), "edge": edge},
+                ).fetchall()
+                latest = candidates[0] if candidates else None
+                saved = min((row for row in candidates if row["report_id"]), key=lambda row: row["reported_at"], default=None)
+                item = {"day": day.isoformat()}
+                if any(row["skipped_at"] for row in candidates):
+                    item["state"] = "skipped"
+                elif saved:
+                    first_occurrence = next(row for row in reversed(candidates) if row["report_id"] or row["contact_task"])
+                    item.update(state="on_time" if saved["reported_at"] < first_occurrence["cutoff_at"] else "late",
+                                report_id=saved["report_id"])
+                elif any(row["contact_task"] for row in candidates):
+                    item["state"] = "cutoff_passed"
+                elif latest and latest["enabled"] and latest["plan_was_current"] and latest["due_at"]:
+                    item["state"] = ("paused" if latest["quiet"] else "cutoff_passed" if now_stamp >= latest["cutoff_at"]
+                                     else "upcoming" if now_stamp < latest["due_at"] else "pending")
+                else:
+                    item["state"] = "no_schedule"
+                result.append(item)
+            return result
+
     def patient_agenda(self, token: str, visit: str, revision: int) -> tuple[dict | None, dict | None]:
         with self.store.tx() as db:
             actor = self.store._actor(db, token, "patient")

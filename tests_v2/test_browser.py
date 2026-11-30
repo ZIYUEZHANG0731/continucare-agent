@@ -8959,7 +8959,7 @@ def test_mobile_keyboard_and_viewport_with_long_text(demo_url, browser):
     page.goto(demo_url + "/journal")
     expect(page.get_by_role("heading", name="院外随访日志")).to_be_visible()
     capture(page, "patient-390x844")
-    page.keyboard.press("Tab")
+    page.keyboard.press("Alt+Tab" if browser.browser_type.name == "webkit" and sys.platform == "darwin" else "Tab")
     expect(page.get_by_text("跳到主要内容")).to_be_focused()
     page.keyboard.press("Enter")
     expect(page.get_by_role("main")).to_be_focused()

@@ -28,7 +28,7 @@ from starlette.responses import (
 )
 from starlette.routing import Route
 
-from .agent import urgent_notice
+from .agent import education_urgent_notice, urgent_notice
 from .alignment import FocusProvider
 from .alignment_store import AlignmentStore
 from .browser_ocr import OCR_ASSETS, browser_ocr_available
@@ -69,10 +69,16 @@ from .patient_assist import (
     REPORT_FOCUS_REFERENCE,
     asks_next_action,
     barrier_question,
+    callback_followup_window,
+    callback_history_day,
+    callback_history_followup,
+    callback_history_question,
     callback_question,
     describes_symptom,
     patient_assist,
     report_question,
+    scheduled_checkin_days,
+    scheduled_checkin_question,
     submitted_report_day,
     temperature_record_question,
     wound_record_question,
@@ -195,6 +201,7 @@ GUIDE_NEXT = {
     "context_stale": "这条资料已过期或有更新。请针对当前资料重新提问。",
     "scope_changed": "原资料可能不适用于这次提到的人。请按实际情况联系随访人员确认。",
     "choose_recipient": "这份近况是你自己的，还是你在帮别人记录？请先说一下记录是谁的。",
+    "choose_measurement": "请先核对仪器或报告上的项目名称。可以把完整项目名和读数一起交给随访人员确认。",
     "question_limit": "请把这部分另发一条，方便逐项回答。",
     "review_due": "相关资料正在复核。可以请随访人员确认。",
     "individual_care": "这需要结合你的情况判断。可以请随访人员确认。",
@@ -207,6 +214,7 @@ PATIENT_CONDITION = re.compile(r"如果|要是|万一|假如")
 PATIENT_LOCAL_GUIDE_CARDS = {
     "copy-medical-records", "community-followup", "home-bp-recording", "home-glucose-recording", "wound-observation-recording",
     "home-temperature-recording",
+    "home-peak-flow-recording", "stroke-rehab-log",
 }
 
 
@@ -248,10 +256,14 @@ def _guide_reference(fields: dict[str, str]) -> tuple[str, str] | None:
 
 def _split_plan_questions(question: str) -> list[str]:
     def plan_intent(text: str) -> str:
+        if callback_history_question(text) or callback_history_followup(text):
+            return "callback_history"
         if callback_question(text):
             return "callback"
         if asks_next_action(text):
             return "next"
+        if scheduled_checkin_question(text):
+            return "scheduled_checkin"
         if not describes_symptom(text) and barrier_question(text):
             return "barrier"
         return appointment_question(text) if PATIENT_PLAN_SCOPE.search(text) and not describes_symptom(text) else ""
@@ -1105,8 +1117,9 @@ def create_pilot_app(
         value, visit_id = token(request), _uuid(request.path_params["visit"])
         fields = await _fields(
             request, {"question": 800, "revision": 7, "symptom_context": 800, "report_context": 36,
-                      "report_focus": 36, **GUIDE_REFERENCE_FIELDS},
-            omittable=("symptom_context", "report_context", "report_focus", *GUIDE_REFERENCE_FIELDS),
+                      "report_focus": 36, "callback_context_day": 10, "callback_context_period": 7, **GUIDE_REFERENCE_FIELDS},
+            omittable=("symptom_context", "report_context", "report_focus", "callback_context_day",
+                       "callback_context_period", *GUIDE_REFERENCE_FIELDS),
         )
         question, revision = fields["question"], _integer(fields["revision"])
         previous = fields["symptom_context"]
@@ -1116,7 +1129,8 @@ def create_pilot_app(
 
         def answer() -> dict:
             template = store.require_patient(value, visit_id, revision)
-            if notice := urgent_notice(question) or (urgent_notice(previous) if previous else None):
+            notice = (urgent_notice(question) or urgent_notice(previous)) if previous else education_urgent_notice(question)
+            if notice:
                 return {"notice": notice}
             if improvements and not previous and catalog_expression(question):
                 return {"answer": None}
@@ -1136,16 +1150,36 @@ def create_pilot_app(
             report_queries: dict[int, str | date] = {}
             results: dict[int, dict | None] = {}
             callback_intents: dict[int, str] = {}
+            callback_history: dict[int, tuple[date, bool]] = {}
+            scheduled_intents: dict[int, tuple[date, ...]] = {}
             next_questions: list[int] = []
             active_report: str | date | None = report_id or None
             focused_report = report_focus
             today = local_day()
             for i, part in enumerate(parts[:MAX_QUESTIONS]):
+                if wording := callback_history_question(part):
+                    if window := callback_history_day(wording, today):
+                        callback_history[i] = window
+                    else:
+                        results[i] = {"answer": "请说一下要查哪一天的回访结果，例如「昨天护士打过电话吗」。"}
+                    continue
+                if relative_window := callback_history_followup(part):
+                    window = callback_followup_window(
+                        fields["callback_context_day"], fields["callback_context_period"], relative_window, today,
+                    )
+                    if window:
+                        callback_history[i] = window
+                    else:
+                        results[i] = {"answer": "你想查哪一天的回访？可以说日期，或说「昨晚护士打过电话吗」。"}
+                    continue
                 if intent := callback_question(part):
                     callback_intents[i] = intent
                     continue
                 if asks_next_action(part):
                     next_questions.append(i)
+                    continue
+                if wording := scheduled_checkin_question(part):
+                    scheduled_intents[i] = scheduled_checkin_days(wording, today)
                     continue
                 explicit_focus = focused_report if REPORT_FOCUS_REFERENCE.search(part) else ""
                 scope = report_question(part, continuing=active_report is not None or bool(explicit_focus))
@@ -1182,6 +1216,14 @@ def create_pilot_app(
                     else:
                         results[i] = _report_memory_reply(cast(dict | None, found), ref in show_text)
                     shown.add(ref)
+            if scheduled_intents:
+                dates = tuple(dict.fromkeys(day for days in scheduled_intents.values() for day in days))
+                by_day = {item["day"]: item for item in cadence.patient_checkin_days(value, visit_id, revision, dates)}
+                for i, days in scheduled_intents.items():
+                    results[i] = {
+                        "answer": "按北京时间核对这次随访的签到记录。", "source": "本次随访 · 医生签署的签到安排",
+                        "scheduled_checkin_days": [by_day[day.isoformat()] for day in days],
+                    } if days else {"answer": "请选择今天或已经过去的明确日期，例如「昨天和今天都签到了吗」。"}
             callback = None
             if next_questions:
                 action, callback = cadence.patient_agenda(value, visit_id, revision)
@@ -1192,6 +1234,17 @@ def create_pilot_app(
                 if not next_questions and "status" in callback_intents.values():
                     callback = cadence.patient_callback(value, visit_id, revision)
                 results.update({i: _callback_answer(intent, callback) for i, intent in callback_intents.items()})
+            if callback_history:
+                windows = tuple(dict.fromkeys(callback_history.values()))
+                histories = cadence.patient_callback_history(value, visit_id, revision, windows)
+                for i, window in callback_history.items():
+                    day, evening = window
+                    attempts = histories[window]
+                    results[i] = {
+                        "answer": "该时段登记的回访结果。" if attempts else "该时段未查到回访结果登记。",
+                        "source": "本次随访 · 护士登记",
+                        "callback_history": {"day": day.isoformat(), "period": "evening" if evening else "day", "attempts": attempts},
+                    }
             if results and len(results) == len(parts):
                 if len(facts := [value for value in results.values() if value]) == 1:
                     return facts[0]
@@ -1922,7 +1975,7 @@ def create_pilot_app(
         reference = reference if contains_source_reference(question) else None
         if mode == "public" and dialogue is None:
             raise WorkflowError(503, "联网整理暂不可用。你可以使用本机问答。")
-        if mode == "local" and (notice := urgent_notice(question)) is not None:
+        if mode == "local" and (notice := education_urgent_notice(question)) is not None:
             await run_in_threadpool(store.require_patient, value, visit, revision)
             return JSONResponse(_patient_guide(local.inquire(question, safety_notice=notice, allow_model=False)))
 

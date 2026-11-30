@@ -65,6 +65,22 @@ REPORT_DAYS_AGO = re.compile(r"(?<![0-9])([0-9]+|[一二两三四五六七八九
 REPORT_EXPLICIT_DAY = (
     f"{REPORT_CALENDAR_DAY.pattern}|{REPORT_WEEK_DAY.pattern}|{REPORT_DAYS_AGO.pattern}|今天|昨天|前天"
 )
+CALLBACK_HISTORY_DAYS = re.compile(rf"{REPORT_EXPLICIT_DAY}|昨晚|今日|昨日|今儿")
+CALLBACK_HISTORY_RESULT = re.compile(
+    r"(?:电话|回访|回拨|护士|随访人员).{0,22}(?:结果|登记|打过|打了|来电|联系过|有没有打|接通了|没接到)"
+    r"|(?:打过|打了|漏接|没接到).{0,8}(?:电话|回访|回拨)"
+)
+CALLBACK_HISTORY_FOLLOWUP = re.compile(
+    r"(?P<reference>那天晚上|那晚|那天|那一通|那通|那次)?(?:护士|随访人员)?(?:后来|之后|随后)?"
+    r"(?:有(?:没有)?)?(?:接通|打通|联系上)(?:的?记录)?(?:了)?(?:吗|没有|没)?[？?。]*"
+)
+SCHEDULED_CHECKIN_DAY = f"(?:{REPORT_EXPLICIT_DAY}|今日|昨日|今儿|明天|后天)"
+SCHEDULED_CHECKIN_QUESTION = re.compile(
+    rf"(?:请问|帮我查(?:一下)?|我想知道)?(?:我)?(?P<first>{SCHEDULED_CHECKIN_DAY})"
+    rf"(?:(?:和|跟|还有|、|及|[，,])(?P<second>{SCHEDULED_CHECKIN_DAY}))?[，,]?(?:我)?"
+    r"(?:(?:是不是|是否|有没有)(?:都)?|(?:都)?)(?:按(?:出院)?计划)?"
+    r"(?:没(?:有)?)?(?:完成(?:了)?)?(?:随访)?签到(?:了|过)?(?:吗|没有|没|呢)[？?。]*"
+)
 REPORT_TOPIC = re.compile(
     r"近况|随访签到|签到记录|(?:上次|上一次|刚才|刚刚|"
     + REPORT_EXPLICIT_DAY + r").{0,4}(?:报了|填了|提交了|报的)(?:什么|啥|哪些)"
@@ -115,8 +131,55 @@ def submitted_report_day(text: str, today: date) -> date | None:
     days = {match[0] for match in REPORT_DATE_QUESTION.finditer(text)}
     if len(days) != 1 or REPORT_UNSENT.search(text) or not REPORT_SUBMITTED.search(text):
         return None
-    exact = days.pop()
-    relative = {"今天": 0, "昨天": 1, "前天": 2}
+    return _report_day(days.pop(), today)
+
+
+def scheduled_checkin_question(text: str) -> tuple[str, ...]:
+    match = SCHEDULED_CHECKIN_QUESTION.fullmatch(re.sub(r"\s+", "", text))
+    return tuple(day for day in (match["first"], match["second"]) if day) if match else ()
+
+
+def scheduled_checkin_days(wording: tuple[str, ...], today: date) -> tuple[date, ...]:
+    days = tuple(_report_day(part, today) for part in wording)
+    if any(day is None for day in days):
+        return ()
+    return tuple(dict.fromkeys(day for day in days if day is not None))
+
+
+def callback_history_question(text: str) -> tuple[str, ...]:
+    return tuple(match[0] for match in CALLBACK_HISTORY_DAYS.finditer(text)) if (
+        CALLBACK_HISTORY_RESULT.search(text) and not CALLBACK_CHANGE.search(text) and not describes_symptom(text)
+    ) else ()
+
+
+def callback_history_day(wording: tuple[str, ...], today: date) -> tuple[date, bool] | None:
+    if len(wording) != 1:
+        return None
+    evening = wording[0] == "昨晚"
+    day = _report_day("昨天" if evening else wording[0], today)
+    return (day, evening) if day else None
+
+
+def callback_history_followup(text: str) -> str:
+    wording = re.sub(r"\s+", "", text)
+    match = CALLBACK_HISTORY_FOLLOWUP.fullmatch(wording) if re.search(r"[？?]|吗|没", wording) else None
+    if not match:
+        return ""
+    return {"那天": "day", "那晚": "evening", "那天晚上": "evening"}.get(match["reference"], "clarify")
+
+
+def callback_followup_window(day: str, period: str, reference: str, today: date) -> tuple[date, bool] | None:
+    if reference == "clarify" or period not in {"day", "evening"}:
+        return None
+    try:
+        previous = date.fromisoformat(day)
+    except ValueError:
+        return None
+    return (previous, period == "evening" or reference == "evening") if previous <= today and previous.isoformat() == day else None
+
+
+def _report_day(exact: str, today: date) -> date | None:
+    relative = {"今天": 0, "今日": 0, "今儿": 0, "昨天": 1, "昨日": 1, "前天": 2}
     if exact in relative:
         return today - timedelta(days=relative[exact])
     if week := REPORT_WEEK_DAY.fullmatch(exact):

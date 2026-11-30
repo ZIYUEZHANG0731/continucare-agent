@@ -6,7 +6,15 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal, NotRequired, TypedDict
 
-from .agent import QUESTION, Classifier, Proposal, extract, urgent_notice
+from .agent import (
+    QUESTION,
+    Classifier,
+    Proposal,
+    education_urgent_notice,
+    extract,
+    stroke_record_question,
+    urgent_notice,
+)
 from .dialogue import (
     DialogueInput,
     DialogueProvider,
@@ -49,6 +57,13 @@ BLOOD_GLUCOSE_JUDGMENT = re.compile(
     r"(?:一天|每天|每周).{0,8}(?:几次|几回)|(?:测|扎|量)(?:几次|几回)|多久测一次)|"
     r"(?:胰岛素|降糖药).{0,8}(?:减少|增加|减|加|改|调整|停).{0,8}(?:单位|吗)|"
     r"(?:胰岛素|降糖药).{0,8}(?:打|吃|服|用)(?:半|几|多少)"
+)
+PEAK_FLOW = re.compile(r"峰流速|峰流量|pef|哮喘日记")
+OTHER_LUNG_MEASUREMENT = re.compile(r"fev1|第一秒(?:用力)?呼气(?:容积|量)|fvc|用力肺活量")
+PEAK_FLOW_JUDGMENT = re.compile(
+    rf"(?:{PEAK_FLOW.pattern}).{{0,32}}(?:偏高吗|偏低吗|算正常|正常吗|好不好|要紧吗|危险吗|算不算(?:异常|出问题)|"
+    r"(?:平时|平常|以前|原来|最好).{0,3}(?:一半|半)|怎么判断|怎么看结果|要不要去|怎么测|测几次|吹几次|多久测|要测多久|"
+    r"(?:吹|测|量).{0,8}够不够)"
 )
 OUTSIDE_SCOPE = re.compile(
     r"报销|票据|发票|停车券|医保比例|挂号费|录像|录音|录屏|录下|视频回放|原视频|要原件|调取病历|投诉|"
@@ -136,12 +151,18 @@ class CareHarness:
         preamble: tuple[str, ...], reference_scope: tuple[str, ...],
     ) -> tuple[Answer, list[Candidate]]:
         normalized = compact(question)
-        if any(rule.search(normalized) for rule in (CLINICAL_SCOPE, BLOOD_PRESSURE_JUDGMENT, BLOOD_GLUCOSE_JUDGMENT)):
+        if any(rule.search(normalized) for rule in (
+            CLINICAL_SCOPE, BLOOD_PRESSURE_JUDGMENT, BLOOD_GLUCOSE_JUDGMENT, PEAK_FLOW_JUDGMENT,
+        )):
             return _answer(question, "care", "individual_care"), []
+        if PEAK_FLOW.search(normalized) and OTHER_LUNG_MEASUREMENT.search(normalized):
+            return _answer(question, "clarify", "choose_measurement"), []
         outside = {match[0] for match in OUTSIDE_SCOPE.finditer(normalized)}
         if outside - RECORD_COPY_PROCEDURE:
             return _answer(question, "unsupported", "outside_library"), []
         hits = candidates(question, self.release, context=preamble)
+        if stroke_record_question(question):
+            hits = [hit for hit in hits if hit.card.id == "stroke-rehab-log"]
         if outside:
             # Process guidance can describe what to ask the issuing hospital without verifying any person's case.
             hits = [hit for hit in hits if hit.card.id == "copy-medical-records" and hit.specific]
@@ -195,7 +216,7 @@ class CareHarness:
         safety_notice: dict[str, str] | None = None,
         reference_scope: tuple[str, ...] = (),
     ) -> KnowledgeResult:
-        notice = safety_notice or urgent_notice(question)
+        notice = safety_notice or education_urgent_notice(question)
         trace = [_step("safety", "urgent_notice" if notice else "checked")]
         model: ModelState = "offline"
         if self.ranker is not None and allow_model and self.dialogue is None:
