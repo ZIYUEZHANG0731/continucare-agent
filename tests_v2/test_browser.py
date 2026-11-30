@@ -5669,6 +5669,7 @@ def test_doctor_reads_each_topic_from_its_own_sources_and_can_follow_up_from_pho
     day = (local_day() + timedelta(days=4)).isoformat()
     offline = False
     bp_text = "合成病历原话：家庭血压晨测记录。"
+    bp_version = "5"
     a1c_text = "合成问卷原话：糖化血红蛋白已在复诊资料中。"
     query = "核对病历里关于家庭血压的结果和随访里关于糖化血红蛋白的记录，另外看医学知识。"
     chart_calls = []
@@ -5679,7 +5680,7 @@ def test_doctor_reads_each_topic_from_its_own_sources_and_can_follow_up_from_pho
             return 200, hospital_bundle(day)
         chart_calls.append(url)
         if url.endswith("/DocumentReference"):
-            return (503, {}) if offline else (200, bundle(doc(bp_text, subject="TEST-A", encounter="episode-one")))
+            return (503, {}) if offline else (200, bundle(doc(bp_text, subject="TEST-A", encounter="episode-one", version=bp_version)))
         return 200, bundle(followup(a1c_text, subject="TEST-A", encounter="episode-two"))
 
     with stub_api(clinic) as his:
@@ -5769,6 +5770,44 @@ def test_doctor_reads_each_topic_from_its_own_sources_and_can_follow_up_from_pho
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert not store.checkins(patient, visit)["entries"][0]["reply"]
             capture(page, "doctor-other-topic-remains-readable-when-one-source-is-offline", full_page=False)
+
+            offline = False
+            original_chart = bp_text
+            bp_text = "合成病历新版本原话：家庭血压午后记录。"
+            bp_version = "6"
+            page.clock.install()
+            page.evaluate("""() => {
+              const fetchLive = window.fetch;
+              window.fetch = async (url, options) => {
+                const incoming = await fetchLive(url, options);
+                if (!url.endsWith("/evidence") || !options?.body || !JSON.parse(options.body).verify) return incoming;
+                window.fetch = fetchLive;
+                return new Promise((_resolve, reject) => {
+                  options.signal?.addEventListener("abort", () => reject(options.signal.reason), { once: true });
+                  document.documentElement.dataset.evidenceVerify = "waiting";
+                });
+              };
+            }""")
+            before = len(chart_calls)
+            ask("前者出处？")
+            expect(page.locator("html")).to_have_attribute("data-evidence-verify", "waiting")
+            expect(panel.get_by_text(bp_text, exact=True)).to_have_count(0)
+            reply.evaluate("node => { node.focus(); node.setSelectionRange(2, 6); window.originalDoctorReply = node; }")
+            page.clock.fast_forward(13_000)
+            expect(panel.get_by_role("status")).to_have_text("暂时无法查证。可以重试或继续编辑回复。")
+            expect(reply).to_be_focused()
+            assert reply.evaluate("node => node === window.originalDoctorReply && node.selectionStart === 2 && node.selectionEnd === 6")
+            assert len(chart_calls) == before + 1 and chart_calls[-1].endswith("/DocumentReference")
+            ask("前者出处？")
+            pressure.get_by_text("院内出院病历 · 1 条", exact=True).press("Enter")
+            expect(pressure.get_by_text(bp_text, exact=True)).to_be_visible()
+            expect(pressure.get_by_text("v1:DocumentReference/chart-a.description@6", exact=True)).to_be_visible()
+            expect(pressure.get_by_text("院内就诊 Encounter/episode-one", exact=True)).to_be_visible()
+            expect(panel.get_by_text(original_chart, exact=True)).to_have_count(0)
+            expect(a1c).to_have_count(0)
+            expect(reply).to_have_value(draft)
+            assert len(chart_calls) == before + 2 and chart_calls[-1].endswith("/DocumentReference")
+
 
 
 @pytest.mark.parametrize("surface", ["report", "trend"])

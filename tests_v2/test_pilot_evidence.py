@@ -207,6 +207,26 @@ def test_doctor_can_read_new_mainland_reference_without_hospital_call(evidence_c
     assert citation["url"].startswith("https://www.nhc.gov.cn/") and citation["section"]
 
 
+
+@pytest.mark.parametrize(("question", "card_id"), [
+    ("心力衰竭的体重记录医学依据是什么？", "heart-failure-weight"),
+    ("脑卒中出院后康复的医学依据是什么？", "stroke-rehab-log"),
+])
+def test_doctor_reads_the_same_versioned_recovery_source_as_the_patient(evidence_case, question, card_id):
+    from continucare_v2.knowledge import RELEASE
+
+    (_, _, doctor, _, path, *_), fields, _, calls, *_ = evidence_case
+    result = send(doctor, path + "/evidence", {**fields, "question": question})
+    assert result.is_success, result.text
+    lanes = sources(result.json())
+    assert list(lanes) == ["knowledge"] and not calls
+    [citation] = lanes["knowledge"]["citations"]
+    public_card = RELEASE.get(card_id)
+    assert public_card and citation["text"] == public_card.summary and citation["url"] == public_card.url
+    assert citation["reference"] == f"knowledge:{public_card.version}:{card_id}:{public_card.digest[:12]}"
+
+
+
 def test_three_topic_continuation_and_wrong_encounter_stay_explicit(evidence_case):
     (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
     url = path + "/evidence"

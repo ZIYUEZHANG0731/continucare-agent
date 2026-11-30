@@ -37,7 +37,7 @@ def ask(client, question, *, parent="", card="", request=None):
 def test_release_citations_reproduce_and_expiry_is_enforced(tmp_path):
     release = load_release()
     assert release.digest == RELEASE.digest
-    assert len(release.cards) == 19
+    assert len(release.cards) == 21
     assert len({card.digest for card in release.cards}) == len(release.cards)
     assert all(card.section for card in release.cards)
     card = release.get("medication-list")
@@ -82,10 +82,20 @@ def test_release_citations_reproduce_and_expiry_is_enforced(tmp_path):
 
     last = json.loads(PACK.read_text())
     last["release"] = "2026.11.8"
-    last["cards"] = [entry for entry in last["cards"] if entry.get("version")]
+    last["cards"] = [entry for entry in last["cards"] if entry["version"] not in {"2026.11.9", "2026.12.1"}]
     old_pack.write_text(json.dumps(last), encoding="utf-8")
     old = load_release(old_pack)
     assert len(old.cards) == 18
+    assert {card.id: card.digest for card in old.cards} == {
+        card.id: card.digest for card in release.cards if card.version not in {"2026.11.9", "2026.12.1"}
+    }
+
+    previous = json.loads(PACK.read_text())
+    previous["release"] = "2026.11.9"
+    previous["cards"] = [entry for entry in previous["cards"] if entry["version"] != release.version]
+    old_pack.write_text(json.dumps(previous), encoding="utf-8")
+    old = load_release(old_pack)
+    assert len(old.cards) == 19
     assert {card.id: card.digest for card in old.cards} == {
         card.id: card.digest for card in release.cards if card.version != release.version
     }

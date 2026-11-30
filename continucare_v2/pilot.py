@@ -1189,15 +1189,17 @@ def create_pilot_app(
                 raise GuideLearningChanged()
             reference_scope = local.release.topic_context(question) if context else ()
             replies = []
+            continued_cards = []
             for i, (part, personal) in enumerate(zip(parts, specific, strict=False)):
                 if i in results and personal is None:
                     continue
                 if personal:
                     replies.append({"question": part, **personal})
                 else:
-                    resolved = _patient_guide(local.inquire(
-                        part, context, allow_model=False, current=local_day(), reference_scope=reference_scope,
-                    ))
+                    result = local.inquire(part, context, allow_model=False, current=local_day(), reference_scope=reference_scope)
+                    if context and contains_source_reference(part):
+                        continued_cards.append(result["context_card"])
+                    resolved = _patient_guide(result)
                     if "notice" in resolved:
                         return resolved
                     replies.extend(resolved["answers"])
@@ -1210,7 +1212,11 @@ def create_pilot_app(
                 binding = store.hospital_binding(value, visit_id, revision)
                 if not binding or not binding.get("granted") or binding.get("stopped"):
                     raise WorkflowError(409, "院内预约需要重新核对。请更新计划后再提问。")
-            return {"replies": replies, **appointment}
+            response = {"replies": replies, **appointment}
+            visible_cards = {card["reference"] for reply in replies for card in reply.get("citations", ())}
+            if context and continued_cards and set(continued_cards) == visible_cards == {context.card_id}:
+                response["continued_reference"] = context.card_id
+            return response
 
         return JSONResponse(await run_in_threadpool(answer))
 

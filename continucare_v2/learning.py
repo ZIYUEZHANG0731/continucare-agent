@@ -3,14 +3,24 @@
 import hashlib
 import json
 import re
+from dataclasses import replace
 from pathlib import Path
 from typing import TypedDict
 
 from .clinical_records import ClinicalRead, RecordExcerpt, RecordKind
 from .handoff import today
-from .knowledge import candidates, compact, load_release
+from .knowledge import RELEASE, candidates, compact, load_release
 
-CLINICAL_RELEASE = load_release(Path(__file__).with_name("data") / "clinical_followup.json")
+_CLINICAL_PACK = load_release(Path(__file__).with_name("data") / "clinical_followup.json")
+_SHARED_FOLLOWUP_IDS = {"heart-failure-weight", "stroke-rehab-log"}
+# The medical source and its version stay canonical. Clinicians can also search by diagnosis alone.
+_SHARED_FOLLOWUP_CARDS = tuple(
+    replace(card, terms=card.terms + card.scope_groups[0]) for card in RELEASE.cards if card.id in _SHARED_FOLLOWUP_IDS
+)
+CLINICAL_RELEASE = replace(
+    _CLINICAL_PACK, cards=_CLINICAL_PACK.cards + _SHARED_FOLLOWUP_CARDS,
+    digest=hashlib.sha256("".join([_CLINICAL_PACK.digest, *(card.digest for card in _SHARED_FOLLOWUP_CARDS)]).encode()).hexdigest(),
+)
 EVAL_VERSION = "public-alias/1"
 MIN_REPORTS = 2
 MAX_OPTIONS = 6

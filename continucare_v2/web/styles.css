@@ -856,7 +856,7 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
 
 .appointment-actions { margin-top: .65rem; column-gap: 1rem; }
 .appointment-actions a { display: inline-flex; align-items: center; min-height: 44px; }
-[data-followup-phone][hidden], [data-followup-slot][hidden], [data-callback-fallback][hidden] { display: none; }
+#patient-home-action[hidden], [data-followup-phone][hidden], [data-followup-slot][hidden], [data-callback-fallback][hidden] { display: none; }
 .pilot [data-active-followup][hidden] { display: none; }
 
 .team-metrics {

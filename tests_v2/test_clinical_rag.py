@@ -364,7 +364,7 @@ def test_his_bad_or_old_source_cannot_be_used_as_current(tmp_path, fault):
 
 
 def test_local_knowledge_pack_specificity_and_provenance():
-    assert len(CLINICAL_RELEASE.cards) == 7
+    assert len(CLINICAL_RELEASE.cards) == 9
     for card in CLINICAL_RELEASE.cards:
         assert card.publisher and card.section and card.url.startswith("https://") and len(card.digest) == 64
 

@@ -93,6 +93,7 @@ const terminalHandoffDrafts = new Map();
 let staffReplyArchive;
 let selectedReviewEvidence;
 let openCaseEvidence;
+let doctorReportNext;
 let openedQuestionReply;
 let pendingQuestionOpen;
 let liveQuestionReply;
@@ -442,7 +443,7 @@ function reset({ preserveReplies = false, preserveCallbackReceipts = false, pres
   paperCheck = undefined;
   symptomSupplement = undefined;
   previousSymptoms = new Set();
-  updates = undefined;
+  updates = doctorReportNext = undefined;
   reportSubmission = scheduledDraft = invitationAttempt = undefined;
   cadenceAttempts.clear();
   if (!preserveCaseDrafts) staffCaseDrafts.clear();
@@ -3835,6 +3836,7 @@ function applyPatientReception(reception) {
   updates.planNeedsRefresh = planChanged;
   updates.planVersionChanged = versionChanged;
   updates.planEnded = ended;
+  if (planChanged || !available) refreshPatientHomeAction(null);
   for (const panel of workspace.querySelectorAll("[data-home-measurement]")) {
     panel.dispatchEvent(new Event("measurement-plan-update"));
   }
@@ -4263,6 +4265,36 @@ function replyFollowupEditor(checkin, amendment, anchor) {
   return [toggle, region];
 }
 
+function doctorReportNextPanel(origin) {
+  const context = doctorReportNext;
+  if (context?.origin !== origin) return null;
+  const next = updates.entries.find(item => {
+    const version = reportReplyAnchor(item.id, item.amendment_id);
+    return item.doctor_pending && version !== origin && !reportReplySubmissions.has(version);
+  });
+  return h("div", { "data-doctor-report-next": "" },
+    context.notice && h("p", { class: "helper", role: "status", tabindex: "-1" }, context.notice),
+    next && button("打开下一条待回复近况", "secondary", control => run(control, async () => {
+      if (doctorReportNext !== context) return;
+      const id = visit.id;
+      if (!await loadVisit(id, { preserve: true, timeoutMs: followupRequestTimeoutMs })
+          || doctorReportNext !== context) return;
+      const latest = updates.entries.find(item => item.id === next.id);
+      const editor = latest?.doctor_pending && latest.amendment_id === next.amendment_id
+        && document.getElementById("report-" + next.id);
+      if (editor) {
+        editor.focus();
+        return;
+      }
+      context.notice = "这条近况已更新。请核对当前待办。";
+      const signed = document.getElementById(origin);
+      const panel = doctorReportNextPanel(origin);
+      signed?.closest("details")?.setAttribute("open", "");
+      signed?.querySelector("[data-doctor-report-next]")?.replaceWith(panel);
+      (panel.isConnected ? panel.querySelector("[role=status]") : workspace.querySelector("#checkin-title"))?.focus();
+    })));
+}
+
 function checkinReply(author, body, at, checkin, amendment) {
   const isPatient = overview.actor.role === "patient";
   const id = reportReplyAnchor(checkin, amendment);
@@ -4272,7 +4304,8 @@ function checkinReply(author, body, at, checkin, amendment) {
     h("time", { datetime: at }, when.format(new Date(at))),
     isPatient && patientReplyAudio(body),
     isPatient && h("div", { class: "care-actions reply-actions" }, editor[0], patientReplyLinks()),
-    isPatient && editor[1]);
+    isPatient && editor[1],
+    overview.actor.role === "doctor" && doctorReportNextPanel(id));
 }
 
 function patientReplyAudio(text) {
@@ -4660,7 +4693,7 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
   }
 
   async function check(basis, proof) {
-    const verified = await request(path, { ...fields(basis), verify: proof });
+    const verified = await request(path, { ...fields(basis), verify: proof }, {}, followupRequestTimeoutMs);
     if (verified?.current !== true) throw errorMessage(0);
   }
 
@@ -4677,7 +4710,7 @@ function clinicianEvidencePanel(kind, item, currentBasis) {
     try {
       const response = reuse ? state.response : await request(path, {
         ...fields(basis), question, continuation: question ? state.continuation : "",
-      });
+      }, {}, followupRequestTimeoutMs);
       if (!current()) return;
       if (!Array.isArray(response?.sources) || !/^[0-9a-f]{64}$/.test(response.scope || "")) throw errorMessage(0);
       await check(basis, response.scope);
@@ -5227,6 +5260,12 @@ async function refreshAfterReportReply(submission, { automatic = false } = {}) {
     }
     reportReplySubmissions.delete(submission.key);
     removeDoctorReplyMarker(submission.requestId);
+    if (submission.saved && reply) {
+      const previous = doctorReportNext && document.getElementById(doctorReportNext.origin);
+      previous?.querySelector("[data-doctor-report-next]")?.remove();
+      doctorReportNext = { origin: submission.key };
+      reply.append(doctorReportNextPanel(submission.key));
+    }
     const record = document.getElementById("checkin-" + submission.checkin);
     const receipt = document.getElementById("report-reply-receipt-" + submission.requestId);
     if ((submission.rejected || submission.closed) && record) {
@@ -7564,7 +7603,10 @@ function checkinMemoryAnswer(reply) {
 
 function planReply(reply, showContact) {
   if ("checkin_memory" in reply || reply.checkin_choice || reply.checkin_archive || reply.checkin_options) return checkinMemoryAnswer(reply);
-  if (!reply.answer) return knowledgeReply(reply, true);
+  if (!reply.answer) {
+    const source = personalAnswer?.guideReference;
+    return knowledgeReply(reply, true, source?.run, source?.card);
+  }
   const reportNotice = reply.report && updates && !visit.stopped && !urgent
     ? h("p", { class: "helper", role: "status", tabindex: "-1", hidden: true }) : null;
   const separate = reportNotice && canReportWhileWaiting();
@@ -7627,7 +7669,31 @@ function planAnswerContent() {
     replies.map(reply => planReply(reply, reply === contactReply)));
 }
 
+function patientHomeAction(action) {
+  if (!action || !updates || !visit || visit.stopped || updates.planEnded || updates.planNeedsRefresh || reportSubmission) return null;
+  const checkin = action.target === "#reminder-checkin-title" && action.target_label === "填写今天的签到" && updates.available;
+  const callback = action.target === "#patient-callback";
+  if (!checkin && !callback) return null;
+  return h("a", { class: "primary", href: action.target }, action.target_label);
+}
+
+function refreshPatientHomeAction(action) {
+  const slot = workspace.querySelector("#patient-home-action");
+  if (!slot) return;
+  const current = slot.querySelector("a");
+  const next = patientHomeAction(action);
+  if (current?.getAttribute("href") === next?.getAttribute("href")) return;
+  const restore = current === document.activeElement;
+  slot.replaceChildren(...(next ? [next] : []));
+  slot.hidden = !next;
+  if (restore) (next || workspace.querySelector(".page-heading h1"))?.focus({ preventScroll: true });
+}
+
 function refreshTodayAction(action, paint = true) {
+  if (paint) {
+    if (updates?.cadence) updates.cadence.next_action = action;
+    refreshPatientHomeAction(action);
+  }
   if (!personalAnswer) return;
   const replies = personalAnswer.replies || [personalAnswer];
   if (!replies.some(reply => reply.today_action)) return;
@@ -7790,7 +7856,13 @@ async function lookup(mode, question, symptomReply, chosenReport = "") {
     if (personalAnswer) {
       guideThreadRun = null;
       clearGuideSource();
-      const callback = (personal.replies || [personal]).find(reply => "callback_status" in reply);
+      const replies = personal.replies || [personal];
+      const carriedCard = source && personal.continued_reference === source.card
+        && replies.flatMap(reply => reply.citations || []).find(card => card.reference === source.card);
+      const guideReference = carriedCard ? { ...source, title: carriedCard.title } : undefined;
+      personalAnswer = { ...personalAnswer, guideReference };
+      if (guideReference) setGuideSource(guideReference);
+      const callback = replies.find(reply => "callback_status" in reply);
       const cadencePanel = updates?.cadence && workspace.querySelector("#cadence-status");
       if (callback && cadencePanel) refreshPatientCallback(cadencePanel, callback.callback_status);
     }
@@ -7871,7 +7943,7 @@ async function lookup(mode, question, symptomReply, chosenReport = "") {
   if ([waitingFocus, document.body].includes(document.activeElement)) slot?.querySelector("#guide-result-title")?.focus();
 }
 
-function knowledgeReply(answer, showQuestion, run) {
+function knowledgeReply(answer, showQuestion, run, cardId) {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
   const canContact = visit.coordinator_active && ["open", "returned"].includes(visit.task.status);
   return h("section", { class: "pilot-evidence" },
@@ -7890,7 +7962,7 @@ function knowledgeReply(answer, showQuestion, run) {
           panel.querySelector("input")?.focus();
         }),
       canRecord && card.reference === "home-glucose-recording" && button("把自测血糖加到近况", "subtle", showHomeGlucose),
-      run && card.reference && !pastReview && button("追问这条资料", "subtle", () => {
+      run && card.reference && (!cardId || card.reference === cardId) && !pastReview && button("追问这条资料", "subtle", () => {
         if (!busy) selectGuideSource({ run, card: card.reference, title: card.title });
       }, { "aria-label": "追问这条资料 · " + card.title }));
     }),
@@ -8544,6 +8616,7 @@ function visitPage() {
     }
   });
   const verifying = ["checking", "changed", "unavailable"].includes(visit.appointment_status);
+  const homeAction = enrolled && patientHomeAction(updates?.cadence?.next_action);
   return h("div", { class: isPatient ? "patient-visit" : null },
     !isPatient && button("返回计划列表", "citation-action pilot-back", control => run(control, async () => {
       await reloadOverview();
@@ -8565,6 +8638,7 @@ function visitPage() {
       h("span", { id: "patient-question-reply-live", class: "visually-hidden", role: "status" }),
       patientReplyNotice(), h("span", { id: "patient-report-reply-live", class: "visually-hidden", role: "status" }),
       patientReportReplyNotice()),
+    enrolled && h("div", { class: "care-actions", id: "patient-home-action", hidden: !homeAction }, homeAction),
     enrolled && updates?.cadence && cadenceReplySection(true),
     isPatient ? h("div", { id: "followup-appointment-header" }, appointmentPanel(isPatient, enrolled, ended))
       : appointmentPanel(isPatient, enrolled, ended),
