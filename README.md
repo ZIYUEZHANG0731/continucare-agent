@@ -61,7 +61,7 @@ python -m continucare_v2 --pilot --port 8789 --ocr-binary tmp/continucare-ocr/re
 
 ## 验证
 
-当前版本验证了 **625 项测试**。同一份合成病例在 Chromium 和 WebKit 都走完了患者两次断网、中途换班、护士核对与转交、医生署名和患者重连后查看原回复。第二份尚未发送的草稿及选区保留在原页面。另用 10 个同组故障场景对照初版和当前版，覆盖列表读不到、响应挂起、交接后旧请求到达。
+当前版本验证了 **639 项测试**。同一份合成病例在 Chromium 和 WebKit 都走完了患者两次断网、中途换班、护士核对与转交、医生署名和患者重连后查看原回复。第二份尚未发送的草稿及选区保留在原页面。另用 10 个同组故障场景对照初版和当前版，覆盖列表读不到、响应挂起、交接后旧请求到达。纸面指引、签到与说明合并提交、未接通跨班和提醒发送状态也已在两个浏览器的相关套件中复测。
 
 ```bash
 python -m pip install -r requirements-v2-dev.txt \
@@ -82,4 +82,4 @@ CONTINUCARE_V2_BROWSER_ENGINE=webkit python -m pytest -q \
 
 ## 作者与使用
 
-见 [共同作者与项目来源](AUTHORS.md)及[版权说明](NOTICE.md)。
+Ziyue Zhang 基于早期合作探索的思路，从头重新设计并实现了 ContinuCare Agent，并负责维护这个独立项目。早期原型的合作记录见[作者与项目来源](AUTHORS.md)。仓库按[版权说明](NOTICE.md)公开。

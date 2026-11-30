@@ -36,26 +36,32 @@ def read_shift_window(store: "PilotStore", token: str, start: str, end: str) -> 
                ), contact_cutoffs AS (
                    SELECT task_id,min(cutoff_at) AS cutoff FROM original_contact_cutoffs
                    WHERE occurrence=1 AND cutoff_at>=:start AND cutoff_at<:end GROUP BY task_id
-               ), events(visit_id,kind,at,contact_status,next_callback) AS (
-                   SELECT visit_id,'callback',next_callback,NULL,NULL FROM followup_cadence_contact_state
+               ), events(visit_id,kind,at,contact_status,next_callback,last_no_answer) AS (
+                   SELECT visit_id,'callback',next_callback,NULL,NULL,
+                          CASE WHEN last_attempt_outcome='no_answer' THEN last_attempt END
+                   FROM followup_cadence_contact_state
                    WHERE closed_at IS NULL AND next_callback>=:start AND next_callback<:end
                    UNION ALL
-                   SELECT visit_id,'cutoff',cutoff_at,NULL,NULL FROM followup_cadence_pending_slots
+                   SELECT visit_id,'cutoff',cutoff_at,NULL,NULL,NULL FROM followup_cadence_pending_slots
                    WHERE cutoff_at>=:start AND cutoff_at<:end
                    UNION ALL
-                   SELECT visit_id,'unscheduled',NULL,NULL,NULL FROM followup_cadence_contact_state
-                   WHERE closed_at IS NULL AND next_callback IS NULL AND last_attempt_outcome='reached'
+                   SELECT c.visit_id,'unscheduled',NULL,NULL,NULL,
+                          CASE WHEN c.last_attempt_outcome='no_answer' THEN c.last_attempt END
+                   FROM followup_cadence_contact_state c
+                   WHERE c.closed_at IS NULL AND c.next_callback IS NULL AND c.last_attempt_outcome IN ('reached','no_answer')
+                     AND NOT EXISTS (SELECT 1 FROM contact_cutoffs s WHERE s.task_id=c.id)
                    UNION ALL
                    SELECT c.visit_id,'open_contact',s.cutoff,
                           CASE WHEN c.next_callback IS NOT NULL THEN 'booked'
                                WHEN c.last_attempt_outcome='reached' THEN 'awaiting_time'
                                WHEN c.last_attempt_outcome='no_answer' THEN 'not_reached' ELSE 'new' END,
-                          CASE WHEN c.next_callback<:start OR c.next_callback>=:end THEN c.next_callback END
+                          CASE WHEN c.next_callback<:start OR c.next_callback>=:end THEN c.next_callback END,
+                          CASE WHEN c.last_attempt_outcome='no_answer' THEN c.last_attempt END
                    FROM contact_cutoffs s JOIN followup_cadence_contact_state c ON c.id=s.task_id
                    WHERE c.closed_at IS NULL
                )
                SELECT v.id,a.label AS nurse,p.revoked_at IS NOT NULL AS patient_entry_stopped,e.kind,e.at,
-                      e.contact_status,e.next_callback,
+                      e.contact_status,e.next_callback,e.last_no_answer,
                       a.revoked_at IS NULL AND (h.visit_id IS NULL OR s.account_id IS NOT NULL) AS nurse_available,
                       EXISTS (SELECT 1 FROM staff_roles r JOIN accounts b ON b.id=r.account_id
                          WHERE r.kind='nurse' AND b.revoked_at IS NULL AND b.id<>v.nurse_id AND
@@ -82,5 +88,9 @@ def read_shift_window(store: "PilotStore", token: str, start: str, end: str) -> 
         event = {"kind": row["kind"], "at": row["at"], "elapsed": row["at"] is not None and row["at"] <= observed}
         if row["kind"] == "open_contact":
             event.update(contact_status=row["contact_status"], next_callback=row["next_callback"])
+        if row["last_no_answer"]:
+            event["last_attempt"] = row["last_no_answer"]
+            if row["kind"] != "open_contact":
+                event["contact_status"] = "not_reached"
         item["events"].append(event)
     return {"start": first, "end": last, "as_of": observed, "cases": list(cases.values())}

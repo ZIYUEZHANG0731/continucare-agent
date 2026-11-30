@@ -148,3 +148,51 @@ def test_nurse_hands_off_followup_at_the_bedside_while_appointment_system_is_dow
         expect(patient.locator('[data-appointment="time"]')).to_have_text("09:40")
         expect(patient.get_by_text(reading, exact=True)).to_be_visible()
         assert patient.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_nurse_can_give_a_paper_followup_guide_without_an_invitation_or_patient_phone(browser, bedside_case):
+    case = bedside_case
+    case["hospital"]["status"] = 503
+    with (
+        voice_browser_server(case["store"].path, None, hospital=case["reader"]) as origin,
+        browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True) as station,
+    ):
+        nurse = station.new_page()
+        nurse.set_default_timeout(7_000)
+        writes = []
+        nurse.on("request", lambda request: writes.append(request.url)
+                 if request.method == "POST" and request.url.endswith("/deliver") else None)
+        nurse.goto(origin + "/preparation")
+        nurse.get_by_label("访问码", exact=True).fill(case["nurse"])
+        nurse.get_by_role("button", name="进入工作区").click()
+        nurse.get_by_label("患者姓名或随访编号").fill(case["visit"][:12])
+        nurse.get_by_role("button", name="查找", exact=True).click()
+        nurse.get_by_role("button", name="合成床边随访", exact=False).click()
+        nurse.get_by_role("button", name="查看纸面随访指引", exact=True).click()
+        guide = nurse.get_by_role("region", name="纸面随访指引", exact=True)
+        text = guide.get_by_label("可抄到出院单的指引", exact=True)
+        expect(guide.get_by_role("button", name="复制纸面指引", exact=True)).to_be_enabled()
+        offline = text.input_value()
+        assert "010-55550123" in offline and "复诊时间和地点待核对" in offline
+        assert "09:40" not in offline and case["slot"]["place"] not in offline
+        assert "访问码" not in offline and "https://" not in offline and "合成床边随访" not in offline
+
+        case["hospital"]["status"] = 200
+        guide.get_by_role("button", name="核对最新安排", exact=True).click()
+        expect(text).to_have_value(offline.replace(
+            "复诊时间和地点待核对。出发前请联系随访科室。",
+            f"已核对的复诊安排：{case['slot']['day']} {case['slot']['time']}（北京时间），{case['slot']['place']}。",
+        ))
+        nurse.evaluate("""() => {
+          Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+            writeText: async text => { window.syntheticPaperText = text; }
+          } });
+        }""")
+        guide.get_by_role("button", name="复制纸面指引", exact=True).click()
+        expect(guide.get_by_role("status")).to_contain_text("已复制")
+        assert nurse.evaluate("window.syntheticPaperText") == text.input_value()
+        with case["store"].tx() as db:
+            assert not writes and db.execute("SELECT count(*) FROM invitation_requests WHERE visit_id=?",
+                                             (case["visit"],)).fetchone()[0] == 0
+        expect(nurse.get_by_text("已签署 · 待护士生成邀请", exact=True)).to_be_visible()
+        assert nurse.evaluate("document.documentElement.scrollWidth <= innerWidth")

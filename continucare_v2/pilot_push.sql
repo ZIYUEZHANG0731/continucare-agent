@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS followup_push_attempts (
     PRIMARY KEY (visit_id,day,phase)
 );
 
+CREATE INDEX IF NOT EXISTS push_unconfirmed_attempts_by_time ON followup_push_attempts(claimed_at, outcome)
+WHERE outcome IN ('claimed','unconfirmed');
+
 CREATE TABLE IF NOT EXISTS followup_push_runtime (
     transport_hash TEXT PRIMARY KEY,
     last_scan_at TEXT NOT NULL

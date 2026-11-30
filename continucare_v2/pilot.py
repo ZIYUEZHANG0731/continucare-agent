@@ -1298,7 +1298,8 @@ def create_pilot_app(
             "terminal-v2", actor, status["staff"], status["visits"], status["hospital_configured"], status["scope_basis"],
             status["hospital_appointment_read"],
             health["stalled"], health["last_tick"] if health["stalled"] else None,
-            None if push is None else (push["stalled"], push["last_scan"] if push["stalled"] else None),
+            None if push is None else (push["stalled"], push["last_scan"] if push["stalled"] else None,
+                                       push["unconfirmed_attempts"], push["observation_minutes"]),
         ]
         digest = sha256(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
         tag = f'"{digest}"'

@@ -243,3 +243,57 @@ def test_terminal_can_follow_unstarted_callbacks_across_two_incoming_nurses(brow
         page.get_by_role("button", name="接班后尚无回访记录 · 1", exact=True).click()
         expect(rows).to_have_count(1)
         expect(item(second)).to_be_visible()
+
+
+def test_terminal_shift_window_shows_the_missed_attempt_and_then_the_new_booking(browser, cadence):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    day = fields["starts"]
+    _, doctor_key = store.issue_staff("合成医生", "doctor")
+    original_id, original_key = store.issue_staff("原班合成护士", "nurse")
+    incoming_id, incoming_key = store.issue_staff("接班合成护士", "nurse")
+    _, terminal_key = store.issue_staff("合成终端", "terminal")
+    doctor, original, incoming, terminal = map(store.login, (doctor_key, original_key, incoming_key, terminal_key))
+    visit = store.publish(doctor, {
+        "kind": "check-appointment", "label": "合成跨班回访", "instruction": "合成安排。",
+        "provenance": "合成签署", "contact": "010-55550123", "appointment": fields["ends"],
+    }, uuid4().hex, nurse=original_id)["id"]
+    scheduler.sign(doctor, visit, fields)
+    move(0, 17)
+    task = scheduler.status(original, visit)["tasks"][0]
+    scheduler.act(original, visit, task["id"], "no_answer", uuid4().hex, "", task["basis"])
+    task = scheduler.status(original, visit)["tasks"][0]
+    scheduler.plan_callback(original, visit, task["id"], day + "T18:00", uuid4().hex, task["basis"])
+    row = store.terminal_status(terminal)["visits"][0]
+    store.terminal_reassign(terminal, visit, "nurse", incoming_id, row["nurse_basis"], uuid4().hex)
+    move(0, 18, 5)
+    task = scheduler.status(incoming, visit)["tasks"][0]
+    scheduler.act(incoming, visit, task["id"], "no_answer", uuid4().hex, "", task["basis"], disposition="due")
+
+    with (
+        voice_browser_server(store.path, None) as origin,
+        browser.new_context(viewport={"width": 390, "height": 780}, has_touch=True) as phone,
+    ):
+        desk = phone.new_page()
+        desk.goto(origin + "/preparation")
+        desk.get_by_label("访问码", exact=True).fill(terminal_key)
+        desk.get_by_role("button", name="进入工作区", exact=True).click()
+        desk.get_by_text("按时间看交班事项", exact=True).click()
+        desk.get_by_label("开始时间", exact=True).fill(day + "T19:00")
+        desk.get_by_label("结束时间", exact=True).fill(day + "T20:00")
+        check = desk.get_by_role("button", name="查看交班事项", exact=True)
+        results = desk.get_by_role("region", name="交班时段事项", exact=True)
+        check.click()
+        expect(results).to_contain_text("当前负责护士 接班合成护士")
+        expect(results).to_contain_text("未接通 · 待安排回拨")
+        expect(results).to_contain_text("上次登记未接通")
+        expect(results).to_contain_text("18:05")
+
+        task = scheduler.status(incoming, visit)["tasks"][0]
+        scheduler.plan_callback(incoming, visit, task["id"], day + "T19:15", uuid4().hex, task["basis"])
+        check.click()
+        expect(results).to_contain_text("已约回拨")
+        expect(results).to_contain_text("19:15")
+        expect(results).to_contain_text("上次登记未接通")
+        expect(results).not_to_contain_text("待安排回拨")
+        assert desk.evaluate("document.documentElement.scrollWidth === innerWidth")

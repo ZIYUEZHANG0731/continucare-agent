@@ -16,7 +16,8 @@ def pause_before_delivery(page):
       const real = window.fetch;
       window.fetch = async (url, options) => {
         if (options?.method === 'POST' && url.endsWith('/checkins')) {
-          window.syntheticDelayedReport = {url, options};
+          const {method, headers, body} = options;
+          window.syntheticDelayedReport = {url, options: {method, headers, body}};
           throw new TypeError('synthetic connection closed before delivery');
         }
         return real(url, options);

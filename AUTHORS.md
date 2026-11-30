@@ -1,14 +1,11 @@
-# Authors and collaboration
+# Authors and project history
 
-ContinuCare was jointly designed and developed by:
+## ContinuCare Agent
 
-- [Ziyue Zhang](https://github.com/ZIYUEZHANG0731)
-- [xli561980-ship-it](https://github.com/xli561980-ship-it)
+Ziyue Zhang designed and built ContinuCare Agent from the ground up, drawing on ideas explored in the earlier collaboration. Ziyue Zhang maintains this standalone project. [Ziyue Zhang](https://github.com/ZIYUEZHANG0731)
 
-Ziyue Zhang maintains this standalone rebuild. The repository starts from a source snapshot and preserves the original project attribution. The collaboration history is available in the source repository below.
+## Original prototype
 
-The project originated in the collaborative repository:
+Ziyue Zhang and xli561980-ship-it jointly developed the original prototype. Its repository records the collaboration and earlier contributions. [ContinuCare Demo](https://github.com/xli561980-ship-it/continucare-demo) · [xli561980-ship-it](https://github.com/xli561980-ship-it)
 
-- <https://github.com/xli561980-ship-it/continucare-demo>
-
-No statement in this repository should be read as a claim of sole authorship by either collaborator.
+See the [copyright and use notice](NOTICE.md) for the scope of the notices in this repository.

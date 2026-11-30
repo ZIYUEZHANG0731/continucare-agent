@@ -2,6 +2,11 @@ from datetime import datetime, timedelta
 from uuid import uuid4
 
 from starlette.testclient import TestClient
+from test_followup_cadence import act, book, status
+from test_followup_cadence import cadence as cadence  # noqa: PLC0414
+from test_followup_cadence import team as team  # noqa: PLC0414
+from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
+from test_followup_team import reassign
 from test_patient_discharge import ORIGIN, send
 
 from continucare_v2.pilot import create_pilot_app
@@ -114,3 +119,46 @@ def test_terminal_window_reuses_current_slot_and_callback_rules_without_writing(
         assert result.is_success and result.headers["cache-control"] == "no-store"
         assert "合成隐私姓名" not in result.text and "合成内部签署事项" not in result.text
         assert client.get(route, params={"start": monday, "end": saturday}).status_code == 400
+
+
+def test_next_shift_keeps_a_missed_booked_callback_visible_until_rebooked_or_closed(cadence, team_on_controlled_clock):
+    fields, move, _ = cadence
+    patient, old, doctor, terminal, path, visit, provision, _ = team_on_controlled_clock
+    day = fields["starts"]
+    assert send(doctor, path + "/cadence", fields).is_success
+    assert patient.get(path).is_success
+    move(0, 17)
+    task = status(old, path)["tasks"][0]
+    assert act(old, path, task, "no_answer").is_success
+    task = status(old, path)["tasks"][0]
+    assert book(old, path, task, day + "T18:00").is_success
+    incoming_id, incoming = provision("nurse", "本班合成回访护士")
+
+    def events():
+        response = terminal.get("/api/terminal/shift-window", params={"start": day + "T19:00", "end": day + "T20:00"})
+        assert response.is_success
+        row = next((item for item in response.json()["cases"] if item["id"] == visit), None)
+        if row:
+            assert row["nurse"] == "本班合成回访护士"
+        return row["events"] if row else []
+
+    with incoming:
+        assert reassign(terminal, visit, "nurse", incoming_id).is_success
+        assert not events()
+        move(0, 18, 5)
+        task = status(incoming, path)["tasks"][0]
+        assert act(incoming, path, task, "no_answer", disposition="due").is_success
+        task = status(incoming, path)["tasks"][0]
+        assert not task["next_callback"]
+        upcoming = events()
+        assert len(upcoming) == 1 and upcoming[0]["kind"] == "unscheduled"
+        assert upcoming[0]["contact_status"] == "not_reached"
+        assert upcoming[0]["last_attempt"] == stamp(move(0, 18, 5))
+        assert book(incoming, path, task, day + "T19:15").is_success
+        booked = events()
+        assert len(booked) == 1 and booked[0]["kind"] == "callback"
+        assert booked[0]["contact_status"] == "not_reached"
+        move(0, 19, 15)
+        task = status(incoming, path)["tasks"][0]
+        assert act(incoming, path, task, "contacted").is_success
+        assert not events()

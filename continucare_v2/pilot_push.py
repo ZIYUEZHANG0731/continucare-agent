@@ -22,6 +22,8 @@ _WINDOW_SECONDS = 300
 _BATCH_SEND_LIMIT = 20
 _HEALTH_TICK_SECONDS = 30
 _HEALTH_STALL_SECONDS = 180
+_HEALTH_OBSERVATION_MINUTES = 15
+_CLAIM_GRACE_SECONDS = 30
 _HOSTS = {"fcm.googleapis.com", "updates.push.services.mozilla.com"}
 _TITLE = "ContinuCare"
 _BODY = "您有一条提醒。打开应用查看。"
@@ -263,12 +265,21 @@ class DeviceReminders:
     def health(self) -> dict | None:
         if self._transport_hash is None:
             return None
+        now = datetime.now(UTC)
         with self.store.tx() as db:
             row = db.execute("SELECT last_scan_at FROM followup_push_runtime WHERE transport_hash=?",
                              (self._transport_hash,)).fetchone()
+            unconfirmed = db.execute(
+                """SELECT count(*) FROM followup_push_attempts
+                   WHERE outcome IN ('claimed','unconfirmed') AND claimed_at>? AND claimed_at<=?
+                     AND (outcome='unconfirmed' OR claimed_at<=?)""",
+                (stamp(now - timedelta(minutes=_HEALTH_OBSERVATION_MINUTES)), stamp(now),
+                 stamp(now - timedelta(seconds=_CLAIM_GRACE_SECONDS))),
+            ).fetchone()[0]
         last_scan = row["last_scan_at"] if row else None
-        stalled = last_scan is None or datetime.now(UTC) - datetime.fromisoformat(last_scan) > timedelta(seconds=_HEALTH_STALL_SECONDS)
-        return {"last_scan": last_scan, "stalled": stalled}
+        stalled = last_scan is None or now - datetime.fromisoformat(last_scan) > timedelta(seconds=_HEALTH_STALL_SECONDS)
+        return {"last_scan": last_scan, "stalled": stalled, "unconfirmed_attempts": unconfirmed,
+                "observation_minutes": _HEALTH_OBSERVATION_MINUTES}
 
     def dispatch(self, now: datetime | None = None) -> None:
         transport = self.transport

@@ -148,7 +148,8 @@ def test_terminal_detects_stalled_device_dispatch_while_site_checkins_keep_worki
         assert patient.get(path).is_success
         assert send(channels, path + "/device-reminders", subscription()).is_success
         cold = operator.get("/api/terminal")
-        assert cold.json()["device_reminder_health"] == {"last_scan": None, "stalled": True}
+        assert cold.json()["device_reminder_health"] == {"last_scan": None, "stalled": True,
+                                                     "unconfirmed_attempts": 0, "observation_minutes": 15}
         reminders.dispatch(now)
         fresh = operator.get("/api/terminal", headers={"If-None-Match": cold.headers["etag"]})
         assert fresh.status_code == 200 and not fresh.json()["device_reminder_health"]["stalled"]
@@ -162,7 +163,8 @@ def test_terminal_detects_stalled_device_dispatch_while_site_checkins_keep_worki
         now = move(0, 9, 6)
         late = operator.get("/api/terminal", headers={"If-None-Match": fresh.headers["etag"]})
         assert late.status_code == 200
-        assert late.json()["device_reminder_health"] == {"last_scan": checkpoint, "stalled": True}
+        assert late.json()["device_reminder_health"] == {"last_scan": checkpoint, "stalled": True,
+                                                     "unconfirmed_attempts": 0, "observation_minutes": 15}
         assert not late.json()["cadence_health"]["stalled"]
         assert status(channels, path)["today"]["stage"] == "due"
         assert channels.get(path + "/device-reminders").json()["enabled"]
@@ -187,7 +189,8 @@ def test_terminal_detects_stalled_device_dispatch_while_site_checkins_keep_worki
         snapshot = tmp_path / "device-status-backup.sqlite"
         scheduler.store.backup(snapshot)
         restored = DeviceReminders(PilotStore(snapshot), sender, ORIGIN)
-        assert restored.health() == {"last_scan": None, "stalled": True}
+        assert restored.health() == {"last_scan": None, "stalled": True,
+                                                     "unconfirmed_attempts": 0, "observation_minutes": 15}
 
 
 @pytest.mark.parametrize("dispatched_first", [False, True])
@@ -518,3 +521,38 @@ def test_vapid_envelopes_are_encrypted_and_recipient_url_never_redirects(tmp_pat
     with pytest.raises(WorkflowError):
         sender.send("https://other.invalid/x", b64(receiver), b64(auth), "synthetic test", 90, "opaque-topic")
     assert len(attempts) == 1
+
+
+def test_terminal_observes_recent_unconfirmed_attempts_even_when_worker_is_healthy(team, device_session):
+    _, nurse, _, terminal, path, visit, *_ = team
+    channels, enroll, advance, reminders, sender = device_session
+    with closing(TestClient(channels.app, base_url=ORIGIN, cookies=terminal.cookies)) as desk:
+        enroll(channels)
+        reminders.dispatch(advance(0, 8, 59))
+        initial = desk.get("/api/terminal")
+        assert not initial.json()["device_reminder_health"]["stalled"]
+        sender.response = TimeoutError("Synthetic attempt with no provider receipt")
+        now = advance(0, 9)
+        reminders.dispatch(now)
+        reminders.dispatch(now)
+        with reminders.store.tx() as db:
+            assert db.execute("SELECT outcome FROM followup_push_attempts WHERE visit_id=?", (visit,)).fetchone()[0] == "unconfirmed"
+        assert len(sender.sends) == 1 and not status(nurse, path)["tasks"]
+        uncertain = desk.get("/api/terminal", headers={"If-None-Match": initial.headers["etag"]})
+        assert uncertain.status_code == 200
+        delivery = uncertain.json()["device_reminder_health"]
+        assert not delivery["stalled"] and delivery["unconfirmed_attempts"] == 1 and delivery["observation_minutes"] == 15
+
+        reminders.dispatch(advance(0, 9, 14))
+        assert desk.get("/api/terminal", headers={"If-None-Match": uncertain.headers["etag"]}).status_code == 304
+        reminders.dispatch(advance(0, 9, 15))
+        expired = desk.get("/api/terminal", headers={"If-None-Match": uncertain.headers["etag"]})
+        assert expired.status_code == 200 and not expired.json()["device_reminder_health"]["stalled"]
+        assert expired.json()["device_reminder_health"]["unconfirmed_attempts"] == 0
+
+        sender.response = 201
+        reminders.dispatch(advance(0, 12))
+        assert len(sender.sends) == 2
+        assert desk.get("/api/terminal").json()["device_reminder_health"]["unconfirmed_attempts"] == 0
+        advance(0, 17)
+        assert status(nurse, path)["tasks"][0]["kind"] == "contact"

@@ -99,7 +99,7 @@ let liveQuestionReply;
 let cadenceEditor;
 let selectedOccurrence;
 let amendmentDraft;
-let amendmentReceipt;
+let amendmentReceipts = new Map();
 let patientPauseDraft;
 let reminderSettings;
 let reminderLanding = false;
@@ -470,7 +470,8 @@ function reset({ preserveReplies = false, preserveCallbackReceipts = false, pres
     reportReplySubmissions.clear();
   }
   cadenceEditor = undefined;
-  amendmentDraft = amendmentReceipt = undefined;
+  amendmentDraft = undefined;
+  amendmentReceipts = new Map();
   patientPauseDraft = undefined;
   reminderSettings = undefined;
   clearDetailedReportDraft();
@@ -521,7 +522,7 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
     if (actor.role === "patient" && nextUpdates?.cadence?.schedule) {
       nextReminders = await request("/api/visits/" + id + "/device-reminders", undefined, {
         "X-Continu-Reminder-Device": reminderDeviceId(),
-      }).catch(() => undefined);
+      }, timeoutMs ?? followupRequestTimeoutMs).catch(() => undefined);
     }
   } catch (problem) {
     if (!current()) return false;
@@ -553,7 +554,7 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
     const sameCase = preserve && next && visit?.id === next.id;
     if (changedVisit) rememberCaseDrafts(visit);
     const draft = sameCase ? { checkinDraft, checkinDraftDay, selectedOccurrence, scheduledDraft, separateReport, reportSubmission } : null;
-    const amended = sameCase ? { amendmentDraft, amendmentReceipt } : null;
+    const amended = sameCase ? { amendmentDraft, amendmentReceipts } : null;
     const rebook = sameCase && !changedPermission ? rebookingEditor : undefined;
     const question = sameCase ? { sharing, draftQuestion, draftReply, questionSwitch, questionAttempt, guideDraft } : null;
     const paper = sameCase && actor.role === "patient" && !next.stopped && paperCheck
@@ -566,7 +567,7 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
       preserveAnswerReceipts: actor.role !== "patient" && actor.role !== "terminal", preserveCaseDrafts: teamRole() });
     if (!sameCase) restoreCaseDrafts(next);
     if (draft) ({ checkinDraft, checkinDraftDay, selectedOccurrence, scheduledDraft, separateReport, reportSubmission } = draft);
-    if (amended) ({ amendmentDraft, amendmentReceipt } = amended);
+    if (amended) ({ amendmentDraft, amendmentReceipts } = amended);
     if (rebook) rebookingEditor = rebook;
     if (question) ({ sharing, draftQuestion, draftReply, questionSwitch, questionAttempt, guideDraft } = question);
     if (paper) paperCheck = paper;
@@ -575,6 +576,9 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   }
   visit = next || undefined;
   if (actor.role === "nurse" && visit) discardOldInvitationReceipt(visit.invitation_version);
+  if (nextUpdates && actor.role === "patient" && preserve && !changedVisit) {
+    nextUpdates.entries = retainAmendmentRecords(nextUpdates.entries);
+  }
   updates = nextUpdates;
   if (nextUpdates && actor.role === "patient") restoreReportOpenMarkers();
   if (nextUpdates?.cadence && actor.role === "patient") refreshCallbackReply(nextUpdates.cadence.callback, false);
@@ -3327,6 +3331,67 @@ function applyQuestionInbox(inbox) {
   return true;
 }
 
+function paperFollowupGuide() {
+  const caseId = visit.id;
+  const revision = visit.revision;
+  const output = h("textarea", { id: "paper-followup-text", readonly: true, rows: 5 });
+  const status = h("p", { class: "helper", role: "status", tabindex: "-1" });
+  const copy = button("复制纸面指引", "secondary", async () => {
+    if (!output.value) return;
+    try {
+      await navigator.clipboard.writeText(output.value);
+      if (status.isConnected) status.textContent = "已复制，可抄到原出院单。";
+    } catch {
+      if (!output.isConnected) return;
+      output.focus();
+      output.select();
+      status.textContent = "已选中纸面指引，可以手动复制。";
+    }
+  }, { disabled: true });
+  const review = button("核对最新安排", "subtle", control => run(control, readGuide));
+  const panel = h("section", { class: "pilot-later", "aria-label": "纸面随访指引", tabindex: "-1", hidden: true },
+    h("p", { class: "helper" }, "可当面讲清楚，并补记到原出院单。"),
+    h("div", { class: "pilot-field" },
+      h("label", { class: "field-label", for: "paper-followup-text" }, "可抄到出院单的指引"), output),
+    h("div", { class: "care-actions" }, copy, review), status);
+  const open = button("查看纸面随访指引", "subtle", control => run(control, async () => {
+    panel.hidden = false;
+    await readGuide();
+    if (panel.isConnected) panel.focus();
+  }));
+  async function readGuide() {
+    copy.disabled = true;
+    output.value = "";
+    status.textContent = "正在核对当前安排。";
+    let latest;
+    try {
+      latest = await request("/api/visits/" + caseId, undefined, {}, followupRequestTimeoutMs);
+    } catch (problem) {
+      if (!panel.isConnected) return;
+      if ([401, 403, 404].includes(problem.status)) throw problem;
+      status.textContent = "暂时无法核对随访指引。请核对原出院单，也可以在这里再试。";
+      return;
+    }
+    if (!panel.isConnected || visit?.id !== caseId) return;
+    if (latest?.id !== caseId || latest.revision !== revision || latest.stopped) {
+      status.textContent = "随访安排已变化，请更新当前病例后再整理纸面指引。";
+      return;
+    }
+    const contact = latest.contact?.trim() || "请查看出院小结上的电话，或致电医院官方总机转随访科室。";
+    let appointment = "复诊时间和地点待核对。出发前请联系随访科室。";
+    if (["current", "staff"].includes(latest.appointment_status) && completeTravelSlot(latest.slot)) {
+      const { day, time, place } = latest.slot;
+      appointment = "已核对的复诊安排：" + day + " " + time + "（北京时间），" + place + "。";
+    } else if (latest.appointment_status === "staff" && /^\d{4}-\d{2}-\d{2}$/.test(latest.slot?.day || "")) {
+      appointment = "出院单上的复诊日期：" + latest.slot.day + "。时间和地点请核对出院单或咨询随访科室。";
+    }
+    output.value = ["出院后随访", "联系随访科室：" + contact, appointment].join("\n");
+    copy.disabled = false;
+    status.textContent = "";
+  }
+  return [open, panel];
+}
+
 function teamStatus() {
   const nurseCanIssue = overview.actor.role === "nurse" && !visit.stopped;
   const canInvite = nurseCanIssue && ["current", "staff"].includes(visit.appointment_status);
@@ -3364,7 +3429,8 @@ function teamStatus() {
         render();
         workspace.querySelector("#invite-receipt")?.focus();
       });
-    }, { id: "team-invitation-action" }));
+    }, { id: "team-invitation-action" }),
+    nurseCanIssue && paperFollowupGuide());
 }
 
 function addVoiceToForm(form, name, kind, context, onConflict, labels) {
@@ -3562,19 +3628,32 @@ function checkinPanel() {
   const isPatient = overview.actor.role === "patient";
   const stale = staleDetailedReport();
   const report = isPatient && !visit.stopped && formNode([
-    selector("trend", "和上次比怎么样？", Object.entries(trends), { initial: checkinDraft.trend, placeholder: "" }),
+    selector("trend", "和上次比怎么样？", Object.entries(trends), { initial: checkinDraft.trend }),
     field("body", "想告诉护士的变化", checkinDraft.body, { tag: "textarea", maxlength: maxCheckinLength, rows: 3,
       placeholder: "可以写下感觉、开始时间和已经测到的数据" }),
-  ], "提交近况", values => submitReport(values, "#checkin-title", selectedOccurrence));
+  ], "提交近况", values => {
+    if (!checkinDraft.requireIndependent) return submitReport(values, "#checkin-title", selectedOccurrence);
+  });
   if (report) {
     report.id = "patient-checkin-form";
     addVoiceToForm(report, "body", "checkin", checkinVoiceTarget);
-    report.querySelector('button[type="submit"]').disabled = stale || !updates.available;
+    report.querySelector('button[type="submit"]').disabled = stale || !!checkinDraft.requireIndependent || !updates.available;
     if (reportSubmission) [...report.elements].forEach(control => { control.disabled = true; });
-    report.addEventListener("input", () => {
-      checkinDraft = { trend: report.elements.namedItem("trend").value, body: report.elements.namedItem("body").value };
-      if (checkinDraft.body.trim() || checkinDraft.trend !== "unsure") checkinDraftDay ??= selectedOccurrence?.day || reportDay();
+    const trend = report.elements.namedItem("trend");
+    report.addEventListener("input", event => {
+      const explicitTrend = event.target === trend ? !!trend.value : checkinDraft.explicitTrend;
+      checkinDraft = { ...checkinDraft, trend: trend.value, body: report.elements.namedItem("body").value, explicitTrend };
+      if (hasDetailedReportInput()) checkinDraftDay ??= selectedOccurrence?.day || reportDay();
       else if (!separateReport && checkinDraftDay === reportDay()) checkinDraftDay = undefined;
+      if (selectedOccurrence && occurrenceIsCurrent(selectedOccurrence)) {
+        if (event.target === trend) {
+          scheduledDraft = { ...selectedOccurrence, trend: trend.value };
+          const quick = workspace.querySelector("#scheduled-trend");
+          if (quick) quick.value = trend.value;
+        }
+        const submit = workspace.querySelector('#scheduled-checkin-form button[type="submit"]');
+        if (submit && !busy) submit.textContent = scheduledConfirmation(selectedOccurrence);
+      }
     });
   }
   return h("section", { class: "panel care-detail checkin-panel", id: "followup-updates", "aria-label": "近况记录" },
@@ -3931,7 +4010,7 @@ async function readPatientCheckins(control, include = "") {
   if (before !== updates || !control.isConnected || !entries?.isConnected
       || (entries.contains(document.activeElement) && document.activeElement !== control)) return false;
   if (!Array.isArray(result?.entries)) throw errorMessage(0);
-  updates.entries = result.entries;
+  updates.entries = retainAmendmentRecords(result.entries);
   updates.historyUnavailable = false;
   if (Number.isInteger(result.cadence?.checkin_version) && updates.cadence) {
     updates.cadence = { ...updates.cadence, checkin_version: result.cadence.checkin_version };
@@ -3983,29 +4062,44 @@ function restartDetailedReport() {
 }
 
 function detailedReportNotice(stale) {
-  if (!stale) return separateReport && h("div", { class: "care-outcome" },
-    h("p", {}, "将补记 " + checkinDraftDay + " 填写的近况。今天的签到可以另填。"),
-    button("清空并填写今天", "subtle", restartDetailedReport));
+  const today = updates.cadence?.today;
+  const quickEntry = !reportSubmission && !updates.planEnded && !visit.stopped && !updates.cadence?.patient_pause
+    && ["due", "reminded", "overdue"].includes(today?.stage)
+    && h("a", { class: "source-link", href: "#scheduled-trend" }, "返回今天的签到");
+  if (!stale) {
+    if (separateReport) return h("div", { class: "care-outcome" },
+      h("p", {}, "将补记 " + checkinDraftDay + " 填写的近况。今天的签到可以另填。"),
+      h("div", { class: "care-actions" }, quickEntry, button("清空并填写今天", "subtle", restartDetailedReport)));
+    if (selectedOccurrence) return h("div", { class: "care-outcome" },
+      h("p", {}, selectedOccurrence.day + " 签到 · 说明会随本次签到发送。"), quickEntry);
+    if (checkinDraft.requireIndependent) return h("div", { class: "care-outcome" },
+      h("p", {}, "这页已有一份尚未提交的近况。今天的签到可以另填。"),
+      h("div", { class: "care-actions" }, quickEntry, button("作为独立近况继续", "secondary", keepIndependentReport)));
+    return null;
+  }
   const state = updates.cadence;
-  const sameOccurrence = selectedOccurrence && selectedOccurrence.day === state?.today?.day
-    && selectedOccurrence.schedule === String(state?.schedule?.id)
-    && selectedOccurrence.revision === String(visit.revision);
+  const sameOccurrence = sameCheckinOccurrence(selectedOccurrence, state?.today && {
+    day: state.today.day, schedule: String(state.schedule.id), revision: String(visit.revision),
+  });
   const dayResult = sameOccurrence && { answered: "今天的签到已记录。", skipped: "今天已跳过签到。" }[state.today.stage];
   const reason = selectedOccurrence ? dayResult || (state?.patient_pause
     ? "计划签到已暂停。" : "这次签到的日期或安排已变化。") : "原填写日期 " + checkinDraftDay + " 已过。";
-  const hasDraft = checkinDraft.body.trim() || checkinDraft.trend !== "unsure";
+  const hasDraft = hasDetailedReportInput();
   return h("div", { class: "care-outcome" },
     h("p", { tabindex: "-1" }, reason, hasDraft && "原先填写的内容还在。"),
     h("div", { class: "care-actions" },
-      button("作为独立近况继续", "secondary", () => {
-        if (reportSubmission) return;
-        checkinDraftDay ??= selectedOccurrence?.day || reportDay();
-        selectedOccurrence = undefined;
-        separateReport = true;
-        refreshScheduledDraftGate();
-        workspace.querySelector("#body")?.focus();
-      }),
-      button("清空草稿，重新填写", "subtle", restartDetailedReport)));
+      button("作为独立近况继续", "secondary", keepIndependentReport),
+      button("清空草稿，重新填写", "subtle", restartDetailedReport), quickEntry));
+}
+
+function keepIndependentReport() {
+  if (busy || reportSubmission) return;
+  checkinDraftDay ??= selectedOccurrence?.day || reportDay();
+  selectedOccurrence = undefined;
+  separateReport = true;
+  checkinDraft.requireIndependent = false;
+  refreshScheduledDraftGate();
+  workspace.querySelector("#body")?.focus();
 }
 
 function refreshScheduledDraftGate() {
@@ -4014,7 +4108,7 @@ function refreshScheduledDraftGate() {
   if (!warning || !submit) return;
   const stale = staleDetailedReport();
   const focus = stale && document.activeElement === submit;
-  submit.disabled = stale || !!reportSubmission || !updates.available;
+  submit.disabled = stale || !!checkinDraft.requireIndependent || !!reportSubmission || !updates.available;
   warning.replaceChildren();
   const notice = detailedReportNotice(stale);
   if (notice) warning.append(notice);
@@ -4094,20 +4188,23 @@ function checkinEntry(item) {
       (visit.recovery ? "备份时 · " : "") + checkinStage(item)),
     role === "patient" && hasUnloadedPatientReportReply(item) && unloadedPatientReportReply(item),
     updated && h("p", { class: "helper" }, "更正于 ", h("time", { datetime: item.amended_at }, when.format(new Date(item.amended_at)))),
-    amendmentReceipt === item.id && h("p", { class: "helper", role: "status" }, "更正已保存。"),
+    role === "patient" && amendmentRecordReceipt(item),
     updated && amendmentHistory(item),
     !updated && item.replied_at && checkinReply(item.reply_by, item.reply, item.replied_at, item.id),
     latest?.replied_at && checkinReply(latest.reply_by, latest.reply, latest.replied_at, item.id, latest.id),
     role === "patient" && (amendmentDraft?.id === item.id
       ? amendmentForm(item)
-      : h("div", { class: "care-actions team-inline" },
+      : !amendmentAwaitingHistory(item) && h("div", { class: "care-actions team-inline" },
         receptionRequired(button(item.reply_context ? "更正这条补充" : "更正这条近况", "subtle", () => {
           if (busy) return;
+          if (amendmentDraft?.pending) {
+            document.getElementById("amend-receipt-" + amendmentDraft.id)?.focus();
+            return;
+          }
           if (amendmentDraft && (amendmentDraft.trend !== amendmentDraft.from.trend || amendmentDraft.body !== amendmentDraft.from.body)
               && !window.confirm("要放弃另一条近况中未保存的更正吗？")) return;
           amendmentDraft = { id: item.id, previous: item.amendment_id || "",
             from: { trend: item.trend, body: item.body }, trend: item.trend, body: item.body };
-          amendmentReceipt = undefined;
           render();
           workspace.querySelector((item.reply_context ? "#amend-body-" : "#amend-trend-") + item.id)?.focus();
         })))),
@@ -4199,6 +4296,105 @@ function amendmentHistory(item) {
           checkinReply(change.reply_by, change.reply, change.replied_at, item.id, change.id)))));
 }
 
+function amendmentAwaitingHistory(item) {
+  const receipt = amendmentReceipts.get(item.id);
+  return !!receipt && item.amendment_id !== receipt.id
+    && !item.amendments?.some(change => change.id === receipt.id);
+}
+
+function retainAmendmentRecords(entries) {
+  const missing = updates?.entries.filter(item => (amendmentDraft?.pending && amendmentDraft.id === item.id
+    || amendmentAwaitingHistory(item)) && !entries.some(entry => entry.id === item.id));
+  return missing?.length ? [...entries, ...missing] : entries;
+}
+
+function amendmentRecordReceipt(item) {
+  const receipt = amendmentReceipts.get(item.id);
+  if (!receipt) return null;
+  const awaiting = amendmentAwaitingHistory(item);
+  const message = "更正已保存。" + (awaiting
+    ? receipt.reading ? "正在读取最新近况。" : "暂时无法读取最新近况。" : "");
+  return h("section", { class: "care-outcome", id: "amend-receipt-" + item.id,
+    "aria-label": "更正回执", tabindex: "-1" },
+    h("p", { class: "helper", role: "status" }, message),
+    awaiting && !receipt.reading && button("重新读取近况", "secondary", control => {
+      control.focus({ preventScroll: true });
+      return run(control, () => refreshAmendmentHistory(item, receipt, control));
+    }));
+}
+
+function paintAmendmentRecord(item) {
+  const record = document.getElementById("checkin-" + item.id);
+  if (!record) return null;
+  const opened = [...record.querySelectorAll("details[open][id]")].map(details => details.id);
+  const focus = record.contains(document.activeElement) || document.activeElement === document.body;
+  const next = checkinEntry(item);
+  record.replaceWith(next);
+  for (const id of opened) document.getElementById(id)?.setAttribute("open", "");
+  const receipt = next.querySelector("#amend-receipt-" + item.id);
+  if (focus) (receipt || next).focus({ preventScroll: true });
+  return receipt;
+}
+
+async function refreshAmendmentHistory(item, receipt, control) {
+  if (amendmentReceipts.get(item.id) !== receipt || !control?.isConnected) return;
+  try {
+    const read = await readPatientCheckins(control, item.id);
+    if (amendmentReceipts.get(item.id) !== receipt || !read) return;
+    if (document.activeElement === document.body) {
+      document.getElementById("checkin-" + item.id)?.focus({ preventScroll: true });
+    }
+  } catch (problem) {
+    if (amendmentReceipts.get(item.id) !== receipt) return;
+    if ([401, 403, 404].includes(problem.status)) throw problem;
+  } finally {
+    if (amendmentReceipts.get(item.id) === receipt && receipt.reading) {
+      receipt.reading = false;
+      const shown = updates.entries.find(entry => entry.id === item.id);
+      if (shown && amendmentAwaitingHistory(shown)) paintAmendmentRecord(shown);
+    }
+  }
+}
+
+async function submitAmendment(item, draft) {
+  const visitId = visit.id;
+  const current = () => amendmentDraft === draft && visit?.id === visitId;
+  const attempt = draft.attempt;
+  let saved;
+  try {
+    saved = await request(endpoint("checkins/amend"), { ...attempt.payload, request_id: attempt.id },
+      {}, followupRequestTimeoutMs);
+    if (!saved?.notice && saved?.id !== attempt.id.replaceAll("-", "")) throw errorMessage(0);
+  } catch (problem) {
+    if (!current()) return;
+    if (!problem.status || problem.status === 408 || problem.status >= 500) {
+      draft.pending = true;
+      paintAmendmentRecord(item);
+      return;
+    }
+    if (draft.pending) {
+      draft.pending = false;
+      paintAmendmentRecord(item);
+    }
+    if (problem.code !== "followup_unavailable") throw problem;
+    showFollowupUnavailable("#amend-reception-" + item.id);
+    return;
+  }
+  if (!current()) return;
+  if (saved.notice) {
+    draft.pending = false;
+    urgent = saved.notice;
+    render();
+    workspace.querySelector("#urgent-result")?.focus();
+    return;
+  }
+  amendmentDraft = undefined;
+  const receipt = { id: saved.id, reading: true };
+  amendmentReceipts.set(item.id, receipt);
+  urgent = null;
+  await refreshAmendmentHistory(item, receipt, paintAmendmentRecord(item));
+}
+
 function amendmentForm(item) {
   const draft = amendmentDraft;
   const stale = draft.previous !== (item.amendment_id || "");
@@ -4221,36 +4417,16 @@ function amendmentForm(item) {
     h("p", { id: "amend-reception-" + item.id, tabindex: "-1", class: "helper", "data-reception-help": "",
       hidden: visit.coordinator_active }, "暂时不能提交更正。原内容仍在，可以继续填写。"),
   ], "保存更正", async values => {
-    if (draft.previous !== (item.amendment_id || "")) return;
-    const id = visit.id;
-    const current = () => amendmentDraft === draft && visit?.id === id;
+    if (stale || draft.pending) return;
     const payload = { checkin: item.id, previous: draft.previous, ...values };
     const fingerprint = JSON.stringify(payload);
-    if (draft.attempt?.fingerprint !== fingerprint) draft.attempt = { fingerprint, id: crypto.randomUUID() };
-    let saved;
-    try {
-      saved = await request(endpoint("checkins/amend"), { ...payload, request_id: draft.attempt.id });
-    } catch (problem) {
-      if (!current()) return;
-      if (problem.code !== "followup_unavailable") throw problem;
-      showFollowupUnavailable("#amend-reception-" + item.id);
-      return;
-    }
-    if (!current()) return;
-    if (saved.notice) {
-      urgent = saved.notice;
-      render();
-      workspace.querySelector("#urgent-result")?.focus();
-      return;
-    }
-    amendmentDraft = undefined;
-    amendmentReceipt = item.id;
-    urgent = null;
-    if (!await loadVisit(id, { preserve: true })) return;
-    workspace.querySelector("#checkin-" + item.id)?.focus();
+    if (draft.attempt?.fingerprint !== fingerprint) draft.attempt = { payload, fingerprint, id: crypto.randomUUID() };
+    await submitAmendment(item, draft);
   });
   const submit = form.querySelector('button[type="submit"]');
-  if (stale) submit.disabled = true;
+  if (draft.pending) {
+    for (const input of form.elements) input.disabled = true;
+  } else if (stale) submit.disabled = true;
   else receptionRequired(submit);
   form.addEventListener("input", () => {
     draft.trend = form.elements.namedItem("trend").value;
@@ -4259,7 +4435,7 @@ function amendmentForm(item) {
   return h("section", { class: "amendment-form", "aria-label": "更正这条近况" },
     h("h3", {}, "更正 " + when.format(new Date(item.at)) + (item.reply_context ? " 的补充" : " 的近况")),
     h("p", { class: "helper" }, "更正会放在原记录下方，并交给随访人员核对。"),
-    stale && [
+    !draft.pending && stale && [
       h("p", { class: "helper" }, "这条近况已有新的更正。请先核对本条记录当前显示的内容。"),
       overlaps.length
         ? [h("p", { class: "helper" }, "两个版本都修改了" + overlaps.map(key => key === "trend" ? "变化选项" : "说明").join("和") + "。"),
@@ -4267,7 +4443,13 @@ function amendmentForm(item) {
           button("采用已保存的冲突项", "subtle", () => rebase(false))]
         : button("合并我的改动", "secondary", () => rebase(true)),
     ],
-    form, button("取消更正", "subtle", () => {
+    form, draft.pending ? h("section", { class: "care-outcome", id: "amend-receipt-" + item.id,
+      "aria-label": "更正回执", tabindex: "-1" },
+      h("p", { class: "helper", role: "status" }, "更正结果待确认。填写的内容还在。"),
+      button("重试这次更正", "secondary", control => {
+        control.focus({ preventScroll: true });
+        return run(control, () => submitAmendment(item, draft));
+      })) : button("取消更正", "subtle", () => {
       if (busy) return;
       amendmentDraft = undefined;
       render();
@@ -5150,11 +5332,20 @@ async function refreshCheckinRecord(visitId, id, changed) {
   (record || workspace.querySelector("#checkin-title"))?.focus();
 }
 
+function sameCheckinOccurrence(left, right) {
+  return !!left && !!right && left.day === right.day && left.schedule === right.schedule && left.revision === right.revision;
+}
+
+function hasDetailedReportInput() {
+  return !!checkinDraft.body.trim() || !!checkinDraft.explicitTrend
+    || (!!checkinDraft.trend && checkinDraft.trend !== "unsure");
+}
+
 function occurrenceIsCurrent(occurrence) {
   const state = updates?.cadence;
   return !state?.patient_pause && ["due", "reminded", "overdue"].includes(state?.today?.stage)
-    && occurrence.schedule === String(state?.schedule?.id) && occurrence.day === state?.today?.day
-    && occurrence.revision === String(visit.revision);
+    && sameCheckinOccurrence(occurrence, { schedule: String(state.schedule.id), day: state.today.day,
+      revision: String(visit.revision) });
 }
 
 function reportDay() {
@@ -5288,13 +5479,17 @@ async function submitReport(values, focus, occurrence, replySource) {
   reportSubmission = { visit: visit.id, requestId: payload.request_id, focus, payload, replySource, receiptScope,
     path: endpoint(occurrence ? "cadence/report" : "checkins") };
   writeReportMarker(reportSubmission);
+  if (sameCheckinOccurrence(selectedOccurrence, occurrence)) {
+    for (const input of workspace.querySelectorAll("#scheduled-checkin-form select, #scheduled-checkin-form button, "
+      + "#patient-checkin-form select, #patient-checkin-form textarea, #patient-checkin-form button")) input.disabled = true;
+  }
   await sendReport(reportSubmission);
 }
 
 async function sendReport(submission) {
   let result;
   try {
-    result = await request(submission.path, submission.payload);
+    result = await request(submission.path, submission.payload, {}, followupRequestTimeoutMs);
   } catch (problem) {
     if (reportSubmission !== submission) return;
     if (problem.code === "followup_unavailable") {
@@ -5304,7 +5499,7 @@ async function sendReport(submission) {
       showFollowupUnavailable(gate);
       return;
     }
-    if (problem.status >= 400 && problem.status < 500) {
+    if (problem.status >= 400 && problem.status < 500 && problem.status !== 408) {
       if (problem.status === 401) throw problem;
       clearReportSubmission(submission);
       render();
@@ -5328,14 +5523,14 @@ async function sendReport(submission) {
   submission.saved = result.id;
   if (submission.replySource) replyFollowupDrafts.delete(submission.focus.slice(1));
   else if (submission.focus === "#checkin-title") clearDetailedReportDraft();
-  else scheduledDraft = undefined;
+  if (submission.payload.schedule) scheduledDraft = undefined;
   urgent = null;
   await refreshAfterReport(submission);
 }
 
 async function refreshAfterReport(submission) {
   try {
-    if (!await loadVisit(submission.visit, { preserve: true })) return;
+    if (!await loadVisit(submission.visit, { preserve: true, timeoutMs: followupRequestTimeoutMs })) return;
     if (reportSubmission === submission) {
       clearReportSubmission(submission);
       render();
@@ -5474,16 +5669,34 @@ function reportFeedback() {
       !confirmed && clinic()));
 }
 
+function scheduledConfirmation(occurrence) {
+  return sameCheckinOccurrence(selectedOccurrence, occurrence) && checkinDraft.body.trim()
+    ? "签到并发送说明" : "确认签到";
+}
+
 function scheduledReportForm(occurrence) {
-  const current = scheduledDraft && scheduledDraft.schedule === occurrence.schedule && scheduledDraft.day === occurrence.day
-    && scheduledDraft.revision === occurrence.revision;
   const form = formNode(selector("trend", "选择今天的变化", Object.entries(trends), {
-    id: "scheduled-trend", placeholder: "请选择", initial: current ? scheduledDraft.trend : "",
-  }), "确认签到", values => submitReport({ ...values, body: "" }, "#cadence-status", occurrence));
+    id: "scheduled-trend", placeholder: "请选择",
+    initial: sameCheckinOccurrence(scheduledDraft, occurrence) ? scheduledDraft.trend : "",
+  }), scheduledConfirmation(occurrence), values => {
+    const detailed = sameCheckinOccurrence(selectedOccurrence, occurrence);
+    const detailForm = workspace.querySelector("#patient-checkin-form");
+    if (detailed && detailForm && voiceBlocksSubmit(detailForm)) return;
+    return submitReport({ ...values, body: detailed ? checkinDraft.body : "" },
+      detailed ? "#checkin-title" : "#cadence-status", occurrence);
+  });
   form.id = "scheduled-checkin-form";
   form.querySelector('button[type="submit"]').disabled = !updates.available;
   const choice = form.elements.namedItem("trend");
-  choice.addEventListener("change", () => { scheduledDraft = { ...occurrence, trend: choice.value }; });
+  choice.addEventListener("change", () => {
+    scheduledDraft = { ...occurrence, trend: choice.value };
+    if (sameCheckinOccurrence(selectedOccurrence, occurrence)) {
+      checkinDraft.trend = choice.value;
+      checkinDraft.explicitTrend = !!choice.value;
+      const detail = workspace.querySelector('#patient-checkin-form select[name="trend"]');
+      if (detail) detail.value = choice.value;
+    }
+  });
   if (reportSubmission) [...form.elements].forEach(control => { control.disabled = true; });
   return form;
 }
@@ -8630,7 +8843,8 @@ function terminalWindowPanel() {
   function eventText(event) {
     if (event.kind === "callback") return "已约回拨";
     if (event.kind === "cutoff") return event.elapsed ? "已到签到截止 · 待系统登记" : "签到截止 · 未填可能需回访";
-    if (event.kind === "unscheduled") return "已接通 · 待约时间";
+    if (event.kind === "unscheduled") return event.contact_status === "not_reached"
+      ? "未接通 · 待安排回拨" : "已接通 · 待约时间";
     if (event.next_callback) return "缺报已转入回访 · 回拨约在 " + when.format(new Date(event.next_callback));
     if (["booked", "awaiting_time"].includes(event.contact_status)) return "缺报已转入同一回访";
     if (event.contact_status === "not_reached") return "缺报已转入回访 · 未联系上，待跟进";
@@ -8649,7 +8863,9 @@ function terminalWindowPanel() {
           !item.nurse_available && statusTag("waiting", item.eligible_successor ? "护士需交接" : "暂无有权限的接手护士"),
           item.patient_entry_stopped && statusTag("waiting", "患者入口已停用 · 先核实")),
         h("ul", { class: "shift-event-list" }, item.events.map(event =>
-          h("li", {}, event.at && h("time", { datetime: event.at }, when.format(new Date(event.at)) + " "), eventText(event)))),
+          h("li", {}, event.at && h("time", { datetime: event.at }, when.format(new Date(event.at)) + " "), eventText(event),
+            event.last_attempt && h("span", { class: "helper" },
+              " · 上次登记未接通 ", h("time", { datetime: event.last_attempt }, when.format(new Date(event.last_attempt))))))),
         button("打开原随访交接", "secondary", control => run(control, async () => {
           await refreshDesk(() => {
             deskSearchDraft = deskSearchQuery = caseRef(item.id);
@@ -8809,10 +9025,17 @@ function terminalAppointmentText(status) {
 
 function terminalPushStatus(status) {
   const delivery = status.device_reminder_health;
-  if (!delivery?.stalled) return "";
-  const hint = delivery.last_scan ? "设备提醒任务长时间未更新 · 上次 " + when.format(new Date(delivery.last_scan)) + "。"
-    : "设备提醒任务尚未完成首次检查。";
-  return hint + (status.cadence_health.stalled ? "" : "站内签到可继续使用。");
+  if (!delivery) return "";
+  const messages = [];
+  if (delivery.stalled) {
+    messages.push(delivery.last_scan ? "设备提醒任务长时间未更新 · 上次 " + when.format(new Date(delivery.last_scan)) + "。"
+      : "设备提醒任务尚未完成首次检查。");
+  }
+  if (delivery.unconfirmed_attempts > 0) {
+    messages.push("近 " + delivery.observation_minutes + " 分钟有 " + delivery.unconfirmed_attempts + " 次设备提醒发送未确认。");
+  }
+  if (messages.length && !status.cadence_health.stalled) messages.push("站内签到可继续使用。");
+  return messages.join("");
 }
 
 function terminalScopePairForm(staff) {
@@ -9684,10 +9907,20 @@ workspace.addEventListener("click", event => {
   }
   if (!target) return;
   event.preventDefault();
-  if (link.hash === "#checkin-title" && !checkinDraft.body.trim() && checkinDraft.trend === "unsure" && !reportSubmission) {
-    selectedOccurrence = link.dataset.checkinSchedule
-      ? { schedule: link.dataset.checkinSchedule, day: link.dataset.checkinDay, revision: String(visit.revision) } : undefined;
-    separateReport = false;
+  if (link.hash === "#checkin-title" && !reportSubmission) {
+    const requested = link.dataset.checkinSchedule && {
+      schedule: link.dataset.checkinSchedule, day: link.dataset.checkinDay, revision: String(visit.revision),
+    };
+    if (!separateReport && !hasDetailedReportInput()) {
+      selectedOccurrence = requested || undefined;
+      const trend = sameCheckinOccurrence(scheduledDraft, requested) ? scheduledDraft.trend : requested ? "" : "unsure";
+      checkinDraft.trend = trend;
+      checkinDraft.explicitTrend = !!requested && !!trend;
+      const field = workspace.querySelector('#patient-checkin-form select[name="trend"]');
+      if (field) field.value = trend;
+    }
+    if (requested && !selectedOccurrence && !separateReport && hasDetailedReportInput()) checkinDraft.requireIndependent = true;
+    else if (!requested) checkinDraft.requireIndependent = false;
     refreshScheduledDraftGate();
   }
   target.scrollIntoView({ block: "start" });

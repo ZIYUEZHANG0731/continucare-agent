@@ -1237,7 +1237,8 @@ def test_report_recovery_after_page_reload_keeps_one_record(tmp_path, browser):
                 const send = window.fetch;
                 window.fetch = async (url, options) => {
                     if (options?.method === "POST" && url.endsWith("/checkins")) {
-                        window.syntheticDelayedReport = { url, options };
+                        const { method, headers, body } = options;
+                        window.syntheticDelayedReport = { url, options: { method, headers, body } };
                         throw new TypeError("synthetic request disconnect");
                     }
                     return send(url, options);
@@ -5269,6 +5270,7 @@ def test_open_clinical_case_sees_the_first_checkin_and_referral(browser, cadence
         phone.bring_to_front()
         phone.get_by_role("link", name="填写今天的近况", exact=True).click(timeout=10000)
         note = "截止前上报的合成近况。"
+        phone.get_by_label("和上次比怎么样？", exact=True).select_option("unsure")
         phone.get_by_label("想告诉护士的变化").fill(note)
         with phone.expect_response("**/cadence/report") as saved:
             phone.get_by_role("button", name="提交近况", exact=True).click()
@@ -6162,6 +6164,7 @@ def test_patient_late_checkin_keeps_nurses_agreed_followup_visible_across_shift(
         expect(progress.get_by_role("status")).to_contain_text("19:00", timeout=8500)
         today.get_by_role("link", name="填写今天的近况", exact=True).click()
         consented = "补填的合成近况，供接班护士了解。"
+        patient.get_by_label("和上次比怎么样？", exact=True).select_option("unsure")
         patient.get_by_label("想告诉护士的变化").fill(consented)
         patient.get_by_role("button", name="提交近况", exact=True).click()
         expect(today.get_by_text("今天已记录", exact=True)).to_be_visible()
