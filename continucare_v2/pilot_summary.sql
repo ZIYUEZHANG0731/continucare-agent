@@ -21,3 +21,12 @@ CREATE TABLE IF NOT EXISTS followup_summary_requests (
     PRIMARY KEY(visit_id,request_id),
     FOREIGN KEY(visit_id,summary_id) REFERENCES followup_signed_summaries(visit_id,id)
 );
+
+CREATE TABLE IF NOT EXISTS followup_summary_archives (
+    summary_id TEXT PRIMARY KEY REFERENCES followup_signed_summaries(id),
+    state TEXT NOT NULL CHECK(state IN ('pending','not_found','conflict','confirmed')),
+    document TEXT,
+    checked_at TEXT,
+    body BLOB NOT NULL,
+    CHECK ((state='confirmed')=(document IS NOT NULL))
+);

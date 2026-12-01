@@ -38,6 +38,106 @@ def open_case(page, address, nurse_code):
     page.get_by_role("button", name="合成护士处理病例", exact=False).click()
 
 
+@pytest.mark.parametrize("outage", ["none", "write", "next-read", "next-changed"])
+def test_review_and_continue_preserves_the_current_record_on_interruptions(case, browser, outage):
+    store, visit, report, _, _, nurse_id, nurse_code, *_ = case
+    _, doctor_code = store.issue_staff("合成下一位的医生", "doctor")
+    nurse = store.login(nurse_code)
+    next_visit = store.publish(store.login(doctor_code), {
+        "kind": "check-appointment", "label": "下一份合成随访", "instruction": "合成出院安排。",
+        "provenance": "合成签发", "contact": "科室电话见出院小结",
+        "appointment": (local_day() + timedelta(days=4)).isoformat(),
+    }, uuid4().hex, nurse=nurse_id)["id"]
+    invite = store.release_invitation(nurse, next_visit, 1, uuid4().hex)
+    patient = store.login(invite, role="patient")
+    next_report = store.record_checkin(patient, next_visit, 1, "worse", "下一条合成近况。", uuid4().hex)
+    with voice_browser_server(store.path, None) as origin, browser.new_context(
+        viewport={"width": 390, "height": 780},
+    ) as phone:
+        page = phone.new_page()
+        open_case(page, origin, nurse_code)
+        source = page.locator("#checkin-" + report)
+        target = page.locator("#checkin-" + next_report)
+        action = source.get_by_role("button", name="核对并打开下一条", exact=True)
+        writes = []
+        page.on("request", lambda req: writes.append(req.url) if req.method == "POST" and "/checkins/" in req.url else None)
+        if outage != "none":
+            path = "/api/visits/" + (visit + "/checkins/review" if outage == "write" else next_visit + "/checkins")
+            page.evaluate("""({ path, outage }) => {
+              const fetchNow = window.fetch;
+              window.syntheticNextReviewAttempts = 0;
+              window.fetch = (url, options) => {
+                if (url !== path) return fetchNow(url, options);
+                window.syntheticNextReviewAttempts += 1;
+                if (outage === "next-changed") return new Promise(resolve => {
+                  document.documentElement.dataset.nextReviewHeld = "true";
+                  window.releaseNextReview = () => resolve(fetchNow(url, options));
+                });
+                return Promise.resolve(new Response('{"error":"合成读取或保存中断"}', {
+                  status: 503, headers: {"Content-Type":"application/json"},
+                }));
+              };
+              window.restoreNextReview = () => { window.fetch = fetchNow; };
+            }""", {"path": path, "outage": outage})
+        action.click()
+        if outage == "write":
+            expect(source.get_by_role("status")).to_contain_text("这次提交的结果待核对")
+            expect(target).to_have_count(0)
+        elif outage == "next-read":
+            expect(source.get_by_role("status")).to_contain_text("已核对。暂时无法打开")
+            expect(target).to_have_count(0)
+            page.evaluate("window.restoreNextReview()")
+            source.get_by_role("button", name="重新打开下一条", exact=True).click()
+            expect(target).to_be_focused()
+        elif outage == "next-changed":
+            expect(page.locator("html")).to_have_attribute("data-next-review-held", "true")
+            store.review_checkin(nurse, next_visit, next_report, assignment=store.detail(nurse, next_visit)["reply_draft_scope"])
+            page.evaluate("window.releaseNextReview()")
+            expect(source.get_by_role("status")).to_contain_text("下一条待办有更新")
+            expect(target).to_have_count(0)
+        else:
+            expect(target).to_be_focused()
+        if outage != "none":
+            assert page.evaluate("window.syntheticNextReviewAttempts") == 1
+        assert writes == ([] if outage == "write" else [origin + "/api/visits/" + visit + "/checkins/review"])
+        assert bool(store.checkins(nurse, visit)["entries"][0]["reviewed_at"]) == (outage != "write")
+        assert bool(store.checkins(nurse, next_visit)["entries"][0]["reviewed_at"]) == (outage == "next-changed")
+
+
+def test_review_and_continue_stays_on_the_original_after_an_assignment_round_trip(case, browser):
+    store, visit, report, patient, terminal, nurse_id, nurse_code, successor, _ = case
+    next_report = store.record_checkin(patient, visit, 1, "worse", "同一患者的另一条合成近况。", uuid4().hex, separate=True)
+    with voice_browser_server(store.path, None) as origin, browser.new_context() as device:
+        page = device.new_page()
+        open_case(page, origin, nurse_code)
+        source = page.locator("#checkin-" + report)
+        target = page.locator("#checkin-" + next_report)
+        action = source.get_by_role("button", name="核对并打开下一条", exact=True)
+        expect(action).to_be_visible()
+        page.evaluate("""path => {
+          const original = window.fetch;
+          let reads = 0;
+          window.fetch = (url, options) => {
+            if (url !== path || ++reads !== 2) return original(url, options);
+            return new Promise(resolve => {
+              document.documentElement.dataset.continuationRead = "held";
+              window.releaseContinuation = () => resolve(original(url, options));
+            });
+          };
+        }""", "/api/visits/" + visit + "/checkins")
+        action.click()
+        expect(page.locator("html")).to_have_attribute("data-continuation-read", "held")
+        for recipient in (successor, nurse_id):
+            row = next(item for item in store.terminal_status(terminal)["visits"] if item["id"] == visit)
+            store.terminal_reassign(terminal, visit, "nurse", recipient, row["nurse_basis"], uuid4().hex)
+        page.evaluate("window.releaseContinuation()")
+        expect(source.get_by_role("status")).to_contain_text("当前随访的接手人已更新")
+        expect(target).not_to_be_focused()
+        nurse = store.login(nurse_code)
+        records = {item["id"]: item for item in store.checkins(nurse, visit)["entries"]}
+        assert records[report]["reviewed_at"] and not records[next_report]["reviewed_at"]
+
+
 def test_nurse_opens_the_exact_amended_report_that_closed_the_callback(browser, cadence):
     fields, move, scheduler = cadence
     store = scheduler.store

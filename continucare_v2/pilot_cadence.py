@@ -270,8 +270,10 @@ def _direct_reply_locations(db: sqlite3.Connection, visit: str, patient: str, no
 
 def _latest(db: sqlite3.Connection, visit: str) -> sqlite3.Row | None:
     return db.execute(
-        """SELECT c.*,coalesce(p.repeat_kind,'daily') AS repeat_kind FROM followup_cadences c
+        """SELECT c.*,coalesce(p.repeat_kind,'daily') AS repeat_kind,r.cadence_id IS NOT NULL AS routine
+           FROM followup_cadences c
            LEFT JOIN followup_cadence_preferences p ON p.cadence_id=c.id
+           LEFT JOIN followup_cadence_routine_optins r ON r.cadence_id=c.id
            WHERE c.visit_id=? ORDER BY c.id DESC LIMIT 1""", (visit,),
     ).fetchone()
 
@@ -395,6 +397,22 @@ def require_occurrence(db: sqlite3.Connection, visit: str, revision: int, occurr
         raise WorkflowError(409, "这次签到已处理或还未开始，请刷新核对。")
 
 
+def routine_occurrence(db: sqlite3.Connection, visit: str, revision: int, occurrence: tuple[int, str], at: str) -> bool:
+    """Check the conditions for a validated scheduled occurrence before it is matched to the report."""
+    schedule, day = occurrence
+    return db.execute(
+        """SELECT 1 FROM followup_cadence_routine_optins r
+           JOIN followup_cadence_slots s ON s.cadence_id=r.cadence_id
+           WHERE r.cadence_id=:schedule AND s.day=:day AND s.due_at<=:at AND :at<s.cutoff_at
+             AND s.contact_task IS NULL
+             AND NOT EXISTS (SELECT 1 FROM followup_cadence_tasks t
+                             WHERE t.visit_id=:visit AND t.kind='contact' AND t.closed_at IS NULL)
+             AND coalesce((SELECT a.action FROM actions a WHERE a.visit_id=:visit AND a.revision=:revision
+                 AND a.action IN ('ask','answer','withdraw') ORDER BY a.sequence DESC LIMIT 1),'')<>'ask'""",
+        {"schedule": schedule, "day": day, "at": at, "visit": visit, "revision": revision},
+    ).fetchone() is not None
+
+
 class FollowupCadence:
     def __init__(self, store: "PilotStore"):
         self.store = store
@@ -405,17 +423,22 @@ class FollowupCadence:
             """SELECT count(*) FROM access_events WHERE visit_id=? AND action IN (
                  'patient_reported_checkin','patient_followed_up_on_reply','patient_amended_checkin','staff_reviewed_checkin',
                  'checkin_referred_to_doctor','doctor_replied_to_checkin',
-                 'amendment_review','amendment_refer','amendment_reply')""", (visit,),
+                 'amendment_review','amendment_refer','amendment_reply','patient_completed_reply_task')""", (visit,),
         ).fetchone()[0]
 
     def sign(self, token: str, visit: str, fields: dict[str, str], now: datetime | None = None) -> None:
         enabled = fields["enabled"] == "1"
         if fields["enabled"] not in {"0", "1"}:
             raise WorkflowError(400, "请选择有效的签到状态。")
+        routine = fields.get("routine", "0") or "0"
+        if routine not in {"0", "1"} or (routine == "1" and not enabled):
+            raise WorkflowError(400, "请核对例行签到设置。")
         with self.store.tx(write=True) as db:
             now = (now or datetime.now(UTC)).astimezone(SHANGHAI)
             actor = self.store._actor(db, token, "doctor")
             row = self.store._visit(db, actor, visit)
+            if routine == "1" and not self.store.enable_routine_checkins:
+                raise WorkflowError(409, "科室尚未启用例行签到汇总。")
             if row["revision"] != int(fields["revision"]):
                 raise WorkflowError(409, "复诊计划已更新，请重新核对。")
             current = _latest(db, visit)
@@ -442,6 +465,8 @@ class FollowupCadence:
                 (visit, row["revision"], actor["id"], stamp(now), *values, enabled),
             ).lastrowid
             db.execute("INSERT INTO followup_cadence_preferences VALUES (?,?)", (schedule, repeat))
+            if routine == "1":
+                db.execute("INSERT INTO followup_cadence_routine_optins VALUES (?)", (schedule,))
             if window:
                 _, _, times, _, dates = window
                 db.executemany(
@@ -497,6 +522,8 @@ class FollowupCadence:
                   "patient_pause": dict(pause) if pause else None}
         if role == "doctor":
             result["signing_days"] = _signing_days(row, cadence, now)
+            if schedule and cadence["routine"]:
+                schedule["routine"] = True
         if reception is not None:
             result["reception"] = reception
             result["callback"] = _patient_callback(db, row["id"], now, nurse_available=reception["active"])

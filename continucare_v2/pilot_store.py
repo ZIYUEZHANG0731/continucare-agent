@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import secrets
 import sqlite3
 import time
@@ -35,6 +36,7 @@ from .pilot_cadence import (
     FollowupCadence,
     match_report,
     require_occurrence,
+    routine_occurrence,
     stamp,
 )
 from .pilot_learning import observe as observe_public_expression
@@ -110,11 +112,11 @@ def _add_checkin_work_versions(db: sqlite3.Connection, visits: list[dict], actor
 
     rows = db.execute(
         """SELECT f.visit_id, f.id AS checkin_id, f.amendment_id, coalesce(f.amendment_sequence, 0) AS revision,
-                  CASE WHEN :unread THEN f.reviewed_at IS NULL ELSE 0 END AS unread,
+                  CASE WHEN :unread THEN f.needs_review ELSE 0 END AS unread,
                   CASE WHEN :referred THEN f.doctor_pending ELSE 0 END AS referred
-           FROM followup_checkin_current f
+           FROM followup_checkin_work f
            WHERE f.visit_id IN (SELECT value FROM json_each(:visits))
-             AND ((:unread AND f.reviewed_at IS NULL) OR (:referred AND f.doctor_pending))
+             AND ((:unread AND f.needs_review) OR (:referred AND f.doctor_pending))
            ORDER BY f.at DESC,f.id DESC""",
         {"visits": json.dumps(list(pending)), "unread": unread, "referred": referred},
     )
@@ -156,8 +158,9 @@ class RosterPairChanged(WorkflowError):
 
 
 class PilotStore:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, enable_routine_checkins: bool = False):
         self.path = path
+        self.enable_routine_checkins = enable_routine_checkins
         path.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(path, os.O_CREAT | os.O_RDONLY, 0o600)
         os.close(fd)
@@ -210,13 +213,13 @@ class PilotStore:
             schema += Path(__file__).with_name("pilot_learning.sql").read_text(encoding="utf-8")
             for table in ("actions", "plans", "guide_runs", "access_events", "alignment_drafts", "alignment_events", "hospital_plan_sources",
                           "escalations", "invitation_requests", "followup_staff_transfers", "followup_checkins", "followup_checkin_reviews",
-                          "followup_checkin_submissions", "followup_checkin_request_closures",
+                          "followup_checkin_submissions", "followup_checkin_request_closures", "followup_routine_checkins",
                           "followup_checkin_referrals", "followup_checkin_replies", "followup_cadences",
                           "followup_cadence_actions", "followup_cadence_evidence", "followup_cadence_callbacks",
                           "followup_cadence_contact_notes",
                           "followup_callback_handoffs", "followup_callback_handoff_work",
                           "followup_cadence_evidence_provenance",
-                          "followup_cadence_preferences", "followup_checkin_amendments", "followup_amendment_actions",
+                          "followup_cadence_preferences", "followup_cadence_routine_optins", "followup_checkin_amendments", "followup_amendment_actions",
                           "followup_cadence_amendment_evidence", "followup_cadence_review_basis",
                           "followup_cadence_review_snapshots", "followup_cadence_reply_plan_receipts",
                           "followup_cadence_patient_pauses", "followup_cadence_patient_resumes",
@@ -229,7 +232,7 @@ class PilotStore:
                           "followup_backup_snapshots", "followup_backup_cases", "followup_recovery_reviews",
                           "followup_backup_archive_holds", "followup_signed_summaries", "followup_summary_requests",
                           "followup_rebooking_events", "followup_guide_improvements", "followup_checkin_reply_context",
-                          "hospital_scope_pair_receipts", "followup_appointment_notice_events"):
+                          "hospital_scope_pair_receipts", "followup_appointment_notice_events", "followup_response_windows"):
                 for operation in ("UPDATE", "DELETE"):
                     schema += f"""
                         CREATE TRIGGER IF NOT EXISTS frozen_{table}_{operation.lower()}
@@ -393,8 +396,8 @@ class PilotStore:
                               OR EXISTS (SELECT 1 FROM followup_cadence_tasks t
                                          WHERE t.visit_id=v.id AND t.closed_at IS NULL)
                               OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id)
-                              OR EXISTS (SELECT 1 FROM followup_checkin_current f
-                                         WHERE f.visit_id=v.id AND (f.reviewed_at IS NULL OR f.doctor_pending))
+                              OR EXISTS (SELECT 1 FROM followup_checkin_work f
+                                         WHERE f.visit_id=v.id AND (f.needs_review OR f.doctor_pending))
                               OR (SELECT a.action FROM actions a WHERE a.visit_id=v.id AND a.revision=v.revision
                                     AND a.action IN ('ask','answer','withdraw') ORDER BY a.sequence DESC LIMIT 1)='ask'""",
                         parameters,
@@ -612,11 +615,12 @@ class PilotStore:
                        UNION SELECT visit_id FROM visit_staffing WHERE nurse_id=:actor
                    ), report_counts AS (
                        SELECT f.visit_id,
-                              count(*) FILTER (WHERE f.reviewed_at IS NULL) AS unread,
-                              count(*) FILTER (WHERE f.reviewed_at IS NULL AND f.trend='worse') AS worsening,
-                              count(*) FILTER (WHERE f.reviewed_at IS NULL AND f.amendment_id IS NOT NULL) AS amended,
+                              count(*) FILTER (WHERE f.needs_review) AS unread,
+                              count(*) FILTER (WHERE f.needs_review AND f.trend='worse') AS worsening,
+                              count(*) FILTER (WHERE f.needs_review AND f.amendment_id IS NOT NULL) AS amended,
+                              count(*) FILTER (WHERE f.routine AND f.at>=:routine_since) AS routine,
                               count(*) FILTER (WHERE f.doctor_pending) AS referred
-                       FROM assigned a CROSS JOIN followup_checkin_current f ON f.visit_id=a.id
+                       FROM assigned a CROSS JOIN followup_checkin_work f ON f.visit_id=a.id
                        GROUP BY f.visit_id
                    ), upcoming_suggestions AS (
                        SELECT w.visit_id,max(s.id) AS marker,min(s.suggested_at) AS suggested_at
@@ -642,6 +646,7 @@ class PilotStore:
                           coalesce(reports.unread,0) AS unread_checkins,
                           coalesce(reports.worsening,0) AS worsening_checkins,
                           coalesce(reports.amended,0) AS amended_checkins,
+                          coalesce(reports.routine,0) AS routine_checkins,
                           coalesce(reports.referred,0) AS referred_checkins,
                           (SELECT count(*) FROM followup_cadence_tasks w
                             WHERE w.visit_id=v.id AND w.kind='contact' AND w.closed_at IS NULL) AS contact_due,
@@ -693,7 +698,8 @@ class PilotStore:
                       CASE WHEN contact_due>0 AND NOT callback_planned THEN 0 ELSE 1 END,
                       v.withdrawn, CASE WHEN last_request='ask' THEN 0 ELSE 1 END,
                       unread_checkins DESC,p.appointment,v.id""",
-                {"now": utc_now(), "today": today, "actor": actor["id"], "doctor": actor["role"] == "doctor", "nurse": actor["role"] == "nurse",
+                {"now": utc_now(), "today": today, "routine_since": (datetime.now(UTC) - timedelta(days=7)).isoformat(),
+                 "actor": actor["id"], "doctor": actor["role"] == "doctor", "nurse": actor["role"] == "nurse",
                  "clinical": actor["role"] in ("doctor", "nurse"), "terminal": actor["role"] == "terminal"},
             )
             items = []
@@ -722,6 +728,7 @@ class PilotStore:
                     visible.pop("callback_needs_booking")
                     visible.pop("callback_not_reached")
                     visible.pop("callback_suggestion")
+                    visible.pop("routine_checkins")
                 if not visible.get("callback_suggestion"):
                     visible.pop("callback_suggested_at")
                 if not visible["invitation_unopened_since"]:
@@ -802,6 +809,40 @@ class PilotStore:
         inbox["marker"] = hashlib.sha256(json.dumps(raw, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
         return inbox
 
+    @staticmethod
+    def _response_window(db: sqlite3.Connection, visit: str, revision: int) -> dict:
+        saved = db.execute(
+            """SELECT version,days,opens,closes FROM followup_response_windows
+               WHERE visit_id=? AND revision=? ORDER BY version DESC LIMIT 1""",
+            (visit, revision),
+        ).fetchone()
+        return dict(saved) if saved else {"version": 0, "days": "unset", "opens": "", "closes": ""}
+
+    def set_response_window(
+        self, token: str, visit: str, revision: int, version: int, assignment: str, days: str, opens: str, closes: str,
+    ) -> dict:
+        clock = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
+        if days not in {"unset", "daily", "weekdays"} or (days == "unset" and (opens or closes)) or (
+            days != "unset" and (not re.fullmatch(clock, opens) or not re.fullmatch(clock, closes) or opens >= closes)
+        ):
+            raise WorkflowError(400, "请选择有效的处理时段，结束时间要晚于开始时间。")
+        with self.tx(write=True) as db:
+            actor = self._actor(db, token, "doctor")
+            row = self._visit(db, actor, visit)
+            self._require_recovered_plan(db, row)
+            self._plan_open(row, revision)
+            if not row["nurse_id"] or assignment != self._reply_draft_scope(db, actor, visit, self._bound_source(db, visit, revision)):
+                raise WorkflowError(409, "随访接手安排已变化，请更新计划后再设置。")
+            current = self._response_window(db, visit, revision)
+            if (days, opens, closes) == (current["days"], current["opens"], current["closes"]):
+                return current
+            if current["version"] != version:
+                raise WorkflowError(409, "处理时段已更新，请重新读取后再设置。")
+            db.execute("INSERT INTO followup_response_windows VALUES (?,?,?,?,?,?,?,?)",
+                       (visit, revision, version + 1, actor["id"], days, opens, closes, utc_now()))
+            self._audit(db, actor["id"], visit, "signed_followup_response_window")
+            return self._response_window(db, visit, revision)
+
     def detail(self, token: str, visit: str, *, record_open: bool = True) -> dict[str, object]:
         with self.tx(write=record_open) as db:
             actor = self._actor(db, token)
@@ -862,6 +903,8 @@ class PilotStore:
             if stopped:
                 return {**detail, "stopped": True, "task": task, "guide": [],
                         **(source if actor["role"] in CLINICAL_STAFF else {})}
+            if row["nurse_id"]:
+                detail["response_window"] = self._response_window(db, visit, row["revision"])
             return {
                 **detail, **source, "stopped": False, "task": task,
                 "review_options": self._next_days(row, today) if actor["role"] == "patient" else [],
@@ -1568,10 +1611,20 @@ class PilotStore:
                           (v.withdrawn OR p.appointment<:today) AS stopped,
                           d.label AS doctor,n.label AS nurse,
                           v.doctor_id,v.nurse_id,v.doctor_basis,v.nurse_basis,
-                          (SELECT count(*) FROM followup_checkin_current f
-                            WHERE f.visit_id=v.id AND f.reviewed_at IS NULL) AS unread_checkins,
+                          (SELECT count(*) FROM followup_checkin_work f
+                            WHERE f.visit_id=v.id AND f.needs_review) AS unread_checkins,
                           (SELECT count(*) FROM followup_checkin_current f
                             WHERE f.visit_id=v.id AND f.doctor_pending) AS referred_checkins,
+                          (SELECT CASE WHEN EXISTS (
+                              SELECT 1 FROM followup_checkin_reply_opens o
+                              WHERE o.checkin_id=f.id AND o.amendment_id IS f.amendment_id
+                            ) THEN 'opened' ELSE 'awaiting' END
+                            FROM followup_checkin_current f
+                            LEFT JOIN followup_amendment_actions a ON a.amendment_id=f.amendment_id AND a.kind='reply'
+                            WHERE f.visit_id=v.id AND bkp.visit_id IS NULL
+                              AND (a.at IS NOT NULL OR (f.amendment_id IS NULL AND f.original_replied_at IS NOT NULL))
+                            ORDER BY coalesce(a.at,f.original_replied_at) DESC, f.id DESC LIMIT 1
+                          ) AS report_reply_state,
                           (SELECT count(*) FROM followup_cadence_tasks w
                             WHERE w.visit_id=v.id AND w.kind='contact' AND w.closed_at IS NULL) AS contact_due,
                           (SELECT w.next_callback FROM followup_cadence_contact_state w
@@ -1761,11 +1814,11 @@ class PilotStore:
                 raise WorkflowError(404, "找不到可查看的近况记录。")
             return None
         current = db.execute(
-            """SELECT f.id,f.body,f.trend,f.at,f.amendment_id AS amendment,f.amended_at,f.reviewed_at,
+            """SELECT f.id,f.body,f.trend,f.at,f.amendment_id AS amendment,f.amended_at,f.reviewed_at,f.routine,
                       CASE WHEN f.amendment_id IS NULL THEN f.original_referred_at ELSE q.at END AS referred_at,
                       CASE WHEN f.amendment_id IS NULL THEN f.original_replied_at ELSE r.at END AS replied_at,
                       EXISTS (SELECT 1 FROM followup_checkin_reply_context x WHERE x.checkin_id=f.id) AS reply_followup
-               FROM followup_checkin_current f
+               FROM followup_checkin_work f
                LEFT JOIN followup_amendment_actions q ON q.amendment_id=f.amendment_id AND q.kind='refer'
                LEFT JOIN followup_amendment_actions r ON r.amendment_id=f.amendment_id AND r.kind='reply'
                WHERE f.id=?""",
@@ -1775,6 +1828,8 @@ class PilotStore:
         facts = {key: current[key] for key in ("id", "body", "trend", "at", "amendment", "amended_at")}
         if current["reply_followup"]:
             facts["reply_followup"] = True
+        if current["routine"]:
+            facts["routine"] = True
         status_at = (current["amended_at"] or current["at"]) if status == "recorded" else current[status + "_at"]
         return {**facts, "status": status, "status_at": status_at}
 
@@ -1831,7 +1886,7 @@ class PilotStore:
                 (visit, summary_since),
             ))
             entries = [dict(entry) for entry in db.execute(
-                """SELECT f.id,f.trend,f.body,f.at,f.revision,f.reviewed_at,f.doctor_pending,
+                """SELECT f.id,f.trend,f.body,f.at,f.revision,f.reviewed_at,f.doctor_pending,f.routine,
                           f.original_referred_at AS referred_at,f.original_replied_at AS replied_at,
                           f.original_reply AS reply,f.original_reply_by AS reply_by,
                           f.original_reviewed_at,f.original_trend,f.original_body,f.amendment_id,f.amended_at,
@@ -1839,7 +1894,7 @@ class PilotStore:
                             WHERE s.checkin_id=f.id AND s.mode='separate') AS separate,
                           (SELECT s.day FROM followup_checkin_submissions s
                             WHERE s.checkin_id=f.id AND s.mode='separate') AS draft_day
-                   FROM followup_checkin_current f
+                   FROM followup_checkin_work f
                    WHERE f.visit_id=:visit AND (NOT :patient OR EXISTS (
                      SELECT 1 FROM followup_checkins original WHERE original.id=f.id AND original.by_patient=:actor))
                      AND (f.id=:include
@@ -1848,10 +1903,10 @@ class PilotStore:
                      OR EXISTS (SELECT 1 FROM followup_checkin_amendments c
                        JOIN followup_amendment_actions h ON h.amendment_id=c.id AND h.kind='reply'
                        WHERE c.checkin_id=f.id AND (:patient OR h.at>=:since))
-                     OR f.doctor_pending OR (:staff AND f.reviewed_at IS NULL))
+                     OR f.doctor_pending OR (:staff AND f.needs_review))
                    ORDER BY CASE WHEN f.id=:include THEN 0
                                  WHEN :doctor AND f.doctor_pending THEN 0
-                                 WHEN :nurse AND f.reviewed_at IS NULL THEN CASE WHEN f.trend='worse' THEN 0 ELSE 1 END
+                                 WHEN :nurse AND f.needs_review THEN CASE WHEN f.trend='worse' THEN 0 ELSE 1 END
                                  ELSE 2 END,
                             f.at DESC,f.id DESC LIMIT :limit""",
                 {"visit": visit, "since": summary_since, "patient": is_patient, "staff": actor["role"] in CLINICAL_STAFF,
@@ -1859,9 +1914,17 @@ class PilotStore:
                  "actor": actor["id"], "include": include},
             )]
             contexts = self._signed_reply_contexts(db, visit, row["patient_id"], [entry["id"] for entry in entries])
+            tasks = {(item["checkin_id"], item["amendment"]): item for item in db.execute(
+                """SELECT checkin_id,amendment,revision,due_day,completed_at FROM followup_checkin_reply_tasks
+                   WHERE checkin_id IN (SELECT value FROM json_each(?))""",
+                (json.dumps([entry["id"] for entry in entries]),),
+            )}
+            today = now.astimezone(SHANGHAI).date().isoformat()
             for entry in entries:
                 if reply_context := contexts.get(entry["id"]):
                     entry["reply_context"] = reply_context
+                if task := tasks.get((entry["id"], "")):
+                    entry["reply_task"] = self._project_checkin_reply_task(task, row, entry["amendment_id"], today)
                 if entry["amendment_id"]:
                     entry["amendments"] = [dict(item) for item in db.execute(
                         """SELECT c.id,c.trend,c.body,c.at,r.body AS reply,r.at AS replied_at,d.label AS reply_by
@@ -1870,7 +1933,10 @@ class PilotStore:
                            LEFT JOIN accounts d ON d.id=r.actor_id
                            WHERE c.checkin_id=? ORDER BY c.sequence DESC""", (entry["id"],),
                     )]
-            day = now.astimezone(SHANGHAI).date().isoformat()
+                    for amendment in entry["amendments"]:
+                        if task := tasks.get((entry["id"], amendment["id"])):
+                            amendment["reply_task"] = self._project_checkin_reply_task(task, row, entry["amendment_id"], today)
+            day = today
             reception = self._reception(db, row, day)
             cadence = None
             if row["nurse_id"]:
@@ -1912,19 +1978,87 @@ class PilotStore:
             if inserted:
                 self._audit(db, actor["id"], visit, "opened_followup_checkin_reply")
 
+    @staticmethod
+    def _project_checkin_reply_task(
+        task: sqlite3.Row, plan: sqlite3.Row, latest_amendment: str | None, today: str,
+    ) -> dict:
+        if task["completed_at"]:
+            state = "completed"
+        elif task["revision"] != plan["revision"] or task["amendment"] != (latest_amendment or ""):
+            state = "superseded"
+        elif plan["withdrawn"] or task["due_day"] < today or plan["appointment"] < today:
+            state = "expired"
+        else:
+            state = "pending"
+        return {"due_day": task["due_day"], "state": state, "completed_at": task["completed_at"]}
+
+    @staticmethod
+    def _record_checkin_reply_task(
+        db: sqlite3.Connection, plan: sqlite3.Row, checkin: str, amendment: str | None, due_day: str,
+    ) -> None:
+        if not due_day:
+            return
+        try:
+            if (date.fromisoformat(due_day).isoformat() != due_day or plan["withdrawn"]
+                or not local_day().isoformat() <= due_day <= plan["appointment"]):
+                raise ValueError
+        except ValueError:
+            raise WorkflowError(400, "请选择今天至复诊日之间的准备期限。") from None
+        db.execute("INSERT INTO followup_checkin_reply_tasks VALUES (?,?,?,?,?,NULL)",
+                   (plan["id"], plan["revision"], checkin, amendment or "", due_day))
+
+    def checkin_reply_task(
+        self, token: str, visit: str, checkin: str, amendment: str | None, *, complete: bool = False,
+    ) -> dict:
+        with self.tx(write=complete) as db:
+            actor = self._actor(db, token, "patient")
+            plan = self._visit(db, actor, visit)
+            self._require_signed_checkin_reply(db, visit, actor["id"], checkin, amendment)
+            current = self._current_checkin(db, visit, checkin)
+            task = db.execute(
+                "SELECT * FROM followup_checkin_reply_tasks WHERE visit_id=? AND checkin_id=? AND amendment=?",
+                (visit, checkin, amendment or ""),
+            ).fetchone()
+            if task is None:
+                raise WorkflowError(404, "找不到这项复诊准备。")
+            result = self._project_checkin_reply_task(task, plan, current["amendment_id"], local_day().isoformat())
+            if complete and result["state"] == "pending":
+                at = utc_now()
+                db.execute("UPDATE followup_checkin_reply_tasks SET completed_at=? WHERE checkin_id=? AND amendment=?",
+                           (at, checkin, amendment or ""))
+                self._audit(db, actor["id"], visit, "patient_completed_reply_task")
+                result.update(state="completed", completed_at=at)
+            elif complete and result["state"] != "completed":
+                raise WorkflowError(409, "这项准备已过期或需要核对新安排，请重新读取。")
+            return result
+
     def archived_checkin_reply(self, token: str, visit: str, checkin: str, amendment: str | None) -> dict:
         with self.tx(write=True) as db:
             actor = self._actor(db, token, "doctor")
             row = self._visit(db, actor, visit)
             signed = self._signed_checkin_reply(db, visit, row["patient_id"], checkin, amendment)
+            self._add_checkin_reply_task(db, row, signed)
             self._audit(db, actor["id"], visit, "opened_archived_checkin_reply")
             return signed
 
     def patient_signed_checkin_reply(self, token: str, visit: str, checkin: str, amendment: str | None) -> dict:
         with self.tx() as db:
             actor = self._actor(db, token, "patient")
-            self._visit(db, actor, visit)
-            return self._signed_checkin_reply(db, visit, actor["id"], checkin, amendment)
+            row = self._visit(db, actor, visit)
+            signed = self._signed_checkin_reply(db, visit, actor["id"], checkin, amendment)
+            self._add_checkin_reply_task(db, row, signed)
+            return signed
+
+    def _add_checkin_reply_task(self, db: sqlite3.Connection, plan: sqlite3.Row, signed: dict) -> None:
+        task = db.execute(
+            "SELECT * FROM followup_checkin_reply_tasks WHERE checkin_id=? AND amendment=?",
+            (signed["checkin"], signed["amendment"] or ""),
+        ).fetchone()
+        if task is not None:
+            current = self._current_checkin(db, plan["id"], signed["checkin"])
+            signed["reply_task"] = self._project_checkin_reply_task(
+                task, plan, current["amendment_id"], local_day().isoformat(),
+            )
 
     @staticmethod
     def _signed_reply_contexts(
@@ -2075,6 +2209,10 @@ class PilotStore:
             db.execute("INSERT INTO followup_checkins VALUES (?,?,?,?,?,?,?,?)",
                        (checkin, visit, revision, request_id, actor["id"], trend, body, at))
             db.execute("INSERT INTO followup_checkin_submissions VALUES (?,?,?,?)", (checkin, *submission))
+            if (self.enable_routine_checkins and occurrence is not None and not separate
+                    and trend in {"better", "same"} and not body.strip()
+                    and routine_occurrence(db, visit, revision, occurrence, at)):
+                db.execute("INSERT INTO followup_routine_checkins VALUES (?)", (checkin,))
             if reply_source:
                 db.execute("INSERT INTO followup_checkin_reply_context VALUES (?,?,?)", (checkin, *reply_source))
             if not separate:
@@ -2123,17 +2261,19 @@ class PilotStore:
 
     def act_on_amendment(
         self, token: str, visit: str, checkin: str, amendment: str, kind: str, body: str, draft_basis: str = "",
-        *, request_id: str = "", expected_plan: ReplyPlan | None = None, assignment: str | None = None,
+        *, request_id: str = "", expected_plan: ReplyPlan | None = None, assignment: str | None = None, task_due: str = "",
     ) -> dict | None:
         roles = {"review": ("coordinator", "nurse"), "refer": ("nurse",), "reply": ("doctor",)}
         if kind not in roles or bool(body) != (kind == "reply") or (
-            (draft_basis or request_id or expected_plan) and kind != "reply"
+            (draft_basis or request_id or expected_plan or task_due) and kind != "reply"
         ):
             raise WorkflowError(400, "请选择有效的更正操作。")
+        if task_due and not (request_id and expected_plan):
+            raise WorkflowError(400, "请按当前安排一并签发准备事项。")
         with self.tx(write=True) as db:
             actor = self._actor(db, token, roles[kind])
             row = self._visit(db, actor, visit)
-            fingerprint = self._report_reply_fingerprint(body, draft_basis, expected_plan) if request_id else ""
+            fingerprint = self._report_reply_fingerprint(body, draft_basis, expected_plan, task_due) if request_id else ""
             if request_id and (replay := self._report_reply_replay(
                 db, request_id, visit, actor["id"], checkin, amendment, fingerprint,
             )):
@@ -2168,6 +2308,7 @@ class PilotStore:
             at = utc_now()
             db.execute("INSERT INTO followup_amendment_actions VALUES (?,?,?,?,?)",
                        (amendment, kind, actor["id"], at, body))
+            self._record_checkin_reply_task(db, row, checkin, amendment, task_due)
             self._audit(db, actor["id"], visit, "amendment_" + kind)
             if request_id:
                 return self._add_report_reply_receipt(db, request_id, visit, actor["id"], checkin, amendment, fingerprint, at)
@@ -2257,11 +2398,13 @@ class PilotStore:
                                   detailed=bool(current["body"].strip()))
 
     def reply_checkin(self, token: str, visit: str, checkin: str, body: str, draft_basis: str = "",
-                      *, request_id: str = "", expected_plan: ReplyPlan | None = None) -> dict | None:
+                      *, request_id: str = "", expected_plan: ReplyPlan | None = None, task_due: str = "") -> dict | None:
+        if task_due and not (request_id and expected_plan):
+            raise WorkflowError(400, "请按当前安排一并签发准备事项。")
         with self.tx(write=True) as db:
             actor = self._actor(db, token, "doctor")
             row = self._visit(db, actor, visit)
-            fingerprint = self._report_reply_fingerprint(body, draft_basis, expected_plan) if request_id else ""
+            fingerprint = self._report_reply_fingerprint(body, draft_basis, expected_plan, task_due) if request_id else ""
             if request_id and (replay := self._report_reply_replay(
                 db, request_id, visit, actor["id"], checkin, None, fingerprint,
             )):
@@ -2284,6 +2427,7 @@ class PilotStore:
                 raise ReplyDraftChanged()
             at = utc_now()
             db.execute("INSERT INTO followup_checkin_replies VALUES (?,?,?,?)", (checkin, actor["id"], body, at))
+            self._record_checkin_reply_task(db, row, checkin, None, task_due)
             self._audit(db, actor["id"], visit, "doctor_replied_to_checkin")
             if request_id:
                 return self._add_report_reply_receipt(db, request_id, visit, actor["id"], checkin, None, fingerprint, at)
@@ -2339,8 +2483,11 @@ class PilotStore:
             raise ReplyPlanChanged()
 
     @staticmethod
-    def _report_reply_fingerprint(body: str, draft_basis: str, expected_plan: ReplyPlan | None) -> str:
+    def _report_reply_fingerprint(body: str, draft_basis: str, expected_plan: ReplyPlan | None,
+                                  task_due: str = "") -> str:
         material = [body, draft_basis] if expected_plan is None else [body, draft_basis, expected_plan]
+        if task_due:
+            material.append(task_due)
         return hashlib.sha256(json.dumps(material, ensure_ascii=False).encode()).hexdigest()
 
     @staticmethod

@@ -7563,12 +7563,19 @@ def test_patient_can_answer_a_specific_signed_report_reply_while_another_arrives
         editor.evaluate("node => { node.setSelectionRange(1, 3); window.originalSupplement = node; }")
         store.reply_checkin(doctor, visit, anchor_b, b)
         expect(notice.get_by_text("医生回复了你的近况", exact=True)).to_be_visible(timeout=8500)
+        expect(notice).to_have_attribute("data-reply", "report-reply-" + anchor_b)
         expect(editor).to_be_focused()
         assert editor.evaluate("node => node === window.originalSupplement && node.selectionStart === 1 && node.selectionEnd === 3")
         capture(page, "patient-edits-supplement-under-exact-signed-reply", full_page=False)
         interrupt_report(page, "/checkins", lose_receipt=lose_receipt)
-        with page.expect_response("**/checkins") as sent:
-            original.get_by_role("button", name="发送补充", exact=True).click()
+
+        def report_post(response):
+            return response.request.method == "POST" and response.url.endswith("/checkins")
+
+        send_supplement = original.get_by_role("button", name="发送补充", exact=True)
+        expect(send_supplement).to_be_enabled()
+        with page.expect_response(report_post) as sent:
+            send_supplement.click()
         payload = sent.value.request.post_data_json
         assert payload["reply_checkin"] == anchor_a and payload["reply_amendment"] == ""
         assert payload["separate"] == "1" and "prepared_day" not in payload
@@ -7576,7 +7583,7 @@ def test_patient_can_answer_a_specific_signed_report_reply_while_another_arrives
         expect(recovered).to_be_focused()
         capture(page, "patient-checks-supplement-receipt", full_page=False)
         if lose_receipt:
-            with page.expect_response("**/checkins") as replay:
+            with page.expect_response(report_post) as replay:
                 recovered.get_by_role("button", name="重试这次提交").click()
             assert replay.value.request.post_data_json == payload
         else:

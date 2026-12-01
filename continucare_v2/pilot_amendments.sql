@@ -45,6 +45,17 @@ CREATE TABLE IF NOT EXISTS followup_checkin_reply_opens (
     at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS followup_checkin_reply_tasks (
+    visit_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    checkin_id TEXT NOT NULL REFERENCES followup_checkins(id),
+    amendment TEXT NOT NULL,
+    due_day TEXT NOT NULL,
+    completed_at TEXT,
+    PRIMARY KEY (checkin_id, amendment),
+    FOREIGN KEY (visit_id, revision) REFERENCES plans(visit_id, revision)
+);
+
 CREATE TABLE IF NOT EXISTS followup_checkin_reply_context (
     checkin_id TEXT PRIMARY KEY REFERENCES followup_checkins(id),
     source_checkin_id TEXT NOT NULL REFERENCES followup_checkins(id),
@@ -126,3 +137,9 @@ LEFT JOIN followup_checkin_reviews r ON r.checkin_id=f.id
 LEFT JOIN followup_checkin_referrals q ON q.checkin_id=f.id
 LEFT JOIN followup_checkin_replies a ON a.checkin_id=f.id
 LEFT JOIN accounts d ON d.id=a.doctor_id;
+
+CREATE VIEW IF NOT EXISTS followup_checkin_work AS
+SELECT f.*,
+       r.checkin_id IS NOT NULL AND f.amendment_id IS NULL AS routine,
+       f.reviewed_at IS NULL AND (r.checkin_id IS NULL OR f.amendment_id IS NOT NULL) AS needs_review
+FROM followup_checkin_current f LEFT JOIN followup_routine_checkins r ON r.checkin_id=f.id;

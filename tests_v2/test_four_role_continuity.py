@@ -1,5 +1,5 @@
 from contextlib import ExitStack
-from datetime import timedelta
+from datetime import datetime, timedelta
 from uuid import uuid4
 
 from playwright.sync_api import expect
@@ -108,6 +108,7 @@ def test_four_roles_complete_one_outpatient_followup_during_hospital_outage(brow
         expect(assignment).to_contain_text("回访已结束 · 无接班处理记录")
         assert len(store.checkins(incoming, visit)["entries"]) == 1
 
+        move(0, 17, 20)
         nurse = staff(390, incoming_key)
         case_card = nurse.get_by_role("button", name=patient_label, exact=False)
         expect(case_card).to_contain_text("1 条待核对")
@@ -135,20 +136,57 @@ def test_four_roles_complete_one_outpatient_followup_during_hospital_outage(brow
         edited = text + "\n合成签发补充：我已核对这次测量记录。"
         output.fill(edited)
         assert not store.checkins(doctor, visit)["entries"][0]["reply"]
+        move(0, 17, 27)
         with clinician.expect_response("**/checkins/reply") as signed:
             selected.get_by_role("button", name="回复这条近况", exact=True).click()
         assert signed.value.ok and signed.value.request.post_data_json["body"] == edited
         capture(clinician, "doctor-signs-edited-reply-against-the-same-entry", full_page=False)
 
+        terminal.bring_to_front()
+        terminal.get_by_role("button", name="立即更新", exact=True).click()
+        expect(assignment).to_contain_text("最近一份近况回复待患者查看")
         patient.bring_to_front()
-        patient.get_by_role("button", name="查看近况回复", exact=True).click(timeout=11_000)
+        move(0, 17, 32)
+        with patient.expect_response("**/checkins/reply-open", timeout=12_000) as opened:
+            patient.get_by_role("button", name="查看近况回复", exact=True).click(timeout=11_000)
+        assert opened.value.ok and opened.value.request.post_data_json["checkin"] == checkin
         received = patient.locator("#report-reply-" + checkin)
         expect(received).to_contain_text("合成签发补充：我已核对这次测量记录。")
         expect(received).to_contain_text("合成随访医生")
         capture(patient, "patient-opens-the-corresponding-signed-reply", full_page=False)
+        reopened_writes = []
+        patient.on("request", lambda request: reopened_writes.append(request.url) if request.method == "POST" else None)
+        patient.get_by_role("button", name="重看近况回复", exact=True).click()
+        expect(received).to_be_focused()
+        assert not reopened_writes
+        terminal.bring_to_front()
+        terminal.get_by_role("button", name="立即更新", exact=True).click()
+        expect(assignment).to_contain_text("患者已查看最近一份近况回复")
         with store.tx() as db:
             assert db.execute("SELECT count(*) FROM followup_checkins WHERE visit_id=?", (visit,)).fetchone()[0] == 1
-            assert db.execute("SELECT count(*) FROM followup_checkin_replies WHERE checkin_id=?", (checkin,)).fetchone()[0] == 1
+            for table in ("followup_checkin_referrals", "followup_checkin_replies", "followup_checkin_reply_opens"):
+                assert db.execute("SELECT count(*) FROM " + table + " WHERE checkin_id=?", (checkin,)).fetchone()[0] == 1
+            timeline = db.execute(
+                """SELECT t.previous_owner,t.new_owner,h.occurred_at AS handoff,
+                          f.at AS reported,n.nurse_id,n.at AS handled,d.doctor_id,d.at AS signed,o.at AS opened
+                   FROM followup_staff_transfers t
+                   JOIN access_events h ON h.visit_id=t.visit_id AND h.action=('reassigned_nurse:' || t.new_owner)
+                   JOIN followup_checkins f ON f.visit_id=t.visit_id
+                   JOIN followup_checkin_referrals n ON n.checkin_id=f.id
+                   JOIN followup_checkin_replies d ON d.checkin_id=f.id
+                   JOIN followup_checkin_reply_opens o ON o.checkin_id=f.id
+                   WHERE t.role='nurse' AND f.id=?""",
+                (checkin,),
+            ).fetchone()
+            assert tuple(timeline[key] for key in ("previous_owner", "new_owner", "nurse_id", "doctor_id")) == (
+                initial_id, incoming_id, incoming_id, doctor_id,
+            )
+            handoff_at, reported_at, handled_at, signed_at, opened_at = (
+                datetime.fromisoformat(timeline[key]) for key in ("handoff", "reported", "handled", "signed", "opened")
+            )
+            assert handoff_at < reported_at < handled_at < signed_at < opened_at
+            assert handled_at - reported_at == timedelta(minutes=5)
+            assert opened_at - reported_at == timedelta(minutes=17)
         assert any(code == 503 for _, code in calls)
 
 

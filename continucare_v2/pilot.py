@@ -117,6 +117,7 @@ from .pilot_store import (
     local_day,
 )
 from .pilot_summary import HandoffSummaries
+from .pilot_summary_archive import HospitalSummaryArchive, SummaryArchives
 from .reply_draft import (
     QuestionAssignmentChanged,
     ReplyDraftChanged,
@@ -319,6 +320,8 @@ def _report_memory_reply(memory: dict | None, show_text: bool) -> dict:
             "referred": "这条近况已转给负责医生。",
             "replied": "医生已回复这条近况。",
         }[memory["status"]]
+        if memory["status"] == "recorded" and memory.get("routine"):
+            message = "这次例行签到已记录，尚未由医护人工核对。"
         if memory.get("reply_followup"):
             message = message.replace("这条近况", "这条补充")
         if memory["amendment"]:
@@ -402,6 +405,8 @@ def create_pilot_app(
     push_transport: PushTransport | None = None, voice: VoiceProvider | None = None,
     enable_his_evidence: bool = False, browser_ocr_assets: Path | None = None, patient_passkeys: bool = False,
     enable_guide_improvements: bool = False, evidence_planning: EvidencePlanning | None = None,
+    enable_routine_checkins: bool = False,
+    summary_archive: HospitalSummaryArchive | None = None,
 ) -> Starlette:
     host, secure = _origin(origin)
     local_ocr = ocr if not secure else None
@@ -410,7 +415,7 @@ def create_pilot_app(
         if not browser_ocr_available(browser_ocr_assets):
             raise ValueError("浏览器识别资源不完整，请重新准备识别资源。")
     cookie = "__Host-continucare" if secure else "continucare_pilot"
-    store = PilotStore(path)
+    store = PilotStore(path, enable_routine_checkins=enable_routine_checkins)
     bedside = BedsideAccess(store, origin)
     appointment_notices = AppointmentNotices(store)
     passkeys = None
@@ -425,6 +430,7 @@ def create_pilot_app(
     callback_contacts = CallbackContacts(store)
     report_drafts = PatientReportDrafts(store)
     summaries = HandoffSummaries(store)
+    archives = SummaryArchives(store, summary_archive) if summary_archive else None
     rebookings = Rebookings(store)
     evidence = PilotEvidence(store, cadence, hospital, enabled=enable_his_evidence, planning=evidence_planning)
     reminders = DeviceReminders(store, push_transport, origin)
@@ -744,6 +750,7 @@ def create_pilot_app(
                              "browser_ocr_ready": browser_ocr_assets is not None and actor["role"] == "patient",
                              "voice_ready": bool(voice and voice.ready and actor["role"] != "terminal"),
                              "guide_improvements": bool(improvements and actor["role"] == "terminal"),
+                             "routine_checkins": enable_routine_checkins and actor["role"] == "doctor",
                              "hospital": hospital is not None, "patients": patients,
                              "nurses": await run_in_threadpool(store.nurses, value) if actor["role"] == "doctor" else [],
                              "urgent": {"text": URGENT_NOTICE, "url": URGENT_URL}})
@@ -1604,14 +1611,15 @@ def create_pilot_app(
     async def checkin_reply(request: Request) -> Response:
         fields = await _fields(
             request, {"checkin": 36, "body": 800, "draft_basis": 64, "request_id": 36,
-                      "revision": 7, "stopped": 1, "scope": 60},
-            omittable=("draft_basis", "request_id", "revision", "stopped", "scope"),
+                      "revision": 7, "stopped": 1, "scope": 60, "task_due": 10},
+            omittable=("draft_basis", "request_id", "revision", "stopped", "scope", "task_due"),
         )
         receipt = await run_in_threadpool(
             store.reply_checkin, token(request), _uuid(request.path_params["visit"]), _uuid(fields["checkin"]),
             fields["body"], _followup_draft_proof(fields),
             request_id=_uuid(fields["request_id"]) if fields["request_id"] else "",
             expected_plan=_reply_plan(fields),
+            **({"task_due": fields["task_due"]} if fields["task_due"] else {}),
         )
         return JSONResponse(receipt or {"saved": True})
 
@@ -1662,6 +1670,30 @@ def create_pilot_app(
                                 _uuid(fields["checkin"]), _uuid(fields["amendment"]) if fields["amendment"] else None)
         return JSONResponse({"opened": True})
 
+    async def checkin_reply_task(request: Request) -> Response:
+        complete = request.method == "POST"
+        fields = (await _fields(request, {"checkin": 36, "amendment": 36}, omittable=("amendment",))
+                  if complete else request.query_params)
+        amendment = fields.get("amendment", "")
+        value, visit_id = token(request), _uuid(request.path_params["visit"])
+        version = (_uuid(fields.get("checkin", "")), _uuid(amendment) if amendment else None)
+
+        def execute() -> dict:
+            task = store.checkin_reply_task(value, visit_id, *version)
+            if not complete or task["state"] == "completed":
+                return task
+            if task["state"] == "pending":
+                state = projected(value, visit_id, record_open=False)
+                if not state["stopped"] and state.get("appointment_status") not in {"current", "staff"}:
+                    return {"error": "暂时无法核对本次复诊安排。请更新计划或联系随访科室。",
+                            "code": "appointment_unconfirmed", "appointment_status": state.get("appointment_status")}
+            return store.checkin_reply_task(value, visit_id, *version, complete=True)
+
+        task = await run_in_threadpool(execute)
+        if "error" in task:
+            return JSONResponse(task, status_code=409)
+        return JSONResponse(task)
+
     async def visit_evidence(request: Request) -> Response:
         fields = await _fields(
             request, {"revision": 7, "kind": 6, "item": 36, "basis": 64, "question": 320,
@@ -1708,22 +1740,24 @@ def create_pilot_app(
     async def checkin_amend_action(request: Request) -> Response:
         fields = await _fields(
             request, {"checkin": 36, "amendment": 36, "kind": 6, "body": 800, "draft_basis": 64, "request_id": 36,
-                      "revision": 7, "stopped": 1, "scope": 60, "assignment": 64},
-            optional=("body",), omittable=("draft_basis", "request_id", "revision", "stopped", "scope", "assignment"),
+                      "revision": 7, "stopped": 1, "scope": 60, "assignment": 64, "task_due": 10},
+            optional=("body",),
+            omittable=("draft_basis", "request_id", "revision", "stopped", "scope", "assignment", "task_due"),
         )
         receipt = await run_in_threadpool(
             store.act_on_amendment, token(request), _uuid(request.path_params["visit"]), _uuid(fields["checkin"]),
             _uuid(fields["amendment"]), fields["kind"], fields["body"], _followup_draft_proof(fields),
             request_id=_uuid(fields["request_id"]) if fields["request_id"] else "",
             expected_plan=_reply_plan(fields), assignment=fields["assignment"],
+            **({"task_due": fields["task_due"]} if fields["task_due"] else {}),
         )
         return JSONResponse(receipt or {"saved": True})
 
     async def cadence_sign(request: Request) -> Response:
         fields = await _fields(request, {
             "revision": 7, "schedule": 7, "enabled": 1, "starts": 10, "ends": 10,
-            "prompt": 5, "reminder": 5, "cutoff": 5, "threshold": 1, "repeat": 9,
-        }, optional=("starts", "ends", "prompt", "reminder", "cutoff", "threshold", "repeat"))
+            "prompt": 5, "reminder": 5, "cutoff": 5, "threshold": 1, "repeat": 9, "routine": 1,
+        }, optional=("starts", "ends", "prompt", "reminder", "cutoff", "threshold", "repeat"), omittable=("routine",))
         _integer(fields["revision"])
         _integer(fields["schedule"])
         await run_in_threadpool(cadence.sign, token(request), _uuid(request.path_params["visit"]), fields)
@@ -1962,10 +1996,22 @@ def create_pilot_app(
             {**entry, "result": _patient_guide(entry["result"])} for entry in window["entries"]
         ]})
 
+    async def response_window(request: Request) -> Response:
+        fields = await _fields(request, {
+            "revision": 7, "version": 7, "assignment": 60, "days": 8, "opens": 5, "closes": 5,
+        }, optional=("opens", "closes"))
+        data = await run_in_threadpool(
+            store.set_response_window, token(request), _uuid(request.path_params["visit"]),
+            _integer(fields["revision"]), _integer(fields["version"]), fields["assignment"],
+            fields["days"], fields["opens"], fields["closes"],
+        )
+        return JSONResponse(data)
+
     async def summary_preview(request: Request) -> Response:
         query = request.query_params
         result = await run_in_threadpool(
             summaries.preview, token(request), _uuid(request.path_params["visit"]), query.get("start", ""), query.get("end", ""),
+            archive_namespace=summary_archive.namespace if summary_archive else "",
         )
         return JSONResponse(result)
 
@@ -1986,6 +2032,20 @@ def create_pilot_app(
             render=request.method == "GET",
         )
         return HTMLResponse(page) if page is not None else Response(status_code=204)
+
+    async def archive_summary(request: Request) -> Response:
+        if archives is None:
+            raise WorkflowError(404, "本站未开启院内小结归档。")
+        writing = request.method == "POST"
+        if writing:
+            fields = await _fields(request, {"confirmed": 1})
+            if fields["confirmed"] != "1":
+                raise WorkflowError(400, "请先确认送交这份已签小结。")
+        receipt = await run_in_threadpool(
+            archives.deliver, token(request), _uuid(request.path_params["visit"]), _uuid(request.path_params["summary"]),
+            write=writing, verify=request.method != "HEAD",
+        )
+        return Response(status_code=204) if request.method == "HEAD" else JSONResponse(receipt)
 
     async def guide(request: Request) -> Response:
         value, visit = token(request), _uuid(request.path_params["visit"])
@@ -2240,6 +2300,7 @@ def create_pilot_app(
         Route("/api/visits/{visit}/checkins/signed-reply/{checkin}", archived_checkin_reply, methods=["GET"]),
         Route("/api/visits/{visit}/checkins/signed-replies", archived_checkin_replies, methods=["GET"]),
         Route("/api/visits/{visit}/checkins/reply-open", open_checkin_reply, methods=["POST"]),
+        Route("/api/visits/{visit}/checkins/reply-task", checkin_reply_task, methods=["GET", "POST"]),
         Route("/api/visits/{visit}/checkins/patient-signed-reply/{checkin}", patient_signed_checkin_reply, methods=["GET"]),
         Route("/api/visits/{visit}/checkins/amend", checkin_amend, methods=["POST"]),
         Route("/api/visits/{visit}/checkins/amend/action", checkin_amend_action, methods=["POST"]),
@@ -2270,8 +2331,10 @@ def create_pilot_app(
         Route("/api/visits/{visit}/guide", guide, methods=["POST"]),
         Route("/api/visits/{visit}/education/stroke-rehab-log", stroke_recovery_education, methods=["GET"]),
         Route("/api/visits/{visit}/guide", guide_window, methods=["GET"]),
+        Route("/api/visits/{visit}/response-window", response_window, methods=["POST"]),
         Route("/api/visits/{visit}/summary", summary_preview),
         Route("/api/visits/{visit}/summary", sign_summary, methods=["POST"]),
         Route("/api/visits/{visit}/summary/{summary}/print", printed_summary),
+        Route("/api/visits/{visit}/summary/{summary}/archive", archive_summary, methods=["GET", "POST"]),
         Route("/api/visits/{visit}/photo/{revision}", read_photo, methods=["POST"]),
     ])

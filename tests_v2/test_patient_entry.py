@@ -199,7 +199,8 @@ def test_expired_session_can_reopen_current_hospital_invitation_after_a_disconne
 
 
 @pytest.mark.parametrize("existing_session", [False, True], ids=["new-device", "borrowed-device"])
-def test_reloading_an_interrupted_hospital_invite_keeps_the_patient_entry(browser, cadence, existing_session):
+@pytest.mark.parametrize("mode", ["invite", "bedside"])
+def test_reloading_an_interrupted_hospital_invite_keeps_the_patient_entry(browser, cadence, existing_session, mode):
     schedule, move, scheduler = cadence
     store = scheduler.store
     visit, patient_id, invite, nurse, _, _ = team_case(store, local_day(), scheduler, schedule)
@@ -220,7 +221,8 @@ def test_reloading_an_interrupted_hospital_invite_keeps_the_patient_entry(browse
         page = phone.new_page()
         opening = origin + "/preparation?source=message"
         patient_entry = page.get_by_role("heading", name="查看我的复诊安排", exact=True)
-        gate = "**/api/invite"
+        gate = "**/api/invite" if mode == "invite" else "**/api/bedside-invite"
+        opening_code = invite if mode == "invite" else "Q" * 43
         interruptions = []
 
         def interrupt(route):
@@ -228,17 +230,19 @@ def test_reloading_an_interrupted_hospital_invite_keeps_the_patient_entry(browse
             route.abort("internetdisconnected")
 
         page.route(gate, interrupt)
-        page.goto(opening + "#invite=" + invite)
-        expect(page.get_by_role("button", name="重试打开医院邀请")).to_be_visible()
+        page.goto(opening + "#" + mode + "=" + opening_code)
+        retry = "重试打开医院邀请" if mode == "invite" else "重试扫码入口"
+        expect(page.get_by_role("button", name=retry, exact=True)).to_be_visible()
         page.reload()
         expect(patient_entry).to_be_focused(timeout=2_500)
-        expect(page.get_by_role("status").filter(has_text="请从医院发给你的消息重新打开随访邀请")).to_be_visible()
+        recovery = "请从医院发给你的消息重新打开随访邀请" if mode == "invite" else "请让护士重新显示床边二维码"
+        expect(page.get_by_role("status").filter(has_text=recovery)).to_be_visible()
         expect(page.get_by_role("heading", name="验收用随访")).to_have_count(0)
         expect(page.get_by_text("输入随访协调员或站点管理员", exact=False)).to_have_count(0)
         assert page.url == opening and len(interruptions) == 1
-        assert invite not in page.evaluate("JSON.stringify(history.state)")
+        assert opening_code not in page.evaluate("JSON.stringify(history.state)")
         page.unroute(gate, interrupt)
-        with page.expect_response(gate) as recovered:
+        with page.expect_response("**/api/invite") as recovered:
             page.goto(opening + "#invite=" + invite)
         assert recovered.value.ok and recovered.value.json()["account"] == patient_id
         expect(page.get_by_role("heading", name="今天怎么样？")).to_be_visible(timeout=2_500)

@@ -82,6 +82,25 @@ def test_doctor_can_keep_writing_when_evidence_is_incomplete(browser, tmp_path, 
             editor = card.get_by_label("写下给患者的近况回复")
             editor.fill("合成未签发草稿，保持现有内容。")
             editor.evaluate("node => { window.originalClinicalDraft = node; node.setSelectionRange(2, 7); }")
+            if mode == "fixed":
+                assert editor.evaluate("""(node, visit) => {
+                  const realFetch = window.fetch;
+                  const now = Date.now;
+                  let detailRead = false;
+                  window.fetch = (path, options) => {
+                    if (path === '/api/visits/' + visit) detailRead = true;
+                    return realFetch(path, options);
+                  };
+                  try {
+                    Date.now = () => now() + 31_000;
+                    document.dispatchEvent(new Event('visibilitychange'));
+                    return !detailRead && document.activeElement === node
+                      && node.selectionStart === 2 && node.selectionEnd === 7;
+                  } finally {
+                    Date.now = now;
+                    window.fetch = realFetch;
+                  }
+                }""", visit)
             panel = card.locator(".case-evidence")
             with ExitStack() as competing:
                 if overloaded:

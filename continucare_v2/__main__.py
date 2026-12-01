@@ -15,6 +15,7 @@ from .pilot import create_pilot_app
 from .pilot_evidence_planning import EvidencePlanning
 from .pilot_push import web_push_transport
 from .pilot_store import PilotStore
+from .pilot_summary_archive import HospitalSummaryArchive
 from .server import create_app
 from .store import WorkflowError
 from .voice import LocalVoice
@@ -35,10 +36,14 @@ def main() -> None:
     parser.add_argument("--patient-passkeys", action="store_true", help="Enable optional patient passkeys on the pilot HTTPS origin.")
     parser.add_argument("--pilot-guide-improvements", action="store_true",
                         help="Enable reviewed local improvements to public education retrieval wording.")
+    parser.add_argument("--pilot-routine-checkins", action="store_true",
+                        help="Allow doctors to opt into routine check-in summaries in an approved department.")
     parser.add_argument("--pilot-clinical-evidence", action="store_true",
                         help="Allow evidence lookups against an approved clinical HIS endpoint in --pilot.")
     parser.add_argument("--pilot-evidence-planning", action="store_true",
                         help="Enable bounded repair for incomplete cross-source clinical evidence.")
+    parser.add_argument("--pilot-summary-archive", action="store_true",
+                        help="Allow a doctor to explicitly submit a signed summary to the configured FHIR inbox.")
     evidence_roles = ("planner", "reviewer")
     for role in evidence_roles:
         prefix = f"CONTINUCARE_EVIDENCE_{role.upper()}"
@@ -78,10 +83,13 @@ def main() -> None:
         args.issue_coordinator, args.issue_staff, args.revoke_account, args.rotate_coordinator, args.transfer_visit, args.backup_to, args.grant_followup, args.remove_followup,
     ))
     if not args.pilot and (args.pilot_origin or args.voice_model or args.browser_ocr_assets or
-                           args.pilot_clinical_evidence or args.patient_passkeys or args.pilot_guide_improvements or operator_action):
+                           args.pilot_clinical_evidence or args.patient_passkeys or args.pilot_guide_improvements
+                           or args.pilot_routine_checkins or operator_action):
         parser.error("pilot options require --pilot")
     if args.pilot_clinical_evidence and not args.his_base_url:
         parser.error("pilot clinical evidence requires an authorized HIS endpoint")
+    if args.pilot_summary_archive and not (args.pilot and args.his_base_url):
+        parser.error("pilot summary archive requires --pilot and an authorized HIS endpoint")
     if args.pilot_evidence_planning and not (args.pilot and args.pilot_clinical_evidence):
         parser.error("pilot evidence planning requires --pilot and --pilot-clinical-evidence")
     evidence_settings = {
@@ -192,11 +200,16 @@ def main() -> None:
                 if not push_key or not push_contact or not origin.startswith("https://"):
                     raise ValueError("设备提醒需要 HTTPS、推送私钥文件和运营方联系地址。")
                 transport = web_push_transport(push_key, push_contact)
+            archive = HospitalSummaryArchive(
+                hospital, os.environ.get("CONTINUCARE_HIS_SUMMARY_TOKEN", ""),
+            ) if args.pilot_summary_archive and hospital else None
             app = create_pilot_app(
                 database, origin=origin, dialogue=dialogue, ocr=ocr, ranker=ranker, focus=focus, hospital=hospital,
                 push_transport=transport, voice=voice, enable_his_evidence=args.pilot_clinical_evidence,
                 browser_ocr_assets=args.browser_ocr_assets, patient_passkeys=args.patient_passkeys,
                 enable_guide_improvements=args.pilot_guide_improvements, evidence_planning=evidence_planning,
+                enable_routine_checkins=args.pilot_routine_checkins,
+                summary_archive=archive,
             )
         else:
             app = create_app(

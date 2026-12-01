@@ -78,6 +78,19 @@ CREATE TABLE IF NOT EXISTS access_events (
 );
 CREATE INDEX IF NOT EXISTS access_events_by_visit_and_action ON access_events(visit_id,action);
 
+CREATE TABLE IF NOT EXISTS followup_response_windows (
+    visit_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    version INTEGER NOT NULL,
+    doctor_id TEXT NOT NULL REFERENCES accounts(id),
+    days TEXT NOT NULL CHECK(days IN ('unset','daily','weekdays')),
+    opens TEXT NOT NULL,
+    closes TEXT NOT NULL,
+    signed_at TEXT NOT NULL,
+    PRIMARY KEY(visit_id,revision,version),
+    FOREIGN KEY(visit_id,revision) REFERENCES plans(visit_id,revision)
+);
+
 CREATE TABLE IF NOT EXISTS alignment_drafts (
     id TEXT PRIMARY KEY,
     visit_id TEXT NOT NULL,

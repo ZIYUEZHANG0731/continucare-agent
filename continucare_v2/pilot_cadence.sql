@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS followup_cadence_preferences (
     cadence_id INTEGER PRIMARY KEY REFERENCES followup_cadences(id),
     repeat_kind TEXT NOT NULL CHECK(repeat_kind IN ('daily','alternate','weekdays'))
 );
+CREATE TABLE IF NOT EXISTS followup_cadence_routine_optins (
+    cadence_id INTEGER PRIMARY KEY REFERENCES followup_cadences(id)
+);
 
 CREATE TABLE IF NOT EXISTS followup_cadence_tasks (
     id TEXT PRIMARY KEY,
@@ -59,6 +62,9 @@ CREATE TABLE IF NOT EXISTS followup_checkin_submissions (
     CHECK((mode='scheduled' AND schedule_id IS NOT NULL AND day IS NOT NULL)
         OR (mode!='scheduled' AND schedule_id IS NULL)),
     FOREIGN KEY(schedule_id,day) REFERENCES followup_cadence_slots(cadence_id,day)
+);
+CREATE TABLE IF NOT EXISTS followup_routine_checkins (
+    checkin_id TEXT PRIMARY KEY REFERENCES followup_checkin_submissions(checkin_id)
 );
 
 CREATE TABLE IF NOT EXISTS followup_checkin_request_closures (

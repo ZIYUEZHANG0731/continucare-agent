@@ -108,7 +108,13 @@ def test_medication_label_problem_reaches_nurse_even_when_another_message_is_pen
         nurse_page.get_by_role("button", name="发送给患者", exact=True).click()
         phone.bring_to_front()
         phone.get_by_role("button", name="查看留言回复", exact=True).click()
-        expect(phone.get_by_text("合成回复：已收到用药核对的问题。", exact=True)).to_be_visible()
+        reply = phone.locator("#question-latest-reply")
+        expect(reply).to_contain_text("合成回复：已收到用药核对的问题。")
+        repeat_writes = []
+        phone.on("request", lambda req: repeat_writes.append(req.url) if req.method == "POST" else None)
+        phone.get_by_role("button", name="重看留言回复", exact=True).click()
+        expect(reply).to_be_focused()
+        assert not repeat_writes
         events = store.detail(patient, visit)["task"]["events"]
         assert [item["detail"] for item in events if item["action"] == "ask"] == [first]
         assert [item["body"] for item in store.checkins(nurse, visit)["entries"]] == [composed]

@@ -21,6 +21,10 @@ EVENTS = {
     "amended_reply": "更正版本的医生回复", "trend_reply": "连续变化复核后的医生回复",
     "question_reply": "随访留言回复",
 }
+PREPARATION_STATES = {
+    "pending": "待患者核对", "completed": "患者已确认核对",
+    "expired": "核对期限已过", "superseded": "已由新安排替代",
+}
 
 
 @dataclass(frozen=True)
@@ -87,17 +91,19 @@ def _snapshot(db: sqlite3.Connection, row: sqlite3.Row, window: SummaryWindow) -
     bounds = window.bounds(visit)
     reports = [dict(item) for item in db.execute(
         """SELECT f.id,f.at,f.revision,f.original_trend,f.original_body,f.amendment_id,f.amended_at,f.trend,f.body,
-                  s.mode,s.day AS observation_day
-           FROM followup_checkin_current f LEFT JOIN followup_checkin_submissions s ON s.checkin_id=f.id
+                  s.mode,s.day AS observation_day,f.routine AND f.reviewed_at IS NULL AS routine_unreviewed
+           FROM followup_checkin_work f LEFT JOIN followup_checkin_submissions s ON s.checkin_id=f.id
            WHERE f.visit_id=:visit AND f.at>=:first AND f.at<:last ORDER BY f.at,f.id""", bounds,
     )]
     related = PilotStore._signed_reply_contexts(db, visit, row["patient_id"], [report["id"] for report in reports])
     for report in reports:
+        if not report["routine_unreviewed"]:
+            report.pop("routine_unreviewed")
         if report["id"] in related:
             report["reply_context"] = related[report["id"]]
     open_reports = [dict(item) for item in db.execute(
-        """SELECT id,at,amendment_id,amended_at,doctor_pending FROM followup_checkin_current
-           WHERE visit_id=? AND (reviewed_at IS NULL OR doctor_pending) ORDER BY at,id""", (visit,),
+        """SELECT id,at,amendment_id,amended_at,doctor_pending FROM followup_checkin_work
+           WHERE visit_id=? AND (needs_review OR doctor_pending) ORDER BY at,id""", (visit,),
     )]
     tasks = [dict(item) for item in db.execute(
         """SELECT t.id,t.kind,t.opened_at,t.day,c.next_callback,c.missing_days,c.last_attempt_outcome
@@ -113,6 +119,27 @@ def _snapshot(db: sqlite3.Connection, row: sqlite3.Row, window: SummaryWindow) -
            WHERE visit_id=? AND revision=? AND action IN ('ask','answer','withdraw','finish') ORDER BY sequence DESC LIMIT 1""",
         (visit, revision),
     ).fetchone()
+    preparation = []
+    today = local_day().isoformat()
+    for item in db.execute(
+        """SELECT t.*, f.amendment_id AS latest_amendment
+           FROM followup_checkin_reply_tasks t
+           JOIN followup_checkin_current f ON f.id=t.checkin_id
+           JOIN followup_signed_checkin_versions r
+             ON r.checkin=t.checkin_id AND coalesce(r.amendment,'')=t.amendment
+           WHERE t.visit_id=:visit AND (
+               (r.at>=:first AND r.at<:last)
+               OR (t.completed_at>=:first AND t.completed_at<:last)
+               OR (t.completed_at IS NULL AND t.due_day>=:today AND t.revision=:revision
+                   AND t.amendment=coalesce(f.amendment_id,''))
+           )
+           ORDER BY t.due_day,r.at,t.checkin_id,t.amendment""",
+        {**bounds, "today": today, "revision": revision},
+    ):
+        preparation.append({
+            "checkin": item["checkin_id"], "amendment": item["amendment"],
+            **PilotStore._project_checkin_reply_task(item, row, item["latest_amendment"], today),
+        })
     return {
         "visit": visit, "label": row["label"], "revision": revision,
         "from_day": window.start.isoformat(), "through_day": window.end.isoformat(),
@@ -121,6 +148,7 @@ def _snapshot(db: sqlite3.Connection, row: sqlite3.Row, window: SummaryWindow) -
         "reports": reports, "events": _source_rows(db, bounds), "open_reports": open_reports, "open_tasks": tasks,
         "overdue_cutoffs": unrecorded,
         "open_question": dict(inquiry) if inquiry and inquiry["action"] == "ask" else None,
+        **({"preparation": preparation} if preparation else {}),
     }
 
 
@@ -142,7 +170,7 @@ class HandoffSummaries:
         team = [row["coordinator_id"], row["nurse_id"], row["coordinator_active"], row["doctor_active"], transfer]
         return snapshot, _fingerprint([actor["id"], assignment, team, snapshot])
 
-    def preview(self, token: str, visit: str, start: str, end: str) -> dict:
+    def preview(self, token: str, visit: str, start: str, end: str, *, archive_namespace: str = "") -> dict:
         with self.store.tx(write=True) as db:
             actor = self.store._actor(db, token, ("doctor", "nurse"))
             row = self.store._visit(db, actor, visit)
@@ -153,7 +181,25 @@ class HandoffSummaries:
                    WHERE visit_id=? ORDER BY rowid DESC LIMIT 6""", (visit,),
             )]
             self.store._audit(db, actor["id"], visit, "previewed_followup_summary")
-            return {"snapshot": snap, "basis": basis, "signed": signed, "can_sign": actor["role"] == "doctor"}
+            result = {"snapshot": snap, "basis": basis, "signed": signed, "can_sign": actor["role"] == "doctor"}
+            if archive_namespace and result["can_sign"]:
+                binding = self.store._bound_source(db, visit, row["revision"])
+                if binding and binding["namespace"] == archive_namespace:
+                    result["can_archive"] = True
+                    for item in signed:
+                        if item["revision"] != row["revision"]:
+                            historical = self.store._bound_source(db, visit, item["revision"])
+                            if not historical or (historical["namespace"], historical["subject"]) != (
+                                binding["namespace"], binding["subject"],
+                            ):
+                                continue
+                        receipt = db.execute(
+                            "SELECT state,document,checked_at FROM followup_summary_archives WHERE summary_id=?",
+                            (item["id"],),
+                        ).fetchone()
+                        if receipt:
+                            item["archive"] = dict(receipt)
+            return result
 
     def sign(self, token: str, visit: str, start: str, end: str, request_id: str,
              basis: str, revision: int, note: str) -> dict:
@@ -218,7 +264,7 @@ def _section(title: str, paragraphs: list[str], empty: str) -> str:
     return "<section><h2>" + escape(title) + "</h2>" + body + "</section>"
 
 
-def printable(record: dict, reader: str) -> str:
+def printable(record: dict, reader: str | None) -> str:
     source = json.loads(record["snapshot"])
     reports = []
     for item in source["reports"]:
@@ -229,6 +275,8 @@ def printable(record: dict, reader: str) -> str:
         if item["observation_day"]:
             label = "签到日期" if item["mode"] == "scheduled" else "原填写日期"
             row += f" · {label} {item['observation_day']}"
+        if item.get("routine_unreviewed"):
+            row += "\n例行签到 · 尚未人工核对"
         if item["amendment_id"]:
             stamp = _shown_at(item["amended_at"])
             label = "本期记录的期后更正" if stamp[:10] > source["through_day"] else "患者最新更正"
@@ -272,6 +320,17 @@ def printable(record: dict, reader: str) -> str:
         pending.append(f"{_shown_at(item['cutoff_at'])}　签到截止已过，待系统登记")
     if reply := source["open_question"]:
         pending.append(f"{_shown_at(reply['occurred_at'])}　有随访留言待回复")
+    preparation = []
+    for item in source.get("preparation", []):
+        line = (f"核对本次复诊安排 · 期限 {item['due_day']} · {PREPARATION_STATES[item['state']]}"
+                f"\n近况记录 {item['checkin'][:12].upper()}")
+        if item["amendment"]:
+            line += " · 更正版本 " + item["amendment"][:12].upper()
+        if item["completed_at"]:
+            line += "\n患者确认时间 " + _shown_at(item["completed_at"])
+        preparation.append(line)
+        if item["state"] == "pending":
+            pending.append(f"{item['due_day']}　复诊准备待患者核对　记录 {item['checkin'][:12].upper()}")
     plan = source["plan"]
     overview = (f"患者称呼 {source['label']}　随访 {source['visit'][:12].upper()}\n"
                 f"日期范围 {source['from_day']} 至 {source['through_day']}，含首尾两日（上海时间）\n"
@@ -281,17 +340,21 @@ def printable(record: dict, reader: str) -> str:
     if appointment := plan.get("hospital_appointment"):
         overview += "\n已签计划对应的院内预约 " + appointment
     signoff = f"{record['author']}　{_shown_at(record['signed_at'])}\n本次小结 {record['id'][:12].upper()}"
+    assets = ('<link rel="stylesheet" href="/styles.css"><script type="module" src="/print-followup.js"></script>'
+              if reader is not None else '<style>p{white-space:pre-wrap}body{font-family:sans-serif}</style>')
+    print_notice = '<p class="summary-print-instruction">请在随访小结页面核对权限后打印。</p>'
+    print_button = '<button type="button" class="primary" id="print-followup">打印或另存 PDF</button>'
+    marker = ' data-preview-actor="' + escape(reader, quote=True) + '"' if reader is not None else ""
     return (
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
-        'initial-scale=1"><title>已签院外随访小结</title><link rel="stylesheet" href="/styles.css">'
-        '<script type="module" src="/print-followup.js"></script></head>'
-        '<body class="summary-print"><p class="summary-print-instruction">请在随访小结页面核对权限后打印。</p>'
-        '<main data-preview-actor="' + escape(reader, quote=True) + '">'
+        'initial-scale=1"><title>已签院外随访小结</title>' + assets + '</head>'
+        '<body class="summary-print">' + (print_notice if reader is not None else "") + '<main' + marker + '>'
         '<header><div><p>ContinuCare · 供院内归档</p><h1>院外随访小结</h1></div>'
-        '<button type="button" class="primary" id="print-followup">打印或另存 PDF</button></header>'
+        + (print_button if reader is not None else "") + '</header>'
         + _section("随访信息", [overview], "")
         + _section("本期患者提交", reports, "这段时间没有查到已提交的近况。")
         + _section("本期医护记录", events, "这段时间没有回访登记或已签回复。")
+        + (_section("医生签发的复诊准备", preparation, "") if preparation else "")
         + _section("签署时仍未结", pending, "签署时没有仍未结的随访事项。")
         + (_section("医生补充", [record["note"]], "") if record["note"] else "")
         + _section("签署", [signoff], "") + "</main></body></html>"
