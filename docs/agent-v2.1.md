@@ -75,7 +75,7 @@ python -m pytest -q tests_v2
 python -m continucare_v2 --pilot --port 8789 \
   --his-base-url https://his.your-institution.example/fhir \
   --pilot-clinical-evidence --pilot-evidence-planning \
-  --evidence-planner-base-url http://127.0.0.1:11434/v1 \
+  --evidence-planner-base-url http://127.0.0.1:8000/v1 \
   --evidence-planner-model your-planning-model \
   --evidence-reviewer-base-url https://review.your-institution.example/v1 \
   --evidence-reviewer-model your-review-model

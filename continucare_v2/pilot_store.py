@@ -1469,6 +1469,17 @@ class PilotStore:
             if inserted:
                 self._audit(db, actor["id"], visit, "opened_followup_question_answer")
 
+    def patient_question_receipt(self, token: str, visit: str, request_id: str) -> dict:
+        with self.tx() as db:
+            actor = self._actor(db, token, "patient")
+            self._visit(db, actor, visit)
+            saved = db.execute(
+                """SELECT occurred_at AS at FROM actions
+                   WHERE visit_id=? AND request_id=? AND actor_id=? AND action='ask'""",
+                (visit, request_id, actor["id"]),
+            ).fetchone()
+            return {"saved": True, **dict(saved)} if saved else {"saved": False}
+
     def answer_receipt(self, token: str, visit: str, request_id: str, *, assignment: str | None = None) -> dict:
         with self.tx() as db:
             actor = self._actor(db, token, CLINICAL_STAFF)

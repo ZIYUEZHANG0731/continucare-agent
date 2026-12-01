@@ -65,10 +65,27 @@ def test_medication_label_problem_reaches_nurse_even_when_another_message_is_pen
         expect(phone.get_by_text("回复会回到这里", exact=False)).to_be_visible()
 
         second = "另一袋合成药上的字也看不清。"
+        action = answer.get_by_role("button", name="加到近况草稿", exact=True)
+        phone.evaluate("""() => {
+          const fetchNow = window.fetch;
+          window.fetch = (url, options) => {
+            if (!url.endsWith("/ask-plan")) return fetchNow(url, options);
+            return new Promise(resolve => {
+              window.releaseMedicationLookup = () => {
+                window.fetch = fetchNow;
+                resolve(fetchNow(url, options));
+              };
+            });
+          };
+        }""")
         question.fill(second)
         submit.click()
+        expect(action).to_be_disabled()
+        with phone.expect_response("**/ask-plan") as lookup:
+            phone.evaluate("window.releaseMedicationLookup()")
+        assert lookup.value.ok and lookup.value.request.post_data_json["question"] == second
+        expect(submit).to_be_enabled()
         expect(prepare).to_have_count(0)
-        action = answer.get_by_role("button", name="加到近况草稿", exact=True)
         action.click(timeout=2_500)
         body = phone.get_by_label("想告诉护士的变化")
         composed = "出院用药核对（患者原话）\n" + second

@@ -16,6 +16,7 @@ const shanghaiInputTime = new Intl.DateTimeFormat("sv-SE", {
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
 const reportMarkerKey = "continu-report-receipt";
+const questionReceiptMarkerKey = "continu-patient-question-receipt";
 const reopenedReceiptPrefix = "continu-report-status/";
 const reopenedReceiptLifetime = 24 * 60 * 60 * 1000;
 const reportRequestId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -290,6 +291,8 @@ async function run(control, operation) {
   busy = true;
   const reportReplyControl = workspace.querySelector("#patient-open-report-reply");
   if (reportReplyControl && reportReplyControl !== control) reportReplyControl.disabled = true;
+  const medicationDraftButtons = workspace.querySelectorAll("[data-medication-draft]:enabled");
+  medicationDraftButtons.forEach(button => { button.disabled = true; });
   const sequence = ++actionSequence;
   const principal = overview?.actor.id;
   const label = control.textContent;
@@ -312,6 +315,7 @@ async function run(control, operation) {
     }
   } finally {
     inputs.forEach(input => { input.disabled = false; });
+    medicationDraftButtons.forEach(button => { button.disabled = false; });
     control.disabled = false;
     if (isButton) control.textContent = label;
     if (sequence === actionSequence) {
@@ -629,7 +633,10 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
     if (symptoms) previousSymptoms = symptoms;
   }
   visit = next || undefined;
-  if (visit && actor.role === "patient") restoreGuideSource();
+  if (visit && actor.role === "patient") {
+    restoreGuideSource();
+    restoreQuestionAttempt();
+  }
   if (actor.role === "nurse" && visit) discardOldInvitationReceipt(visit.invitation_version);
   if (nextUpdates && actor.role === "patient" && preserve && !changedVisit) {
     nextUpdates.entries = retainAmendmentRecords(nextUpdates.entries);
@@ -762,6 +769,7 @@ function clearAccountWorkspace({ retainRecoveryMarkers = false } = {}) {
     savePaperNoticeAttempts();
   }
   clearReportMarker();
+  clearQuestionReceiptMarker();
   if (!retainRecoveryMarkers && overview?.actor.role === "patient") clearOwnedReportMarkers();
   if (!retainRecoveryMarkers || overview?.actor.role !== "patient") saveReportOpenMarkers([]);
   if (overview?.actor.role === "terminal") clearTerminalHandoffMarkers();
@@ -2306,11 +2314,11 @@ function askStaffButton() {
       visit.telephone ? "查看随访电话" : "查看随访联系方式"));
 }
 
-function renderQuestion(target) {
+function renderQuestion(target, fallback) {
   const expanded = [...workspace.querySelectorAll("#cadence-replies details[open][id]")].map(node => node.id);
   render();
   for (const id of expanded) document.getElementById(id)?.setAttribute("open", "");
-  workspace.querySelector(target)?.focus();
+  (workspace.querySelector(target) || (fallback && workspace.querySelector(fallback)))?.focus();
 }
 
 function openQuestion(reply, detail, placeholder = "") {
@@ -2418,6 +2426,33 @@ function eventHistory() {
         event.transfer.author + " 于 " + when.format(new Date(event.transfer.at)) + " 转交"))));
 }
 
+function rememberQuestionReceipt(attempt) {
+  try {
+    sessionStorage.setItem(questionReceiptMarkerKey, [attempt.actor, attempt.visit, attempt.requestId].join(":"));
+  } catch { /* This page can still check the pending request. */ }
+}
+
+function clearQuestionReceiptMarker() {
+  try {
+    sessionStorage.removeItem(questionReceiptMarkerKey);
+  } catch { /* Some browsers restrict tab storage. */ }
+}
+
+function restoreQuestionAttempt() {
+  if (questionAttempt) return;
+  try {
+    const [actor, caseId, requestId, extra] = (sessionStorage.getItem(questionReceiptMarkerKey) || "").split(":");
+    if (extra === undefined && actor === overview.actor.id && caseId === visit.id && reportRequestId.test(requestId || "")) {
+      questionAttempt = { actor, visit: caseId, requestId };
+    }
+  } catch { /* A restored receipt is optional when tab storage is disabled. */ }
+}
+
+function clearQuestionAttempt() {
+  questionAttempt = undefined;
+  clearQuestionReceiptMarker();
+}
+
 function showQuestionReceipt() {
   renderQuestion("#question-submit-receipt");
 }
@@ -2425,17 +2460,51 @@ function showQuestionReceipt() {
 function questionReceipt() {
   const attempt = questionAttempt;
   if (!attempt) return null;
+  const checked = attempt.verifiedAt;
   return h("section", { id: "question-submit-receipt", class: "care-outcome", tabindex: "-1",
     "aria-label": "留言发送结果" },
-    h("strong", {}, attempt.saved ? "留言已保存" : "留言发送结果待确认"),
+    h("strong", {}, checked ? "这条留言已发送" : attempt.saved ? "留言已保存" : "留言发送结果待确认"),
+    checked && h("p", { class: "helper" }, "送达于 ", h("time", { datetime: checked }, when.format(new Date(checked)))),
     attempt.reply && h("p", { class: "helper" }, "关于 " + attempt.reply.author + " 的回复 · ",
       h("time", { datetime: attempt.reply.at }, when.format(new Date(attempt.reply.at)))),
-    h("p", {}, attempt.saved ? "暂时无法读取最新留言。可以重新读取。"
-      : "原问题和关联的回复仍保留。连接恢复后，可重试同一条留言。"),
-    !attempt.saved && (visit.stopped || visit.task?.status === "waiting") &&
+    attempt.checkMessage && h("p", { role: "status" }, attempt.checkMessage),
+    !attempt.checkMessage && !checked && h("p", {}, attempt.saved ? "暂时无法读取最新留言。可以重新读取。"
+      : attempt.payload ? "可先核对这次留言是否送达。原文和关联回复仍留在本页。"
+        : "重载后，本页只保留核对编号。可以核对是否送达，或继续当前随访。"),
+    !attempt.saved && attempt.payload && (visit.stopped || visit.task?.status === "waiting") &&
       h("details", { class: "pilot-later" }, h("summary", {}, "查看本页待确认的留言"), h("p", {}, attempt.payload.detail)),
-    button(attempt.saved ? "重新读取留言" : "重试原留言", "secondary", control =>
-      run(control, () => attempt.saved ? refreshAfterQuestion(attempt) : sendQuestion(attempt))));
+    h("div", { class: "care-actions" },
+      attempt.saved ? button(checked ? "查看当前留言进度" : "重新读取留言", "secondary", control =>
+        run(control, () => refreshAfterQuestion(attempt)))
+        : [button("核对这次留言", "secondary", control => run(control, () => checkQuestionReceipt(attempt))),
+          attempt.payload && button("重试原留言", "subtle", control => run(control, () => sendQuestion(attempt))),
+          !attempt.payload && button("继续当前随访", "subtle", () => {
+            if (busy || questionAttempt !== attempt) return;
+            clearQuestionAttempt();
+            renderQuestion(visit.task?.status === "waiting" ? "#patient-waiting-message" : "#followup-ask-action button", "#visit-title");
+          })]));
+}
+
+async function checkQuestionReceipt(attempt) {
+  const params = new URLSearchParams({ request_id: attempt.requestId });
+  const current = () => questionAttempt === attempt && overview?.actor.id === attempt.actor && visit?.id === attempt.visit;
+  try {
+    const receipt = await request("/api/visits/" + attempt.visit + "/question-receipt?" + params, undefined, {}, followupRequestTimeoutMs);
+    if (!current()) return;
+    if (receipt?.saved === true && Number.isFinite(Date.parse(receipt.at))) {
+      markQuestionSaved(attempt);
+      attempt.verifiedAt = receipt.at;
+    } else if (receipt?.saved === false) {
+      attempt.checkMessage = "暂未查到这次留言。可以稍后再核对。";
+    } else {
+      attempt.checkMessage = "暂时无法核对这次留言。可以再试。";
+    }
+  } catch (problem) {
+    if (!current()) return;
+    if ([401, 403, 404].includes(problem.status)) throw problem;
+    attempt.checkMessage = "暂时无法核对这次留言。可以再试。";
+  }
+  if (current()) showQuestionReceipt();
 }
 
 async function submitQuestion(detail) {
@@ -2443,24 +2512,36 @@ async function submitQuestion(detail) {
   draftQuestion = detail;
   const payload = { action: "ask", detail, revision: String(visit.revision), version: String(visit.task.version),
     request_id: crypto.randomUUID(), ...(draftReply && { reply_id: draftReply.id }) };
-  questionAttempt = { visit: visit.id, path: endpoint("action"), payload, reply: draftReply };
+  questionAttempt = { actor: overview.actor.id, visit: visit.id, requestId: payload.request_id,
+    path: endpoint("action"), payload, reply: draftReply };
+  rememberQuestionReceipt(questionAttempt);
   await sendQuestion(questionAttempt);
+}
+
+function markQuestionSaved(attempt) {
+  attempt.saved = true;
+  attempt.checkMessage = "";
+  draftQuestion = "";
+  questionPrompt = "";
+  draftReply = questionSwitch = undefined;
+  sharing = false;
+  urgent = null;
 }
 
 async function sendQuestion(attempt) {
   let result;
   try {
-    result = await request(attempt.path, attempt.payload);
+    result = await request(attempt.path, attempt.payload, {}, followupRequestTimeoutMs);
   } catch (problem) {
     if (questionAttempt !== attempt) return;
     if (problem.code === "followup_unavailable" && updates) {
-      questionAttempt = undefined;
+      clearQuestionAttempt();
       showFollowupUnavailable("#followup-message-reception");
       return;
     }
     if (problem.status === 401) throw problem;
     if (problem.status >= 400 && problem.status < 500 && ![408, 429].includes(problem.status)) {
-      questionAttempt = undefined;
+      clearQuestionAttempt();
       renderQuestion("#message");
       throw problem;
     }
@@ -2469,7 +2550,7 @@ async function sendQuestion(attempt) {
   }
   if (questionAttempt !== attempt) return;
   if (result?.notice) {
-    questionAttempt = undefined;
+    clearQuestionAttempt();
     urgent = result.notice;
     renderQuestion("#urgent-result");
     return;
@@ -2478,19 +2559,14 @@ async function sendQuestion(attempt) {
     showQuestionReceipt();
     return;
   }
-  attempt.saved = true;
-  draftQuestion = "";
-  questionPrompt = "";
-  draftReply = questionSwitch = undefined;
-  sharing = false;
-  urgent = null;
+  markQuestionSaved(attempt);
   await refreshAfterQuestion(attempt);
 }
 
 async function refreshAfterQuestion(attempt) {
   try {
     if (!await loadVisit(attempt.visit, { preserve: true }) || questionAttempt !== attempt) return;
-    questionAttempt = undefined;
+    clearQuestionAttempt();
     renderQuestion(visit.task?.status === "waiting" && !visit.stopped ? "#patient-waiting-message" : "#visit-title");
   } catch (problem) {
     if ([401, 404].includes(problem.status)) throw problem;
@@ -8678,7 +8754,7 @@ function planReply(reply, showContact) {
       medicationNotice && button("加到近况草稿", "secondary", control => {
         if (busy || !control.isConnected || !medicationScope.current()) return;
         attachReviewedNote(medicationQuoteLabel + reply.medication_quote, medicationNotice, "可以先缩短问题再加入。");
-      }),
+      }, { "data-medication-draft": "" }),
       reportNotice && button(separate ? "另报这次近况" : "用来填近况", separate ? "primary" : "subtle", () => {
         if (symptomSupplement?.reply === reply && symptomSupplement.text.trim()) directToSymptomSupplement();
         else addToReportDraft(reply.report, reportNotice);
@@ -11497,6 +11573,7 @@ function render() {
           saveGuideSourceMarker(undefined);
         }
         clearReportMarker();
+        clearQuestionReceiptMarker();
         clearTerminalHandoffMarkers();
         saveReportOpenMarkers([]);
         saveDoctorReplyMarkers([]);

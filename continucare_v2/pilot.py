@@ -1921,6 +1921,13 @@ def create_pilot_app(
                                 assignment=fields["assignment"])
         return JSONResponse({"saved": True})
 
+    async def patient_question_receipt(request: Request) -> Response:
+        receipt = await run_in_threadpool(
+            store.patient_question_receipt, token(request), _uuid(request.path_params["visit"]),
+            _uuid(request.query_params.get("request_id", "")),
+        )
+        return JSONResponse(receipt)
+
     async def answer_receipt(request: Request) -> Response:
         fields = await _fields(request, {"request_id": 36, "assignment": 64}, omittable=("assignment",))
         return JSONResponse(await run_in_threadpool(
@@ -2245,6 +2252,7 @@ def create_pilot_app(
         Route("/api/visits/{visit}/cadence/patient-resume", cadence_patient_resume, methods=["POST"]),
         Route("/api/visits/{visit}/cadence/action", cadence_action, methods=["POST"]),
         Route("/api/visits/{visit}/cadence/reply-draft", review_reply_draft, methods=["POST"]),
+        Route("/api/visits/{visit}/question-receipt", patient_question_receipt),
         Route("/api/visits/{visit}/question-answer-receipt", answer_receipt, methods=["POST"]),
         Route("/api/visits/{visit}/question-answer-open", open_question_answer, methods=["POST"]),
         Route("/api/visits/{visit}/question-draft", draft_answer, methods=["POST"]),
