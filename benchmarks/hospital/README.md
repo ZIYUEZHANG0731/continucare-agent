@@ -57,3 +57,5 @@ PYTHONPATH="$work/base:$repo/benchmarks/hospital" python benchmarks/hospital/shi
 ```
 
 签发登记的复跑会打印各角色的请求和查询计划。交班回放从同一个合成库复制出各自的测试库，换序操作并核对真实交接回执与 SQLite 最终接手人。结果是本机回环测量，院内网络和人员操作时间仍待实测。
+
+同一病例在回拨办结的前后分别做正式备份，在断网 Linux 容器恢复、签发新计划，再将新备份返回 macOS。两个系统使用不同 SQLite 版本。可逐项核对原登记和恢复后的新签发。[跨系统备份复跑](portable-backup/README.md)

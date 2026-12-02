@@ -1,0 +1,32 @@
+{
+  "platform": "Linux",
+  "architecture": "aarch64",
+  "python": "3.13.18",
+  "sqlite": "3.40.1",
+  "direction": "outbound_restore",
+  "checks": [
+    {
+      "stage": "before",
+      "digest_matched": true,
+      "register_reads": 2,
+      "historical_entries_matched": 2,
+      "new_plan_replay_unique": true,
+      "integrity": true,
+      "foreign_keys": true,
+      "prior_sessions_absent": true,
+      "stopped_history": true
+    },
+    {
+      "stage": "after",
+      "digest_matched": true,
+      "register_reads": 2,
+      "historical_entries_matched": 2,
+      "new_plan_replay_unique": true,
+      "integrity": true,
+      "foreign_keys": true,
+      "prior_sessions_absent": true,
+      "stopped_history": true
+    }
+  ],
+  "backups_reexported": 2
+}
