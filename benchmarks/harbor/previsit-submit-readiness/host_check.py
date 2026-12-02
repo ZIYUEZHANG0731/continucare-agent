@@ -30,8 +30,16 @@ def main():
         pinned.mkdir()
         archive = root / "source.tar"
         with archive.open("wb") as output:
-            subprocess.run(["git", "-C", repo, "archive", COMMIT, "continucare_v2"], stdout=output, check=True)
+            subprocess.run(["git", "-C", repo, "archive", COMMIT, "continucare_v2",
+                            ":(exclude)continucare_v2/data/followup_education.json"], stdout=output, check=True)
         subprocess.run(["tar", "-xf", archive, "-C", pinned], check=True)
+        shutil.copyfile(TASK / "environment/synthetic-education.json", pinned / "continucare_v2/data/followup_education.json")
+        loader = pinned / "continucare_v2/knowledge.py"
+        marker = "SOURCE_HOSTS = {"
+        code = loader.read_text()
+        if code.count(marker) != 1:
+            raise RuntimeError("Unexpected historical source configuration.")
+        loader.write_text(code.replace(marker, marker + '\n    "example.org",'))
         for variant, mutation in VARIANTS.items():
             checkout = root / variant
             shutil.copytree(pinned, checkout)

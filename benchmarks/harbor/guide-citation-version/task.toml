@@ -2,7 +2,7 @@ schema_version = "1.4"
 
 [task]
 name = "continucare/guide-citation-version"
-version = "1.0.0"
+version = "1.1.0"
 keywords = ["python", "patient-follow-up", "citations", "http"]
 
 [metadata]

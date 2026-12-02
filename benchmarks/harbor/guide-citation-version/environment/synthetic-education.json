@@ -1,0 +1,84 @@
+{
+  "release": "2026.12.4",
+  "checked_on": "2026-11-29",
+  "review_by": "2027-11-27",
+  "sources": {
+    "visit-papers": {
+      "publisher": "ContinuCare 合成流程演练",
+      "title": "复诊资料袋（合成文件）",
+      "url": "https://example.org/continucare-synthetic/visit-papers"
+    },
+    "pending-results": {
+      "publisher": "ContinuCare 合成流程演练",
+      "title": "待领报告卡（合成文件）",
+      "url": "https://example.org/continucare-synthetic/pending-results"
+    },
+    "care-contact": {
+      "publisher": "ContinuCare 合成流程演练",
+      "title": "出院联系单（合成文件）",
+      "url": "https://example.org/continucare-synthetic/care-contact"
+    }
+  },
+  "cards": [
+    {
+      "id": "visit-papers",
+      "version": "2026.11.8",
+      "title": "复诊资料袋",
+      "summary": "在模拟资料袋的封面记下材料编号，供签到窗口核对。",
+      "source": "visit-papers",
+      "section": "材料编号",
+      "category": "合成办理",
+      "terms": [
+        "复诊资料袋"
+      ],
+      "keywords": [
+        "核对"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": [],
+      "excluded_phrases": []
+    },
+    {
+      "id": "pending-results",
+      "version": "2026.12.2",
+      "title": "待领报告卡",
+      "summary": "在模拟待领报告卡上找到领取窗口和办理日，交给本次演练的接待员核对。",
+      "source": "pending-results",
+      "section": "领取窗口",
+      "category": "合成办理",
+      "terms": [
+        "待领报告卡"
+      ],
+      "keywords": [
+        "核对"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": [],
+      "excluded_phrases": []
+    },
+    {
+      "id": "care-contact",
+      "version": "2026.12.3",
+      "title": "出院联系单",
+      "summary": "演练联系单印有联络台编号。可以向接待员核对办理时段。",
+      "source": "care-contact",
+      "section": "联络台",
+      "category": "合成办理",
+      "terms": [
+        "出院联系单"
+      ],
+      "keywords": [
+        "核对"
+      ],
+      "related": [],
+      "weak_terms": [],
+      "context_terms": [],
+      "scope_groups": [],
+      "excluded_phrases": []
+    }
+  ]
+}

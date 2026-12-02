@@ -1,0 +1,50 @@
+[
+  {
+    "job": "synthetic-callback-shift-cutoff-nop-v11",
+    "task": "continucare/callback-shift-cutoff",
+    "checksum": "40f1e3d789629f211d2429a00d9f8ff7b07047e23a9f9c53ff457b2f24128a40",
+    "reward": 0.0,
+    "passed": 3,
+    "failed": 3
+  },
+  {
+    "job": "synthetic-callback-shift-cutoff-oracle-v11",
+    "task": "continucare/callback-shift-cutoff",
+    "checksum": "40f1e3d789629f211d2429a00d9f8ff7b07047e23a9f9c53ff457b2f24128a40",
+    "reward": 1.0,
+    "passed": 6,
+    "failed": 0
+  },
+  {
+    "job": "synthetic-guide-citation-version-oracle-v11",
+    "task": "continucare/guide-citation-version",
+    "checksum": "b5c9af4778d4f3fd610b3e3d87b28265d4918c9ddc22855f038fadcd9333ddf3",
+    "reward": 1.0,
+    "passed": 22,
+    "failed": 0
+  },
+  {
+    "job": "synthetic-guide-nop-v11",
+    "task": "continucare/guide-citation-version",
+    "checksum": "b5c9af4778d4f3fd610b3e3d87b28265d4918c9ddc22855f038fadcd9333ddf3",
+    "reward": 0.0,
+    "passed": 10,
+    "failed": 12
+  },
+  {
+    "job": "synthetic-previsit-submit-readiness-nop-v11",
+    "task": "continucare/previsit-submit-readiness",
+    "checksum": "92225c3bf926fbb2baa20849d5b541a01f0858fdaff150b7cbf21879dd662d33",
+    "reward": 0.0,
+    "passed": 137,
+    "failed": 14
+  },
+  {
+    "job": "synthetic-previsit-submit-readiness-oracle-v11",
+    "task": "continucare/previsit-submit-readiness",
+    "checksum": "92225c3bf926fbb2baa20849d5b541a01f0858fdaff150b7cbf21879dd662d33",
+    "reward": 1.0,
+    "passed": 151,
+    "failed": 0
+  }
+]

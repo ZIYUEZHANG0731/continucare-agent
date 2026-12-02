@@ -22,16 +22,14 @@ from continucare_v2.knowledge import PACK, RELEASE, load_release
 
 DAY = date(2026, 12, 3)
 QUESTIONS = [
-    ("家庭指尖血糖怎么记？", "home-glucose-recording", "2026.11.8", "小数位"),
-    ("居家体温怎样记录？", "home-temperature-recording", "2026.12.2", "测量部位"),
-    ("峰流速读数怎样记录？", "home-peak-flow-recording", "2026.12.3", "峰流速仪"),
+    ("复诊资料袋怎么核对？", "visit-papers", "2026.11.8", "材料编号"),
+    ("待领报告卡怎么核对？", "pending-results", "2026.12.2", "领取窗口"),
+    ("出院联系单怎么核对？", "care-contact", "2026.12.3", "联络台"),
 ]
 SOURCES = {
-    "home-glucose-recording": ("https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202211/t20221116_2860488.html",
-                               "如何正确测血糖？ · 记录读数和测量时间", "2026-11-29", "2027-11-27"),
-    "home-temperature-recording": ("https://www.zhoukou.gov.cn/page_pc/zwgk/zdlygk/shgysy/jbylws/jkkp/article26aac295aee94bdebbee92e355b96e58.html",
-                                   "如何精准测量体温 · 测量后", "2026-12-01", "2027-11-30"),
-    "home-peak-flow-recording": ("https://www.pumch.cn/detail/14051.html", "峰流速值与日记内容", "2026-12-01", "2027-11-30"),
+    "visit-papers": ("https://example.org/continucare-synthetic/visit-papers", "材料编号", "2026-11-29", "2027-11-27"),
+    "pending-results": ("https://example.org/continucare-synthetic/pending-results", "领取窗口", "2026-11-29", "2027-11-27"),
+    "care-contact": ("https://example.org/continucare-synthetic/care-contact", "联络台", "2026-11-29", "2027-11-27"),
 }
 FIELDS = {"reference", "title", "summary", "publisher", "source_title", "url", "section", "checked_on", "review_by", "version"}
 
