@@ -61,6 +61,7 @@ APPOINTMENT = Step(
 )
 TEMPLATES = {step.id: step for step in (DOCUMENTS, QUESTIONS, APPOINTMENT)}
 SESSION_SECONDS = 12 * 60 * 60
+PUBLIC_GUIDE_LOCK_WAIT = 2.0
 LIMIT = 120
 PUBLISHERS = ("coordinator", "doctor")
 CLINICAL_STAFF = (*PUBLISHERS, "nurse")
@@ -2657,6 +2658,27 @@ class PilotStore:
             actor = self._actor(db, token, "patient")
             self._plan_open(self._visit(db, actor, visit), revision)
             return self._guide_source_context(db, visit, revision, reference)
+
+    @contextmanager
+    def public_guide_lock(self, visit: str, request_id: str) -> Iterator[None]:
+        """Coordinate organizers sharing one database without locking patient records during inference."""
+        location = self.path.resolve()
+        directory = location.with_name(location.name + ".guide-locks")
+        # Separate SQLite files give portable process-scoped locks. The directory holds at most 256 empty files.
+        bucket = hashlib.sha256((visit + request_id).encode("ascii")).hexdigest()[:2]
+        try:
+            directory.mkdir(mode=0o700, exist_ok=True)
+            connection = sqlite3.connect(directory / bucket, timeout=PUBLIC_GUIDE_LOCK_WAIT)
+        except (OSError, sqlite3.Error) as exc:
+            raise WorkflowError(503, "联网整理暂不可用。资料原文仍可查看。") from exc
+        with closing(connection):
+            try:
+                connection.execute("BEGIN IMMEDIATE")
+            except sqlite3.OperationalError as exc:
+                if exc.sqlite_errorcode in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
+                    raise WorkflowError(503, "联网整理正在处理，请稍后重试。资料原文仍可查看。") from exc
+                raise WorkflowError(503, "联网整理暂不可用。资料原文仍可查看。") from exc
+            yield  # Closing the connection or exiting the worker releases the reservation.
 
     def prepare_guide(
         self, token: str, visit: str, revision: int, request_id: str, question: str, mode: str,

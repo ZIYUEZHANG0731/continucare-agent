@@ -8999,7 +8999,7 @@ function symptomFollowup(reply) {
     id: "symptom-supplement", tag: "textarea", rows: 2, maxlength: remaining,
     placeholder: "例如：昨晚开始，今天变得更明显。",
   }), h("p", { id: "symptom-supplement-notice", role: "status", tabindex: "-1", hidden: true },
-    "请先把已填写的补充加入说明。")], "加入说明", values => lookup("local", values.supplement, reply));
+    "请先把已填写的补充加入说明。")], "加入说明", values => lookup("local", values.supplement, { symptomReply: reply }));
   form.addEventListener("input", event => { symptomSupplement.text = event.target.value; });
   return form;
 }
@@ -9097,7 +9097,7 @@ function checkinMemoryAnswer(reply) {
     day, h("p", {}, reply.answer),
     h("div", { class: "care-actions checkin-date-options" }, reply.checkin_options.map((option, index) =>
       button(when.format(new Date(option.at)) + " · 第 " + (reply.checkin_options.length - index) + " 条",
-        "secondary", control => run(control, () => lookup("local", "查看这条近况的原话。", undefined, option.id))))));
+        "secondary", control => run(control, () => lookup("local", "查看这条近况的原话。", { chosenReport: option.id }))))));
   if (reply.checkin_archive || !memory) return h("section", {},
     stillChecking && h("p", { class: "helper" }, "这次提交还在核对。", " ",
       h("a", { href: "#report-submission", class: "source-link" }, "核对这次提交")),
@@ -9252,13 +9252,11 @@ function refreshTodayAction(action, paint = true) {
   });
 }
 
-function strokeRecoveryEducation() {
+function educationPanel(label, bodyId, getContent) {
   const scope = patientPlanContext({ trackAction: false });
-  const url = "/api/visits/" + scope.id + "/education/stroke-rehab-log?revision=" + scope.revision;
-  const body = h("div", { id: "stroke-rehabilitation-source" });
+  const body = h("div", bodyId ? { id: bodyId } : {});
   const status = h("p", { class: "helper", role: "status" });
-  const panel = h("details", { class: "pilot-later" },
-    h("summary", {}, "查看中风（脑卒中）出院后康复记录"), status, body);
+  const panel = h("details", { class: "pilot-later" }, h("summary", {}, label), status, body);
   let reading = false;
 
   async function read() {
@@ -9266,15 +9264,13 @@ function strokeRecoveryEducation() {
     reading = true;
     body.replaceChildren();
     status.textContent = "正在读取公开资料…";
-    const isCurrent = () => panel.isConnected && scope.current();
+    const isCurrent = () => panel.isConnected && scope.current() && panel.open;
     try {
-      const card = await request(url, undefined, {}, followupRequestTimeoutMs);
-      if (!isCurrent()) return;
-      if (card?.reference !== "stroke-rehab-log" || typeof card.summary !== "string") throw errorMessage(0);
-      body.replaceChildren(h("p", {}, card.summary),
-        safeLink(card.source_title + " · " + card.publisher, card.url),
-        h("p", { class: "helper" }, "原文位置 " + card.section + " · 复核期限 " + card.review_by));
-      status.textContent = "";
+      const content = await getContent(scope);
+      if (isCurrent()) {
+        body.replaceChildren(...content);
+        status.textContent = "";
+      }
     } catch (problem) {
       if (!isCurrent()) return;
       if ([401, 404].includes(problem.status)) {
@@ -9290,6 +9286,27 @@ function strokeRecoveryEducation() {
 
   panel.addEventListener("toggle", () => { if (panel.open) void read(); });
   return panel;
+}
+
+function educationTopic(reference, title, bodyId = "") {
+  return educationPanel(title, bodyId, async scope => {
+    const url = "/api/visits/" + scope.id + "/education/" + encodeURIComponent(reference) + "?revision=" + scope.revision;
+    const card = await request(url, undefined, {}, followupRequestTimeoutMs);
+    if (card?.reference !== reference || typeof card.summary !== "string") throw errorMessage(0);
+    return [h("p", {}, card.summary), safeLink(card.source_title + " · " + card.publisher, card.url),
+      h("p", { class: "helper" }, "原文位置 " + card.section + " · 资料版本 " + card.version + " · 复核期限 " + card.review_by)];
+  });
+}
+
+function educationLibrary() {
+  return educationPanel("按主题查随访资料", "education-library", async scope => {
+    const url = "/api/visits/" + scope.id + "/education?revision=" + scope.revision;
+    const library = await request(url, undefined, {}, followupRequestTimeoutMs);
+    if (!Array.isArray(library?.groups)) throw errorMessage(0);
+    if (!library.groups.length) return [h("p", {}, "资料正在复核，请稍后再查。")];
+    return library.groups.map(group => h("details", { class: "pilot-later" },
+      h("summary", {}, group.title), group.topics.map(topic => educationTopic(topic.reference, topic.title))));
+  });
 }
 
 function guidePanel() {
@@ -9333,7 +9350,8 @@ function guidePanel() {
     canReadPhoto && paperCheckPanel(),
     h("div", { id: "personal-answer-slot" }, planAnswerContent()),
     publicHelp,
-    canReadPhoto && strokeRecoveryEducation(),
+    canReadPhoto && educationLibrary(),
+    canReadPhoto && educationTopic("stroke-rehab-log", "查看中风（脑卒中）出院后康复记录", "stroke-rehabilitation-source"),
     canReadPhoto && !browserPhoto && overview.ocr_ready && photoPanel(question, false),
     h("div", { id: "patient-guide-history" }, visit.guide.length > 0 && guideRuns()),
   );
@@ -9457,14 +9475,14 @@ function typedSymptomReply(question) {
   return undefined;
 }
 
-async function lookup(mode, question, symptomReply, chosenReport = "") {
+async function lookup(mode, question, { symptomReply, chosenReport, organizeSource } = {}) {
   const { id, revision } = visit;
   const actor = overview.actor.id;
   const headers = { "X-Continu-Actor": actor };
   const current = () => overview?.actor.id === actor && visit?.id === id && visit.revision === revision && !visit.stopped;
   const waitingFocus = document.activeElement;
   const continuedSymptom = symptomReply || (mode === "local" && !chosenReport && typedSymptomReply(question));
-  const source = mode === "local" && !continuedSymptom ? sharedGuideSource() : undefined;
+  const source = mode === "public" ? organizeSource : !continuedSymptom ? sharedGuideSource() : undefined;
   const evidence = source ? { evidence_run: source.run, evidence_card: source.card } : {};
   if (mode === "local" && visit.appointment_status === "checking"
       && ["复诊在哪儿", "几点到", "需要带什么"].includes(question)) {
@@ -9603,17 +9621,26 @@ async function lookup(mode, question, symptomReply, chosenReport = "") {
   if ([waitingFocus, document.body].includes(document.activeElement)) slot?.querySelector("#guide-result-title")?.focus();
 }
 
-function knowledgeReply(answer, showQuestion, run, cardId) {
+function knowledgeReply(answer, showQuestion, runId, cardId) {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
   const canContact = visit.coordinator_active && ["open", "returned"].includes(visit.task.status);
   return h("section", { class: "pilot-evidence" },
     showQuestion && h("h4", {}, answer.question),
+    answer.organization_note && h("p", { class: "helper", role: "status" }, answer.organization_note),
     (answer.citations || []).map(card => {
       const pastReview = card.review_by && card.review_by < today;
       const canRecord = !pastReview && updates && !visit.stopped && !updates.planEnded && !updates.planNeedsRefresh;
       return h("div", {}, pastReview
         ? h("p", { class: "helper" }, "这条资料已过复核日期。请以当前随访安排为准。")
-        : h("p", {}, card.summary), safeLink(card.title + " · " + card.publisher, card.url),
+        : answer.organization === "steps"
+          ? h("ol", {}, card.summary.split(/(?<=[。！？])(?=.)/u).map(sentence => h("li", {}, sentence)))
+          : h("p", {}, card.summary), safeLink(card.title + " · " + card.publisher, card.url),
+      card.section && h("details", { class: "source-details" },
+        h("summary", {}, "核对出处与版本"),
+        h("p", {}, card.source_title + " · " + card.section),
+        h("p", { class: "helper" }, [card.version && "资料版本 " + card.version,
+          card.checked_on && "核对日期 " + card.checked_on, card.review_by && "复核期限 " + card.review_by]
+          .filter(Boolean).join(" · "))),
       canRecord && card.reference === "home-bp-recording" && button("把自测血压加到近况", "subtle",
         () => showHomeMeasurement("home-bp-panel", bloodPressurePanel)),
       canRecord && card.reference === "home-glucose-recording" && button("把自测血糖加到近况", "subtle",
@@ -9626,9 +9653,17 @@ function knowledgeReply(answer, showQuestion, run, cardId) {
         () => showHomeMeasurement("home-oxygen-panel", oxygenPanel)),
       canRecord && card.reference === "heart-failure-weight" && button("记录一次居家体重", "subtle",
         () => showHomeMeasurement("home-weight-panel", bodyWeightPanel)),
-      run && card.reference && (!cardId || card.reference === cardId) && !pastReview && button("追问这条资料", "subtle", () => {
-        if (!busy) selectGuideSource({ run, card: card.reference, title: card.title });
-      }, { "aria-label": "追问这条资料 · " + card.title }));
+      runId && card.reference && (!cardId || card.reference === cardId) && !pastReview && [
+        button("追问这条资料", "subtle", () => {
+          if (!busy) selectGuideSource({ run: runId, card: card.reference, title: card.title });
+        }, { "aria-label": "追问这条资料 · " + card.title }),
+        !answer.organization && overview.public_model && h("div", {},
+          button("联网整理这条资料", "subtle", control => run(control, () =>
+            lookup("public", "", { organizeSource: { run: runId, card: card.reference } })),
+          { "aria-label": "联网整理这条资料 · " + card.title }),
+          h("span", { class: "helper" }, "仅发送这条公开资料的标题、编号和摘要。")),
+        !answer.organization && !overview.public_model && h("p", { class: "helper" }, "当前未启用联网整理，可查看以上资料原文。"),
+      ]);
     }),
     answer.next_step && h("p", {}, answer.next_step),
     answer.can_ask_staff && (canContact
@@ -9648,7 +9683,8 @@ function guideRuns() {
       const canCheck = index === 0 && proposed && !proposed.checked && checklistCurrent
         && ["open", "returned"].includes(preparation.status);
       return h("details", { class: "pilot-later pilot-run", open: run === openedRun && !personalAnswer },
-        h("summary", {}, run.question),
+        h("summary", {}, result.answers[0]?.organization && result.answers[0].citations.length
+          ? "联网整理 · " + result.answers[0].citations[0].title : run.question),
         proposed && h("div", { class: "pilot-evidence" },
           h("p", {}, proposed.label + (proposed.checked ? "，已标记。" : canCheck ? "，可以标记为已准备。"
             : "。可打开当前准备清单核对。")),

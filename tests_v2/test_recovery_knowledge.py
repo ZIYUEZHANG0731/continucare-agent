@@ -40,7 +40,7 @@ def test_broadening_recovery_sources_does_not_route_new_warning_signs_to_educati
 
 
 def test_stroke_history_education_exception_stays_out_of_the_general_urgent_path():
-    answer, = CareHarness().inquire(RECOVERY_QUESTION, allow_model=False, current=date(2026, 12, 1))["answers"]
+    answer, = CareHarness().inquire(RECOVERY_QUESTION, allow_model=False, current=date(2026, 12, 3))["answers"]
     assert answer["decision"] == "grounded"
     assert [item["id"] for item in answer["citations"]] == ["stroke-rehab-log"]
     assert urgent_notice(RECOVERY_QUESTION)

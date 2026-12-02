@@ -18,7 +18,7 @@ from continucare_v2.pilot_store import PilotStore, local_day
 def test_frozen_home_blood_pressure_education_and_unsafe_or_out_of_scope_controls():
     cases = json.loads(Path(PACK).with_name("home_bp_probes.json").read_text(encoding="utf-8"))
     for case in cases:
-        result = CareHarness().inquire(case["question"], allow_model=False, current=date(2026, 11, 29))
+        result = CareHarness().inquire(case["question"], allow_model=False, current=date(2026, 12, 3))
         if result["notice"]:
             assert case["decision"] == "urgent"
             continue
@@ -38,7 +38,7 @@ def test_frozen_home_blood_pressure_education_and_unsafe_or_out_of_scope_control
         "现在还没满18周岁，在家量血压怎么记？": "unsupported",
     }
     for question, decision in checked.items():
-        answer = CareHarness().inquire(question, allow_model=False, current=date(2026, 11, 29))["answers"][0]
+        answer = CareHarness().inquire(question, allow_model=False, current=date(2026, 12, 3))["answers"][0]
         assert answer["decision"] == decision and not answer["citations"]
 
 def test_patient_can_keep_using_verified_blood_pressure_education_during_his_failure(team):

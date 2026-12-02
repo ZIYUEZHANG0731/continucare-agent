@@ -37,7 +37,7 @@ SOURCE = "https://www.btch.edu.cn/xxdt/mtbd/1c4086cc11e7461ba5d7c2d0e07b9fea.htm
     ("血氧98，我现在喘憋很严重，怎么记？", "urgent"),
 ])
 def test_fingertip_oxygen_support_records_the_right_display_without_interpreting_it(question, expected):
-    result = CareHarness().inquire(question, allow_model=False, current=date(2026, 12, 1))
+    result = CareHarness().inquire(question, allow_model=False, current=date(2026, 12, 3))
     answer = result["answers"][0]
     citations = [source for source in answer["citations"] if source["id"] == CARD]
     assert bool(citations) is (expected == "grounded")
@@ -51,7 +51,7 @@ def test_fingertip_oxygen_support_records_the_right_display_without_interpreting
 @pytest.mark.parametrize("boundary", ["？", "。"])
 def test_an_unrelated_temperature_question_does_not_take_away_verified_oxygen_recording_guidance(boundary):
     question = "家里测过血氧怎么记" + boundary + "体温要隔多久测？"
-    response = CareHarness().inquire(question, allow_model=False, current=date(2026, 12, 1))
+    response = CareHarness().inquire(question, allow_model=False, current=date(2026, 12, 3))
     first, second = response["answers"]
     assert [source["id"] for source in first["citations"]] == [CARD]
     assert all(source["id"] != CARD for source in second["citations"])

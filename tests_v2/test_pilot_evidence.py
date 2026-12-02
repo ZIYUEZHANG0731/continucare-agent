@@ -14,6 +14,7 @@ from test_followup_team import nurse_checkin_action, reassign
 from test_followup_team import team as team  # noqa: PLC0414 — shared case fixture
 from test_patient_discharge import ORIGIN, send
 
+from continucare_v2.knowledge import RELEASE
 from continucare_v2.pilot import create_pilot_app
 
 LOCAL_QUOTE = "出院后我找到了糖化血红蛋白的纸面报告，想知道怎么向医生描述。"
@@ -219,8 +220,6 @@ def test_doctor_can_read_new_mainland_reference_without_hospital_call(evidence_c
     ("家用指夹血氧记录的医学依据是什么？", "home-oxygen-recording"),
 ])
 def test_doctor_reads_the_same_versioned_recovery_source_as_the_patient(evidence_case, question, card_id):
-    from continucare_v2.knowledge import RELEASE
-
     (_, _, doctor, _, path, *_), fields, _, calls, *_ = evidence_case
     result = send(doctor, path + "/evidence", {**fields, "question": question})
     assert result.is_success, result.text
@@ -300,7 +299,9 @@ def test_fingertip_oxygen_retrieval_preserves_patient_provenance_and_does_not_re
     assert [item["text"] for item in current["record"]["citations"]] == [chart_text]
     assert [item["text"] for item in current["followup"]["citations"]] == ["SpO2：95.00 %"]
     [public] = current["knowledge"]["citations"]
-    assert public["reference"].startswith("knowledge:2026.12.4:home-oxygen-recording:")
+    card = RELEASE.get("home-oxygen-recording")
+    assert card
+    assert public["reference"] == f"knowledge:2026.12.5:home-oxygen-recording:{card.digest[:12]}"
     assert "btch.edu.cn" in public["url"]
     assert sorted(calls) == ["followup", "record"]
 

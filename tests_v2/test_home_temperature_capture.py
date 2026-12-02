@@ -23,7 +23,7 @@ SOURCE = ("https://www.zhoukou.gov.cn/page_pc/zwgk/zdlygk/shgysy/jbylws/jkkp/"
     ("我突然喘不上气了，体温读数怎么记录？", False),
 ])
 def test_home_temperature_recording_uses_the_local_source(wording, expected):
-    [answer] = CareHarness().inquire(wording, allow_model=False, current=date(2026, 12, 1))["answers"]
+    [answer] = CareHarness().inquire(wording, allow_model=False, current=date(2026, 12, 3))["answers"]
     matches = [source for source in answer["citations"] if source["id"] == CARD]
     assert bool(matches) is expected
     if expected:

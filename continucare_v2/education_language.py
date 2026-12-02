@@ -2,6 +2,8 @@
 
 import re
 
+from .wiki import Topic
+
 RECORD = (
     r"(?:怎么|如何|咋).{0,7}(?:抄|写|记|填|登记|注明)|(?:该|得)(?:写|记|抄|填|留)|"
     r"要(?:不要|不)?.{0,3}(?:写|记|抄|填|留)|(?:记|写|抄)(?:点|些)?(?:啥|什么|哪些)|"
@@ -16,7 +18,9 @@ RECORD = (
 PATIENT_ACTION = re.compile(
     r"(?:帮我|替我|给我|帮忙|代我).{0,12}(?:查一下|查进度|查出|看一下|查我的|"
     r"查询|改约|改期|挂号|代办|上传|调取|下载)|(?:能不能|可不可以)直接(?:查|改|拿到)|"
-    r"(?:查|看).{0,6}(?:我的|我这份).{0,8}(?:进度|报告|结果)"
+    r"(?:查|看).{0,6}(?:我的|我这份).{0,8}(?:进度|报告|结果)|"
+    r"(?:你|劳烦|麻烦).{0,8}(?:查一下|查到|查查|查出).{0,30}(?:复印好|办妥|办好|接单|接我的单|出结果)|"
+    r"(?:帮我|替我|你能).{0,10}(?:取消|改掉|撤销).{0,10}(?:预约|挂号|凭证)"
 )
 UNAUTHORIZED_RECORD = re.compile(
     r"(?:未(?:经|获|取得)|没(?:有|得到)).{0,10}(?:同意|授权).{0,18}(?:病历|病案|副本)|"
@@ -46,7 +50,7 @@ SCOPES = {
     ),
     "community-followup": (
         r"(?:镇里|镇上|乡里|家附近|社区).{0,6}(?:卫生院|卫生站|家庭医生)|乡镇卫生院|社区医生",
-        r"(?:找谁|问谁|先跟谁|联系谁|哪边.{0,5}联系|怎么联系|对个准|对接|谁来接手)",
+        r"(?:找谁|问谁|先跟谁|联系谁|哪边.{0,5}联系|怎么联系|对个准|对接|谁来接手|(?:哪儿|哪里|哪边).{0,5}(?:打听|找人|找谁))",
     ),
     "care-contact": (
         r"出院(?:那.{0,4}科|单|纸|科室)|原来住的科|住院的科室|出院团队",
@@ -63,11 +67,11 @@ SCOPES = {
     "telehealth-support": (
         (
             r"线上(?:看诊|问诊|看医生|复诊)|视频(?:门诊|看诊|看医生|复诊)|远程(?:问诊|看诊|就诊)|"
-            r"连线.{0,6}(?:大夫|医生)|(?:手机|屏幕)上看(?:病|大夫)"
+            r"连线.{0,6}(?:大夫|医生)|(?:手机|屏幕).{0,8}(?:门诊医生|看病|大夫)"
         ),
         (
             r"听力|有点耳背|耳朵.{0,8}(?:不好|听不见|不太好)|(?:陪我|旁边).{0,10}(?:帮我听|帮忙听|帮我操作)|"
-            r"听不明白|无障碍|听不见|声音断断续续|连不上"
+            r"听不明白|无障碍|听不见|声音断断续续|连不上|耳朵背|怕听漏"
         ),
     ),
     "home-bp-recording": (
@@ -86,7 +90,7 @@ SCOPES = {
     ),
     "medication-list": (
         r"药盒|药瓶|药名|药袋|药品包装|药的名字|药和(?:补品|保健品)|药店.{0,8}(?:买|配).{0,15}(?:补剂|补品|保健品)",
-        RECORD + r"|(?:拍照|拍下来).{0,10}(?:就行|可以|能行)|列.{0,7}(?:一张|清单|表|医生|药师)",
+        RECORD + r"|(?:拍照|拍下来).{0,10}(?:就行|可以|能行)|(?:整|列|归拢).{0,7}(?:一张表|清单|药单)|列.{0,7}(?:一张|表|医生|药师)",
     ),
     "stroke-rehab-log": (r"脑梗|脑卒中|脑出血", RECORD),
     "heart-failure-weight": (r"(?:心衰|心力衰竭).{0,35}(?:上秤|过秤|称重|称体重|体重)|体重.{0,10}(?:心衰|心力衰竭)", RECORD),
@@ -99,23 +103,41 @@ SCOPES = {
     "home-peak-flow-recording": (r"峰流速|峰流量|pef|哮喘日记", RECORD),
     "home-oxygen-recording": (r"血氧|指脉氧|指氧|脉氧|手指夹.{0,15}(?:百分比|读数)|spo2", RECORD),
     "wound-observation-recording": (
-        r"(?:手术|术后|出院).{0,18}(?:切口|伤口|刀口)",
-        RECORD + r"|(?:颜色|从几点|哪个时段|什么时段).{0,15}(?:得说|怎么说|要说|告诉|说清|发现)",
+        r"(?:手术|术后|出院|开过刀|动过刀).{0,25}(?:切口|伤口|刀口)",
+        RECORD + r"|(?:看到的|昨天.{0,4}变化).{0,10}(?:怎么讲|怎么说|描述)|(?:颜色|从几点|哪个时段|什么时段).{0,15}(?:得说|怎么说|要说|告诉|说清|发现)",
     ),
 }
-SPOKEN_SCOPES = tuple((card, re.compile(topic), re.compile(action)) for card, (topic, action) in SCOPES.items())
-MEASUREMENT_TOPICS = tuple(topic for card, topic, _ in SPOKEN_SCOPES if card.startswith("home-"))
+SPOKEN_SCOPES = {card: (re.compile(topic), re.compile(action)) for card, (topic, action) in SCOPES.items()}
+MEASUREMENT_TOPICS = tuple(topic for card, (topic, _) in SPOKEN_SCOPES.items() if card.startswith("home-"))
 
 
 def spoken_measurement_judgment(question: str) -> bool:
-    return bool(MEASUREMENT_JUDGMENT.search(question) and any(topic.search(question) for topic in MEASUREMENT_TOPICS))
+    return bool(MEASUREMENT_JUDGMENT.search(question) and (
+        any(topic.search(question) for topic in MEASUREMENT_TOPICS)
+        or re.search(r"(?:这|那|我的)(?:个|项|次|组)?(?:读数|数值|测量结果)", question)
+    ))
 
 
-def spoken_topic(question: str, context: str) -> str | None:
+def spoken_topics(question: str, context: tuple[str, ...], wiki: tuple[Topic, ...]) -> dict[str, bool]:
+    """Combine topic and intent independently. The value records whether a Wiki alias was needed."""
     if PATIENT_ACTION.search(question):
-        return None
-    matches = [card for card, topic, action in SPOKEN_SCOPES if topic.search(context + question) and action.search(question)]
-    if len(matches) == 1:
-        return matches[0]
-    specific = [card for card in matches if card not in {"care-contact", "telehealth"}]
-    return specific[0] if len(specific) == 1 else None
+        return {}
+    wording = "".join(context) + question
+    matches: dict[str, bool] = {}
+    signals = {
+        card: (bool(topic.search(wording)), bool(action.search(question)))
+        for card, (topic, action) in SPOKEN_SCOPES.items()
+    }
+    for card, (topic_match, intent_match) in signals.items():
+        if topic_match and intent_match:
+            matches[card] = False
+    for row in wiki:
+        topic_match, intent_match = signals.get(row.card_id, (False, False))
+        if (topic_match or any(term in question or term in context for term in row.terms)) and (
+            intent_match or any(intent in question for intent in row.requests)
+        ):
+            matches.setdefault(row.card_id, True)
+    if len(matches) <= 1:
+        return matches
+    specific = {card: used_wiki for card, used_wiki in matches.items() if card not in {"care-contact", "telehealth"}}
+    return specific or matches

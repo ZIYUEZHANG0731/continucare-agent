@@ -30,7 +30,7 @@ from .knowledge import RELEASE, Candidate, Release, candidates, compact
 from .models import EvidenceRanker
 from .patient_assist import oxygen_question_guard
 
-HARNESS_VERSION = "care-harness/2.2"
+HARNESS_VERSION = "care-harness/2.3"
 MAX_QUESTIONS = 5
 MAX_CITATIONS = 2
 # Four points is the score of one matched character in the phrase ranker.
@@ -39,6 +39,7 @@ CLOSE_SCORE_GAP = 4
 # These patterns route requests outside general patient education to a human.
 CLINICAL_SCOPE = re.compile(
     r"停药|停掉|继续吃|继续用|换药|加药|减药|补服|补吃|漏服|漏吃|漏药|相互作用|"
+    r"(?:药.{0,5}忘(?:记|了)?(?:吃|服)|忘(?:记|了)?(?:吃|服).{0,5}药).{0,36}(?:补回来|补上|两顿|两份)|"
     r"双倍|减量|加量|[一两二三四五半\d]+倍|[一两二三四五半\d]+片|"
     r"剂量.{0,8}(调整|改|加|减)|吃多少|吃几|服用多少|"
     r"能.{0,15}(?:一起吃|吃同一种|同时吃)|要吃什么药|用什么药|"
@@ -56,6 +57,10 @@ CLINICAL_SCOPE = re.compile(
     r"(?:药|剂量).{0,8}(?:先)?(?:省掉|跳过|略过)|(?:省掉|跳过|略过).{0,8}(?:这顿|这次|的药)|"
     r"(?:药|大夫开|医生开).{0,22}(?:直接停了|就停了)|"
     r"(?:医生开|医嘱|按处方).{0,28}(?:少吃|少服|漏了).{0,18}(?:多吞|补过去|多吃)|"
+    r"(?:我|自己|自行).{0,10}(?:拆线|拆掉.{0,6}线|拆除.{0,6}线)|"
+    r"(?:用量|剂量|药量).{0,10}(?:减成|减到|加到|加至|翻倍)|"
+    r"(?:漏.{0,7}(?:药|一顿)|药.{0,7}漏).{0,24}(?:两次|一起补|一起吞|一次补上)|"
+    r"(?:判断|看看|确认).{0,6}(?:我得了|我患了|我是哪种|是不是得了).{0,6}病|"
     r"(?:药|处方).{0,30}改成(?:只|就|先)?(?:吞|吃|服|用).{0,5}(?:粒|颗|片|支|毫克|毫升)"
 )
 BLOOD_PRESSURE_JUDGMENT = re.compile(
@@ -78,7 +83,7 @@ PEAK_FLOW_JUDGMENT = re.compile(
     r"(?:吹|测|量).{0,8}够不够)"
 )
 OUTSIDE_SCOPE = re.compile(
-    r"报销|票据|发票|停车券|医保比例|挂号费|录像|录音|录屏|录下|视频回放|原视频|要原件|调取病历|投诉|"
+    r"报销|报账|票据|发票|停车券|医保比例|医保.{0,18}(?:报回来|能报|报多少|报几成)|挂号费|录像|录音|录屏|录下|视频回放|原视频|要原件|调取病历|投诉|"
     r"能不能请假|病假证明|请假证明|代领|盖章件|退款|医保政策|密码|"
     r"上传.{0,5}(?:报告|照片)|证件.{0,8}过期|法院|开庭|航班|签证|面试"
 )
@@ -119,6 +124,8 @@ class KnowledgeResult(TypedDict):
     harness: str
     release: str
     release_digest: str
+    wiki_status: NotRequired[str]
+    wiki_digest: NotRequired[str]
     notice: dict[str, str] | None
     answers: list[Answer]
     trace: list[Step]
@@ -197,7 +204,8 @@ class CareHarness:
             eligible = [Candidate(context_card, ("已选资料续问",), 0)]
         if not eligible:
             return _answer(question, "unsupported", "review_due" if hits else "no_match"), []
-        answer = _answer(question, "grounded", "selected_reference" if eligible[0].score == 0 else "source_match")
+        reason = "selected_reference" if eligible[0].score == 0 else "source_match"
+        answer = _answer(question, "grounded", "wiki_match" if eligible[0].from_wiki else reason)
         answer["considered"] = [hit.card.id for hit in eligible]
         return answer, eligible[:MAX_CITATIONS]
 
@@ -236,7 +244,8 @@ class CareHarness:
             model = "not_needed"
         result: KnowledgeResult = {
             "harness": HARNESS_VERSION, "release": self.release.version,
-            "release_digest": self.release.digest, "notice": notice, "answers": [],
+            "release_digest": self.release.digest, "wiki_status": self.release.wiki.status,
+            "wiki_digest": self.release.wiki.digest, "notice": notice, "answers": [],
             "trace": trace, "model": self.ranker.name if self.ranker and model == "not_needed" else "offline",
             "model_state": model, "context_card": None,
         }

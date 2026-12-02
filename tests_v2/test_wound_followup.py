@@ -12,7 +12,7 @@ from test_patient_entry import team_case
 from continucare_v2.harness import CareHarness
 from continucare_v2.pilot_store import PilotStore, local_day
 
-SECTION = "第三部分 · 警惕异常信号"
+SECTION = "第三部分 · 警惕异常信号，及时就医不拖延"
 SOURCE = "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202609/t20260915_4864560.html"
 CARD = "wound-observation-recording"
 
@@ -91,7 +91,7 @@ def test_patient_can_explicitly_continue_one_symptom_in_the_same_chat_after_inte
     "切口变化要怎么记？",
 ])
 def test_wound_observation_education_brings_back_one_citable_chinese_source(question):
-    answer = CareHarness().inquire(question, current=date(2026, 11, 30), allow_model=False)["answers"][0]
+    answer = CareHarness().inquire(question, current=date(2026, 12, 3), allow_model=False)["answers"][0]
     assert answer["decision"] == "grounded"
     source = answer["citations"][0]
     assert source["id"] == CARD and source["url"] == SOURCE and source["section"] == SECTION
@@ -108,7 +108,7 @@ def test_wound_observation_education_brings_back_one_citable_chinese_source(ques
     "术后切口现在渗血要不要去急诊？",
 ])
 def test_wound_education_keeps_other_populations_and_personal_treatment_out_of_general_recording(question):
-    result = CareHarness().inquire(question, current=date(2026, 11, 30), allow_model=False)
+    result = CareHarness().inquire(question, current=date(2026, 12, 3), allow_model=False)
     assert result["notice"] or all(item["id"] != CARD for answer in result["answers"] for item in answer["citations"])
 
 

@@ -25,6 +25,8 @@ PATH = "/api/terminal/guide-improvements"
 QUERY = "远程看诊前要做什么"
 COPD = "慢阻肺随访记录怎么写？"
 SOURCE = "https://telehealth.hhs.gov/patients/what-should-i-know-before-my-telehealth-visit"
+# The current telehealth and results cards enter review validity on this day.
+REVIEW_DAY = date(2026, 12, 3)
 
 
 @pytest.fixture
@@ -35,7 +37,7 @@ def clinic(tmp_path, monkeypatch):
     _, doctor_key = store.issue_staff("合成负责医生", "doctor")
     nurse_id, nurse_key = store.issue_staff("合成护士", "nurse")
     physician, nurse = map(store.login, (doctor_key, nurse_key))
-    start = date(2026, 12, 1)
+    start = REVIEW_DAY
     today = start
 
     def move(offset):
@@ -193,7 +195,7 @@ def test_rollback_between_computation_and_save_and_restored_snapshot_cannot_reac
 
 
 def test_frozen_public_routing_controls_keep_existing_results_and_expire_with_source():
-    day = date(2026, 12, 1)
+    day = REVIEW_DAY
     engine = CareHarness()
     assert [_grade(engine, key, day)["after"] for key in EXPRESSIONS] == [6, 5]
     for control in CONTROL_QUESTIONS:

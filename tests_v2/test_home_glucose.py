@@ -14,7 +14,7 @@ from continucare_v2.handoff import HospitalReader
 from continucare_v2.harness import CareHarness, EvidenceContext
 from continucare_v2.pilot_store import PilotStore, local_day
 
-NOW = date(2026, 11, 29)
+NOW = date(2026, 12, 3)
 CARD = "home-glucose-recording"
 SOURCE = "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202211/t20221116_2860488.html"
 

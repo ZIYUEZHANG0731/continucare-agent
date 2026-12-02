@@ -34,6 +34,8 @@ OXYGEN_ASSESSMENT = re.compile(
     r"(?:报警|警报).{0,12}(?:阈值|设(?:成|为)?多少|低到多少|高到多少)"
 )
 OXYGEN_OTHER_MEASUREMENT = re.compile(r"手环|腕表|手表|血气|pao2|sao2|脉搏数|脉率|心率|(?<![a-z])(?:pr|pi)(?![a-z])")
+# The released source explains the PR label, separately from an oxygen value.
+OXYGEN_PR_LABEL = re.compile(r"(?:那栏|一栏|屏幕上|显示的|标着|标的|字母)(?:的)?pr.{0,18}(?:意思|代表|指什么|写成什么)")
 OXYGEN_REFERENCE = re.compile(r"^(?:那|所以)?(?:这个(?:数值?|读数|百分比)|这项)|(?:报警|警报).{0,12}(?:设|阈值|多少)")
 WOUND_WHEN = re.compile(
     r"昨晚|今早|(?:今天|昨天|前天)(?:早上|上午|中午|下午|晚上)|"
@@ -254,6 +256,25 @@ def temperature_record_question(question: str) -> bool:
     return TEMPERATURE_RECORD.fullmatch(compact(question)) is not None
 
 
+def routine_observation_question(question: str, card_id: str) -> bool:
+    """Distinguish how to keep a diary from reporting a current symptom to the team."""
+    if card_id == "home-temperature-recording":
+        if temperature_record_question(question):
+            return True
+        sites = sum(bool(re.search(site, question)) for site in (r"腋窝|腋温", r"耳朵|耳温", r"额头|额温", r"口温"))
+        return (sites >= 2 and set(SYMPTOM.findall(question)) <= {"体温"}
+                and not re.search(r"[0-9一二三四五六七八九十]+[.点]?[0-9一二三四五六七八九十]*\s*(?:度|℃|℉)|"
+                                  r"(?:体温|耳温|额温|腋温|耳朵|腋窝|额头)[^，。？]{0,5}\d{2}|发冷|发烫|畏寒|很高|偏高|偏低|升高|要吃药|怎么办|要不要就医", question))
+    if card_id != "symptom-log":
+        return False
+    # A routine episode is explicitly described as such; another unqualified symptom still goes to staff.
+    habitual = re.sub(r"(?:平时|往常|以往|有时|偶尔|每次).{0,7}(?:" + SYMPTOM.pattern + r"|难受)", "", question)
+    return (habitual != question and not SYMPTOM.search(habitual)
+            and bool(re.search(r"记录|记下|记一下|写下|怎么记|怎样记|想记|整理", question))
+            and not re.search(r"现在|此刻|刚刚|今天|今早|昨晚|这几天|突然|一直|正在|又开始|加重|越来越|"
+                              r"厉害|不见好|要不要就医|怎么办|[了达][一二两三四五六七八九十\d]+(?:天|小时)", question))
+
+
 def oxygen_symptom_question(question: str) -> bool:
     wording = compact(question)
     return bool(OXYGEN_MEASUREMENT.search(wording) and OXYGEN_CURRENT_SYMPTOM.search(wording))
@@ -271,6 +292,9 @@ def oxygen_question_guard(question: str) -> Literal["care", "clarify"] | None:
         if oxygen:
             if OXYGEN_ASSESSMENT.search(wording):
                 return "care"
+            if (OXYGEN_PR_LABEL.search(wording) and not OXYGEN_OTHER_MEASUREMENT.search(wording.replace("pr", ""))
+                    and not re.search(r"血氧.{0,3}栏|同一栏|代替|换算|spo2", wording)):
+                continue
             if OXYGEN_OTHER_MEASUREMENT.search(wording):
                 clarify = True
     return "clarify" if clarify else None

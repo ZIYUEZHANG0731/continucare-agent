@@ -33,7 +33,7 @@ from .alignment import FocusProvider
 from .alignment_store import AlignmentStore
 from .browser_ocr import OCR_ASSETS, browser_ocr_available
 from .care import Step
-from .dialogue import DialogueProvider
+from .dialogue import DialogueProvider, validated_dialogue
 from .discharge import (
     AppointmentReadUnavailable,
     BoundVisit,
@@ -53,14 +53,16 @@ from .discharge import (
     read_bound_visit,
     read_visit,
 )
+from .education_language import spoken_topics
 from .handoff import HospitalReader
 from .harness import (
     MAX_QUESTIONS,
     CareHarness,
+    EvidenceContext,
     KnowledgeResult,
     contains_source_reference,
 )
-from .knowledge import RELEASE, URGENT_NOTICE, URGENT_URL, candidates
+from .knowledge import RELEASE, URGENT_NOTICE, URGENT_URL, Release, candidates, compact
 from .models import EvidenceRanker
 from .ocr import IMAGE_TYPES, MAX_IMAGE, LocalOCR, OCRError
 from .ortho_previsit import (
@@ -87,10 +89,10 @@ from .patient_assist import (
     oxygen_symptom_question,
     patient_assist,
     report_question,
+    routine_observation_question,
     scheduled_checkin_days,
     scheduled_checkin_question,
     submitted_report_day,
-    temperature_record_question,
     wound_record_question,
 )
 from .pilot_appointment_notice import AppointmentNotices, NoticeCommand
@@ -220,7 +222,7 @@ GUIDE_NEXT = {
     "review_due": "相关资料正在复核。可以请随访人员确认。",
     "individual_care": "这需要结合你的情况判断。可以请随访人员确认。",
 }
-GUIDE_CITATION_FIELDS = ("title", "summary", "publisher", "source_title", "url", "section", "checked_on", "review_by")
+GUIDE_CITATION_FIELDS = ("title", "summary", "publisher", "source_title", "url", "section", "version", "checked_on", "review_by")
 GUIDE_REFERENCE_FIELDS = {"evidence_run": 36, "evidence_card": 60}
 PATIENT_PLAN_SCOPE = re.compile(r"复诊|预约|报到|出院(?:小结|须知|说明)")
 PATIENT_CLAUSE = re.compile(r"[，,；;。\r\n]")
@@ -235,6 +237,31 @@ PATIENT_LOCAL_GUIDE_CARDS = {
 
 def _guide_citation(card: dict[str, str]) -> dict[str, str]:
     return {"reference": card["id"], **{key: card[key] for key in GUIDE_CITATION_FIELDS if key in card}}
+
+
+def _current_guide_card(card: dict[str, str]) -> bool:
+    current = RELEASE.get(card["id"])
+    return bool(current and current.digest == card["digest"] and current.active(local_day()))
+
+
+def _organize_selected_card(
+    engine: CareHarness, context: EvidenceContext, provider: DialogueProvider | None, today: date,
+) -> KnowledgeResult:
+    # Resolve the same dated citation as a local continuation. Only the selected public card leaves the app.
+    result = engine.inquire("这条资料有什么要点？", context, allow_model=False, current=today)
+    if result["context_card"] != context.card_id:
+        raise WorkflowError(409, GUIDE_NEXT["context_stale"])
+    card = result["answers"][0]["citations"][0]
+    if provider is None:
+        result["dialogue"] = {"provider": "offline", "status": "fallback", "opening": "", "replies": []}
+    else:
+        result["dialogue"] = validated_dialogue(provider, [{
+            "part": 0, "evidence": [{"id": card["id"], "title": card["title"], "summary": card["summary"]}],
+            "next_topics": [],
+        }], followup=True)
+        if not _current_guide_card(card):
+            raise WorkflowError(409, GUIDE_NEXT["context_stale"])
+    return result
 
 
 def _patient_guide(result: KnowledgeResult) -> dict:
@@ -253,6 +280,16 @@ def _patient_guide(result: KnowledgeResult) -> dict:
             "question": answer["question"],
             "citations": [_guide_citation(card) for card in citations],
         }
+        if result.get("source_reference") and dialogue:
+            # Replays and the history window remain useful even when the originally shown edition expires.
+            if not citations or not _current_guide_card(citations[0]):
+                presented.update(citations=[], next_step=GUIDE_NEXT["context_stale"])
+            elif dialogue["status"] == "used":
+                presented["organization"] = dialogue["replies"][0]["format"]
+                presented["organization_note"] = dialogue["opening"]
+            else:
+                presented["organization"] = "fallback"
+                presented["organization_note"] = "联网整理暂不可用，以下为本机保存的资料原文。"
         if not citations:
             presented["next_step"] = GUIDE_NEXT.get(answer["reason"], "暂无能回答这个问题的资料。可以请随访人员确认。")
             presented["can_ask_staff"] = answer["decision"] in {"care", "unsupported"}
@@ -269,7 +306,37 @@ def _guide_reference(fields: dict[str, str]) -> tuple[str, str] | None:
     return _uuid(run), card
 
 
-def _split_plan_questions(question: str) -> list[str]:
+def _patient_public_guide(question: str, today: date, release: Release, *, reference: bool = False) -> bool:
+    plan_intent = appointment_question(question)
+    if PATIENT_REBOOKING.search(question) or (PATIENT_PLAN_SCOPE.search(question) and plan_intent == "appointment"):
+        return False
+    symptom = describes_symptom(question)
+    if reference and contains_source_reference(question) and not symptom:
+        return True
+    eligible = {hit.card.id for hit in candidates(question, release, spoken=True) if hit.specific and hit.card.active(today)}
+    if symptom:
+        if "wound-observation-recording" in eligible and wound_record_question(question):
+            return True
+        if "home-temperature-recording" in eligible and routine_observation_question(question, "home-temperature-recording"):
+            return True
+        if "symptom-log" not in eligible or not routine_observation_question(question, "symptom-log"):
+            return False
+    elif eligible & PATIENT_LOCAL_GUIDE_CARDS:
+        return True
+    # These topics also occur in questions about an individual's signed instructions.
+    # Require both the released topic and its education intent before taking the public route.
+    process_cards = eligible & {"telehealth", "visit-papers", "medication-questions", "symptom-log"}
+    if not process_cards:
+        return False
+    if re.search(r"(?:预约通知|预约单|这次(?:复诊|门诊)|我约的|我的预约|约的时间|"
+                 r"(?:医生|大夫|护士)(?:具体)?(?:让|叫|嘱咐|要求)我).{0,18}"
+                 r"(?:带哪|带什么|带几|要带|让我带|几点|几号|在哪|什么时候)", question):
+        return False
+    topics = spoken_topics(compact(question), (), release.wiki.topics)
+    return len(topics) == 1 and bool(process_cards.intersection(topics))
+
+
+def _split_plan_questions(question: str, today: date, release: Release) -> list[str]:
     def plan_intent(text: str) -> str:
         if callback_history_question(text) or callback_history_followup(text):
             return "callback_history"
@@ -284,7 +351,7 @@ def _split_plan_questions(question: str) -> list[str]:
         return appointment_question(text) if PATIENT_PLAN_SCOPE.search(text) and not describes_symptom(text) else ""
 
     def education_topic(text: str) -> bool:
-        return any(hit.specific and hit.card.id in PATIENT_LOCAL_GUIDE_CARDS for hit in candidates(text, spoken=True))
+        return _patient_public_guide(text, today, release)
 
     parts = [part.strip() for part in re.split(r"(?<=[？?])", question, maxsplit=MAX_QUESTIONS) if part.strip()]
     results = []
@@ -462,7 +529,7 @@ def create_pilot_app(
     local = CareHarness(ranker=ranker)
     public = CareHarness(dialogue=dialogue)
     improvements = GuideLearning(store, local) if enable_guide_improvements else None
-    guide_locks = tuple(Lock() for _ in range(16))
+    local_guide_locks = tuple(Lock() for _ in range(16))
     voice_slot = BoundedSemaphore()
     namespace = hospital_namespace(hospital.base) if hospital else ""
 
@@ -1214,7 +1281,8 @@ def create_pilot_app(
                 return patient_assist(report, state, local_day()) or {"answer": None}
             if oxygen_question_guard(question):
                 return {"answer": None}
-            parts = _split_plan_questions(question)
+            today = local_day()
+            parts = _split_plan_questions(question, today, local.release)
             report_queries: dict[int, str | date] = {}
             results: dict[int, dict | None] = {}
             callback_intents: dict[int, str] = {}
@@ -1223,7 +1291,6 @@ def create_pilot_app(
             next_questions: list[int] = []
             active_report: str | date | None = report_id or None
             focused_report = report_focus
-            today = local_day()
             for i, part in enumerate(parts[:MAX_QUESTIONS]):
                 if wording := callback_history_question(part):
                     if window := callback_history_day(wording, today):
@@ -1322,13 +1389,7 @@ def create_pilot_app(
                 return {"answer": None}
             guide_only = {
                 i for i, part in enumerate(parts[:MAX_QUESTIONS])
-                if i not in results and (not describes_symptom(part) or wound_record_question(part) or temperature_record_question(part))
-                and not PATIENT_REBOOKING.search(part)
-                and not (PATIENT_PLAN_SCOPE.search(part) and appointment_question(part) == "appointment")
-                and ((reference and contains_source_reference(part)) or any(
-                    hit.specific and hit.card.id in PATIENT_LOCAL_GUIDE_CARDS and hit.card.active(today)
-                    for hit in candidates(part, local.release, spoken=True)
-                ))
+                if i not in results and _patient_public_guide(part, today, local.release, reference=bool(reference))
             }
             needs_appointment = any(
                 i not in results and i not in guide_only and not describes_symptom(part)
@@ -2085,13 +2146,27 @@ def create_pilot_app(
         )
         return JSONResponse({"opened": True})
 
-    async def stroke_recovery_education(request: Request) -> Response:
+    async def education(request: Request) -> Response:
         revision = _integer(request.query_params.get("revision", ""))
         await run_in_threadpool(store.require_patient, token(request), _uuid(request.path_params["visit"]), revision)
-        card = RELEASE.get("stroke-rehab-log")
-        if not card or not card.active(local_day()):
-            raise WorkflowError(409, "这份康复记录资料正在复核。")
-        return JSONResponse(_guide_citation(card.public()))
+        today = local_day()
+        if identifier := request.path_params.get("card"):
+            card = RELEASE.get(identifier)
+            if card is None:
+                raise WorkflowError(404, "没有这份公开资料。")
+            if not card.active(today):
+                raise WorkflowError(409, "这份资料正在复核。")
+            return JSONResponse(_guide_citation(card.public()))
+        # An explicit library visit carries no patient question or suggested diagnosis.
+        groups: dict[str, list[dict[str, str]]] = {}
+        sections = {row.card_id: row.group for row in RELEASE.wiki.topics}
+        for card in RELEASE.cards:
+            if card.active(today):
+                group = sections.get(card.id, card.category)
+                groups.setdefault(group, []).append({"reference": card.id, "title": card.title})
+        return JSONResponse({"release": RELEASE.version, "groups": [
+            {"title": title, "topics": topics} for title, topics in groups.items()
+        ]})
 
     async def guide_window(request: Request) -> Response:
         revision = _integer(request.query_params.get("revision", ""))
@@ -2165,29 +2240,45 @@ def create_pilot_app(
         mode, question = fields["mode"], fields["question"]
         reference = _guide_reference(fields)
         if mode not in {"local", "public"} or (mode == "local") != bool(question.strip()):
-            raise WorkflowError(400, "请输入本机问题，或选择联网整理固定的公开资料。")
-        if reference and mode == "public":
-            raise WorkflowError(400, "续问这条资料请使用本机问答。")
-        reference = reference if contains_source_reference(question) else None
-        if mode == "public" and dialogue is None:
+            raise WorkflowError(400, "请输入本机问题，或选择要联网整理的公开资料。")
+        if mode == "local" and not contains_source_reference(question):
+            reference = None
+        if mode == "public" and not reference and dialogue is None:
             raise WorkflowError(503, "联网整理暂不可用。你可以使用本机问答。")
         if mode == "local" and (notice := education_urgent_notice(question)) is not None:
             await run_in_threadpool(store.require_patient, value, visit, revision)
             return JSONResponse(_patient_guide(local.inquire(question, safety_notice=notice, allow_model=False)))
 
         def execute():
-            with guide_locks[int(request_id[0], 16)]:
-                template = store.require_patient(value, visit, revision)
-                text = PUBLIC_QUESTIONS[template.id] if mode == "public" else question
+            template = store.require_patient(value, visit, revision)
+            text = question
+            if mode == "public":
+                text = "联网整理这条资料" if reference else PUBLIC_QUESTIONS[template.id]
+
+            def prepare():
                 previous, context = store.prepare_guide(value, visit, revision, request_id, text, mode, reference)
-                if previous is not None:
-                    if previous.get("guide_improvement") and improvements is None:
-                        raise GuideLearningChanged()
-                    return previous
-                if context and context.guide_improvement and improvements is None:
+                if improvements is None and ((previous and previous.get("guide_improvement"))
+                                             or (context and context.guide_improvement)):
                     raise GuideLearningChanged()
-                engine = public if mode == "public" else local
+                return previous, context
+
+            if mode == "public":
+                previous, _ = prepare()
+                if previous is not None:
+                    return previous
+                lock = store.public_guide_lock(visit, request_id)
+            else:
+                lock = local_guide_locks[int(request_id[0], 16)]
+            with lock:
+                # A concurrent worker may have saved the answer or the plan may have changed while we waited.
+                previous, context = prepare()
+                if previous is not None:
+                    return previous
                 today = local_day()
+                if mode == "public" and context:
+                    organized = _organize_selected_card(local, context, dialogue, today)
+                    return store.save_guide(value, visit, revision, request_id, text, mode, organized, reference)
+                engine = public if mode == "public" else local
                 guide_result = engine.inquire(text, context, allow_model=not reference, current=today)
                 if mode == "local" and (proposed := _propose_check(text, template)) is not None:
                     guide_result["proposed_check"] = proposed
@@ -2450,7 +2541,8 @@ def create_pilot_app(
         Route("/api/visits/{visit}/device-reminders", device_reminders, methods=["GET", "POST"]),
         Route("/api/visits/{visit}/device-reminders/disable", disable_reminders, methods=["POST"]),
         Route("/api/visits/{visit}/guide", guide, methods=["POST"]),
-        Route("/api/visits/{visit}/education/stroke-rehab-log", stroke_recovery_education, methods=["GET"]),
+        Route("/api/visits/{visit}/education", education, methods=["GET"]),
+        Route("/api/visits/{visit}/education/{card}", education, methods=["GET"]),
         Route("/api/visits/{visit}/guide", guide_window, methods=["GET"]),
         Route("/api/visits/{visit}/response-window", response_window, methods=["POST"]),
         Route("/api/visits/{visit}/previsit", ortho_read),

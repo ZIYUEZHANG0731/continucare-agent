@@ -4,13 +4,14 @@ import hashlib
 import json
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from .education_language import spoken_topic
+from .education_language import spoken_topics
+from .wiki import NO_WIKI, WIKI, TopicIndex, read_index
 
 URGENT_URL = "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202607/t20260713_4759730.html"
 URGENT_NOTICE = "如果你或身边的人正在经历突发严重不适，请立即联系当地急救服务（中国大陆 120）。随访留言不会实时监看。"
@@ -149,12 +150,13 @@ class Release:
     version: str
     digest: str
     cards: tuple[Card, ...]
+    wiki: TopicIndex = NO_WIKI
 
     def get(self, card_id: str) -> Card | None:
         return next((card for card in self.cards if card.id == card_id), None)
 
     def topic_context(self, preamble: str) -> tuple[str, ...]:
-        terms = dict.fromkeys((*VISIT_TERMS, *(
+        terms = dict.fromkeys((*VISIT_TERMS, *(term for row in self.wiki.topics for term in row.terms), *(
             term for card in self.cards for term in card.excluded_phrases + (card.scope_groups[0] if card.scope_groups else ())
         )))
         normalized = compact(preamble)
@@ -167,9 +169,10 @@ class Candidate:
     signals: tuple[str, ...]
     score: int
     specific: bool = True
+    from_wiki: bool = False
 
 
-def load_release(path: Path = PACK) -> Release:
+def load_release(path: Path = PACK, *, wiki_path: Path | None = None) -> Release:
     data = json.loads(path.read_text(encoding="utf-8"))
     _strings(data, ("release", "checked_on", "review_by"))
     checked_on = date.fromisoformat(data["checked_on"])
@@ -239,7 +242,10 @@ def load_release(path: Path = PACK) -> Release:
         ))
     if not cards or any(set(card.related) - ids for card in cards):
         raise ValueError("Knowledge release has dangling links or no cards")
-    return Release(data["release"], _digest(data), tuple(cards))
+    release = Release(data["release"], _digest(data), tuple(cards))
+    if wiki_path is None and path == PACK:
+        wiki_path = WIKI
+    return replace(release, wiki=read_index(wiki_path, release)) if wiki_path is not None else release
 
 
 RELEASE = load_release()
@@ -252,6 +258,11 @@ def _scope_match(card: Card, question: str, context: tuple[str, ...]) -> tuple[s
         return ()
     topics, requests = card.scope_groups
     topic = next((term for term in topics if compact(term) in question or term in context), None)
+    # Speaking in one's own words can describe symptoms as well as repeat instructions.
+    if card.id == "teach-back" and not any(
+        term in question for term in ("复述", "再说", "说一遍", "重复", "理解", "听懂", "出院说明", "医嘱")
+    ):
+        requests = tuple(term for term in requests if term != "用自己的话")
     request = next((term for term in requests if compact(term) in question), None)
     return (topic, request) if topic and request else ()
 
@@ -284,8 +295,13 @@ def candidates(
         specific = bool(composed) or any(term not in card.weak_terms for term in phrases)
         found.append(Candidate(card, (composed or phrases)[:3], score, specific))
     if spoken and (not found or all(not hit.specific or hit.card.id in {"care-contact", "discharge", "visit"} for hit in found)):
-        topic = spoken_topic(normalized, compact("".join(context)))
-        if topic and (card := release.get(topic)) and not card.excludes(normalized, audience):
-            # Keep the same released source and scope. Never send matched patient wording to a ranker.
-            return [Candidate(card, (card.title,), 1)]
+        topics = spoken_topics(normalized, context, release.wiki.topics)
+        if len(topics) > 1:
+            return []
+        if topics:
+            identifier, used_wiki = next(iter(topics.items()))
+            card = release.get(identifier)
+            if card is None or card.excludes(normalized, audience):
+                return []
+            return [Candidate(card, (card.title,), 1, from_wiki=used_wiki)]
     return sorted(found, key=lambda hit: -hit.score)

@@ -31,7 +31,7 @@ SOURCE = "https://www.pumch.cn/detail/14051.html"
     ("峰流速早上吹一回够不够，哮喘日记要写些什么？", "care"),
 ])
 def test_peak_flow_diary_cites_the_original_clinical_source_without_interpreting_the_result(question, expected):
-    result = CareHarness().inquire(question, allow_model=False, current=date(2026, 12, 1))
+    result = CareHarness().inquire(question, allow_model=False, current=date(2026, 12, 3))
     [answer] = result["answers"]
     citations = [source for source in answer["citations"] if source["id"] == CARD]
     assert bool(citations) is (expected == "grounded")

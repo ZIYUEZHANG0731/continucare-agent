@@ -1,5 +1,5 @@
 {
-  "release": "2026.12.4",
+  "release": "2026.12.5",
   "checked_on": "2026-11-29",
   "review_by": "2027-11-27",
   "sources": {
@@ -10,12 +10,12 @@
     },
     "discharge": {
       "publisher": "MedlinePlus · 美国国家医学图书馆",
-      "title": "Leaving the hospital – your discharge plan",
+      "title": "Leaving the hospital - your discharge plan",
       "url": "https://medlineplus.gov/ency/patientinstructions/000867.htm"
     },
     "ideal": {
       "publisher": "AHRQ · 美国医疗研究与质量局",
-      "title": "IDEAL Discharge Planning Checklist",
+      "title": "Be Prepared To Go Home Checklist (IDEAL Tool 2a)",
       "url": "https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/systems/hospital/engagingfamilies/strategy4/Strat4_Tool_2a_IDEAL_Checklist_508.pdf"
     },
     "fda": {
@@ -70,7 +70,7 @@
     },
     "zhoukou-home-temperature-2025": {
       "title": "选好家用体温计 准确测量体温",
-      "publisher": "周口市中心医院 · 周口市人民政府网站",
+      "publisher": "周口市中心医院撰写 · 周口晚报 · 周口市人民政府网站刊载",
       "url": "https://www.zhoukou.gov.cn/page_pc/zwgk/zdlygk/shgysy/jbylws/jkkp/article26aac295aee94bdebbee92e355b96e58.html"
     },
     "pumch-peak-flow-2017": {
@@ -102,12 +102,13 @@
   "cards": [
     {
       "id": "copy-medical-records",
-      "version": "2026.11.6",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "补取上次住院的病历",
       "category": "出院衔接",
       "source": "cn-record-copy",
-      "section": "第四章第十七至十九条 · 病历复制受理与申请材料",
-      "summary": "先问原就诊医院的病案管理部门，说明是哪次住院、想申请哪几份病历副本。本人办理可先确认有效证件和受理渠道。委托他人时，先向医院核对双方身份证明、委托材料以及如何提交。证件交给医院的正式受理渠道。",
+      "section": "第四章第十七至十九条 · 第十八条第（一）（二）项：本人和委托代理人",
+      "summary": "先问原就诊医院指定的病历复制受理部门，说明是哪次住院、想申请哪几份病历副本。本人办理须提供有效身份证明。委托他人时，请向医院核对双方有效身份证明、代理关系证明和授权委托书的提交方式。证件交给医院的正式受理渠道。",
       "terms": [
         "补印住院病历",
         "复制住院病历",
@@ -170,12 +171,13 @@
     },
     {
       "id": "community-followup",
-      "version": "2026.11.6",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "出院后联系社区家庭医生",
       "category": "出院衔接",
       "source": "nhc-family-doctor-2025",
-      "section": "第一页 · 一般人群 · 联系服务渠道与门诊服务",
-      "summary": "可以先向就近的社区卫生服务中心或乡镇卫生院问家庭医生团队的联系方法、服务时间和可承接的随访项目。已有签约协议时可先查协议。医院如果交代转社区，请双方确认谁接手、第一次联系时间和需要带的出院材料。原医院的复诊安排请向原随访团队核对。",
+      "section": "PDF 第 1 页 · 一般人群 · 居民联系服务渠道、门诊服务及转诊服务",
+      "summary": "签订家庭医生协议时，签约团队会告知联系方式和服务时间，服务内容由当地落实。有协议可以先查协议，也可咨询社区卫生服务中心或乡镇卫生院。出院衔接时，可以向双方核对谁接手、第一次联系时间和需带的出院材料。原医院的复诊安排请向原随访团队核对。",
       "terms": [
         "社区家庭医生从哪",
         "转社区后怎么联系",
@@ -233,12 +235,13 @@
     },
     {
       "id": "home-bp-recording",
-      "version": "2026.11.7",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "家庭自测血压怎样记录",
       "category": "居家自测",
       "source": "nhc-home-bp-2025",
-      "section": "第 5 节 · 血压测量 · b）家庭血压",
-      "summary": "成人在家测血压时，坐稳休息至少 5 分钟，测量时让上臂与心脏大致同高。记录测量时间、高压（收缩压）和低压（舒张压），用毫米汞柱（mmHg）。同次量了几遍可分别记下读数。测量频率请按你的随访安排。",
+      "section": "第 5 节 · 血压测量总述及 b）家庭血压 / 第 1 节 · 适用范围",
+      "summary": "基层高血压管理标准面向成人高血压患者。居家测量前坐稳休息至少 5 分钟，测量时让上臂中点与心脏同高，同次测了几遍应分别记下。填随访记录时，可写上实测时间、高压（收缩压）和低压（舒张压），单位用毫米汞柱（mmHg）。测量频率请按你的随访安排。",
       "terms": [
         "家庭血压记录",
         "自测血压怎么写",
@@ -321,12 +324,13 @@
     },
     {
       "id": "home-glucose-recording",
-      "version": "2026.11.8",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "家庭指尖血糖怎样记录",
       "category": "居家自测",
       "source": "beijing-friendship-home-glucose-2022",
-      "section": "如何正确测血糖？ · 记录读数和测量时间",
-      "summary": "按出院安排在家测指尖血糖时，记下测量日期、实际时间、血糖仪上显示的数值和单位。照仪器抄写数值，保留小数位。看不清单位时留待核对。整理好后，可把记录交给负责这位患者的医护人员。",
+      "section": "如何正确测血糖？ · 采血后记录数值和测量时间",
+      "summary": "北京友谊医院建议记下指尖血糖的读数和实测时间。填随访记录时，写上日期，照血糖仪的显示抄写数值和单位，保留显示的小数位。看不清单位时可标为待核对。整理好后，可把记录交给负责这位患者的医护人员。",
       "terms": [
         "家庭血糖记录",
         "指尖血糖怎么写",
@@ -402,14 +406,14 @@
     },
     {
       "id": "home-temperature-recording",
-      "version": "2026.12.2",
-      "checked_on": "2026-12-01",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "review_by": "2027-11-30",
       "title": "居家体温怎样记录",
       "category": "居家自测",
       "source": "zhoukou-home-temperature-2025",
-      "section": "如何精准测量体温 · 测量后",
-      "summary": "量过体温后，可以把体温计读数、单位、实测时间和测量部位一起记下来。腋温、耳温、额温等分开写。部位或单位认不准时，可以注明待核对。",
+      "section": "如何精准测量体温 · 测量后 / 读懂体温数值 · 不同部位的读数",
+      "summary": "这份儿童科普建议家长记下体温数值、实测时间和测量部位。填随访记录时，可写上体温计读数和单位，把腋温、耳温、额温等分开写。部位或单位认不准时，可以注明待核对。",
       "terms": ["居家体温记录", "体温怎么记", "体温读数怎么记录", "额温读数怎么写"],
       "keywords": ["读数", "测量时间", "测温部位", "单位", "记录"],
       "related": ["symptom-log", "wound-observation-recording"],
@@ -426,14 +430,14 @@
     },
     {
       "id": "home-peak-flow-recording",
-      "version": "2026.12.3",
-      "checked_on": "2026-12-01",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "review_by": "2027-11-30",
       "title": "峰流速和哮喘日记怎样记录",
       "category": "居家自测",
       "source": "pumch-peak-flow-2017",
-      "section": "峰流速值与日记内容",
-      "summary": "成年患者按随访安排测量后，可以记下实测日期、测量时间、峰流速仪读数和仪器显示的单位。也可以写当时已经观察到的不适或正在做的事。记不准的项目可注明待核对，复诊时带给医生。",
+      "section": "“记录什么内容呢？”后的测定步骤 4）和 5）及日记内容",
+      "summary": "成年人按医护安排测了峰流速，可按日期和测量时间记下本次峰流速。协和医院的日记说明取同次多次测量中的最高读数，也可补记当时的不适或已知诱因。填随访记录时，可照仪器标注写明单位，拿不准处注明待核对。",
       "terms": ["峰流速读数怎样记录", "哮喘日记怎么写"],
       "keywords": ["喘息", "日记", "读数", "测量时间", "单位", "随访"],
       "related": ["symptom-log"],
@@ -451,14 +455,14 @@
     },
     {
       "id": "home-oxygen-recording",
-      "version": "2026.12.4",
-      "checked_on": "2026-12-01",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "review_by": "2027-11-30",
       "title": "指夹血氧仪的读数怎样记录",
       "category": "居家自测",
       "source": "btch-home-oxygen-2024",
-      "section": "仪器显示的两个读数",
-      "summary": "成人已经用指夹血氧仪测过时，可以记下屏幕 SpO₂ 栏的百分比和测量时间。PR 是每分钟脉搏次数。测量时是否在吸氧，如知道也可以写明。手指冰冷等情况可能影响读数。",
+      "section": "正文开头的读数说明 · 使用注意第二项 · 结尾关于仪器适用人群的提示",
+      "summary": "指夹血氧仪的 SpO₂ 是血氧饱和度百分比，PR 是每分钟脉搏次数。手指冰冷可能影响读数。成人填写随访记录时，可抄下已经测得的 SpO₂ 百分比并写上测量时间。知道当时是否吸氧的话，也可在记录上写明。",
       "terms": ["指夹血氧怎么记", "指脉氧怎样记录", "家庭血氧记录怎么填"],
       "keywords": ["读数", "指夹", "血氧", "百分比", "测量时间"],
       "related": ["symptom-log"],
@@ -476,13 +480,13 @@
     },
     {
       "id": "wound-observation-recording",
-      "checked_on": "2026-11-30",
+      "checked_on": "2026-12-03",
       "review_by": "2027-11-29",
       "title": "术后切口变化怎样告诉医护",
       "category": "术后沟通",
       "source": "beijing-xiaotangshan-wound-2026",
-      "section": "第三部分 · 警惕异常信号",
-      "summary": "可以告诉负责手术或随访的医护，哪处切口有变化、何时发现，与之前相比有什么不同。照实描述已经看到的红肿范围、渗液的颜色或多少，以及疼痛的变化。如果已经测量过体温，可附实测数字和时间。看不清或记不准的地方可以留空。",
+      "section": "第三部分 · 警惕异常信号，及时就医不拖延",
+      "summary": "医院科普提示留意切口红肿、疼痛加重、渗液颜色和发热，发现异常及时就医。写随访近况时，可以记下哪处切口、什么时候发现变化、看到的红肿范围或渗液多少，以及疼痛怎么变。量过体温可附实测数字和时间，看不清或记不准处可以留空。",
       "terms": [
         "术后切口观察记录",
         "术后伤口怎样描述",
@@ -540,7 +544,7 @@
         "烧伤",
         "咬伤"
       ],
-      "version": "2026.11.9"
+      "version": "2026.12.5"
     },
     {
       "id": "visit",
@@ -589,11 +593,12 @@
     },
     {
       "id": "discharge",
-      "version": "2026.11.5",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "看懂出院计划",
       "category": "出院衔接",
       "source": "discharge",
-      "section": "What Do You Need at Home? / When to Call the Doctor",
+      "section": "Your Discharge Checklist",
       "summary": "先从出院说明里找复诊安排、用药说明和联系方法。把不清楚或缺失的项目圈出来，向原照护团队核对。",
       "terms": [
         "出院计划",
@@ -777,12 +782,13 @@
     },
     {
       "id": "care-contact",
-      "version": "2026.11.5",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "找出院后的联系渠道",
       "category": "出院衔接",
       "source": "ideal",
-      "section": "Right column · who to call",
-      "summary": "从出院材料里查离院后的联系人和联系方法。如果缺少这部分，向出院单位确认应找哪个科室、什么情况该联系以及可联系的时间。",
+      "section": "PDF p. 2, right column · who to call about problems at home",
+      "summary": "从出院材料找离院后的联系人和联系电话，向出院团队核对什么情况下需要联系。准备随访时，也可以问是哪个科室接听、什么时间可以联系。",
       "terms": [
         "联系渠道",
         "联系照护团队",
@@ -813,12 +819,13 @@
     },
     {
       "id": "pending-results",
-      "version": "2026.11.5",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "确认待出报告怎么跟进",
       "category": "出院衔接",
       "source": "ideal",
-      "section": "Right column · followup appointments and pending results",
-      "summary": "可以先确认是否有检查结果还没出、预计什么时候能查到，以及应该由谁告知或从哪里查询。把仍需核对的事项写进复诊问题清单。",
+      "section": "PDF p. 2, right column · followup appointments, question about pending test results",
+      "summary": "出院时可问是否还有检查结果没出，以及预计何时能收到。准备复诊时，也可以把由谁通知、到哪里查询等疑问写进自己的问题清单。",
       "terms": [
         "待出结果",
         "结果还没出",
@@ -863,11 +870,12 @@
     },
     {
       "id": "appointment",
-      "version": "2026.11.5",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "核对预约安排",
       "category": "出院衔接",
       "source": "ideal",
-      "section": "Right column · followup appointments",
+      "section": "PDF p. 2, right column · followup appointments and how to get there",
       "summary": "核对后续就诊的日期、地点和已有预约。还未安排时，可以问出院团队是否能协助预约，并确认是否还有检查等待安排。",
       "terms": [
         "核对预约",
@@ -910,12 +918,13 @@
     },
     {
       "id": "medication-questions",
-      "version": "2026.11.5",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "列一份想问药师或医生的问题",
       "category": "用药沟通",
       "source": "ideal",
-      "section": "Middle column · medicines",
-      "summary": "可以把没听清的用药说明写成问题，例如药名和用途、说明中写的使用时间、需要注意什么，以及疑问时该联系谁。把问题交给开药团队或药师核对。",
+      "section": "PDF p. 2, middle column · medicines. Right column · who to call about problems at home",
+      "summary": "把没听清的用药说明写成问题，例如药名、用途、使用时间和需要留意的问题。可向出院团队核对，再问用药有疑问时该找谁。如果团队建议问药师，也可以把问题带给药师。",
       "terms": [
         "用药问题清单",
         "要问药师什么",
@@ -956,11 +965,12 @@
     },
     {
       "id": "teach-back",
-      "version": "2026.11.5",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "把出院说明复述给医护听",
       "category": "出院衔接",
       "source": "teach",
-      "section": "Action · Use the Teach-Back Method",
+      "section": "Overview / Action · Try the teach-back method",
       "summary": "可以用自己的话复述回家后要做的事，请医护核对自己是否理解。有出入的部分，先请对方换一种方式解释，再确认一遍。",
       "terms": [
         "复述",
@@ -1002,11 +1012,12 @@
     },
     {
       "id": "telehealth",
-      "version": "2026.11.5",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "视频复诊前准备",
       "category": "远程就诊",
       "source": "hhs",
-      "section": "How do I prepare for my virtual appointment?",
+      "section": "How do I prepare for my virtual appointment? / What should I do before a video visit? / How do I ensure my telehealth visit is successful? · Make a list",
       "summary": "提前核对就诊时间和进入方式。找一个方便说话的地方，先测试网络、声音和摄像头，把想问的问题放在手边。",
       "terms": [
         "视频复诊",
@@ -1087,11 +1098,12 @@
     },
     {
       "id": "copd-followup",
-      "version": "2026.11.5",
+      "version": "2026.12.5",
       "minimum_age": 35,
+      "checked_on": "2026-12-03",
       "title": "慢阻肺随访记录",
       "source": "nhc-copd-followup-2024",
-      "section": "二、服务内容（三）及附件随访服务记录表",
+      "section": "一、服务对象 / 二、服务内容（三） / 附件随访服务记录表",
       "category": "慢病随访",
       "summary": "这份规范面向 35 岁及以上确诊慢阻肺的常住居民。可记下咳嗽、咳痰或喘息怎样变化，随访时核对实际用药和已有的检查结果。",
       "keywords": [
@@ -1162,10 +1174,11 @@
     },
     {
       "id": "ckd-followup",
-      "version": "2026.11.5",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "title": "慢性肾脏病居家记录",
       "source": "nhc-ckd-monitoring-2024",
-      "section": "三、食养原则和建议（十）定期监测，强化自我管理",
+      "section": "一、前言 · 适用对象 / 三（十）定期监测，强化自我管理（印刷页 13 起）",
       "category": "慢病随访",
       "summary": "确诊慢性肾脏病的成年人，可以按医护安排记录血压、体重、尿量和饮食情况，复诊时一起核对。具体记录哪些项目、多久记录一次，请按你的随访安排确认。",
       "keywords": [
@@ -1206,6 +1219,7 @@
           "写下来"
         ]
       ],
+      "minimum_age": 18,
       "excluded_phrases": [
         "儿童",
         "宝宝",
@@ -1238,9 +1252,9 @@
       "id": "heart-failure-weight",
       "title": "心衰居家体重记录",
       "source": "beijing-heart-monitoring-2026",
-      "section": "居家容量管理 · 固定时间称重",
+      "section": "正文第一部分 · 居家管理中的容量管理段落",
       "category": "慢病随访",
-      "summary": "已确诊心力衰竭并进入随访的成人，可以按医护安排在固定时间称体重。记下测量日期、时间和体重，随访时带给医护人员核对。",
+      "summary": "资料建议心力衰竭患者居家在固定时间、相同条件下称体重。已经确诊并进入随访的成人，填随访记录时可写下测量日期、时间和体重，带给医护人员核对。具体称重安排请按医护交代。",
       "keywords": [
         "体重",
         "称重",
@@ -1295,8 +1309,8 @@
         "疑似心衰",
         "疑似心力衰竭"
       ],
-      "version": "2026.12.1",
-      "checked_on": "2026-12-01",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "review_by": "2027-11-30",
       "minimum_age": 18,
       "related": [
@@ -1311,7 +1325,7 @@
       "source": "nhc-stroke-rehab-2021",
       "section": "第 15 章 一（一）三级康复服务、（四）出院前评估，印刷页 452–453",
       "category": "居家康复",
-      "summary": "已确诊脑卒中、出院后正在做康复随访的成人，可以记下日期、按康复计划完成了什么、日常活动中哪些能自己完成、哪些需要帮助，以及遇到的困难。把这些记录带给康复团队核对。",
+      "summary": "脑卒中康复规范说明出院前由医护评估日常活动能力、交流和移动，并制定康复计划。已确诊脑卒中并进入康复随访的成人，准备随访时可记录日期、按计划完成的活动、哪些能自己完成、哪些需要帮助和遇到的困难，带给康复团队核对。",
       "keywords": [
         "康复",
         "走路",
@@ -1379,8 +1393,8 @@
         "疑似脑出血",
         "疑似中风"
       ],
-      "version": "2026.12.1",
-      "checked_on": "2026-12-01",
+      "version": "2026.12.5",
+      "checked_on": "2026-12-03",
       "review_by": "2027-11-30",
       "minimum_age": 18,
       "related": [
