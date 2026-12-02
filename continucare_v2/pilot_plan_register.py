@@ -23,10 +23,12 @@ def read_plan_register(
         terminal = actor["role"] == "terminal"
         params = {"prefix": number + "*", "actor": actor["id"], "terminal": terminal, "namespace": namespace}
         candidates = db.execute(
-            """SELECT v.id,v.revision,v.withdrawn,b.visit_id IS NOT NULL AS backup
+            """SELECT v.id,v.revision,v.withdrawn,
+                      CASE WHEN v.withdrawn THEN EXISTS (
+                          SELECT 1 FROM followup_backup_current b WHERE b.visit_id=v.id AND b.revision=v.revision
+                      ) ELSE 0 END AS backup
                FROM visits v JOIN visit_staffing t ON t.visit_id=v.id
                LEFT JOIN hospital_plan_sources h ON h.visit_id=v.id AND h.revision=v.revision
-               LEFT JOIN followup_backup_current b ON b.visit_id=v.id AND b.revision=v.revision AND v.withdrawn
                WHERE v.id GLOB :prefix
                AND (:terminal OR v.coordinator_id=:actor OR t.nurse_id=:actor)
                AND (h.visit_id IS NULL OR h.namespace=:namespace)""", params,

@@ -137,6 +137,7 @@ let onlyAppointmentNotices = false;
 let onlyCallbackSuggestions = false;
 let deskSearchDraft = "";
 let deskSearchQuery = "";
+let deskSearchResults;
 let deskLane = "all";
 let deskPage = 0;
 let deskPageKey;
@@ -253,13 +254,14 @@ function errorMessage(status, body) {
 async function request(path, fields, headers = {}, timeoutMs) {
   const principal = overview?.actor;
   const epoch = accountReadSequence;
-  const deskRead = fields === undefined && (path === "/api/terminal" || path === "/api/visits");
+  const deskSearchRead = path === "/api/team/desk-search";
+  const deskRead = deskSearchRead || fields === undefined && (path === "/api/terminal" || path === "/api/visits");
   const caseScoped = principal && principal.role !== "terminal" && path.startsWith("/api/visits/");
   const clinical = ["coordinator", "doctor", "nurse"].includes(principal?.role) && path.startsWith("/api/hospital/");
   const operational = principal?.role === "terminal" && (path === "/api/terminal" || path.startsWith("/api/terminal/"));
   const passkeySettings = principal && path.startsWith("/api/passkeys/") && !path.startsWith("/api/passkeys/enter/");
   const planRegister = principal && path.startsWith("/api/team/plan-register?");
-  const bound = caseScoped || clinical || operational || passkeySettings || planRegister || (principal && path === "/api/logout");
+  const bound = caseScoped || clinical || operational || passkeySettings || planRegister || (principal && deskSearchRead) || (principal && path === "/api/logout");
   if (bound) headers = { "X-Continu-Actor": principal.id, ...headers };
   const controller = timeoutMs ? new AbortController() : undefined;
   const timer = controller && window.setTimeout(() => controller.abort(), timeoutMs);
@@ -272,7 +274,8 @@ async function request(path, fields, headers = {}, timeoutMs) {
   try {
     response = await fetch(path, options);
     validator = deskRead ? response.headers.get("ETag") : null;
-    unchanged = deskRead && response.status === 304 && validator && validator === headers["If-None-Match"];
+    unchanged = deskRead && response.status === (deskSearchRead ? 204 : 304) && validator
+      && validator === (deskSearchRead ? fields?.validator : headers["If-None-Match"]);
     body = unchanged ? deskUnchanged : await response.json().catch(() => ({}));
   } catch (problem) {
     if (!controller?.signal.aborted) throw problem;
@@ -471,6 +474,7 @@ function reset({ preserveReplies = false, preserveCallbackReceipts = false, pres
     deskNotice = undefined;
     outsideDeskState = undefined;
     deskSearchDraft = deskSearchQuery = "";
+    deskSearchResults = undefined;
     deskLane = "all";
     deskPage = 0;
     deskPageKey = deskPageIds = deskPageAnchor = undefined;
@@ -822,9 +826,9 @@ async function readDesk(isTerminal, previous, expectedPatient, timeoutMs) {
   return desk;
 }
 
-async function reloadOverview(timeoutMs) {
+async function reloadOverview(timeoutMs, previous) {
   const epoch = accountReadSequence;
-  const desk = await readDesk(false, undefined, undefined, timeoutMs);
+  const desk = await readDesk(false, previous, undefined, timeoutMs);
   if (epoch !== accountReadSequence) throw errorMessage(0);
   const changed = useOverview(desk, { checkOutsideWork: true });
   if (changed && overview.actor.role === "terminal") {
@@ -1309,15 +1313,24 @@ function invitationFilter(count) {
 }
 
 function appointmentNoticeFilter(count) {
-  return button("复诊待补告知 · " + count, "secondary callback-filter", () => {
+  return button("复诊待补告知 · " + count, "secondary callback-filter", control => {
     if (busy) return;
-    onlyAppointmentNotices = !onlyAppointmentNotices || !!deskSearchQuery;
-    deskLane = "all";
-    deskSearchDraft = deskSearchQuery = "";
-    onlyDueCallbacks = onlyUnopenedInvitations = onlyCallbackSuggestions = false;
-    outsideDeskState = deskNotice = undefined;
-    render();
-    workspace.querySelector("#nurse-appointment-notice-filter")?.focus();
+    const choose = () => {
+      onlyAppointmentNotices = !onlyAppointmentNotices || !!deskSearchQuery;
+      deskLane = "all";
+      deskSearchDraft = deskSearchQuery = "";
+      deskSearchResults = undefined;
+      onlyDueCallbacks = onlyUnopenedInvitations = onlyCallbackSuggestions = false;
+      outsideDeskState = deskNotice = undefined;
+    };
+    const focus = () => workspace.querySelector("#nurse-appointment-notice-filter")?.focus();
+    if (activeDeskSearch()) {
+      void run(control, async () => { await refreshDesk(choose, undefined, true); focus(); });
+    } else {
+      choose();
+      render();
+      focus();
+    }
   }, { id: "nurse-appointment-notice-filter", "aria-pressed": String(onlyAppointmentNotices) });
 }
 
@@ -1355,6 +1368,60 @@ function callbackHandoffTag(handoff) {
   return statusTag("done", action + " · " + when.format(new Date(handoff.started_at)));
 }
 
+function activeDeskSearch() {
+  return deskSearchQuery && deskSearchResults?.query === deskSearchQuery
+    && !(overview?.actor.role === "terminal" && terminalWindow.openedFrom) ? deskSearchResults : undefined;
+}
+
+async function readDeskSearch(query, page = 1, previous) {
+  const preserved = page > 1 && previous?.page === page
+    && (previous.preserved || previous.visits.map(row => row.id));
+  const validator = previous && deskValidators.get(previous);
+  const response = await request("/api/team/desk-search", {
+    q: query, page: String(page),
+    ...(preserved?.length ? { preserved: preserved.join(",") } : {}),
+    ...(validator ? { validator } : {}),
+  }, {}, followupRequestTimeoutMs);
+  if (response === deskUnchanged) return previous;
+  if (!Array.isArray(response?.visits) || !Number.isSafeInteger(response.page)
+    || !Number.isSafeInteger(response.pages) || !Number.isSafeInteger(response.total) || typeof response.order !== "string"
+    || (overview?.actor.role === "terminal" && !Array.isArray(response.staff))) throw errorMessage(0);
+  if (preserved?.length && (response.order_changed || response.order !== (previous.basis || previous.order))) {
+    response.order_changed = true;
+    response.basis = previous.basis || previous.order;
+    response.preserved = preserved;
+  }
+  return response;
+}
+
+function deskSearchPage(rows, key) {
+  const active = activeDeskSearch();
+  if (!active) return staffQueuePage(rows, key);
+  const { result } = active;
+  const { page, pages, total, order_changed: changed } = result;
+  const step = (label, next, disabled) => button(label, "secondary", control =>
+    run(control, async () => {
+      let fresh = await readDeskSearch(active.raw, next);
+      if (active !== activeDeskSearch()) return;
+      if (fresh.order !== result.order) {
+        fresh = await readDeskSearch(active.raw, page, result);
+        if (active !== activeDeskSearch()) return;
+        fresh = { ...fresh, order_changed: true };
+      }
+      deskSearchResults = { ...active, result: fresh };
+      render();
+      workspace.querySelector("#desk-queue-title")?.focus();
+    }), { disabled });
+  return {
+    visible: rows,
+    navigation: (pages > 1 || changed) && h("nav", { class: "staff-queue-nav", "aria-label": "随访分页" },
+      page <= pages && h("span", {}, "第 " + page + "/" + pages + " 页，共 " + total + " 例"),
+      step("上一页", Math.min(page - 1, pages), page <= 1 || changed),
+      step("下一页", page + 1, page >= pages || changed),
+      changed && h("p", { class: "helper", role: "status" }, "有更新，当前翻页顺序已保留。点“立即更新”查看新顺序。")),
+  };
+}
+
 function deskSearchForm(terminalOnly = false) {
   const fieldId = "desk-search-query";
   const form = formNode(field("search", terminalOnly ? "随访编号" : "患者姓名或随访编号", deskSearchDraft, {
@@ -1365,10 +1432,13 @@ function deskSearchForm(terminalOnly = false) {
       form.elements.search.focus();
       return;
     }
-    await refreshDesk(() => {
-      deskSearchQuery = query;
-      if (terminalOnly) terminalWindow.openedFrom = undefined;
-    });
+    const result = await readDeskSearch(values.search);
+    deskSearchResults = { query, result, raw: values.search };
+    deskSearchQuery = query;
+    if (terminalOnly) terminalWindow.openedFrom = undefined;
+    staffPolledAt = new Date();
+    deskNotice = undefined;
+    render();
     workspace.querySelector("#desk-queue-title")?.focus();
   });
   form.classList.add("desk-search");
@@ -1382,13 +1452,14 @@ function deskSearchForm(terminalOnly = false) {
       actions.append(button("返回交班事项", "secondary", control =>
         run(control, () => resumeTerminalWindow(terminalWindow))));
     }
-    actions.append(button("清除查找", "subtle", () => {
-      if (busy) return;
-      deskSearchDraft = deskSearchQuery = "";
-      if (terminalOnly) terminalWindow.openedFrom = undefined;
-      render();
+    actions.append(button("清除查找", "subtle", control => run(control, async () => {
+      await refreshDesk(() => {
+        deskSearchDraft = deskSearchQuery = "";
+        deskSearchResults = undefined;
+        if (terminalOnly) terminalWindow.openedFrom = undefined;
+      }, undefined, true);
       document.getElementById(fieldId)?.focus({ preventScroll: true });
-    }));
+    })));
   }
   return form;
 }
@@ -1404,7 +1475,7 @@ function matchingDeskVisits(visits, terminalOnly = false) {
 }
 
 function deskQueueTitle(rows) {
-  return "查找结果 · " + rows.length + " 例";
+  return "查找结果 · " + (activeDeskSearch()?.result.total ?? rows.length) + " 例";
 }
 
 function emptyStaffSearch() {
@@ -1552,12 +1623,12 @@ function teamOverview() {
   const visits = overview.visits;
   const queue = [...visits.filter(item => pending.has(item.id)), ...visits.filter(item => !pending.has(item.id))];
   const defaultList = !deskSearchQuery && !filtered && !invites && !paper && !suggestions;
-  const rows = deskSearchQuery ? matchingDeskVisits(queue)
+  const rows = deskSearchQuery ? activeDeskSearch()?.result.visits ?? matchingDeskVisits(queue)
     : invites ? unopened : filtered ? due : paper ? appointmentNotices : suggestions ? suggestionRows
       : deskLane === "all" ? queue : queue.filter(item => item.queue_lane === deskLane);
   const view = deskSearchQuery ? "search/" + deskSearchQuery : (invites ? "invites" : filtered ? "callbacks" : paper ? "notices"
     : suggestions ? "suggestions" : deskLane);
-  const { visible, navigation } = staffQueuePage(rows, overview.actor.role + "/" + view);
+  const { visible, navigation } = deskSearchPage(rows, overview.actor.role + "/" + view);
   const ownQuestion = item => !item.recovery_history && item.last_request === "ask" && !!item.escalated !== isNurse;
   const owned = current.filter(ownQuestion).length;
   const reload = button("立即更新", "subtle", control => run(control, refreshDesk));
@@ -11022,7 +11093,12 @@ function visitPage() {
   const homeAction = enrolled && patientHomeAction(updates?.cadence?.next_action);
   return h("div", { class: isPatient ? "patient-visit" : null },
     !isPatient && button("返回计划列表", "citation-action pilot-back", control => run(control, async () => {
-      await reloadOverview();
+      const search = activeDeskSearch();
+      if (search) {
+        const result = await readDeskSearch(search.raw, search.result.page, search.result);
+        if (search !== activeDeskSearch()) return;
+        deskSearchResults = { ...search, result };
+      } else await reloadOverview();
       await loadVisit(null, { change: true });
     })),
     title(isPatient ? "我的随访" : "复诊安排", visit.label,
@@ -11253,7 +11329,7 @@ function terminalHandoff(item, role, choices) {
     async function reloadHandoff(completed) {
       let updated;
       await refreshDesk(() => {
-        updated = terminal.visits.find(row => row.id === item.id);
+        updated = (activeDeskSearch()?.result.visits ?? terminal.visits).find(row => row.id === item.id);
         if (!deskSearchQuery && onlyDueCallbacks && updated && !dueCallbacks([updated]).length) onlyDueCallbacks = false;
         if (completed || !updated) terminalHandoffDrafts.delete(key);
         else terminalHandoffDrafts.set(key, { ...terminalHandoffDrafts.get(key), reload: false, review: true });
@@ -11916,12 +11992,13 @@ function terminalScopePairForm(staff) {
 
 function terminalPage() {
   if (!terminal) return h("p", { class: "helper" }, "医院终端暂不可用。");
-  const names = terminalStaffNames(terminal.staff);
-  const roster = terminal.staff.map(person => ({ ...person, label: names.get(person.id) }));
+  const currentDesk = activeDeskSearch() ? { ...terminal, ...activeDeskSearch().result } : terminal;
+  const names = terminalStaffNames(currentDesk.staff);
+  const roster = currentDesk.staff.map(person => ({ ...person, label: names.get(person.id) }));
   const staff = roster.filter(person => !person.revoked);
   const nurses = staff.filter(person => person.role === "nurse").map(person => [person.id, person.label]);
   const doctors = staff.filter(person => person.role === "doctor").map(person => [person.id, person.label]);
-  const owned = terminal.visits.map(item => ({ ...item,
+  const owned = currentDesk.visits.map(item => ({ ...item,
     nurse: names.get(item.nurse_id) || item.nurse, doctor: names.get(item.doctor_id) || item.doctor }));
   const current = owned.filter(item => !item.recovery);
   const due = dueCallbacks(current);
@@ -11941,12 +12018,12 @@ function terminalPage() {
   const doctorOwner = !deskSearchQuery && doctorOptions.find(person => person.id === terminalDoctorFilter);
   const forDoctor = doctorOwner ? owned.filter(item => item.doctor_id === doctorOwner.id) : owned;
   const canGroup = !deskSearchQuery && !shiftOwner && !onlyDueCallbacks && !onlyPendingHandoffs;
-  const rows = deskSearchQuery ? matchingDeskVisits(owned, true)
+  const rows = deskSearchQuery ? activeDeskSearch() ? owned : matchingDeskVisits(owned, true)
     : shiftOwner ? [...withWork, ...withoutWork, ...leftShift] : onlyDueCallbacks ? due : onlyPendingHandoffs ? pending
       : deskLane === "all" ? forDoctor : forDoctor.filter(item => item.queue_lane === deskLane);
   const view = deskSearchQuery ? "search/" + deskSearchQuery : (shiftOwner ? "shift/" + shiftOwner.id : onlyDueCallbacks ? "callbacks"
     : onlyPendingHandoffs ? "handoffs" : (doctorOwner?.id || "site") + "/" + deskLane);
-  const { visible, navigation } = staffQueuePage(rows, "terminal/" + view);
+  const { visible, navigation } = deskSearchPage(rows, "terminal/" + view);
   const listed = new Set(visible.map(item => item.id));
   const otherReceipts = [...terminalHandoffDrafts].filter(([key, draft]) =>
     draft.uncertain && draft.requestId && (!listed.has(draft.visit) || (shiftOwner && key.startsWith("doctor-"))));
@@ -11954,11 +12031,11 @@ function terminalPage() {
   const receiptNurse = shiftOwner && terminalShiftReceipt && owned.find(item => item.id === terminalShiftReceipt)?.nurse;
   const verified = verifiedTerminalHandoff;
   const verifiedOwner = verified?.currentRead && owned.find(item => item.id === verified.visit)?.[verified.role];
-  const scheduleHealth = terminal.cadence_health;
+  const scheduleHealth = currentDesk.cadence_health;
   const update = button("立即更新", "subtle", control => run(control, refreshDesk));
   return h("div", {}, title("院内运维", "医院随访终端", null, update),
   h("p", { id: "terminal-appointment-read", class: "terminal-appointment-read", role: "status" },
-    terminalAppointmentText(terminal)),
+    terminalAppointmentText(currentDesk)),
   deskSearchForm(true),
   planRegisterPanel(),
   !deskSearchQuery && terminalWindowPanel(),
@@ -11984,7 +12061,7 @@ function terminalPage() {
   scheduleHealth?.stalled && h("p", { class: "care-outcome", role: "status" }, scheduleHealth.last_tick
     ? "签到提醒暂未更新 · 上次 " + when.format(new Date(scheduleHealth.last_tick))
     : "签到提醒尚未开始。"),
-  h("p", { class: "care-outcome", id: "terminal-push-health", role: "status" }, terminalPushStatus(terminal)),
+  h("p", { class: "care-outcome", id: "terminal-push-health", role: "status" }, terminalPushStatus(currentDesk)),
   staffCredential && h("section", { class: "panel pilot-receipt", "aria-label": "新账号访问码" },
     h("strong", {}, "新医护账号访问码"), h("p", { class: "helper" }, "请通过院内核实过身份的渠道交给本人。"),
     h("input", { "aria-label": "新医护账号访问码", value: staffCredential, readonly: true }),
@@ -12161,7 +12238,7 @@ function trackOutsideWork(previous, next, isTerminal) {
   return pending.size > 0;
 }
 
-async function refreshDesk(beforeRender, timeoutMs) {
+async function refreshDesk(beforeRender, timeoutMs, returnToQueue = false) {
   if (!overview) return;
   lastDeskPoll = deskPollSequence;
   const actor = overview.actor;
@@ -12169,18 +12246,23 @@ async function refreshDesk(beforeRender, timeoutMs) {
   const previous = isTerminal ? terminal : overview;
   const editing = isTerminal
     ? [...workspace.querySelectorAll("details[data-desk-visit][open]")].map(node => node.dataset.deskVisit) : [];
-  if (isTerminal) {
-    terminal = await readDesk(true, undefined, undefined, timeoutMs);
+  const search = !returnToQueue && activeDeskSearch();
+  if (search) {
+    const result = await readDeskSearch(search.raw, search.result.page);
+    deskSearchResults = { ...search, result };
+    if (isTerminal && verifiedTerminalHandoff) verifiedTerminalHandoff.currentRead = true;
+  } else if (isTerminal) {
+    terminal = await readDesk(true, returnToQueue ? terminal : undefined, undefined, timeoutMs);
     if (!previous) restoreTerminalHandoffMarkers();
     if (verifiedTerminalHandoff) verifiedTerminalHandoff.currentRead = true;
   }
-  else await reloadOverview();
+  else await reloadOverview(timeoutMs, returnToQueue ? overview : undefined);
   staffPolledAt = new Date();
   if (actor.id !== overview.actor.id) {
     render();
     return;
   }
-  const next = isTerminal ? terminal : overview;
+  const next = search ? deskSearchResults.result : isTerminal ? terminal : overview;
   const outside = isTerminal ? trackOutsideWork(previous, next, true) : deskNotice === "outside";
   if (editing.length && onlyDueCallbacks && !deskSearchQuery) {
     const visible = new Set(dueCallbacks(next.visits).map(row => row.id));
@@ -12246,8 +12328,51 @@ async function refreshDesk(beforeRender, timeoutMs) {
   paint();
 }
 
+async function pollDeskSearch(active) {
+  const epoch = accountReadSequence;
+  const sequence = ++deskPollSequence;
+  const current = () => sequence > lastDeskPoll && epoch === accountReadSequence
+    && active === activeDeskSearch() && !busy && !document.hidden && !visit;
+  try {
+    const result = await readDeskSearch(active.raw, active.result.page, active.result);
+    if (!current()) return;
+    lastDeskPoll = sequence;
+    staffPolledAt = new Date();
+    const stamp = workspace.querySelector("#staff-freshness");
+    if (result === active.result) {
+      if (stamp) stamp.textContent = "更新于 " + when.format(staffPolledAt);
+      return;
+    }
+    const focus = document.activeElement;
+    const editing = workspace.querySelector("details[data-desk-visit][open]") || focus?.closest("#desk-search-query");
+    const visible = new Set(result.visits.map(row => row.id));
+    const lost = active.result.visits.some(row => !visible.has(row.id));
+    if (editing && (!lost || overview.actor.role === "terminal")) {
+      updateDeskNotice("changed");
+      return;
+    }
+    updateDeskNotice(undefined);
+    deskSearchResults = { ...active, result };
+    render();
+    if (focus?.closest("#desk-team-search-results") || focus?.id === "desk-queue-title") {
+      workspace.querySelector("#desk-queue-title")?.focus({ preventScroll: true });
+    }
+  } catch (problem) {
+    if (!current()) return;
+    lastDeskPoll = sequence;
+    if (problem.status === 401) await handleConflict(problem);
+    else {
+      const stamp = workspace.querySelector("#staff-freshness");
+      if (stamp) stamp.textContent = "更新失败，请稍后重试。";
+    }
+  }
+}
+
 async function pollDesk() {
   if (busy || document.hidden || visit || !overview || (!teamRole() && overview.actor.role !== "terminal")) return;
+  const search = activeDeskSearch();
+  const registerOpen = overview.actor.role !== "terminal" && workspace.querySelector("details[data-plan-register-visit]");
+  if (search && !registerOpen) return pollDeskSearch(search);
   const before = overview;
   const previousTerminal = terminal;
   const sequence = ++deskPollSequence;

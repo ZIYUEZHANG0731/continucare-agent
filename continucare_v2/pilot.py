@@ -99,6 +99,7 @@ from .pilot_appointment_notice import AppointmentNotices, NoticeCommand
 from .pilot_bedside import BedsideAccess
 from .pilot_cadence import SHANGHAI, ContactRequestClosed, FollowupCadence
 from .pilot_callback_contacts import CallbackContacts
+from .pilot_desk_search import DeskSearch, project_page, search_page
 from .pilot_evidence import EvidenceContinuationChanged, EvidenceTarget, PilotEvidence
 from .pilot_evidence_planning import EvidencePlanning
 from .pilot_learning import (
@@ -129,6 +130,7 @@ from .pilot_store import (
 )
 from .pilot_summary import HandoffSummaries
 from .pilot_summary_archive import HospitalSummaryArchive, SummaryArchives
+from .pilot_terminal_poll import TerminalPoll, matches_etag
 from .previsit_skill import RELEASED_SKILL, read_previsit_record
 from .reply_draft import (
     QuestionAssignmentChanged,
@@ -532,6 +534,7 @@ def create_pilot_app(
     local_guide_locks = tuple(Lock() for _ in range(16))
     voice_slot = BoundedSemaphore()
     namespace = hospital_namespace(hospital.base) if hospital else ""
+    terminal_poll = TerminalPoll(store) if push_transport is None else None
 
     @asynccontextmanager
     async def lifespan(_app: Starlette):
@@ -562,6 +565,8 @@ def create_pilot_app(
             for worker in workers:
                 with suppress(asyncio.CancelledError):
                     await worker
+            if terminal_poll:
+                terminal_poll.close()
 
     def token(request: Request) -> str:
         value = request.cookies.get(cookie, "")
@@ -578,7 +583,7 @@ def create_pilot_app(
             digest = sha256(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
         tag = f'"{digest}"'
         headers = {"ETag": "W/" + tag}
-        if condition.strip() == "*" or any(entry.strip().removeprefix("W/") == tag for entry in condition.split(",")):
+        if matches_etag(condition, tag):
             return Response(status_code=304, headers=headers)
         if response is None:
             return JSONResponse(payload, headers=headers)
@@ -1524,6 +1529,13 @@ def create_pilot_app(
         return JSONResponse({"saved": True})
 
     def terminal_response(value: str, condition: str) -> Response:
+        before = None
+        if terminal_poll:
+            if condition:
+                observed = hospital.appointment_observation() if hospital else None
+                if tag := terminal_poll.unchanged(value, condition, observed):
+                    return Response(status_code=304, headers={"ETag": tag})
+            before = terminal_poll.version()
         status = store.terminal_status(value, namespace)
         actor = status.pop("terminal_account")
         status["hospital_configured"] = hospital is not None
@@ -1539,7 +1551,10 @@ def create_pilot_app(
             None if push is None else (push["stalled"], push["last_scan"] if push["stalled"] else None,
                                        push["unconfirmed_attempts"], push["gone_attempts"], push["observation_minutes"]),
         ]
-        return conditional_json(status, condition, snapshot)
+        response = conditional_json(status, condition, snapshot)
+        if terminal_poll:
+            terminal_poll.remember(actor, before, status, response.headers["ETag"])
+        return response
 
     async def team_terminal(request: Request) -> Response:
         condition = ",".join(request.headers.getlist("if-none-match"))
@@ -1549,6 +1564,40 @@ def create_pilot_app(
         query = request.query_params
         value = await run_in_threadpool(read_shift_window, store, token(request), query.get("start", ""), query.get("end", ""))
         return JSONResponse(value)
+
+    async def desk_search(request: Request) -> Response:
+        value = token(request)
+        fields = await _fields(
+            request, {"q": 80, "page": 6, "preserved": 659, "validator": 80},
+            omittable=("preserved", "validator"),
+        )
+        search = DeskSearch.parse(fields["q"])
+        page, preserved = search_page(fields["page"], fields["preserved"])
+
+        def lookup() -> Response:
+            role = store.role(value, ("doctor", "nurse", "terminal"))
+            snapshot = None
+            if role != "terminal":
+                data = store.overview(value, search=search)
+                result = project_page(cast(list[dict], data["visits"]), page, preserved)
+            else:
+                data = store.terminal_status(value, namespace, search=search)
+                result = {**project_page(data["visits"], page, preserved), "staff": data["staff"],
+                          "cadence_health": data["cadence_health"],
+                          "hospital_appointment_read": hospital.appointment_observation() if hospital else None,
+                          "device_reminder_health": reminders.health()}
+                health = result["cadence_health"]
+                stable_health = [health["stalled"], health["last_tick"] if health["stalled"] else None]
+                push = result["device_reminder_health"]
+                stable_push = {**push, "last_scan": None} if push and not push["stalled"] else push
+                snapshot = [{**result, "cadence_health": stable_health, "device_reminder_health": stable_push}]
+            # The query stays out of the URL. A matching application validator returns no body.
+            response = conditional_json(result, fields["validator"], snapshot)
+            if response.status_code == 304:
+                return Response(status_code=204, headers={"ETag": response.headers["ETag"]})
+            return response
+
+        return await run_in_threadpool(lookup)
 
     async def plan_register(request: Request) -> Response:
         query = request.query_params
@@ -2462,6 +2511,7 @@ def create_pilot_app(
         Route("/api/hospital/publish", hospital_publish, methods=["POST"]),
         Route("/api/logout", logout, methods=["POST"]),
         Route("/api/visits", overview),
+        Route("/api/team/desk-search", desk_search, methods=["POST"]),
         Route("/api/team/plan-register", plan_register),
         Route("/api/terminal", team_terminal),
         Route("/api/terminal/previsit-skill", review_previsit_skill, methods=["GET", "POST"]),

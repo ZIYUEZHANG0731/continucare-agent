@@ -39,6 +39,7 @@ from .pilot_cadence import (
     routine_occurrence,
     stamp,
 )
+from .pilot_desk_search import DeskSearch
 from .pilot_learning import observe as observe_public_expression
 from .pilot_learning import require_current as require_current_guide_release
 from .pilot_rebooking import RebookingSignature, attach_signature
@@ -650,15 +651,23 @@ class PilotStore:
         if row["revision"] != revision:
             raise WorkflowError(409, "医护已更新这份计划，请重新打开。")
 
-    def overview(self, token: str) -> dict[str, object]:
+    def overview(self, token: str, *, search: DeskSearch | None = None) -> dict[str, object]:
         with self.tx() as db:
-            actor = self._actor(db, token)
+            actor = self._actor(db, token, ("doctor", "nurse") if search else None)
             today = local_day().isoformat()
+            matched = ""
+            if search:
+                db.create_function("desk_label_matches", 1, search.matches_label, deterministic=True)
+                matched = """), assigned(id) AS (
+                       SELECT v.id FROM assigned_staff a JOIN visits v ON v.id=a.id
+                       WHERE v.id GLOB :desk_prefix OR desk_label_matches(v.label)"""
+            source = "assigned_staff" if search else "assigned"
             visits = db.execute(
-                """WITH assigned(id) AS (
+                f"""WITH {source}(id) AS (
                        SELECT id FROM visits WHERE coordinator_id=:actor
                        UNION SELECT id FROM visits WHERE patient_id=:actor
                        UNION SELECT visit_id FROM visit_staffing WHERE nurse_id=:actor
+                       {matched}
                    ), report_counts AS (
                        SELECT f.visit_id,
                               count(*) FILTER (WHERE f.needs_review) AS unread,
@@ -748,6 +757,7 @@ class PilotStore:
                       v.withdrawn, CASE WHEN last_request='ask' THEN 0 ELSE 1 END,
                       unread_checkins DESC,p.appointment,v.id""",
                 {"now": utc_now(), "today": today, "routine_since": (datetime.now(UTC) - timedelta(days=7)).isoformat(),
+                 "desk_prefix": search.prefix if search else "",
                  "actor": actor["id"], "doctor": actor["role"] == "doctor", "nurse": actor["role"] == "nurse",
                  "clinical": actor["role"] in ("doctor", "nurse"), "terminal": actor["role"] == "terminal"},
             )
@@ -1666,7 +1676,7 @@ class PilotStore:
                           (visit, revision, question["version"], actor["id"], utc_now())).rowcount:
                 self._audit(db, actor["id"], visit, "escalated_to_doctor")
 
-    def terminal_status(self, token: str, namespace: str = "") -> dict:
+    def terminal_status(self, token: str, namespace: str = "", *, search: DeskSearch | None = None) -> dict:
         with self.tx() as db:
             actor = self._actor(db, token, "terminal")
             at = utc_now()
@@ -1679,8 +1689,9 @@ class PilotStore:
                    LEFT JOIN hospital_scope_versions v ON v.account_id=a.id
                    WHERE r.kind IN ('doctor','nurse') ORDER BY a.label,a.id"""
             )]
+            match = "v.id GLOB :desk_prefix AND " if search else ""
             events = [dict(row) for row in db.execute(
-                """SELECT v.id,p.appointment,v.invitation_at,v.patient_opened_at,v.withdrawn,
+                f"""SELECT v.id,p.appointment,v.invitation_at,v.patient_opened_at,v.withdrawn,
                           bkp.evidence_through AS recovery_at,
                           (v.withdrawn OR p.appointment<:today) AS stopped,
                           d.label AS doctor,n.label AS nurse,
@@ -1738,12 +1749,12 @@ class PilotStore:
                    LEFT JOIN hospital_followup_scope sn ON sn.account_id=n.id AND sn.namespace=b.namespace AND sn.subject=b.subject
                    LEFT JOIN hospital_followup_scope sd ON sd.account_id=d.id AND sd.namespace=b.namespace AND sd.subject=b.subject
                    LEFT JOIN followup_backup_current bkp ON bkp.visit_id=v.id AND bkp.revision=v.revision AND v.withdrawn
-                   WHERE (NOT v.withdrawn AND p.appointment>=:today) OR last_action='ask'
+                   WHERE {match}((NOT v.withdrawn AND p.appointment>=:today) OR last_action='ask'
                       OR unread_checkins>0 OR referred_checkins>0 OR contact_due>0 OR trend_due>0 OR bkp.visit_id IS NOT NULL
                       OR rebooking_phase IS NOT NULL OR ortho_pending
-                      OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id)
+                      OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id))
                    ORDER BY (nurse_available AND doctor_available), escalated DESC, p.appointment, v.created_at, v.id""",
-                {"today": today},
+                {"today": today, "desk_prefix": search.prefix if search else ""},
             )]
             threshold = now - timedelta(hours=24)
             for row in events:
