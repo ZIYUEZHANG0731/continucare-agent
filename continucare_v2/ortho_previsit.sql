@@ -57,6 +57,14 @@ CREATE TABLE IF NOT EXISTS orthopedic_chart_unlinks (
     at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS orthopedic_prompt_shape_counts (
+    manifest TEXT NOT NULL,
+    prompt_enabled INTEGER NOT NULL CHECK(prompt_enabled IN (0,1)),
+    shape INTEGER NOT NULL CHECK(shape BETWEEN 0 AND 7),
+    saves INTEGER NOT NULL CHECK(saves>0),
+    PRIMARY KEY(manifest,prompt_enabled,shape)
+);
+
 CREATE TABLE IF NOT EXISTS orthopedic_prompt_decisions (
     version INTEGER PRIMARY KEY CHECK(version > 0),
     operation TEXT NOT NULL CHECK(operation IN ('pause','resume')),

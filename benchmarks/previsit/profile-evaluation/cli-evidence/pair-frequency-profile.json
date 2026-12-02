@@ -1,0 +1,21 @@
+{
+  "manifest": "ba8ffefb8285ed8f80b26f5db36e847551df93d2bafeb016fbb7d77ba1a6f7e3",
+  "patterns": [
+    {
+      "disabled_saves": 0,
+      "enabled_saves": 1,
+      "present": [
+        "paper_title"
+      ]
+    },
+    {
+      "disabled_saves": 0,
+      "enabled_saves": 2,
+      "present": [
+        "paper_date",
+        "paper_text"
+      ]
+    }
+  ],
+  "schema": "previsit-paper-shapes/v1"
+}

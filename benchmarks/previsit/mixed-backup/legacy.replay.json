@@ -1,0 +1,280 @@
+{
+  "environment": {
+    "sqlite": "3.49.1",
+    "python": "3.13.3",
+    "old": "0841af09fb4321488e80dd9d01bac437bf6a9099",
+    "mode": "loopback Uvicorn processes plus existing operator CLI",
+    "guarded_export_expected": false,
+    "alternate_restore_build": true
+  },
+  "cold_new_install": {
+    "initialized": true,
+    "backup_guard": false,
+    "profile": []
+  },
+  "old_only": {
+    "histogram": null,
+    "business": {
+      "visits": {
+        "count": 1,
+        "digest": "8042307665f514342d791a1fd307f3a2fad7d5431e93ee8736706be2c67d46d4"
+      },
+      "plans": {
+        "count": 1,
+        "digest": "edd7c0594b624a55c55403f875b30e4b63b519917dcad9d35d249dc5bcac9e12"
+      },
+      "orthopedic_rounds": {
+        "count": 1,
+        "digest": "83643878d438557aef093dfa032f72d093318e9377d082b250c0f68844bdc608"
+      },
+      "orthopedic_round_events": {
+        "count": 2,
+        "digest": "4d32bdd72b800fb149ce40c9ebdad4001ab6014e6213fdb22e240d2800cf33cd"
+      },
+      "orthopedic_prompt_decisions": {
+        "count": 0,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "sessions": 4,
+    "backup_guard": false
+  },
+  "new_start": {
+    "histogram": [],
+    "business": {
+      "visits": {
+        "count": 1,
+        "digest": "8042307665f514342d791a1fd307f3a2fad7d5431e93ee8736706be2c67d46d4"
+      },
+      "plans": {
+        "count": 1,
+        "digest": "edd7c0594b624a55c55403f875b30e4b63b519917dcad9d35d249dc5bcac9e12"
+      },
+      "orthopedic_rounds": {
+        "count": 1,
+        "digest": "83643878d438557aef093dfa032f72d093318e9377d082b250c0f68844bdc608"
+      },
+      "orthopedic_round_events": {
+        "count": 2,
+        "digest": "4d32bdd72b800fb149ce40c9ebdad4001ab6014e6213fdb22e240d2800cf33cd"
+      },
+      "orthopedic_prompt_decisions": {
+        "count": 0,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "sessions": 6,
+    "backup_guard": false
+  },
+  "same_shape_after_old": {
+    "extra_business_save": true,
+    "observations": 0
+  },
+  "pause_revision": 1,
+  "after_paused_change": [
+    {
+      "present": [
+        "paper_title"
+      ],
+      "enabled_saves": 0,
+      "disabled_saves": 1
+    },
+    {
+      "present": [
+        "paper_date"
+      ],
+      "enabled_saves": 1,
+      "disabled_saves": 0
+    }
+  ],
+  "cross_worker_duplicate": {
+    "matching_receipts": true,
+    "stored_events": 1,
+    "new_count_either_zero_or_one": 1
+  },
+  "resume_revision": 2,
+  "mixed_live": {
+    "histogram": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ],
+    "business": {
+      "visits": {
+        "count": 1,
+        "digest": "8042307665f514342d791a1fd307f3a2fad7d5431e93ee8736706be2c67d46d4"
+      },
+      "plans": {
+        "count": 1,
+        "digest": "edd7c0594b624a55c55403f875b30e4b63b519917dcad9d35d249dc5bcac9e12"
+      },
+      "orthopedic_rounds": {
+        "count": 1,
+        "digest": "83643878d438557aef093dfa032f72d093318e9377d082b250c0f68844bdc608"
+      },
+      "orthopedic_round_events": {
+        "count": 7,
+        "digest": "60a683427dde18755a507ce842e839d3286c96b61b8c07e210757d7450571df9"
+      },
+      "orthopedic_prompt_decisions": {
+        "count": 2,
+        "digest": "4aae1dae49d23fb869b80ca953c2419e13da313695958e76acca32e31e16569b"
+      }
+    },
+    "sessions": 6,
+    "backup_guard": false
+  },
+  "backup_cli_0841af0": {
+    "histogram": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ],
+    "business": {
+      "visits": {
+        "count": 1,
+        "digest": "8042307665f514342d791a1fd307f3a2fad7d5431e93ee8736706be2c67d46d4"
+      },
+      "plans": {
+        "count": 1,
+        "digest": "edd7c0594b624a55c55403f875b30e4b63b519917dcad9d35d249dc5bcac9e12"
+      },
+      "orthopedic_rounds": {
+        "count": 1,
+        "digest": "83643878d438557aef093dfa032f72d093318e9377d082b250c0f68844bdc608"
+      },
+      "orthopedic_round_events": {
+        "count": 7,
+        "digest": "60a683427dde18755a507ce842e839d3286c96b61b8c07e210757d7450571df9"
+      },
+      "orthopedic_prompt_decisions": {
+        "count": 2,
+        "digest": "4aae1dae49d23fb869b80ca953c2419e13da313695958e76acca32e31e16569b"
+      }
+    },
+    "sessions": 0,
+    "backup_guard": false
+  },
+  "backup_cli_candidate": {
+    "histogram": [],
+    "business": {
+      "visits": {
+        "count": 1,
+        "digest": "8042307665f514342d791a1fd307f3a2fad7d5431e93ee8736706be2c67d46d4"
+      },
+      "plans": {
+        "count": 1,
+        "digest": "edd7c0594b624a55c55403f875b30e4b63b519917dcad9d35d249dc5bcac9e12"
+      },
+      "orthopedic_rounds": {
+        "count": 1,
+        "digest": "83643878d438557aef093dfa032f72d093318e9377d082b250c0f68844bdc608"
+      },
+      "orthopedic_round_events": {
+        "count": 7,
+        "digest": "60a683427dde18755a507ce842e839d3286c96b61b8c07e210757d7450571df9"
+      },
+      "orthopedic_prompt_decisions": {
+        "count": 2,
+        "digest": "4aae1dae49d23fb869b80ca953c2419e13da313695958e76acca32e31e16569b"
+      }
+    },
+    "sessions": 0,
+    "backup_guard": false
+  },
+  "confirmed_source_unchanged_after_both_exports": true,
+  "restores": {
+    "old_cli_copy": {
+      "deployed_candidate": true,
+      "restored_old_credential_status": 401,
+      "backup_guard": true,
+      "future_old_operator_export_count": 0,
+      "existing_case_revision": 1,
+      "review": "needs_review",
+      "histogram": [
+        {
+          "present": [
+            "paper_title"
+          ],
+          "enabled_saves": 0,
+          "disabled_saves": 1
+        },
+        {
+          "present": [
+            "paper_date"
+          ],
+          "enabled_saves": 1,
+          "disabled_saves": 0
+        },
+        {
+          "present": [
+            "paper_title",
+            "paper_date"
+          ],
+          "enabled_saves": 0,
+          "disabled_saves": 1
+        }
+      ]
+    },
+    "new_cli_copy": {
+      "deployed_candidate": true,
+      "restored_old_credential_status": 401,
+      "backup_guard": true,
+      "future_old_operator_export_count": 0,
+      "existing_case_revision": 1,
+      "review": "needs_review",
+      "histogram": []
+    }
+  },
+  "old_copy_reprojected_with_new_cli": {
+    "histogram": [],
+    "business": {
+      "visits": {
+        "count": 1,
+        "digest": "8042307665f514342d791a1fd307f3a2fad7d5431e93ee8736706be2c67d46d4"
+      },
+      "plans": {
+        "count": 1,
+        "digest": "edd7c0594b624a55c55403f875b30e4b63b519917dcad9d35d249dc5bcac9e12"
+      },
+      "orthopedic_rounds": {
+        "count": 1,
+        "digest": "83643878d438557aef093dfa032f72d093318e9377d082b250c0f68844bdc608"
+      },
+      "orthopedic_round_events": {
+        "count": 7,
+        "digest": "60a683427dde18755a507ce842e839d3286c96b61b8c07e210757d7450571df9"
+      },
+      "orthopedic_prompt_decisions": {
+        "count": 2,
+        "digest": "4aae1dae49d23fb869b80ca953c2419e13da313695958e76acca32e31e16569b"
+      }
+    },
+    "sessions": 0,
+    "backup_guard": true
+  }
+}

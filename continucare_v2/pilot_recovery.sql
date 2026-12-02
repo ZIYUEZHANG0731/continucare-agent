@@ -3,6 +3,14 @@ CREATE TABLE IF NOT EXISTS followup_backup_snapshots (
     captured_at TEXT NOT NULL
 );
 
+-- The operator marks the copied database before applying other cleanup.
+-- This covers earlier official operators exporting a database with this schema.
+CREATE TRIGGER IF NOT EXISTS discard_prompt_shapes_in_backup
+AFTER INSERT ON followup_backup_snapshots
+BEGIN
+    DELETE FROM orthopedic_prompt_shape_counts;
+END;
+
 CREATE TABLE IF NOT EXISTS followup_backup_cases (
     snapshot_id TEXT NOT NULL REFERENCES followup_backup_snapshots(id),
     visit_id TEXT NOT NULL REFERENCES visit_staffing(visit_id),

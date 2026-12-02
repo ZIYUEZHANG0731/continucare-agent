@@ -12044,6 +12044,27 @@ function terminalWindowPanel() {
   return panel;
 }
 
+function paperShapePanel(profile) {
+  const fields = { paper_title: "标题", paper_date: "日期", paper_text: "摘录" };
+  const patterns = profile.patterns;
+  const total = patterns.reduce((sum, row) => sum + row.enabled_saves + row.disabled_saves, 0);
+  const panel = h("details", { class: "pilot-later" }, h("summary", {}, "本院草稿复测样本"),
+    h("p", {}, total ? "本版本累计 " + total + " 次符合条件的草稿组合变化。" : "本版本尚无符合条件的草稿组合。"),
+    h("p", { class: "helper" }, "必答项已填全、无需先显示紧急提示时，保存新的纸面字段组合计一次。可用这些次数挑选合成复测样本。"));
+  if (total) panel.append(
+    h("ul", {}, patterns.map(row => h("li", {}, (row.present.map(key => fields[key]).join("、") || "无纸面字段")
+      + " · 补问启用时 " + row.enabled_saves + " 次，停用时 " + row.disabled_saves + " 次"))),
+    button("导出复测字段组合", "secondary", () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(profile, null, 2)], { type: "application/json" }));
+      const link = h("a", { href: url, download: "previsit-paper-shapes.json", hidden: true });
+      panel.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }));
+  return panel;
+}
+
 function terminalPrevisitSkill() {
   const path = "/api/terminal/previsit-skill";
   const actor = overview.actor.id;
@@ -12065,6 +12086,7 @@ function terminalPrevisitSkill() {
       data && h("p", { class: "helper" }, "合成演练中，" + grade.discovery_cases + " 个发现用例有 "
         + grade.premature_confirmations + " 个过早提示提交。另用 " + grade.total + " 个用例验收，原流程通过 "
         + grade.baseline_passed + " 个，加入补问后通过 " + grade.candidate_passed + " 个。"),
+      data?.profile && paperShapePanel(data.profile),
       data && h("p", { class: "helper" }, "此设置只影响诊前填写提示，纸面资料的提交条件及医生签署流程照常执行。"),
       data?.history.length > 0 && h("details", { class: "pilot-later" }, h("summary", {}, "最近操作（最多十条）"),
         h("ul", {}, data.history.map(row => h("li", {}, row.author + " · " + when.format(new Date(row.at))

@@ -4,6 +4,7 @@ import json
 import sqlite3
 
 from .pilot_store import PilotStore
+from .previsit_skill import PAPER_PROMPTS
 from .store import WorkflowError, token_hash, utc_now
 
 
@@ -32,6 +33,24 @@ class PaperPromptReview:
     def enabled(self, db: sqlite3.Connection) -> bool:
         return self._head(db)[2] in ("deployed", "resumed")
 
+    def record_shape(self, db: sqlite3.Connection, shape: int) -> None:
+        db.execute(
+            """INSERT INTO orthopedic_prompt_shape_counts VALUES (?,?,?,1)
+               ON CONFLICT(manifest,prompt_enabled,shape) DO UPDATE SET saves=saves+1""",
+            (self.manifest, self.enabled(db), shape),
+        )
+
+    def _profile(self, db: sqlite3.Connection) -> dict:
+        rows = db.execute(
+            """SELECT shape,sum(CASE WHEN prompt_enabled=1 THEN saves ELSE 0 END) AS enabled_saves,
+                            sum(CASE WHEN prompt_enabled=0 THEN saves ELSE 0 END) AS disabled_saves
+               FROM orthopedic_prompt_shape_counts WHERE manifest=? GROUP BY shape ORDER BY shape""",
+            (self.manifest,),
+        )
+        return {"schema": "previsit-paper-shapes/v1", "manifest": self.manifest,
+                "patterns": [{"present": [name for bit, name in enumerate(PAPER_PROMPTS) if row["shape"] & (1 << bit)],
+                              "enabled_saves": row["enabled_saves"], "disabled_saves": row["disabled_saves"]} for row in rows]}
+
     def _basis(self, snapshot: str, version: int) -> str:
         return token_hash(f"{self.manifest}/{snapshot}/{version}")
 
@@ -44,7 +63,7 @@ class PaperPromptReview:
                    ORDER BY version DESC LIMIT 10"""
             ).fetchall()
             return {"manifest": self.manifest, "state": state, "basis": self._basis(snapshot, version),
-                    "evaluation": self.evaluation, "history": [dict(row) for row in events]}
+                    "evaluation": self.evaluation, "profile": self._profile(db), "history": [dict(row) for row in events]}
 
     def change(self, token: str, operation: str, basis: str, attempt: str) -> dict:
         with self.store.tx(write=True) as db:

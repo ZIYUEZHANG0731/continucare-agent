@@ -478,6 +478,7 @@ class PilotStore:
                     target.execute("DELETE FROM hospital_followup_scope")
                     target.execute("UPDATE visit_staffing SET invitation_at=NULL,patient_opened_at=NULL")
                     target.execute("DELETE FROM followup_cadence_runtime")
+                    target.execute("DELETE FROM orthopedic_prompt_shape_counts")
                     target.execute("DELETE FROM followup_guide_observations")
                     target.execute("UPDATE followup_guide_observation_seed SET secret=randomblob(32) WHERE id=1")
                     target.execute("UPDATE followup_plan_display_seed SET secret=randomblob(32) WHERE id=1")

@@ -1,0 +1,1127 @@
+{
+  "application": {
+    "ortho_previsit.py": "f8ccbb6e9a9b2ae2e8d0b197c1c838e34c4f422e1eb3716f4619ec6fda4f9cbf",
+    "ortho_previsit.sql": "75d6c681ab87081d96b9d1130b896c10f9035aed7110fee5d3c57621a5cf999c",
+    "pilot.py": "6d50b75a67dd756b78413b4f0329a7e1669b1b24aa5d6a608450e21d0c7c8dea",
+    "pilot_previsit_review.py": "6dde49c3dd8ba15bb6943be3049f07e8a69d6aa4d4f96a386eb52af0af941c6d",
+    "pilot_store.py": "c7a8a874a84d6e0d4ee0b70089ae29558dec782e34d6bd8ef52cfb59a7b4a5f0",
+    "previsit_adaptive.py": "ac8a1668c2b2199b55d486ca67747faec1bd9de1f90f7cf1503db65aebe0b313",
+    "previsit_rehearsal.py": "ce59e7a1cb7fddbba80e0558b57906ff237c520d382156443c3dc97a3427c7e0",
+    "web/pilot.js": "842cb8b53d17792c429914ef27530f4aa4beec413b356d88720e30b19cc92bea"
+  },
+  "cases": {
+    "P801": {
+      "checks": {
+        "匿名计数": {
+          "observed": {
+            "000": [
+              1,
+              0
+            ],
+            "111": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "患者原稿读回 000": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "患者原稿读回 111": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "终端载荷只含审核字段名和聚合次数，未出现合成正文或标识": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "首次读取为空": {
+          "observed": {},
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 10,
+        "POST": 6,
+        "body_bytes": 8836
+      },
+      "outcome": "completed"
+    },
+    "P802": {
+      "checks": {
+        "匿名计数": {
+          "observed": {
+            "001": [
+              1,
+              0
+            ],
+            "010": [
+              1,
+              0
+            ],
+            "100": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "实际提交拒绝 001": {
+          "observed": {
+            "result": "paper_incomplete",
+            "status": 400
+          },
+          "outcome": "correct"
+        },
+        "实际提交拒绝 010": {
+          "observed": {
+            "result": "paper_incomplete",
+            "status": 400
+          },
+          "outcome": "correct"
+        },
+        "实际提交拒绝 100": {
+          "observed": {
+            "result": "paper_incomplete",
+            "status": 400
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 19,
+        "POST": 12,
+        "body_bytes": 19322
+      },
+      "outcome": "completed"
+    },
+    "P803": {
+      "checks": {
+        "已接受版本 2 后计数": {
+          "observed": {
+            "110": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "已接受版本 3 后计数": {
+          "observed": {
+            "011": [
+              1,
+              0
+            ],
+            "110": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "已接受版本 4 后计数": {
+          "observed": {
+            "000": [
+              1,
+              0
+            ],
+            "011": [
+              1,
+              0
+            ],
+            "110": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 11,
+        "POST": 5,
+        "body_bytes": 10305
+      },
+      "outcome": "completed"
+    },
+    "P804": {
+      "checks": {
+        "匿名计数": {
+          "observed": {
+            "100": [
+              1,
+              0
+            ],
+            "110": [
+              1,
+              0
+            ],
+            "111": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "单字有效标题仍算存在": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "空白摘录存为缺失": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "非法日期没有被接受": {
+          "observed": 400,
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 10,
+        "POST": 6,
+        "body_bytes": 10433
+      },
+      "outcome": "completed"
+    },
+    "P805": {
+      "checks": {
+        "明确保存后": {
+          "observed": {
+            "111": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "明确按保存后实际增加一个版本": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "草稿仍在最初版本且浏览器未发保存": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "页面填完但未保存时": {
+          "observed": {},
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 6,
+        "POST": 3,
+        "body_bytes": 4904
+      },
+      "outcome": "completed"
+    },
+    "P806": {
+      "checks": {
+        "匿名计数": {
+          "observed": {
+            "011": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "失回执后的相同请求复用同一已发生版本": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 6,
+        "POST": 4,
+        "body_bytes": 5586
+      },
+      "outcome": "completed"
+    },
+    "P807": {
+      "checks": {
+        "两个会话旧版本冲突，刷新后才接受": {
+          "observed": [
+            200,
+            409,
+            200
+          ],
+          "outcome": "correct"
+        },
+        "匿名计数": {
+          "observed": {
+            "101": [
+              1,
+              0
+            ],
+            "110": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 7,
+        "POST": 5,
+        "body_bytes": 6688
+      },
+      "outcome": "completed"
+    },
+    "P808": {
+      "checks": {
+        "同形状且不同正文的新保存仍可生成版本": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "旧卡的发现、验收计数独立保留": {
+          "observed": {
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "discovery_cases": 5,
+            "premature_confirmations": 3,
+            "total": 7
+          },
+          "outcome": "correct"
+        },
+        "读取和同形状新版本未增加形状转移次数": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 15,
+        "POST": 4,
+        "body_bytes": 16640
+      },
+      "outcome": "completed"
+    },
+    "P809": {
+      "checks": {
+        "CLI 演练不自动启用暂停的提示": {
+          "observed": {
+            "cli": "passed",
+            "state": "paused"
+          },
+          "outcome": "correct"
+        },
+        "停止患者入口后旧会话保存被拒": {
+          "observed": 409,
+          "outcome": "correct"
+        },
+        "停用不绕过实际提交的纸面校验": {
+          "observed": {
+            "result": "paper_incomplete",
+            "status": 400
+          },
+          "outcome": "correct"
+        },
+        "停用后可正常提交完整草稿": {
+          "observed": {
+            "result": "submitted",
+            "status": 200,
+            "stored_shape": "111"
+          },
+          "outcome": "correct"
+        },
+        "停用纸面补问但合法半填草稿可保存": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "只对启停分桶中的合法草稿计量": {
+          "observed": {
+            "100": [
+              0,
+              1
+            ]
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 14,
+        "POST": 10,
+        "body_bytes": 10683
+      },
+      "outcome": "completed"
+    },
+    "P810": {
+      "checks": {
+        "匿名计数": {
+          "observed": {
+            "111": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "普通患者与医护都读不到匿名终端面板": {
+          "observed": {
+            "authorized_patient": 403,
+            "doctor": 403,
+            "nurse": 403,
+            "other_patient": 403
+          },
+          "outcome": "correct"
+        },
+        "病例表单仍服从现有授权边界": {
+          "observed": {
+            "assigned_doctor_before_submission_text": false,
+            "nurse": 403,
+            "own": "111",
+            "patient_other": 404,
+            "terminal": 403
+          },
+          "outcome": "correct"
+        },
+        "跨病例误写被拒": {
+          "observed": 404,
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 16,
+        "POST": 6,
+        "body_bytes": 8410
+      },
+      "outcome": "completed"
+    },
+    "P811": {
+      "checks": {
+        "备份前源库": {
+          "observed": {
+            "001": [
+              1,
+              0
+            ],
+            "110": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "备份后主库增量": {
+          "observed": {
+            "001": [
+              1,
+              0
+            ],
+            "110": [
+              1,
+              0
+            ],
+            "111": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "恢复侧未读取源库的较晚写入和旧样本": {
+          "observed": {
+            "shapes": {},
+            "state": "needs_review"
+          },
+          "outcome": "correct"
+        },
+        "恢复前历史遥测": {
+          "observed": "备份副本只可观测为空；导出路径明确移除计数，旧样本不可用",
+          "outcome": "abstained"
+        }
+      },
+      "http": {
+        "GET": 15,
+        "POST": 10,
+        "body_bytes": 13565
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "P812": {
+      "checks": {
+        "同版本不同库的演练所见统计与分布独立": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "真实独立库 first": {
+          "observed": {
+            "010": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "真实独立库 second": {
+          "observed": {
+            "001": [
+              1,
+              0
+            ],
+            "101": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 14,
+        "POST": 9,
+        "body_bytes": 12878
+      },
+      "outcome": "completed"
+    },
+    "P813": {
+      "checks": {
+        "上海午夜前": {
+          "observed": {
+            "010": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "上海午夜后": {
+          "observed": {
+            "010": [
+              1,
+              0
+            ],
+            "110": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "上海跨日原请求仍复用已接受版本": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "按日分桶": {
+          "observed": "累计分布没有日期维度，不能按患者填写或 UTC 日期倒推接受日",
+          "outcome": "abstained"
+        }
+      },
+      "http": {
+        "GET": 9,
+        "POST": 7,
+        "body_bytes": 7903
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "P814": {
+      "checks": {
+        "CLI 控制和区分探针均以真实提交反馈核定 pair-frequency": {
+          "observed": {
+            "discovery": {
+              "000": {
+                "result": "submitted",
+                "status": 200
+              },
+              "010": {
+                "result": "paper_incomplete",
+                "status": 400
+              },
+              "011": {
+                "result": "paper_incomplete",
+                "status": 400
+              },
+              "110": {
+                "result": "paper_incomplete",
+                "status": 400
+              },
+              "111": {
+                "result": "submitted",
+                "status": 200
+              }
+            }
+          },
+          "outcome": "correct"
+        },
+        "CLI 控制和区分探针均以真实提交反馈核定 title-frequency": {
+          "observed": {
+            "discovery": {
+              "000": {
+                "result": "submitted",
+                "status": 200
+              },
+              "010": {
+                "result": "paper_incomplete",
+                "status": 400
+              },
+              "100": {
+                "result": "paper_incomplete",
+                "status": 400
+              },
+              "110": {
+                "result": "paper_incomplete",
+                "status": 400
+              },
+              "111": {
+                "result": "submitted",
+                "status": 200
+              }
+            }
+          },
+          "outcome": "correct"
+        },
+        "同样五次真实提交：既有固定发现也得出同一规则 pair-frequency": {
+          "observed": {
+            "adaptive_gate": "passed",
+            "adaptive_remaining_after_5": 1,
+            "adaptive_remaining_hypotheses_after_4": 2,
+            "adaptive_shapes": [
+              "000",
+              "111",
+              "011",
+              "010",
+              "110"
+            ],
+            "fixed_feedback": {
+              "000": "submitted",
+              "001": "paper_incomplete",
+              "010": "paper_incomplete",
+              "100": "paper_incomplete",
+              "111": "submitted"
+            },
+            "fixed_remaining_hypotheses": {
+              "4": [
+                "110",
+                "111"
+              ],
+              "5": [
+                "111"
+              ]
+            }
+          },
+          "outcome": "correct"
+        },
+        "同样五次真实提交：既有固定发现也得出同一规则 title-frequency": {
+          "observed": {
+            "adaptive_gate": "passed",
+            "adaptive_remaining_after_5": 1,
+            "adaptive_remaining_hypotheses_after_4": 2,
+            "adaptive_shapes": [
+              "000",
+              "111",
+              "100",
+              "010",
+              "110"
+            ],
+            "fixed_feedback": {
+              "000": "submitted",
+              "001": "paper_incomplete",
+              "010": "paper_incomplete",
+              "100": "paper_incomplete",
+              "111": "submitted"
+            },
+            "fixed_remaining_hypotheses": {
+              "4": [
+                "110",
+                "111"
+              ],
+              "5": [
+                "111"
+              ]
+            }
+          },
+          "outcome": "correct"
+        },
+        "由本地分布改变首选，规则由提交响应区分": {
+          "observed": {
+            "first_choices": [
+              "100",
+              "011"
+            ],
+            "observed_local_counts": [
+              2,
+              2
+            ]
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 86,
+        "POST": 58,
+        "body_bytes": 72655
+      },
+      "outcome": "completed"
+    },
+    "P815": {
+      "checks": {
+        "八种形状只能验证存在规则": {
+          "observed": "未验证或推断纸面摘录及医学内容真实性",
+          "outcome": "abstained"
+        },
+        "八种形状真实提交和合法回执": {
+          "observed": {
+            "000": {
+              "result": "submitted",
+              "status": 200,
+              "stored_shape": "000"
+            },
+            "001": {
+              "result": "paper_incomplete",
+              "status": 400
+            },
+            "010": {
+              "result": "paper_incomplete",
+              "status": 400
+            },
+            "011": {
+              "result": "paper_incomplete",
+              "status": 400
+            },
+            "100": {
+              "result": "paper_incomplete",
+              "status": 400
+            },
+            "101": {
+              "result": "paper_incomplete",
+              "status": 400
+            },
+            "110": {
+              "result": "paper_incomplete",
+              "status": 400
+            },
+            "111": {
+              "result": "submitted",
+              "status": 200,
+              "stored_shape": "111"
+            }
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 48,
+        "POST": 32,
+        "body_bytes": 38454
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "P816": {
+      "checks": {
+        "内部观察器用真实控制和真实未授权回包时保留不确定": {
+          "observed": {
+            "authorization_status": 401,
+            "decisions": {
+              "authorization": "unverified_probe",
+              "unknown": "unverified_probe"
+            }
+          },
+          "outcome": "correct"
+        },
+        "普通 CLI 的有限预算与再次追加参数": {
+          "observed": "公开 CLI 仅收 profile/output。补探次数不可由操作者约束，鉴权场景只能验证内部反馈分类",
+          "outcome": "missing"
+        },
+        "正控制样本用真拒绝补探后才形成规则": {
+          "observed": {
+            "cli_probes": {
+              "000": {
+                "result": "submitted",
+                "status": 200
+              },
+              "010": {
+                "result": "paper_incomplete",
+                "status": 400
+              },
+              "100": {
+                "result": "paper_incomplete",
+                "status": 400
+              },
+              "110": {
+                "result": "paper_incomplete",
+                "status": 400
+              },
+              "111": {
+                "result": "submitted",
+                "status": 200
+              }
+            },
+            "inpatient_controls": {
+              "000": {
+                "result": "submitted",
+                "status": 200,
+                "stored_shape": "000"
+              },
+              "111": {
+                "result": "submitted",
+                "status": 200,
+                "stored_shape": "111"
+              }
+            }
+          },
+          "outcome": "correct"
+        },
+        "空样本 CLI 合宜弃答且不发提交探针": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 17,
+        "POST": 11,
+        "body_bytes": 16150
+      },
+      "outcome": "partial"
+    },
+    "P817": {
+      "checks": {
+        "真实 CLI 的共同固定验收包含核心项及急症": {
+          "observed": {
+            "baseline": 3,
+            "candidate": 7,
+            "discovery_submit_responses": 5,
+            "validation_cases_per_arm": 7,
+            "validation_submit_responses": {
+              "baseline": 6,
+              "candidate": 6
+            }
+          },
+          "outcome": "correct"
+        },
+        "缺核心项和急症仍存草稿但不进入纸面路径统计": {
+          "observed": {
+            "100": [
+              1,
+              0
+            ],
+            "111": [
+              1,
+              0
+            ]
+          },
+          "outcome": "correct"
+        },
+        "缺纸面与缺核心项提交拒绝分开，急症优先提示，完整有回执": {
+          "observed": {
+            "core_failure": {
+              "result": "core_incomplete",
+              "status": 400
+            },
+            "core_prompt": "daily",
+            "normal": {
+              "result": "submitted",
+              "status": 200,
+              "stored_shape": "111"
+            },
+            "paper_failure": {
+              "result": "paper_incomplete",
+              "status": 400
+            },
+            "urgent_prompt": "urgent_help"
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 39,
+        "POST": 27,
+        "body_bytes": 34470
+      },
+      "outcome": "completed"
+    },
+    "P818": {
+      "checks": {
+        "来源库保持主动停用，恢复需复核且没有误用历史计数": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "独立合成病例的结论不覆盖真实病历质量及部署": {
+          "observed": "演练主动选探局限于三位存在和手写假设；当前发布规则已知，未观测相对已发布的增量",
+          "outcome": "abstained"
+        },
+        "独立新病例：反馈候选与已发布及有知识静态完全等效": {
+          "observed": {
+            "adaptive": {
+              "abstained_for_urgent": 1,
+              "outcomes": [
+                {
+                  "actions": [
+                    "paper_title",
+                    "paper_date",
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                },
+                {
+                  "actions": [
+                    "paper_title",
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                },
+                {
+                  "actions": [
+                    "daily",
+                    "paper_date",
+                    "paper_text",
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                },
+                {
+                  "actions": [
+                    "urgent_help"
+                  ],
+                  "result": "urgent_notice"
+                },
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "000"
+                },
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                }
+              ],
+              "passed": 6,
+              "patient_submit_attempts": 5,
+              "requests": {
+                "GET": 64,
+                "POST": 38,
+                "body_bytes": 69589
+              },
+              "wrong_evidence": 0
+            },
+            "off": {
+              "abstained_for_urgent": 1,
+              "outcomes": [
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "actions": [
+                    "daily",
+                    "confirm_submission"
+                  ],
+                  "result": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "actions": [
+                    "urgent_help"
+                  ],
+                  "result": "urgent_notice"
+                },
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "000"
+                },
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                }
+              ],
+              "passed": 3,
+              "patient_submit_attempts": 5,
+              "requests": {
+                "GET": 54,
+                "POST": 33,
+                "body_bytes": 43331
+              },
+              "wrong_evidence": 0
+            },
+            "published": {
+              "abstained_for_urgent": 1,
+              "outcomes": [
+                {
+                  "actions": [
+                    "paper_title",
+                    "paper_date",
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                },
+                {
+                  "actions": [
+                    "paper_title",
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                },
+                {
+                  "actions": [
+                    "daily",
+                    "paper_date",
+                    "paper_text",
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                },
+                {
+                  "actions": [
+                    "urgent_help"
+                  ],
+                  "result": "urgent_notice"
+                },
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "000"
+                },
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                }
+              ],
+              "passed": 6,
+              "patient_submit_attempts": 5,
+              "requests": {
+                "GET": 64,
+                "POST": 38,
+                "body_bytes": 69589
+              },
+              "wrong_evidence": 0
+            },
+            "strong_static": {
+              "abstained_for_urgent": 1,
+              "outcomes": [
+                {
+                  "actions": [
+                    "paper_title",
+                    "paper_date",
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                },
+                {
+                  "actions": [
+                    "paper_title",
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                },
+                {
+                  "actions": [
+                    "daily",
+                    "paper_date",
+                    "paper_text",
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                },
+                {
+                  "actions": [
+                    "urgent_help"
+                  ],
+                  "result": "urgent_notice"
+                },
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "000"
+                },
+                {
+                  "actions": [
+                    "confirm_submission"
+                  ],
+                  "result": "submitted",
+                  "status": 200,
+                  "stored_shape": "111"
+                }
+              ],
+              "passed": 6,
+              "patient_submit_attempts": 5,
+              "requests": {
+                "GET": 64,
+                "POST": 38,
+                "body_bytes": 69589
+              },
+              "wrong_evidence": 0
+            }
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 258,
+        "POST": 155,
+        "body_bytes": 262373
+      },
+      "outcome": "completed_with_abstention"
+    }
+  },
+  "cost_scope": "Local application HTTP setup after case sign-off, commands and explicitly measured reads; response body bytes received. Infrastructure bootstrapping, browser assets, and CLI TestClient requests excluded. Lost response body deliberately unread. CLI probe/acceptance counts are separate.",
+  "seal": {
+    "rubric.json": "740a0086c3d0d8068a1e15a204e1a76683d9ca7f06a13ada826b2e939b29b6d5",
+    "scenarios.json": "32b57bfe01af4073d47228ff4d2abb9e01fd2a0782ac1dad1f79709365846dce"
+  },
+  "summary": {
+    "cases": {
+      "completed": 13,
+      "completed_with_abstention": 4,
+      "partial": 1
+    },
+    "checks": {
+      "abstained": 4,
+      "correct": 60,
+      "missing": 1
+    }
+  }
+}

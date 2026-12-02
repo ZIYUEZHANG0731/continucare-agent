@@ -58,6 +58,13 @@ def next_prompt(intake: dict, previous: bool, planner: IntakePlanner | None = No
     return missing[0]
 
 
+def _rehearsal_shape(intake: dict) -> int | None:
+    # A paper prompt is reachable only after the required intake and any urgent notice.
+    if next_prompt(intake, False) or education_urgent_notice("\n".join(intake.get(key, "") for key in PROMPTS)):
+        return None
+    return sum(1 << bit for bit, key in enumerate(PAPER_PROMPTS) if intake.get(key, "").strip())
+
+
 class OrthoPrevisit:
     def __init__(self, store: PilotStore, hospital: HospitalReader | None, planner: IntakePlanner | None = None,
                  *, paper_fields: tuple[str, ...] = (), paper_review: PaperPromptReview | None = None):
@@ -336,6 +343,11 @@ class OrthoPrevisit:
                     self._paper_valid(intake, complete=operation == "submit")
                     if operation == "submit" and next_prompt(intake, False):
                         raise WorkflowError(400, "请先补全本次复诊的情况。")
+                    if operation == "save" and self.paper_review is not None:
+                        shape = _rehearsal_shape(intake)
+                        previous_shape = _rehearsal_shape(current["intake"]) if current["operation"] == "save" else None
+                        if shape is not None and shape != previous_shape:
+                            self.paper_review.record_shape(db, shape)
                     payload = {"intake": intake, "appointment_basis": current.get("appointment_basis", self._appointment_basis(plan, bound)),
                                "appointment_day": current.get("appointment_day", plan["appointment"])}
             db.execute("INSERT INTO orthopedic_round_events VALUES (?,?,?,?,?,?,?,?,?)",
