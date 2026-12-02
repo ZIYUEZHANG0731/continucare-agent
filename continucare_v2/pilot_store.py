@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 
 from .alignment import _markers
 from .care import STEPS, CareEvent, Step, project, shared_progress
+from .clinic_time import local_day
 from .discharge import (
     BoundVisit,
     VisitAuthority,
@@ -78,10 +79,6 @@ class PaperAppointmentBasis(TypedDict):
     instruction: str
     provenance: str
     review_options: list[str]
-
-
-def local_day() -> date:
-    return datetime.now(ZoneInfo("Asia/Shanghai")).date()
 
 
 def _staff_queue_lane(item: dict, role: str) -> str:

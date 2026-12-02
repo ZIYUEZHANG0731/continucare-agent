@@ -15,6 +15,7 @@ from .agent import (
     stroke_record_question,
     urgent_notice,
 )
+from .clinic_time import local_day
 from .dialogue import (
     DialogueInput,
     DialogueProvider,
@@ -285,7 +286,7 @@ class CareHarness:
             plans.append((item, preamble))
             preamble = ()
         trace.append(_step("plan", "split_questions", min(len(plans), MAX_QUESTIONS)))
-        today = current or date.today()
+        today = current or local_day()
         for item, scoped in plans[:MAX_QUESTIONS]:
             answer, hits = self._select(item, context, today, preamble=scoped, reference_scope=reference_scope)
             if answer["reason"] == "selected_reference" and context:

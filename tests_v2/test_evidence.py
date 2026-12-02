@@ -313,3 +313,40 @@ def test_saved_draft_retains_retired_source_metadata_without_republishing_the_su
     assert direct == embedded
     assert (direct["url"], direct["version"], direct["archived"]) == (retired_url, "2026.12.5", "retired")
     assert "summary" not in direct
+
+
+@pytest.mark.parametrize(("boundary", "offset_seconds", "active"), [
+    ("checked_on", -1, False),
+    ("checked_on", 0, True),
+    ("after_review_by", -1, True),
+    ("after_review_by", 0, False),
+])
+def test_clinic_midnight_applies_to_catalogue_patient_answer_and_evaluation(
+    tmp_path, monkeypatch, boundary, offset_seconds, active,
+):
+    from datetime import UTC, datetime, time
+
+    from continucare_v2 import clinic_time
+
+    card = RELEASE.get("visit")
+    assert card is not None
+    day = card.checked_on if boundary == "checked_on" else card.review_by + timedelta(days=1)
+    instant = datetime.combine(day, time.min, clinic_time.SHANGHAI).astimezone(UTC) + timedelta(seconds=offset_seconds)
+
+    class FrozenClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            assert tz is not None
+            return instant.astimezone(tz)
+
+    monkeypatch.setattr(clinic_time, "datetime", FrozenClock)
+    with TestClient(create_app(tmp_path / "midnight.sqlite"), base_url=ORIGIN) as client:
+        start(client)
+        catalog = client.get("/api/state").json()["knowledge"]
+        assert ("visit" in {entry["id"] for entry in catalog}) == active
+        answer = ask(client, "复诊需要带什么？").json()["result"]
+        assert ("visit" in {c["id"] for a in answer["answers"] for c in a["citations"]}) == active
+
+    expected_day = instant.astimezone(clinic_time.SHANGHAI).date()
+    assert evaluate(CareHarness())["as_of"] == expected_day.isoformat()
+    assert evaluate(CareHarness(), as_of=card.checked_on)["as_of"] == card.checked_on.isoformat()

@@ -12,6 +12,7 @@ from time import perf_counter
 from typing import Any, get_args
 
 from .agent import urgent_notice
+from .clinic_time import local_day
 from .harness import HARNESS_VERSION, CareHarness, Decision, EvidenceContext
 from .models import ChatRanker, hosted_lingsante
 
@@ -157,7 +158,7 @@ def evaluate(
 ) -> dict[str, Any]:
     corpus = cases_file.read_bytes()
     dataset = _case_index(json.loads(corpus))
-    day = as_of or date.today()
+    day = as_of or local_day()
     counts = {
         "baseline_case_exact": 0, "harness_case_exact": 0, "harness_decisions": 0,
         "expected_decisions": 0, "citation_targets": 0, "citation_targets_found": 0,

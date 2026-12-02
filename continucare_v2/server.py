@@ -2,7 +2,6 @@
 
 import json
 import re
-from datetime import date
 from pathlib import Path
 from threading import Lock
 from typing import cast
@@ -17,6 +16,7 @@ from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
 from .agent import local_qwen, urgent_notice
+from .clinic_time import local_day
 from .dialogue import DialogueProvider
 from .harness import CareHarness
 from .knowledge import RELEASE, URGENT_NOTICE, URGENT_URL
@@ -181,8 +181,9 @@ def create_app(
 
     async def state(request: Request) -> Response:
         data = await run_in_threadpool(store.state, _token(request))
+        today = local_day()
         data.update({
-            "knowledge": [card.public() for card in RELEASE.cards if card.active(date.today())],
+            "knowledge": [card.public() for card in RELEASE.cards if card.active(today)],
             "knowledge_release": RELEASE.version,
             "ranking_model": ranker.name if ranker and not dialogue else None,
             "dialogue_model": dialogue.name if dialogue else None,
