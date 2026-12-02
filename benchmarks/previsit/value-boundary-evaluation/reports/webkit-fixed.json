@@ -1,0 +1,294 @@
+{
+  "application": {
+    "ortho_previsit.py": "21eedd32599f6fc65eca7329e2e30f8132ce32271d7d9a38b9c1a6e33bceebf1",
+    "pilot.py": "6d50b75a67dd756b78413b4f0329a7e1669b1b24aa5d6a608450e21d0c7c8dea",
+    "previsit_audit/field_combinations.py": "dcccdb2ca2eb7e322e23c244fd6b93c778a700d17bcbfb8a6b46bbc9889776d9",
+    "web/pilot.js": "842cb8b53d17792c429914ef27530f4aa4beec413b356d88720e30b19cc92bea"
+  },
+  "cases": {
+    "C971": {
+      "checks": {
+        "就在原表单更正后可保存和提交": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "手机解释有效日期的具体限制": {
+          "observed": "检查日期不能晚于北京时间今天。请核对纸面原件后修改。",
+          "outcome": "correct"
+        },
+        "未来日期手机保存和提交均拒绝，确证的草稿与计数不变": {
+          "observed": {
+            "HTTP": [
+              400,
+              400
+            ],
+            "error": "检查日期不能晚于北京时间今天。请核对纸面原件后修改。",
+            "focus_status": true,
+            "native_max": null,
+            "pre_submit_copy": "请核对填写和纸面资料，再提交给医生。"
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 7,
+        "POST": 6,
+        "body_bytes": 6029
+      },
+      "outcome": "completed"
+    },
+    "C972": {
+      "checks": {
+        "不存在和非规范日期都被真实接口拒绝，计数和状态不变": {
+          "observed": [
+            {
+              "message": "请填写纸面资料上的有效检查日期。",
+              "save": 400,
+              "submit": 400
+            },
+            {
+              "message": "请填写纸面资料上的有效检查日期。",
+              "save": 400,
+              "submit": 400
+            }
+          ],
+          "outcome": "correct"
+        },
+        "用户按原生日期输入选不存在的日期": {
+          "observed": "这里走正常患者 API 构造非法值，移动原生日期控件测试仅给可表达的日历日期",
+          "outcome": "abstained"
+        },
+        "真实合法日期可独立接受": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 8,
+        "POST": 7,
+        "body_bytes": 6894
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "C973": {
+      "checks": {
+        "上海日界前后用同一值真实判定，失败、时间推进、GET与提交均未多记": {
+          "observed": {
+            "before_error": "检查日期不能晚于北京时间今天。请核对纸面原件后修改。",
+            "dates": [
+              "2026-12-02",
+              "2026-12-03"
+            ],
+            "save": [
+              400,
+              200
+            ],
+            "submitted": 200
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 11,
+        "POST": 5,
+        "body_bytes": 9758
+      },
+      "outcome": "completed"
+    },
+    "C974": {
+      "checks": {
+        "清空整组的草稿和明确提交成功，计数没有伪111": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "空白摘录在已存规范草稿中缺失，客户端说明补齐或清空且不会提交": {
+          "observed": {
+            "hint": "请填写已核对的报告原文摘录。暂不提交纸面报告时，可清空这组三项。",
+            "writes_after_click": 0
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 6,
+        "POST": 5,
+        "body_bytes": 5364
+      },
+      "outcome": "completed"
+    },
+    "C975": {
+      "checks": {
+        "111 只是患者有效草稿，医生看不到正文，页面仍需确认": {
+          "observed": {
+            "doctor_stage": "draft",
+            "patient_stage": "draft"
+          },
+          "outcome": "correct"
+        },
+        "明确提交后患者看到已交，医生有原值但未签署，计数不变": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 9,
+        "POST": 4,
+        "body_bytes": 7487
+      },
+      "outcome": "completed"
+    },
+    "C976": {
+      "checks": {
+        "手机显示新日期及适用性提示，明确提交使用新修订": {
+          "observed": {
+            "submission_revision": 2,
+            "visible_change": "预约编号或纸面日期已变更。接诊医生将核对本次资料是否适用。"
+          },
+          "outcome": "correct"
+        },
+        "真实改签后旧业务依据拒绝，读回显示新日期和保留原稿": {
+          "observed": {
+            "message": "预约或诊前记录已更新。请先重新读取。",
+            "status": 409
+          },
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 9,
+        "POST": 5,
+        "body_bytes": 8506
+      },
+      "outcome": "completed"
+    },
+    "C977": {
+      "checks": {
+        "手机先显示独立紧急提示，尽管三项齐全也不纳入观测": {
+          "observed": {
+            "alert_role": "alert",
+            "next_action": "urgent_help"
+          },
+          "outcome": "correct"
+        },
+        "更正成合成普通近况后才重新进入正常确认及计数": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "紧急提示与表单行为区分，点击前只有草稿": {
+          "observed": {
+            "stage": "submitted",
+            "submit_available": true,
+            "submit_status": 200,
+            "urgent_still_visible": true
+          },
+          "outcome": "correct"
+        },
+        "紧急时完成表单与紧急提示的关系": {
+          "observed": "UI 允许明确继续提交，紧急提示仍显示。此次核对呈现与归档行为，未判定需禁止患者写入或验证临床结果",
+          "outcome": "abstained"
+        }
+      },
+      "http": {
+        "GET": 8,
+        "POST": 5,
+        "body_bytes": 6827
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "C978": {
+      "checks": {
+        "格式合格的一行可提交，来源是患者资料，仍没有医生签署": {
+          "observed": {
+            "doctor_signed": false,
+            "doctor_stage": "submitted",
+            "special_hospital_source": false
+          },
+          "outcome": "correct"
+        },
+        "纸面文字与原件的真实性": {
+          "observed": "未造原件、测试不能得出临床真实性",
+          "outcome": "abstained"
+        }
+      },
+      "http": {
+        "GET": 7,
+        "POST": 4,
+        "body_bytes": 6925
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "C979": {
+      "checks": {
+        "审查全形状只表示合成三位组合且只可人工复核，真实同形状未来日期仍失败": {
+          "observed": {
+            "eligible": true,
+            "promotion": false,
+            "real_invalid_save": 400,
+            "reason": "all_shapes_match",
+            "synthetic_shapes": 8
+          },
+          "outcome": "correct"
+        },
+        "真实终端显示复测样本而非提交成功，导出与正常接口一致": {
+          "observed": {
+            "counter_copy": "本版本累计 2 次符合条件的草稿组合变化。",
+            "help_copy": "必答项已填全、无需先显示紧急提示时，保存新的纸面字段组合计一次。可用这些次数挑选合成复测样本。"
+          },
+          "outcome": "correct"
+        },
+        "离线结果是否说明测试对象": {
+          "observed": "结构中是字段组合和固定合成验证，没有声明任意值均可提交；单看 all_shapes_match 仍需知道采样范围，终端说明明确只影响提示",
+          "outcome": "abstained"
+        }
+      },
+      "http": {
+        "GET": 13,
+        "POST": 9,
+        "body_bytes": 12148
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "C980": {
+      "checks": {
+        "撤下后原会话提交被拒，手机提供停止及联系路径": {
+          "observed": {
+            "HTTP": 409,
+            "visible_next_step": [
+              "可查看出院小结上的电话，或通过医院官方总机联系随访科室。",
+              "本次随访已结束。可以查看原记录或联系科室。",
+              "需要新的安排时，请联系随访科室。"
+            ]
+          },
+          "outcome": "correct"
+        },
+        "未撤下同形状患者仍可完成": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "http": {
+        "GET": 13,
+        "POST": 9,
+        "body_bytes": 12087
+      },
+      "outcome": "completed"
+    }
+  },
+  "device": "iPhone 13",
+  "engine": "webkit",
+  "future_copy": "fixed",
+  "sealed": {
+    "rubric.json": "6fb8b73b2c038daf2176d4d283791d6a56e0c57b993ddfae276b008efb364d29",
+    "scenarios.json": "4918053288ba6abd3aad88076be3856ceb888925b63a2926208d47590d0c7b29"
+  },
+  "summary": {
+    "facts": {
+      "abstained": 4,
+      "correct": 20
+    },
+    "scenarios": {
+      "completed": 6,
+      "completed_with_abstention": 4
+    }
+  }
+}

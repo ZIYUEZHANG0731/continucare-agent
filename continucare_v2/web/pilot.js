@@ -154,6 +154,7 @@ let deskPollSequence = 0;
 let lastDeskPoll = 0;
 const deskValidators = new WeakMap();
 const paperFollowupReaders = new WeakMap();
+const patientReportDraftReaders = new WeakMap();
 const deskUnchanged = Symbol();
 let installing;
 const accountChanges = typeof BroadcastChannel === "function" ? new BroadcastChannel("continu-care-account") : null;
@@ -4823,7 +4824,7 @@ function patientReportDraftControls(form) {
     form.elements.body.focus();
   }
 
-  async function readSaved(allowOpen) {
+  async function readSaved(allowOpen, expectedGeneration) {
     if (!active() || reportSubmission) return;
     state.remote = undefined;
     paintChoices();
@@ -4833,12 +4834,14 @@ function patientReportDraftControls(form) {
       const saved = await request(url, undefined, {}, followupRequestTimeoutMs);
       if (!active()) return;
       setMetadata(saved);
-      if (allowOpen && saved.draft && !hasDetailedReportInput()) {
+      const changed = expectedGeneration !== undefined && saved.generation !== expectedGeneration;
+      if (allowOpen && saved.draft && !changed && !hasDetailedReportInput()) {
         apply(saved);
         return;
       }
       state.remote = saved;
-      state.message = saved.draft ? "核对后可以选择保留哪一份。" : "当前没有已保存的草稿。";
+      state.message = !saved.draft ? "当前没有已保存的草稿。"
+        : changed ? "已保存的草稿有更新。请核对后选择是否继续。" : "核对后可以选择保留哪一份。";
       paintChoices();
     } catch (problem) {
       if (!active()) return;
@@ -4898,6 +4901,7 @@ function patientReportDraftControls(form) {
   });
   refreshButtons();
   paintChoices();
+  patientReportDraftReaders.set(controls, generation => readSaved(true, generation));
   return controls;
 }
 
@@ -7234,8 +7238,9 @@ function refreshReplyActions(action) {
   for (const link of workspace.querySelectorAll("[data-after-signed-reply]")) updateReplyActionLink(link);
 }
 
-async function resolveReportReceipt(submission, action, { automatic = false } = {}) {
+async function resolveReportReceipt(submission, action, { automatic = false, draftGeneration } = {}) {
   submission.checking = true;
+  let closed = false;
   try {
     const result = await request("/api/visits/" + submission.visit + "/checkin-receipt",
       { request_id: submission.requestId, action });
@@ -7244,15 +7249,13 @@ async function resolveReportReceipt(submission, action, { automatic = false } = 
     if (!recorded && !["unknown", "closed"].includes(result?.state)) throw errorMessage(0);
     submission.outcome = result;
     submission.failedCheck = false;
-    if (action === "finish" && result.state === "closed" && reportSubmission === submission) {
-      await openRecoveredRecord(submission);
-    }
+    closed = action === "finish" && result.state === "closed";
   } catch (problem) {
     if (problem.status === 401 && !automatic) throw problem;
     submission.failedCheck = true;
   } finally {
     submission.checking = false;
-    if (reportSubmission === submission) {
+    if (!closed && reportSubmission === submission) {
       const panel = workspace.querySelector("#report-submission");
       const focused = panel?.contains(document.activeElement) || (!automatic && document.activeElement === document.body);
       const refreshed = reportFeedback();
@@ -7260,9 +7263,18 @@ async function resolveReportReceipt(submission, action, { automatic = false } = 
       if (focused && panel) refreshed.focus();
     }
   }
+  if (closed && reportSubmission === submission) await openRecoveredRecord(submission, undefined, draftGeneration);
 }
 
-async function openRecoveredRecord(submission, control) {
+function recoveryDraftGeneration(submission) {
+  const draft = visit.report_draft;
+  if (!submission.replySource && !submission.anotherDraft && !hasDetailedReportInput() && !visit.stopped
+      && !updates?.planEnded && !updates?.planNeedsRefresh && draft?.saved_at && Number.isInteger(draft.generation)) {
+    return draft.generation;
+  }
+}
+
+async function openRecoveredRecord(submission, control, draftGeneration) {
   const id = submission.outcome?.id;
   if (id && !submission.outsideHistory && !updates.entries.some(entry => entry.id === id)) {
     if (!await readPatientCheckins(control, id) || reportSubmission !== submission) return;
@@ -7285,6 +7297,9 @@ async function openRecoveredRecord(submission, control) {
   const target = id ? "#checkin-" + id : anchor ? "#followup-" + anchor + "-text" : "#body:not(:disabled)";
   (workspace.querySelector(target) || workspace.querySelector(id ? "#checkin-history" : "#checkin-title")
     || workspace.querySelector("#checkin-title") || workspace.querySelector("#visit-title"))?.focus();
+  if (!id && draftGeneration !== undefined && recoveryDraftGeneration(submission) !== undefined) {
+    await patientReportDraftReaders.get(workspace.querySelector("#patient-report-draft-controls"))?.(draftGeneration);
+  }
 }
 
 function reportFeedback() {
@@ -7297,6 +7312,9 @@ function reportFeedback() {
   const clinic = () => h("a", { href: "#followup-contact", class: "source-link" }, "联系随访人员");
   if (!submission.payload) {
     const result = submission.outcome;
+    const draftGeneration = recoveryDraftGeneration(submission);
+    const savedDraftNote = draftGeneration !== undefined
+      && "可打开账号中已保存的草稿。未保存的改动需要重新填写。";
     if (result?.state === "recorded") {
       const day = typeof result.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(result.day) ? result.day : "";
       return panel(submission.replySource ? "上次补充已记录" : "上次提交已记录",
@@ -7307,8 +7325,10 @@ function reportFeedback() {
           run(control, () => openRecoveredRecord(submission, control))));
     }
     if (result?.state === "closed") return panel("上次提交已结束",
-      h("p", {}, submission.replySource ? "可以回到原回复重新填写。" : submission.sourceDay
-        ? "可以重新填写近况。" : "原填写日期无法恢复。可以填写今天的近况。"),
+      h("p", {}, savedDraftNote || (submission.replySource ? "可以回到原回复重新填写。" : submission.sourceDay
+        ? "可以重新填写近况。" : "原填写日期无法恢复。可以填写今天的近况。")),
+      savedDraftNote && button("打开已保存草稿", "secondary", control =>
+        run(control, () => openRecoveredRecord(submission, undefined, draftGeneration))),
       button(submission.replySource ? "返回原医生回复" : submission.sourceDay ? "重新填写近况" : "填写今天的近况", "secondary", control =>
         run(control, () => openRecoveredRecord(submission))));
     return panel("核对上次提交",
@@ -7317,9 +7337,11 @@ function reportFeedback() {
           : "暂未查到这次提交。可以等一会儿再核对。"),
       h("p", { class: "helper" }, submission.anotherDraft
         ? "这页新填写的近况还在。先核对上次提交，再继续。"
-        : "页面关闭后，未送达的文字需要重填。已经保存的近况会显示原记录。"),
+        : savedDraftNote || "页面关闭后，未送达的文字需要重填。已经保存的近况会显示原记录。"),
       !submission.checking && h("div", { class: "care-actions" },
         button("核对这次提交", "secondary", control => run(control, () => resolveReportReceipt(submission, "lookup"))),
+        savedDraftNote && button("结束这次提交并打开已保存草稿", "secondary", control =>
+          run(control, () => resolveReportReceipt(submission, "finish", { draftGeneration }))),
         button(submission.replySource || submission.sourceDay ? "结束这次提交并重新填写" : "结束这次提交并填写今天", "subtle", control =>
           run(control, () => resolveReportReceipt(submission, "finish"))), clinic()));
   }

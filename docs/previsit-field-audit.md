@@ -24,3 +24,5 @@ python -m continucare_v2.previsit_audit.field_combinations \
 退出码 0 表示组合审查通过且当前证据可继续。退出码 1 会保留无资格报告。退出码 2 表示输入、版本、摘要或输出路径无效。
 
 对 64 种受控的合成字段校验器，固定七项放过了 7 种有未见反例的规则。完整组合审查辨认了全部 59 种超出既定假设的校验器，只在随库三字段规则与原固定验收均符合时给出人工复核资格。[完整空间和复跑](../benchmarks/previsit/shape-counterexamples/README.md)
+
+同一字段组合还可能因值而不被接受。例如三项都填完但检查日期在未来，手机会保留输入，说明检查日期不能晚于北京时间今天。当上海日期翻到所填的那一天，同一组合可以按正常校验继续。两个手机引擎的日期、空白、紧急提示和改签情景见[字段值与情境边界](../benchmarks/previsit/value-boundary-evaluation/README.md)。

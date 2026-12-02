@@ -234,11 +234,13 @@ class OrthoPrevisit:
         paper = [fields.get(key, "").strip() for key in ("paper_title", "paper_date", "paper_text")]
         if paper[1]:
             try:
-                valid = date.fromisoformat(paper[1]).isoformat() == paper[1] and paper[1] <= local_day().isoformat()
+                valid = date.fromisoformat(paper[1]).isoformat() == paper[1]
             except ValueError:
                 valid = False
             if not valid:
                 raise WorkflowError(400, "请填写纸面资料上的有效检查日期。")
+            if paper[1] > local_day().isoformat():
+                raise WorkflowError(400, "检查日期不能晚于北京时间今天。请核对纸面原件后修改。")
         if complete and any(paper) and not all(paper):
             raise WorkflowError(400, "纸面资料需要标题、日期及核对过的原文摘录。")
 
