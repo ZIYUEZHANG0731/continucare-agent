@@ -141,6 +141,8 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 
 骨科预问诊曾在资料填到一半时提示提交，患者照做却收到 400。合成演练用失败和成功的操作轨迹推导补问规则，再让患者用未参加推导的字段组合完成实际提交。固定验收从 3/7 到 7/7。独立多轮验收还找到了已提交后重复提示的问题，首次候选通过 151/158 项，修正后回归通过 158/158 项。可以复跑演练、查看候选与失败轨迹，或关闭这项技能。[演练与回退](docs/previsit-skill.md) · [Harbor 骨科任务](benchmarks/harbor/previsit-submit-readiness/README.md)
 
+医院终端可打开「骨科诊前提示版本」，查看这项技能从哪些填报失败中学到、通过了多少演练，并为本院停用或恢复。患者下次打开草稿时按当前设置补问。每次启停均可查操作人和回执。[终端操作与演练](docs/previsit-skill.md)
+
 ### Agent 能力评测
 
 [Harbor 随访资料版本任务](benchmarks/harbor/guide-citation-version/README.md)从固定代码版本启动真实患者 HTTP 入口。空操作通过 10/22 项，参考修复通过 22/22 项；在隔离 Linux 容器中分别获 0 和 1 分。另有两个宿主机负对照，检验统一套用版本号、打开旧记录时误取新版这两种错误实现。

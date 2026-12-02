@@ -247,7 +247,7 @@ class PilotStore:
                           "escalations", "invitation_requests", "followup_staff_transfers", "followup_checkins", "followup_checkin_reviews",
                           "followup_checkin_submissions", "followup_checkin_request_closures", "followup_routine_checkins",
                           "followup_checkin_referrals", "followup_checkin_replies", "followup_cadences",
-                          "orthopedic_rounds", "orthopedic_round_events", "orthopedic_handoff_codes",
+                          "orthopedic_rounds", "orthopedic_round_events", "orthopedic_prompt_decisions", "orthopedic_handoff_codes",
                           "orthopedic_chart_links", "orthopedic_chart_unlinks",
                           "followup_cadence_actions", "followup_cadence_evidence", "followup_cadence_callbacks",
                           "followup_cadence_contact_notes",

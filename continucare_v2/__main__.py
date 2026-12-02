@@ -206,6 +206,8 @@ def main() -> None:
             archive = HospitalSummaryArchive(
                 hospital, os.environ.get("CONTINUCARE_HIS_SUMMARY_TOKEN", ""),
             ) if args.pilot_summary_archive and hospital else None
+            skill_path = None if args.pilot_previsit_skill == "off" else Path(args.pilot_previsit_skill)
+            paper_skill = None if skill_path and skill_path.resolve() == RELEASED_SKILL.resolve() else load_previsit_skill(skill_path)
             app = create_pilot_app(
                 database, origin=origin, dialogue=dialogue, ocr=ocr, ranker=ranker, focus=focus, hospital=hospital,
                 push_transport=transport, voice=voice, enable_his_evidence=args.pilot_clinical_evidence,
@@ -213,7 +215,7 @@ def main() -> None:
                 enable_guide_improvements=args.pilot_guide_improvements, evidence_planning=evidence_planning,
                 enable_routine_checkins=args.pilot_routine_checkins,
                 summary_archive=archive,
-                previsit_skill=load_previsit_skill(None if args.pilot_previsit_skill == "off" else Path(args.pilot_previsit_skill)),
+                previsit_skill=paper_skill,
             )
         else:
             app = create_app(

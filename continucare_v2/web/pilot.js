@@ -84,6 +84,7 @@ let terminalHandoffStorageUnavailable = false;
 let terminalWindow = { start: "", end: "", open: false };
 let terminalProvisionOpen;
 let guideImprovementDesk;
+let previsitSkillDesk;
 let reportSubmission;
 const replyFollowupDrafts = new Map();
 let scheduledDraft;
@@ -509,6 +510,7 @@ function reset({ preserveReplies = false, preserveCallbackReceipts = false, pres
   terminalWindow = { start: "", end: "", open: false };
   terminalProvisionOpen = undefined;
   if (!preserveDesk) guideImprovementDesk = undefined;
+  if (!preserveDesk) previsitSkillDesk = undefined;
   if (!preserveReplies) {
     for (const editor of staffDraftEditors) editor.clear();
     if (preserveCallbackReceipts) {
@@ -11535,6 +11537,104 @@ function terminalWindowPanel() {
   return panel;
 }
 
+function terminalPrevisitSkill() {
+  const path = "/api/terminal/previsit-skill";
+  const actor = overview.actor.id;
+  if (previsitSkillDesk?.actor !== actor) previsitSkillDesk = { actor, open: false };
+  const state = previsitSkillDesk;
+  const current = () => state === previsitSkillDesk && overview?.actor.id === actor;
+  const output = h("div");
+  const panel = h("details", { class: "panel pilot-form-sheet", id: "terminal-previsit-skill", open: state.open },
+    h("summary", {}, "骨科诊前提示版本"), output);
+  const labels = { deployed: "随当前版本启用", paused: "医院终端已停用",
+    resumed: "医院终端已启用", needs_review: "待本院终端重新启用" };
+  function paint() {
+    const data = state.data;
+    const grade = data?.evaluation;
+    const active = data && ["deployed", "resumed"].includes(data.state);
+    output.replaceChildren(h("div", {},
+      h("p", {}, "患者开始填写纸面报告后，提示补齐标题、日期和原文。全部留空时可以继续。"),
+      data && h("p", {}, labels[data.state] + " · 版本 " + data.manifest.slice(0, 12)),
+      data && h("p", { class: "helper" }, "合成演练中，" + grade.discovery_cases + " 个发现用例有 "
+        + grade.premature_confirmations + " 个过早提示提交。另用 " + grade.total + " 个用例验收，原流程通过 "
+        + grade.baseline_passed + " 个，加入补问后通过 " + grade.candidate_passed + " 个。"),
+      data && h("p", { class: "helper" }, "此设置只影响诊前填写提示，纸面资料的提交条件及医生签署流程照常执行。"),
+      data?.history.length > 0 && h("details", { class: "pilot-later" }, h("summary", {}, "最近操作（最多十条）"),
+        h("ul", {}, data.history.map(row => h("li", {}, row.author + " · " + when.format(new Date(row.at))
+          + " · " + (row.operation === "pause" ? "停用" : "启用") + " · " + row.manifest.slice(0, 12))))),
+      h("p", { role: "status", class: "helper" }, state.message || ""),
+      h("div", { class: "care-actions" },
+        button("重新读取提示版本", "subtle", control => run(control, refresh), { disabled: !!state.working }),
+        state.pending ? button("核对上次操作", "secondary", control => run(control, change), { disabled: !!state.working }) :
+          data && button(active ? "停用补问提示" : "启用补问提示", "secondary", control => run(control, () => {
+            state.pending = { operation: active ? "pause" : "resume", basis: data.basis, attempt: crypto.randomUUID() };
+            return change();
+          }), { disabled: !!state.working }))));
+  }
+  state.paint = paint;
+  async function readVersion() {
+    const data = await request(path, undefined, {}, 12000);
+    if (!data?.basis || !data.manifest || !data.evaluation || !labels[data.state] || !Array.isArray(data.history)) {
+      throw errorMessage(0);
+    }
+    return data;
+  }
+  async function refresh() {
+    if (!current() || state.working) return;
+    state.working = true;
+    state.paint();
+    try {
+      state.data = await readVersion();
+      if (!state.pending) state.message = "";
+    } catch (problem) {
+      if (current() && problem.status === 401) await handleConflict(problem);
+      else state.message = "暂时无法读取诊前提示版本。";
+    } finally {
+      state.working = false;
+      if (current()) state.paint();
+    }
+  }
+  async function change() {
+    if (!current() || state.working || !state.pending) return;
+    state.working = true;
+    state.paint();
+    try {
+      const receipt = await request(path, state.pending, {}, 12000);
+      if (!Number.isInteger(receipt.revision)) throw errorMessage(0);
+      state.pending = undefined;
+      state.data = undefined;
+      state.message = "已记录本次操作。";
+    } catch (problem) {
+      if (current() && problem.status === 401) await handleConflict(problem);
+      if (problem.status >= 400 && problem.status < 500 && problem.status !== 408) {
+        state.pending = undefined;
+        state.data = undefined;
+        state.message = problem.message;
+      } else {
+        state.message = "尚未收到回执，可以核对上次操作。";
+      }
+    }
+    if (current() && !state.pending) {
+      try {
+        state.data = await readVersion();
+      } catch (problem) {
+        if (problem.status === 401) await handleConflict(problem);
+        else state.message += " 请重新读取提示版本。";
+      }
+    }
+    state.working = false;
+    if (current()) state.paint();
+  }
+  panel.addEventListener("toggle", () => {
+    if (!panel.isConnected || !current()) return;
+    state.open = panel.open;
+    if (state.open && !state.data && !state.message) void refresh();
+  });
+  paint();
+  return panel;
+}
+
+
 function terminalGuideImprovements() {
   const path = "/api/terminal/guide-improvements";
   const actor = overview.actor.id;
@@ -11918,6 +12018,7 @@ function terminalPage() {
                 : deskLane !== "all" ? emptyStaffLane() : "当前没有需要跟踪的随访计划。"), navigation)),
     !focusedList && h("div", { class: "terminal-column" },
       overview.guide_improvements && terminalGuideImprovements(),
+      overview.previsit_skill_review && terminalPrevisitSkill(),
       terminalProvisioning(staff.length),
       terminal.hospital_configured && (staff.length > 0 || terminalScopePair?.pending || terminalScopePair?.message) &&
         h("section", { class: "panel pilot-form-sheet" }, h("h2", {}, "院内名册权限"),

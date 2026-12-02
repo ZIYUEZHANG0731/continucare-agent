@@ -18,6 +18,7 @@ from .ortho_continuity import (
     signed_history,
 )
 from .ortho_reports import read_ortho_reports
+from .pilot_previsit_review import PaperPromptReview
 from .pilot_store import PilotStore, local_day
 from .previsit_skill import PAPER_PROMPTS, checked_fields, paper_step
 from .store import WorkflowError, utc_now
@@ -59,7 +60,8 @@ def next_prompt(intake: dict, previous: bool, planner: IntakePlanner | None = No
 
 class OrthoPrevisit:
     def __init__(self, store: PilotStore, hospital: HospitalReader | None, planner: IntakePlanner | None = None,
-                 *, paper_fields: tuple[str, ...] = ()):
+                 *, paper_fields: tuple[str, ...] = (), paper_review: PaperPromptReview | None = None):
+        self.paper_review = paper_review
         self.paper_fields = checked_fields(paper_fields) if paper_fields else ()
         self.store = store
         self.hospital = hospital
@@ -174,21 +176,24 @@ class OrthoPrevisit:
                       and plan["appointment"] <= local_day().isoformat(),
                       "can_edit": not doctor and stage in {"draft", "submitted"} and not plan["withdrawn"]
                       and plan["appointment"] >= local_day().isoformat()}
+            paper_fields = self.paper_fields if result["can_edit"] and (
+                self.paper_review is None or self.paper_review.enabled(db)
+            ) else ()
         notice = None if doctor else education_urgent_notice("\n".join(intake.get(key, "") for key in PROMPTS))
         next_action = "open_followup" if signed else "wait_for_clinician"
         summary = "请核对本次就诊进度。"
         if result["can_edit"] and notice:
             next_action, summary = "urgent_help", notice["text"]
         elif result["can_edit"] and stage == "draft":
-            step = next_prompt(intake, bool(previous), self.planner) or paper_step(intake, self.paper_fields)
+            step = next_prompt(intake, bool(previous), self.planner) or paper_step(intake, paper_fields)
             next_action = step or "confirm_submission"
             summary = PROMPTS.get(step) or PAPER_PROMPTS.get(step, "请核对填写内容，确认后提交给接诊医生。")
         elif stage == "submitted" and not doctor:
             summary = "本次资料已提交，请等待接诊医生核对。"
         result["agent"] = {"status": "warning" if notice else "success", "summary": summary,
                            "next_action": next_action, "artifact": result["round"], "notice": notice}
-        if result["can_edit"] and not notice and self.paper_fields:
-            result["agent"]["paper_prompts"] = {field: PAPER_PROMPTS[field] for field in self.paper_fields}
+        if paper_fields and not notice:
+            result["agent"]["paper_prompts"] = {field: PAPER_PROMPTS[field] for field in paper_fields}
         return result
 
     def _read_reports(self, bound: VisitAuthority) -> dict:

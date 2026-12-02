@@ -166,14 +166,23 @@ def assess(baseline: list[dict], candidate: list[dict]) -> dict:
             "gate": "passed" if len(new) == len(ACCEPTANCE) and bool(new - old) else "rejected"}
 
 
+def evaluation(discovery: list[dict], reflection: dict, result: dict) -> dict:
+    return {"discovery_cases": len(discovery), "premature_confirmations": len(reflection["failed_cases"]),
+            "total": result["total"], "baseline_passed": result["baseline_passed"],
+            "candidate_passed": result["candidate_passed"]}
+
+
 def verify_export(folder: Path, record: dict, fields: tuple[str, ...]) -> None:
     """Recompute the original gate before activating an operator-supplied export."""
     try:
         discovery = json.loads((folder / "discovery.json").read_bytes())
         report = json.loads((folder / "comparison.json").read_bytes())
         baseline, trial = report["baseline"], report["candidate"]
+        reflection, inferred = reflect(discovery)
+        result = assess(baseline, trial)
         valid = (
-            reflect(discovery)[1] == fields and assess(baseline, trial)["gate"] == "passed"
+            inferred == fields and result["gate"] == "passed"
+            and ("evaluation" not in record or record["evaluation"] == evaluation(discovery, reflection, result))
             and record["discovery_digest"] == digest(discovery)
             and record["acceptance_digest"] == report["acceptance_digest"] == digest(ACCEPTANCE)
             and record["comparison_digest"] == digest([baseline, trial])
@@ -203,7 +212,8 @@ def rehearse(output: Path) -> dict:
     write("comparison.json", {"acceptance_digest": digest(ACCEPTANCE), "baseline": baseline, "candidate": trial, **result})
     if result["gate"] == "passed":
         write("approved.json", {**candidate, "gate": "passed", "discovery_digest": digest(discovery),
-                               "acceptance_digest": digest(ACCEPTANCE), "comparison_digest": digest([baseline, trial])})
+                               "acceptance_digest": digest(ACCEPTANCE), "comparison_digest": digest([baseline, trial]),
+                               "evaluation": evaluation(discovery, reflection, result)})
     return result
 
 

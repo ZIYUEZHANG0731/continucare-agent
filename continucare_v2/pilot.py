@@ -107,6 +107,7 @@ from .pilot_learning import (
     match_result,
 )
 from .pilot_plan_register import read_plan_register
+from .pilot_previsit_review import PaperPromptReview
 from .pilot_push import DeviceReminders, PushTransport
 from .pilot_rebooking import PATIENT_REBOOKING, Rebookings, RebookingSignature
 from .pilot_report_drafts import PatientReportDrafts
@@ -126,7 +127,7 @@ from .pilot_store import (
 )
 from .pilot_summary import HandoffSummaries
 from .pilot_summary_archive import HospitalSummaryArchive, SummaryArchives
-from .previsit_skill import RELEASED_SKILL, load_previsit_skill
+from .previsit_skill import RELEASED_SKILL, read_previsit_record
 from .reply_draft import (
     QuestionAssignmentChanged,
     ReplyDraftChanged,
@@ -443,8 +444,13 @@ def create_pilot_app(
         passkeys = PilotPasskeys(store, origin)
     passkey_cookie = "__Host-continucare-verify"
     cadence = FollowupCadence(store)
-    paper_fields = load_previsit_skill(RELEASED_SKILL) if previsit_skill is None else previsit_skill
-    orthopedic = OrthoPrevisit(store, hospital, previsit_planner, paper_fields=paper_fields)
+    paper_review = None
+    if previsit_skill is None:
+        record, paper_fields = read_previsit_record(RELEASED_SKILL)
+        paper_review = PaperPromptReview(store, record)
+    else:
+        paper_fields = previsit_skill
+    orthopedic = OrthoPrevisit(store, hospital, previsit_planner, paper_fields=paper_fields, paper_review=paper_review)
     callback_contacts = CallbackContacts(store)
     report_drafts = PatientReportDrafts(store)
     summaries = HandoffSummaries(store)
@@ -791,6 +797,7 @@ def create_pilot_app(
                    "bedside_qr": bedside.ready and actor["role"] == "nurse",
                    "browser_ocr_ready": browser_ocr_assets is not None and actor["role"] == "patient",
                    "voice_ready": bool(voice and voice.ready and actor["role"] != "terminal"),
+                   "previsit_skill_review": bool(paper_review and actor["role"] == "terminal"),
                    "guide_improvements": bool(improvements and actor["role"] == "terminal"),
                    "routine_checkins": enable_routine_checkins and actor["role"] == "doctor",
                    "hospital": hospital is not None, "patients": patients,
@@ -2202,6 +2209,17 @@ def create_pilot_app(
 
         return JSONResponse(_patient_guide(await run_in_threadpool(execute)))
 
+    async def review_previsit_skill(request: Request) -> Response:
+        value = token(request)
+        if paper_review is None:
+            raise WorkflowError(404, "此部署使用单独配置的诊前提示。")
+        if request.method == "GET":
+            return JSONResponse(await run_in_threadpool(paper_review.read, value))
+        fields = await _fields(request, {"operation": 12, "basis": 64, "attempt": 36})
+        return JSONResponse(await run_in_threadpool(
+            paper_review.change, value, fields["operation"], fields["basis"], _uuid(fields["attempt"]),
+        ))
+
     async def review_guide_improvements(request: Request) -> Response:
         if improvements is None:
             raise WorkflowError(404, "当前随访机构未启用资料检索改进。")
@@ -2355,6 +2373,7 @@ def create_pilot_app(
         Route("/api/visits", overview),
         Route("/api/team/plan-register", plan_register),
         Route("/api/terminal", team_terminal),
+        Route("/api/terminal/previsit-skill", review_previsit_skill, methods=["GET", "POST"]),
         Route("/api/terminal/guide-improvements", review_guide_improvements, methods=["GET", "POST"]),
         Route("/api/terminal/staff", terminal_create, methods=["POST"]),
         Route("/api/terminal/scope", terminal_scope, methods=["POST"]),

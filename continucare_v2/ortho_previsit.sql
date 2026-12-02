@@ -56,3 +56,15 @@ CREATE TABLE IF NOT EXISTS orthopedic_chart_unlinks (
     request_hash TEXT NOT NULL,
     at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS orthopedic_prompt_decisions (
+    version INTEGER PRIMARY KEY CHECK(version > 0),
+    operation TEXT NOT NULL CHECK(operation IN ('pause','resume')),
+    attempt TEXT NOT NULL UNIQUE,
+    basis TEXT NOT NULL,
+    manifest TEXT NOT NULL,
+    snapshot TEXT NOT NULL,
+    actor_id TEXT NOT NULL REFERENCES accounts(id),
+    author TEXT NOT NULL,
+    at TEXT NOT NULL
+);

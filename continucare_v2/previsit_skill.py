@@ -25,9 +25,7 @@ def checked_fields(fields: object) -> tuple[str, ...]:
     return tuple(fields)
 
 
-def load_previsit_skill(path: Path | None) -> tuple[str, ...]:
-    if path is None:
-        return ()
+def read_previsit_record(path: Path) -> tuple[dict, tuple[str, ...]]:
     try:
         record = json.loads(path.read_bytes())
     except (OSError, ValueError) as exc:
@@ -43,4 +41,8 @@ def load_previsit_skill(path: Path | None) -> tuple[str, ...]:
         from .previsit_rehearsal import verify_export
 
         verify_export(path.parent, record, fields)
-    return fields
+    return record, fields
+
+
+def load_previsit_skill(path: Path | None) -> tuple[str, ...]:
+    return read_previsit_record(path)[1] if path else ()
