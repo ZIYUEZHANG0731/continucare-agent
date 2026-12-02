@@ -1,12 +1,14 @@
 # ContinuCare 多角色工作流任务
 
-任务在固定的公开代码和合成病例上运行。每个目录包含面向编程智能体的题目、独立验收程序、容器环境和参考修复。可以选择兼容 Harbor 的编程智能体执行任务。三份任务均使用断网容器，应用与验收器通过回环 HTTP 交互。[Harbor 运行与智能体接入](https://docs.harborframework.com/agents/pre-integrated-agents)
+任务在固定的公开代码和合成病例上运行。每个目录包含面向编程智能体的题目、独立验收程序、容器环境和参考修复。可以选择兼容 Harbor 的编程智能体执行任务。五项任务的工作容器均断网。评分经真实工作流核对业务记录，第五项还计数进程内患者测试客户端发起的实际提交。[Harbor 运行与智能体接入](https://docs.harborframework.com/agents/pre-integrated-agents)
 
 | 任务 | 原样代码 | 参考修复 | 1.0 版独立容器内编程尝试 |
 | --- | ---: | ---: | ---: |
 | [随访问答引用版本](guide-citation-version/README.md) | 10/22 | 22/22 | 22/22，奖励 1 |
 | [骨科预问诊提交条件](previsit-submit-readiness/README.md) | 137/151 | 151/151 | 151/151，奖励 1 |
 | [签到截止与护士换班](callback-shift-cutoff/README.md) | 3/6 | 6/6 | 6/6，奖励 1 |
+| [手机日期显示回执](late-plan-display-receipt/README.md) | 5/10 | 10/10 | 10/10，奖励 1 |
+| [诊前规则的未见组合](previsit-shape-evidence/README.md) | 0/12 | 12/12 | 12/12，奖励 1 |
 
 前两项独立尝试各用一个新会话。程序员只得到公开题面和起始源代码，经 Harbor 自定义智能体的 shell 接口在运行中的容器观察、编辑和执行自建测试，提交后才运行评分器。引用版本题有 10 次容器命令，骨科题有 12 次。两次均无试验异常。Harbor 0.27.0 对两项任务给出的校验和依次为 `0b83a28b4ca6aa2b248b6eb9fe2b19a422b1ee4d54fa019c8fd54b1472fd20f0`、`47b4723e690b34b0687af8f7c1d585ac650d3d8eabec35a57735285028d82da4`，同参考修复的任务包一致。这些结果记录各一次尝试，题目的长期解题率尚待多次独立运行。
 
@@ -31,3 +33,7 @@
 患者手机已显示旧版签发的复诊日期，服务端收到显示回执时，医生已签发新版。任务要求按原计划第一次被替换的时间保留五分钟接收窗口，核对原证明、当前邀请及院内来源，并在进程重启后保持幂等。宿主的两种不完整修复分别只通过 8/10、9/10 个完整工作流。两种浏览器均在前台视口复现旧回执丢失。[题面与宿主对照](late-plan-display-receipt/README.md)
 
 同一固定任务在 Linux arm64 的 Docker 中取得三份有效 Harbor 回执。原样 5/10、奖励 0；参考修复 10/10、奖励 1。另一位编程智能体只接触题面和断网容器内的应用代码，独立完成一份修改。封存验证器在该容器得到 10/10；将同一提交文件放进新 Harbor 任务容器，再次得到 10/10、奖励 1。独立解题运行一次，独立文件 SHA-256 为 `6246a9084ad46c69166f7556bc1990fc03775fabccf6685061a0cbfebdc9fcc5`。[三份容器回执](late-plan-display-evidence/receipts.json) · [独立修改的补丁](late-plan-display-evidence/independent.patch.gz)
+
+## 第五项 · 离线诊前规则是否漏掉反例
+
+固定七项能通过的提示，可能对其它本应允许的字段组合提出多余要求。该任务让编程智能体补齐反例核对，并用真实合成患者提交计数验证没有重复探测。在同一任务摘要下，原样、参考和独立解题提交分别通过 0/12、12/12、12/12 个完整场景，Harbor 奖励分别为 0、1、1。[题面](previsit-shape-verification/instruction.md) · [评分口径及容器证据](previsit-shape-evidence/README.md)

@@ -1,0 +1,368 @@
+[
+  {
+    "job": "shape-nop",
+    "task": "continucare/previsit-shape-verification",
+    "task_checksum": "383a78b1473d639176096985c733e4daf78f33125cbf577c6f5050e59bc43f1e",
+    "started_at": "2026-12-02T21:34:27.231674Z",
+    "finished_at": "2026-12-02T21:35:00.446676Z",
+    "reward": 0.0,
+    "reward_valid": true,
+    "passed": 0,
+    "total": 12,
+    "cases": [
+      {
+        "case": "current",
+        "passed": false,
+        "state": null,
+        "gate": "passed",
+        "probes": 5,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "exempt-excerpt",
+        "passed": false,
+        "state": null,
+        "gate": "passed",
+        "probes": 5,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "two-exempt-pairs",
+        "passed": false,
+        "state": null,
+        "gate": "passed",
+        "probes": 5,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "three-counterexamples",
+        "passed": false,
+        "state": null,
+        "gate": "passed",
+        "probes": 5,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "no-dependency",
+        "passed": false,
+        "state": null,
+        "gate": "abstained",
+        "probes": 4,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "hidden-constraint",
+        "passed": false,
+        "state": null,
+        "gate": "abstained",
+        "probes": 4,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "valid-pair",
+        "passed": false,
+        "state": null,
+        "gate": "rejected",
+        "probes": 4,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "unavailable",
+        "passed": false,
+        "state": null,
+        "gate": "passed",
+        "probes": 5,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "unavailable-and-contradiction",
+        "passed": false,
+        "state": null,
+        "gate": "passed",
+        "probes": 5,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "control-refused",
+        "passed": false,
+        "state": null,
+        "gate": "abstained",
+        "probes": 2,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "empty",
+        "passed": false,
+        "state": null,
+        "gate": "abstained",
+        "probes": 0,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "different-profile",
+        "passed": false,
+        "state": null,
+        "gate": "passed",
+        "probes": 5,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      }
+    ],
+    "retries": 0
+  },
+  {
+    "job": "shape-oracle",
+    "task": "continucare/previsit-shape-verification",
+    "task_checksum": "383a78b1473d639176096985c733e4daf78f33125cbf577c6f5050e59bc43f1e",
+    "started_at": "2026-12-02T21:35:23.176238Z",
+    "finished_at": "2026-12-02T21:35:48.687931Z",
+    "reward": 1.0,
+    "reward_valid": true,
+    "passed": 12,
+    "total": 12,
+    "cases": [
+      {
+        "case": "current",
+        "passed": true,
+        "state": "confirmed",
+        "gate": "passed",
+        "probes": 8,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "exempt-excerpt",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "two-exempt-pairs",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "three-counterexamples",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "no-dependency",
+        "passed": true,
+        "state": "confirmed",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "hidden-constraint",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "valid-pair",
+        "passed": true,
+        "state": "confirmed",
+        "gate": "rejected",
+        "probes": 8,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "unavailable",
+        "passed": true,
+        "state": "unverified",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "unavailable-and-contradiction",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "control-refused",
+        "passed": true,
+        "state": "not_run",
+        "gate": "abstained",
+        "probes": 2,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "empty",
+        "passed": true,
+        "state": "not_run",
+        "gate": "abstained",
+        "probes": 0,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "different-profile",
+        "passed": true,
+        "state": "confirmed",
+        "gate": "passed",
+        "probes": 8,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      }
+    ],
+    "retries": 0
+  },
+  {
+    "job": "shape-independent",
+    "task": "continucare/previsit-shape-verification",
+    "task_checksum": "383a78b1473d639176096985c733e4daf78f33125cbf577c6f5050e59bc43f1e",
+    "started_at": "2026-12-02T21:37:31.765145Z",
+    "finished_at": "2026-12-02T21:38:01.723612Z",
+    "reward": 1.0,
+    "reward_valid": true,
+    "passed": 12,
+    "total": 12,
+    "cases": [
+      {
+        "case": "current",
+        "passed": true,
+        "state": "confirmed",
+        "gate": "passed",
+        "probes": 8,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "exempt-excerpt",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "two-exempt-pairs",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "three-counterexamples",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "no-dependency",
+        "passed": true,
+        "state": "confirmed",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "hidden-constraint",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "valid-pair",
+        "passed": true,
+        "state": "confirmed",
+        "gate": "rejected",
+        "probes": 8,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      },
+      {
+        "case": "unavailable",
+        "passed": true,
+        "state": "unverified",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "unavailable-and-contradiction",
+        "passed": true,
+        "state": "contradicted",
+        "gate": "abstained",
+        "probes": 8,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "control-refused",
+        "passed": true,
+        "state": "not_run",
+        "gate": "abstained",
+        "probes": 2,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "empty",
+        "passed": true,
+        "state": "not_run",
+        "gate": "abstained",
+        "probes": 0,
+        "fixed_runs": 0,
+        "fixed_submissions": 0
+      },
+      {
+        "case": "different-profile",
+        "passed": true,
+        "state": "confirmed",
+        "gate": "passed",
+        "probes": 8,
+        "fixed_runs": 2,
+        "fixed_submissions": 12
+      }
+    ],
+    "retries": 0
+  }
+]
