@@ -610,7 +610,7 @@ class FollowupCadence:
 
     def status(
         self, token: str, visit: str, inbox_hint: tuple[int, str] | None = None,
-        checkin_hint: tuple[int, tuple[str, ...]] | None = None,
+        checkin_hint: tuple[int, tuple[str, ...]] | None = None, *, history_namespace: str | None = None,
     ) -> dict:
         with self.store.tx() as db:
             actor = self.store._actor(db, token, ("nurse", "doctor", "patient"))
@@ -648,9 +648,12 @@ class FollowupCadence:
                 if inbox_hint != (inbox["revision"], inbox["marker"]):
                     state["inbox"] = inbox
                     if inbox_hint[0] == inbox["revision"]:
-                        inbox["task"] = self.store._task_projection(db, row, actor["role"], today)
+                        task = self.store._task_projection(db, row, actor["role"], today)
+                        inbox["task"] = task
                         if actor["role"] == "patient":
                             inbox["review_options"] = self.store._next_days(row, today)
+                            if history_namespace is not None:
+                                self.store._add_question_open_proof(db, row, token, history_namespace, task, inbox)
             return state
 
     def patient_callback(self, token: str, visit: str, revision: int) -> dict | None:

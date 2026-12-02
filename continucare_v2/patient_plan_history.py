@@ -3,6 +3,7 @@
 import hmac
 import sqlite3
 
+from .patient_history_proof import projection_proof
 from .pilot_store import PilotStore
 from .store import WorkflowError, utc_now
 
@@ -23,21 +24,17 @@ def _access_cycle(store: PilotStore, db: sqlite3.Connection, row: sqlite3.Row) -
 
 
 def _plan_scope(
-    store: PilotStore, db: sqlite3.Connection, token: str, visit: str, revision: int, namespace: str,
-) -> tuple[str, str, str | None] | None:
+    store: PilotStore, db: sqlite3.Connection, token: str, visit: str, revision: int | None, namespace: str,
+) -> tuple[str, str, str | None, sqlite3.Row] | None:
     actor = store._actor(db, token, "patient")
     row = store._visit(db, actor, visit)
-    store._plan_open(row, revision)
+    current = row["revision"]
+    store._plan_open(row, current if revision is None else revision)
     cycle = _access_cycle(store, db, row)
-    bound = store._bound_source(db, visit, revision)
+    bound = store._bound_source(db, visit, current)
     if cycle is None or (bound and (bound["namespace"] != namespace or not store._bound_granted(db, row, bound))):
         return None
-    return actor["id"], cycle, bound["subject"] if bound else None
-
-
-def _proof(db: sqlite3.Connection, token: str, visit: str, revision: int, cycle: str) -> bytes:
-    secret = db.execute("SELECT secret FROM followup_plan_display_seed WHERE id=1").fetchone()[0]
-    return hmac.digest(secret, f"patient-plan-display:{token}:{visit}:{revision}:{cycle}".encode(), "sha256").hex().encode()
+    return actor["id"], cycle, bound["subject"] if bound else None, row
 
 
 def issue_plan_display_proof(store: PilotStore, token: str, visit: str, revision: int, namespace: str) -> dict[str, str]:
@@ -46,22 +43,34 @@ def issue_plan_display_proof(store: PilotStore, token: str, visit: str, revision
         scope = _plan_scope(store, db, token, visit, revision, namespace)
         if scope is None:
             return {}
-        _, cycle, _ = scope
-        return {"plan_display_proof": _proof(db, token, visit, revision, cycle).decode()}
+        _, cycle, _, _ = scope
+        return {"plan_display_proof": projection_proof(db, token, visit, revision, cycle)}
 
 
 def record_plan_display(store: PilotStore, token: str, visit: str, revision: int, proof: str, namespace: str) -> None:
     with store.tx(write=True) as db:
-        scope = _plan_scope(store, db, token, visit, revision, namespace)
+        scope = _plan_scope(store, db, token, visit, None, namespace)
         if scope is None:
             raise WorkflowError(409, "当前患者入口无法核对这份复诊安排。")
-        patient, cycle, _ = scope
-        if not hmac.compare_digest(proof.encode(), _proof(db, token, visit, revision, cycle)):
+        patient, cycle, subject, row = scope
+        expected = projection_proof(db, token, visit, revision, cycle)
+        if not hmac.compare_digest(proof.encode(), expected.encode()):
             raise WorkflowError(409, "请更新计划后再查看这份安排。")
+        store._require_history_source(db, row, revision, namespace, subject)
+        at = utc_now()
+        if revision < row["revision"]:
+            saved = db.execute(
+                """SELECT 1 FROM followup_plan_displays
+                   WHERE visit_id=? AND patient_id=? AND access_cycle=? AND revision=?""",
+                (visit, patient, cycle, revision),
+            ).fetchone()
+            if saved:
+                return
+            store._require_history_receipt_window(db, row, revision, at)
         db.execute(
             """INSERT INTO followup_plan_displays(visit_id,revision,patient_id,access_cycle,displayed_at)
                VALUES (?,?,?,?,?) ON CONFLICT (visit_id,patient_id,access_cycle,revision) DO NOTHING""",
-            (visit, revision, patient, cycle, utc_now()),
+            (visit, revision, patient, cycle, at),
         )
 
 
@@ -70,9 +79,9 @@ def read_patient_plan_history(store: PilotStore, token: str, visit: str, revisio
         scope = _plan_scope(store, db, token, visit, revision, namespace)
         if scope is None:
             return {"entries": []}
-        patient, cycle, subject = scope
+        patient, cycle, subject, _ = scope
         rows = db.execute(
-            """SELECT p.appointment,p.published_at,
+            """SELECT p.revision,p.appointment,p.published_at,
                       CASE WHEN h.visit_id IS NULL THEN 'manual' ELSE 'hospital' END AS source
                FROM followup_plan_displays d
                JOIN plans p ON p.visit_id=d.visit_id AND p.revision=d.revision

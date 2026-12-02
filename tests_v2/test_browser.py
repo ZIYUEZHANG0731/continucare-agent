@@ -6158,7 +6158,11 @@ def test_patient_opening_on_another_page_can_find_their_already_received_questio
             expect(entry).to_have_count(0)
             if not ended:
                 expect(draft).to_have_value("这是仍在本页填写的合成近况。")
-        assert opened.value.ok and opened.value.request.post_data_json == {"revision": "1", "version": "2"}
+        assert opened.value.ok
+        opening = dict(opened.value.request.post_data_json)
+        proof = opening.pop("proof", "")
+        assert opening == {"revision": "1", "version": "2"}
+        assert len(proof) == (0 if ended else 64)
         if not ended:
             assert page.evaluate("window.syntheticOpeningFirstAttempt") == opened.value.request.post_data_json
         else:

@@ -63,6 +63,27 @@ CREATE TABLE IF NOT EXISTS followup_question_reply_opens (
     FOREIGN KEY(visit_id,revision,answer_sequence) REFERENCES actions(visit_id,revision,sequence)
 );
 
+CREATE TABLE IF NOT EXISTS followup_question_history_opens (
+    visit_id TEXT NOT NULL,
+    patient_id TEXT NOT NULL,
+    invitation_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    answer_sequence INTEGER NOT NULL,
+    opened_at TEXT NOT NULL,
+    PRIMARY KEY (visit_id,patient_id,invitation_id,revision,answer_sequence),
+    FOREIGN KEY (visit_id,invitation_id) REFERENCES invitation_requests(visit_id,request_id),
+    FOREIGN KEY (visit_id,revision,patient_id,answer_sequence)
+        REFERENCES followup_question_reply_opens(visit_id,revision,patient_id,answer_sequence)
+) WITHOUT ROWID;
+
+CREATE TRIGGER IF NOT EXISTS forget_question_history_on_new_access
+AFTER UPDATE OF credential_hash, revoked_at ON accounts
+WHEN NEW.credential_hash<>OLD.credential_hash OR (OLD.revoked_at IS NULL AND NEW.revoked_at IS NOT NULL)
+BEGIN
+    DELETE FROM followup_question_history_opens
+     WHERE visit_id IN (SELECT id FROM visits WHERE patient_id=NEW.id);
+END;
+
 CREATE TABLE IF NOT EXISTS followup_checkins (
     id TEXT PRIMARY KEY,
     visit_id TEXT NOT NULL REFERENCES visits(id),

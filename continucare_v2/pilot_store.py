@@ -29,6 +29,7 @@ from .discharge import (
 )
 from .handoff import PATIENT_REF
 from .harness import EvidenceContext, KnowledgeResult
+from .patient_history_proof import projection_proof
 from .pilot_appointment_notice import attach_pending_notices, latest_notice
 from .pilot_cadence import (
     SHANGHAI,
@@ -62,6 +63,7 @@ APPOINTMENT = Step(
 )
 TEMPLATES = {step.id: step for step in (DOCUMENTS, QUESTIONS, APPOINTMENT)}
 SESSION_SECONDS = 12 * 60 * 60
+HISTORY_RECEIPT_GRACE = timedelta(minutes=5)
 PUBLIC_GUIDE_LOCK_WAIT = 2.0
 LIMIT = 120
 PUBLISHERS = ("coordinator", "doctor")
@@ -831,6 +833,14 @@ class PilotStore:
         credential = db.execute("SELECT credential_hash FROM accounts WHERE id=?", (patient,)).fetchone()[0]
         return token_hash(f"report-receipt-owner:{patient}:{credential}")[:32]
 
+    def _patient_receipt_scope(self, db: sqlite3.Connection, patient: str, visit: str) -> str:
+        owner = self._report_receipt_owner(db, patient)
+        return owner + "." + token_hash(f"report-receipt-visit:{owner}:{visit}")[:32]
+
+    def _require_patient_receipt_scope(self, db: sqlite3.Connection, patient: str, visit: str, scope: str) -> None:
+        if scope and not secrets.compare_digest(scope.encode(), self._patient_receipt_scope(db, patient, visit).encode()):
+            raise WorkflowError(409, "患者入口已更新，请重新打开随访。")
+
     def _task_projection(self, db: sqlite3.Connection, row: sqlite3.Row, role: str, today: date) -> dict[str, object]:
         events = self._events(db, row, staff=role in CLINICAL_STAFF)
         task = project(TEMPLATES[row["kind"]], events, today)
@@ -926,7 +936,9 @@ class PilotStore:
             self._audit(db, actor["id"], visit, "signed_followup_response_window")
             return self._response_window(db, visit, revision)
 
-    def detail(self, token: str, visit: str, *, record_open: bool = True) -> dict[str, object]:
+    def detail(
+        self, token: str, visit: str, *, record_open: bool = True, history_namespace: str | None = None,
+    ) -> dict[str, object]:
         with self.tx(write=record_open) as db:
             actor = self._actor(db, token)
             row = self._visit(db, actor, visit)
@@ -941,6 +953,7 @@ class PilotStore:
                 "contact", "withdrawn", "kind",
             )}
             today = local_day()
+            inbox = None
             if row["nurse_id"]:
                 inbox = self._question_inbox(db, row, actor["role"], today)
                 detail["inbox"] = inbox
@@ -966,8 +979,7 @@ class PilotStore:
                         if row["withdrawn"] and (review := self._recovery_review(db, visit)):
                             detail["recovery"] = {key: review[key] for key in ("captured_at", "decision", "basis")}
                 elif actor["role"] == "patient":
-                    owner = self._report_receipt_owner(db, actor["id"])
-                    detail["report_receipt_scope"] = owner + "." + token_hash(f"report-receipt-visit:{owner}:{visit}")[:32]
+                    detail["report_receipt_scope"] = self._patient_receipt_scope(db, actor["id"], visit)
                     window = db.execute(
                         "SELECT evidence_through FROM followup_backup_current WHERE visit_id=? AND revision<?",
                         (visit, row["revision"]),
@@ -984,6 +996,8 @@ class PilotStore:
                 if not row["nurse_id"]:
                     return {**detail, "stopped": True, **(source if actor["role"] in CLINICAL_STAFF else {})}
             task = self._task_projection(db, row, actor["role"], today)
+            if actor["role"] == "patient" and inbox is not None and history_namespace is not None:
+                self._add_question_open_proof(db, row, token, history_namespace, task, inbox)
             guide = self._guide_entries(db, visit, row["revision"]) if actor["role"] == "patient" and not stopped else []
             if stopped:
                 return {**detail, "stopped": True, "task": task, "guide": [],
@@ -1018,6 +1032,54 @@ class PilotStore:
         issued = db.execute("SELECT request_id FROM invitation_requests WHERE visit_id=? ORDER BY rowid DESC LIMIT 1",
                             (row["id"],)).fetchone()
         return issued["request_id"] if issued else None
+
+    def _question_history_scope(
+        self, db: sqlite3.Connection, row: sqlite3.Row, namespace: str,
+    ) -> tuple[str, str | None] | None:
+        invitation = self._invitation_version(db, row)
+        if invitation is None:
+            return None
+        bound = self._bound_source(db, row["id"], row["revision"])
+        if bound and (bound["namespace"] != namespace or not self._bound_granted(db, row, bound)):
+            return None
+        return invitation, bound["subject"] if bound else None
+
+    def _add_question_open_proof(
+        self, db: sqlite3.Connection, row: sqlite3.Row, token: str, namespace: str,
+        task: dict[str, object], inbox: dict,
+    ) -> None:
+        if inbox["stopped"]:
+            return
+        events = cast(list[CareEvent], task["events"])
+        answer = next((event for event in reversed(events) if event["action"] == "answer"), None)
+        if answer and answer["actor"] in {"doctor", "nurse"} and (scope := self._question_history_scope(db, row, namespace)):
+            inbox["answer_open_proof"] = projection_proof(
+                db, token, row["id"], row["revision"], scope[0], answer=answer["version"],
+            )
+
+    def _require_history_source(
+        self, db: sqlite3.Connection, row: sqlite3.Row, revision: int, namespace: str, subject: str | None,
+    ) -> None:
+        if revision < 1 or revision > row["revision"]:
+            raise WorkflowError(409, "找不到可核对的原随访版次。")
+        if revision == row["revision"]:
+            return
+        original = self._bound_source(db, row["id"], revision)
+        if original is None and subject is None:
+            return
+        if original is None or original["namespace"] != namespace or original["subject"] != subject:
+            raise WorkflowError(409, "原随访与当前院内安排无法对应，请联系随访科室。")
+
+    @staticmethod
+    def _require_history_receipt_window(db: sqlite3.Connection, row: sqlite3.Row, revision: int, at: str) -> None:
+        successor = db.execute(
+            "SELECT published_at FROM plans WHERE visit_id=? AND revision=?",
+            (row["id"], revision + 1),
+        ).fetchone()
+        if successor is None or datetime.fromisoformat(at) - datetime.fromisoformat(
+            successor["published_at"],
+        ) > HISTORY_RECEIPT_GRACE:
+            raise WorkflowError(409, "这次查看已超过可补记时间，请核对当前随访安排。")
 
     def set_hospital_scope(
         self, account: str, namespace: str, subject: str, label: str, *, token: str | None = None,
@@ -1581,21 +1643,56 @@ class PilotStore:
             plan_available = not stopped and (not bound or self._bound_granted(db, row, bound))
             return question["detail"], plan_available, current_assignment
 
-    def open_question_answer(self, token: str, visit: str, revision: int, version: int) -> None:
+    def open_question_answer(
+        self, token: str, visit: str, revision: int, version: int, *, namespace: str = "", receipt_scope: str = "",
+        proof: str = "",
+    ) -> None:
         with self.tx(write=True) as db:
             actor = self._actor(db, token, "patient")
             row = self._visit(db, actor, visit)
-            if not row["nurse_id"] or row["revision"] != revision or not db.execute(
-                """SELECT 1 FROM actions WHERE visit_id=? AND revision=? AND sequence=? AND action='answer'""",
-                (visit, revision, version),
-            ).fetchone():
+            self._require_patient_receipt_scope(db, actor["id"], visit, receipt_scope)
+            if not row["nurse_id"] or (not proof and row["revision"] != revision):
                 raise WorkflowError(404, "找不到当前安排的这条留言回复。")
+            at = utc_now()
+            archive_cycle = None
+            if proof:
+                self._plan_open(row, row["revision"])
+                scope = self._question_history_scope(db, row, namespace)
+                if scope is None:
+                    raise WorkflowError(409, "当前患者入口无法核对这条留言回复。")
+                archive_cycle, subject = scope
+                expected = projection_proof(db, token, visit, revision, archive_cycle, answer=version)
+                if not secrets.compare_digest(proof.encode(), expected.encode()):
+                    raise WorkflowError(409, "请从当前患者入口重新查看这条留言回复。")
+                self._require_history_source(db, row, revision, namespace, subject)
+                if revision < row["revision"]:
+                    saved = db.execute(
+                        """SELECT 1 FROM followup_question_history_opens
+                           WHERE visit_id=? AND patient_id=? AND invitation_id=? AND revision=? AND answer_sequence=?""",
+                        (visit, actor["id"], archive_cycle, revision, version),
+                    ).fetchone()
+                    if saved:
+                        return
+                    self._require_history_receipt_window(db, row, revision, at)
+            answer = db.execute(
+                """SELECT actor FROM actions WHERE visit_id=? AND revision=? AND sequence=? AND action='answer'""",
+                (visit, revision, version),
+            ).fetchone()
+            if not answer or (proof and answer["actor"] not in {"doctor", "nurse"}):
+                raise WorkflowError(404, "找不到这条留言回复。")
             inserted = db.execute(
                 "INSERT INTO followup_question_reply_opens VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING",
-                (visit, revision, version, actor["id"], utc_now()),
+                (visit, revision, version, actor["id"], at),
             ).rowcount
             if inserted:
                 self._audit(db, actor["id"], visit, "opened_followup_question_answer")
+            if archive_cycle:
+                db.execute(
+                    """INSERT INTO followup_question_history_opens
+                       (visit_id,patient_id,invitation_id,revision,answer_sequence,opened_at)
+                       VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING""",
+                    (visit, actor["id"], archive_cycle, revision, version, at),
+                )
 
     def patient_question_receipt(self, token: str, visit: str, request_id: str) -> dict:
         with self.tx() as db:

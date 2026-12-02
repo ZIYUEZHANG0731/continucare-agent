@@ -75,7 +75,7 @@ def test_phone_reads_only_the_prior_version_it_was_shown(tmp_path, browser):
         store.replace(doctor, visit, 2, False, not_opened)
         store.replace(doctor, visit, 3, False, current)
         stale = device.request.post(endpoint, data=first.value.request.post_data_json, headers={"Origin": address})
-        assert stale.status == 409
+        assert stale.status == 204
         phone.get_by_role("button", name="更新计划", exact=True).tap()
         expect(original_slot.locator('[data-appointment="day"] time')).to_have_attribute("datetime", current["appointment"])
         assert phone.evaluate("document.documentElement.scrollWidth === innerWidth")
@@ -96,12 +96,13 @@ def test_phone_reads_only_the_prior_version_it_was_shown(tmp_path, browser):
         with phone.expect_response("**/plan-history?revision=4") as loaded:
             opener.tap()
         assert loaded.value.json() == {
-            "entries": [{"appointment": original["appointment"], "published_at": signed_at, "source": "manual"}],
+            "entries": [{"revision": 2, "appointment": original["appointment"], "published_at": signed_at, "source": "manual"}],
         }
         expect(heading).to_be_focused()
         expect(history.get_by_role("listitem")).to_have_count(1)
         expect(history.locator(f"time[datetime='{original['appointment']}']")).to_have_text(original["appointment"])
         expect(history.locator(f"time[datetime='{signed_at}']")).to_be_visible()
+        expect(history).to_contain_text("原随访计划第 2 版")
         expect(history).to_contain_text("签发时间（上海时间）")
         expect(history).to_contain_text("本地录入")
         expect(history).to_contain_text("出行前请核对本次复诊安排")
@@ -162,7 +163,8 @@ def test_hospital_projection_issues_receipts_only_when_date_is_available(tmp_pat
             assert history.is_success and history.headers["Cache-Control"] == "no-store"
             assert len(history.json()["entries"]) == 1
             entry = history.json()["entries"][0]
-            assert entry.keys() == {"appointment", "published_at", "source"}
+            assert entry.keys() == {"revision", "appointment", "published_at", "source"}
+            assert entry["revision"] == 2
             assert entry["appointment"] == visible["appointment"] and entry["source"] == "hospital"
             store.set_hospital_scope(nurse_id, authority["namespace"], "TEST-A", "")
             hidden = patient.get(endpoint, params={"revision": 3})

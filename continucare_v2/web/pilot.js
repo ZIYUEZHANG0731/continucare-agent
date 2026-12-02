@@ -15,6 +15,9 @@ const shanghaiInputTime = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
+const planHistorySigningTime = new Intl.DateTimeFormat("sv-SE", {
+  ...shanghaiInputTime.resolvedOptions(), second: "2-digit",
+});
 const reportMarkerKey = "continu-report-receipt";
 const questionReceiptMarkerKey = "continu-patient-question-receipt";
 const reopenedReceiptPrefix = "continu-report-status/";
@@ -30,7 +33,7 @@ const followupRequestTimeoutMs = 12_000;
 let overview;
 let visit;
 let planDateObserver;
-let submittedPlanDisplay;
+const patientHistoryReceipts = new Map();
 let error;
 let busy = false;
 let guideDraft = "";
@@ -113,7 +116,6 @@ let selectedReviewEvidence;
 let openCaseEvidence;
 let doctorReportNext;
 let openedQuestionReply;
-let pendingQuestionOpen;
 let liveQuestionReply;
 let cadenceEditor;
 let selectedOccurrence;
@@ -497,7 +499,10 @@ function reset({ preserveReplies = false, preserveCallbackReceipts = false, pres
   draftQuestion = "";
   draftReply = questionSwitch = questionAttempt = undefined;
   questionPrompt = "";
-  if (!preserveReplies) openedQuestionReply = pendingQuestionOpen = liveQuestionReply = undefined;
+  if (!preserveReplies) {
+    openedQuestionReply = liveQuestionReply = undefined;
+    patientHistoryReceipts.clear();
+  }
   staffReplySuggestion = undefined;
   guideDraft = "";
   personalAnswer = null;
@@ -666,6 +671,9 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   }
   visit = next || undefined;
   if (visit && actor.role === "patient") {
+    for (const [key, receipt] of patientHistoryReceipts) {
+      if (!patientHistoryReceiptCurrent(receipt)) patientHistoryReceipts.delete(key);
+    }
     restoreGuideSource();
     restoreQuestionAttempt();
   }
@@ -3642,19 +3650,97 @@ function pendingQuestionReply() {
   return latest !== openedQuestionReply ? latest : undefined;
 }
 
-async function saveQuestionOpen() {
-  const opening = pendingQuestionOpen;
-  if (!opening || opening.saving || overview?.actor.id !== opening.actor || visit?.id !== opening.visit) return;
-  opening.saving = true;
-  try {
-    const result = await request("/api/visits/" + opening.visit + "/question-answer-open", {
-      revision: String(opening.revision), version: String(opening.version),
+function patientHistoryReceiptKey(kind, version) {
+  return [kind, visit.id, visit.report_receipt_scope, visit.revision, version].join(":");
+}
+
+function patientHistoryReceiptCurrent(receipt) {
+  return overview?.actor.role === "patient" && overview.actor.id === receipt.actor
+    && visit?.id === receipt.visit && visit.report_receipt_scope === receipt.scope;
+}
+
+function historyReceiptLabel(receipt) {
+  return "第 " + receipt.revision + " 版" + (receipt.kind === "appointment" ? "复诊日期" : "留言回复") + "的查看记录";
+}
+
+function historyReceiptFailures(kind) {
+  return [...patientHistoryReceipts.values()]
+    .filter(receipt => receipt.kind === kind && receipt.state === "failed" && patientHistoryReceiptCurrent(receipt))
+    .map(receipt => {
+      const label = historyReceiptLabel(receipt);
+      return h("div", { class: "care-outcome" },
+        h("p", {}, (receipt.retryable ? "暂未保存" : "未能保存") + label + "。"
+          + (receipt.retryable ? "连接恢复后可重试。" : "请按当前随访安排核对，或联系随访科室。")),
+        receipt.retryable && button("重试保存这次查看", "subtle", () => void savePatientHistoryReceipt(receipt),
+          { "aria-label": "重试保存" + label }));
     });
-    if (result?.opened === true && pendingQuestionOpen === opening) pendingQuestionOpen = undefined;
+}
+
+function historyReceiptFeedback(kind) {
+  return h("div", { id: "patient-history-" + kind + "-feedback", role: "status", tabindex: "-1" },
+    ...historyReceiptFailures(kind));
+}
+
+function refreshHistoryReceiptFailures(kind) {
+  const notice = workspace.querySelector("#patient-history-" + kind + "-feedback");
+  if (!notice) return;
+  const focused = notice.contains(document.activeElement);
+  notice.replaceChildren(...historyReceiptFailures(kind));
+  if (focused) (notice.querySelector("button") || notice).focus({ preventScroll: true });
+}
+
+async function savePatientHistoryReceipt(receipt) {
+  const active = () => patientHistoryReceipts.get(receipt.key) === receipt && patientHistoryReceiptCurrent(receipt);
+  if (!active() || receipt.state === "saving" || receipt.state === "saved") return;
+  const { kind, visit: visitId, revision, version, scope, proof } = receipt;
+  const appointment = kind === "appointment";
+  const fields = { revision: String(revision), ...(appointment ? {} : { version: String(version) }) };
+  if (proof) fields.proof = proof;
+  receipt.state = "saving";
+  refreshHistoryReceiptFailures(kind);
+  try {
+    const result = await request("/api/visits/" + visitId + (appointment ? "/plan-history" : "/question-answer-open"),
+      fields, scope ? { "X-Continu-Receipt-Scope": scope } : {}, followupRequestTimeoutMs);
+    if (!appointment && result?.opened !== true) throw errorMessage(0);
+    // A reply without a history proof can still be acknowledged in the current conversation.
+    receipt.state = proof ? "saved" : "failed";
+    receipt.retryable = false;
   } catch (problem) {
-    if ([400, 401, 403, 404].includes(problem.status) && pendingQuestionOpen === opening) pendingQuestionOpen = undefined;
+    receipt.state = "failed";
+    receipt.retryable = !problem.status || problem.status === 408 || problem.status === 429 || problem.status >= 500;
   } finally {
-    opening.saving = false;
+    if (active()) refreshHistoryReceiptFailures(kind);
+  }
+}
+
+function queuePatientHistoryReceipt(kind, proof, version) {
+  const key = patientHistoryReceiptKey(kind, version);
+  const existing = patientHistoryReceipts.get(key);
+  if (existing && (existing.proof === proof || existing.state === "saved")) return;
+  const receipt = { key, kind, proof, version, actor: overview.actor.id, visit: visit.id,
+    revision: visit.revision, scope: visit.report_receipt_scope };
+  patientHistoryReceipts.set(key, receipt);
+  void savePatientHistoryReceipt(receipt);
+}
+
+function retryPatientHistoryReceipts() {
+  for (const receipt of patientHistoryReceipts.values()) {
+    if (receipt.state !== "failed" || !receipt.retryable || receipt.retried || !patientHistoryReceiptCurrent(receipt)) continue;
+    receipt.retried = true;
+    void savePatientHistoryReceipt(receipt);
+  }
+}
+
+function openCurrentQuestionReply(key) {
+  const reply = workspace.querySelector("#question-latest-reply");
+  if (reply?.dataset.questionReply !== key) return;
+  reply.focus();
+  if (document.activeElement !== reply) return;
+  openedQuestionReply = key;
+  refreshPatientReplyNotice();
+  if (visit.inbox) {
+    const version = visit.task.events.findLast(event => event.action === "answer").version;
+    queuePatientHistoryReceipt("question", visit.inbox.answer_open_proof, version);
   }
 }
 
@@ -3664,23 +3750,8 @@ function patientReplyNotice() {
   return h("div", { id: "patient-question-reply-notice",
     class: pending && pending === liveQuestionReply ? "question-reply-notice" : null },
     pending && h("div", { class: "care-outcome" }, h("strong", {}, "你的留言有回复"),
-      button("查看留言回复", "secondary", () => {
-        const reply = workspace.querySelector("#question-latest-reply");
-        if (reply?.dataset.questionReply !== pending) return;
-        reply.focus();
-        if (document.activeElement !== reply) return;
-        openedQuestionReply = pending;
-        refreshPatientReplyNotice();
-        if (visit.inbox) {
-          const version = visit.task.events.findLast(event => event.action === "answer").version;
-          pendingQuestionOpen = { actor: overview.actor.id, visit: visit.id, revision: visit.revision, version };
-          void saveQuestionOpen();
-        }
-      })),
-    previous && button("重看留言回复", "subtle", () => {
-      const reply = workspace.querySelector("#question-latest-reply");
-      if (reply?.dataset.questionReply === previous) reply.focus();
-    }));
+      button("查看留言回复", "secondary", () => openCurrentQuestionReply(pending))),
+    previous && button("重看留言回复", "subtle", () => openCurrentQuestionReply(previous)));
 }
 
 function refreshPatientReplyNotice() {
@@ -3693,6 +3764,99 @@ function refreshPatientReplyNotice() {
     ?.focus({ preventScroll: true });
   const live = workspace.querySelector("#patient-question-reply-live");
   if (live) live.textContent = pendingQuestionReply() ? "你的留言有回复。" : "";
+}
+
+function patientQuestionHistory() {
+  const scope = patientPlanContext({ trackAction: false });
+  const fresh = () => scope.current() && !updates?.questionNeedsRefresh;
+  const headers = visit.report_receipt_scope ? { "X-Continu-Receipt-Scope": visit.report_receipt_scope } : {};
+  const summary = h("summary", {}, "查看既往留言回复");
+  const notice = h("p", { class: "helper", role: "status" });
+  const entries = h("ol", { class: "patient-plan-history-list", "aria-label": "既往留言回复" });
+  const pages = h("div", { class: "care-actions" });
+  const current = button("核对本次复诊安排", "subtle", () => {
+    close();
+    workspace.querySelector("#current-appointment-title, #visit-title")?.focus();
+  });
+  const panel = h("details", { class: "pilot-later", id: "patient-question-history", hidden: !fresh() },
+    summary, h("p", { class: "helper" }, "这里保留你在这个入口打开过的旧版留言回复。涉及时间或准备事项，请核对本次复诊安排。"),
+    notice, entries, pages, h("div", { class: "care-actions" }, current));
+  let sequence = 0;
+  let loading = false;
+
+  function close() {
+    sequence++;
+    loading = false;
+    panel.open = false;
+    entries.replaceChildren();
+    pages.replaceChildren();
+    notice.textContent = "";
+  }
+
+  async function readPage(before) {
+    if (loading || !fresh()) return;
+    const attempt = ++sequence;
+    const active = () => attempt === sequence && panel.isConnected && panel.open && fresh();
+    loading = true;
+    const control = pages.querySelector("button");
+    if (control) control.disabled = true;
+    const query = new URLSearchParams({ revision: scope.revision });
+    if (before) query.set("before", before);
+    notice.textContent = "正在读取既往留言回复…";
+    try {
+      const result = await request("/api/visits/" + scope.id + "/question-history?" + query,
+        undefined, headers, followupRequestTimeoutMs);
+      if (!active()) return;
+      const added = result.entries.map(entry => h("li", { class: "care-message", tabindex: "-1" },
+        h("strong", {}, "原随访计划第 " + entry.revision + " 版"),
+        h("p", { class: "helper" }, "原留言时间 ", h("time", { datetime: entry.asked_at },
+          shanghaiInputTime.format(new Date(entry.asked_at)))),
+        h("div", { class: "signed-message-copy" }, entry.question),
+        h("p", { class: "helper" }, entry.author + " · " + roleNames[entry.role] + "签发"),
+        h("p", { class: "helper" }, "签发时间（上海时间） ", h("time", { datetime: entry.signed_at },
+          shanghaiInputTime.format(new Date(entry.signed_at)))),
+        h("div", { class: "signed-message-copy" }, entry.reply)));
+      if (added.length) entries.append(...added);
+      else entries.replaceChildren();
+      pages.replaceChildren(...(result.before
+        ? [button("读取更早的留言回复", "subtle", () => void readPage(result.before))] : []));
+      notice.textContent = entries.children.length ? "" : "这个入口暂无可核对的既往留言回复。";
+      if (before && document.activeElement === document.body) added[0]?.focus();
+    } catch (problem) {
+      if (!active()) return;
+      if (problem.status === 401) {
+        await handleConflict(problem);
+        return;
+      }
+      if (problem.status === 409) {
+        entries.replaceChildren();
+        pages.replaceChildren();
+        notice.textContent = "随访安排已更新或停止。请更新计划后再查看。";
+      } else {
+        notice.textContent = "暂时读不到既往留言回复，可以重试。";
+        pages.replaceChildren(button("重试读取既往留言回复", "subtle", () => void readPage(before)));
+      }
+    } finally {
+      if (attempt === sequence) loading = false;
+      if (control) control.disabled = false;
+    }
+  }
+
+  panel.addEventListener("toggle", () => {
+    if (panel.open) void readPage();
+    else close();
+  });
+  panel.addEventListener("question-history-close", () => {
+    const focused = panel.contains(document.activeElement);
+    close();
+    panel.hidden = !fresh();
+    if (focused) (panel.hidden ? workspace.querySelector("#reload-followup-plan:not([hidden]), #visit-title") : summary)?.focus();
+  });
+  return panel;
+}
+
+function closePatientQuestionHistory() {
+  workspace.querySelector("#patient-question-history")?.dispatchEvent(new Event("question-history-close"));
 }
 
 function reportReplyAnchor(checkin, amendment) {
@@ -3912,8 +4076,10 @@ function applyQuestionInbox(inbox) {
   if (inbox.revision !== visit.revision) {
     if (!updates.questionNeedsRefresh) {
       updates.questionNeedsRefresh = true;
-      if (isPatient) refreshPatientQuestion(true, false);
-      else {
+      if (isPatient) {
+        refreshPatientQuestion(true, false);
+        closePatientQuestionHistory();
+      } else {
         refreshStaffQuestion();
         refreshStaffAnswerReceipts();
       }
@@ -3936,6 +4102,8 @@ function applyQuestionInbox(inbox) {
     return false;
   }
   const stoppedChanged = marker.stopped !== visit.inbox?.stopped;
+  if (isPatient && (stoppedChanged || marker.coordinator_active !== visit.inbox?.coordinator_active
+    || marker.doctor_available !== visit.inbox?.doctor_available)) closePatientQuestionHistory();
   visit.inbox = marker;
   visit.task = task;
   visit.escalated = marker.escalated;
@@ -4976,6 +5144,7 @@ function applyPatientReception(reception) {
   updates.planVersionChanged = versionChanged;
   updates.planEnded = ended;
   if (planChanged || !available) refreshPatientHomeAction(null);
+  if (planChanged) closePatientQuestionHistory();
   for (const panel of workspace.querySelectorAll("[data-home-measurement]")) {
     panel.dispatchEvent(new Event("measurement-plan-update"));
   }
@@ -10500,8 +10669,8 @@ function appointmentTravelActions() {
 function observeDisplayedPlanDate() {
   planDateObserver?.disconnect();
   const proof = visit?.plan_display_proof;
-  if (overview?.actor.role !== "patient" || document.hidden || !proof || submittedPlanDisplay === proof
-      || !window.IntersectionObserver) return;
+  if (overview?.actor.role !== "patient" || document.hidden || !proof || !window.IntersectionObserver
+      || patientHistoryReceipts.has(patientHistoryReceiptKey("appointment"))) return;
   const date = workspace.querySelector("#followup-current-appointment [data-appointment='day'] time");
   if (!date) return;
   const scope = patientPlanContext({ trackAction: false });
@@ -10509,11 +10678,7 @@ function observeDisplayedPlanDate() {
     if (!entry?.isIntersecting || entry.intersectionRatio < 1 || document.hidden || !date.isConnected
         || !scope.current() || date.closest("[hidden]")) return;
     observer.disconnect();
-    submittedPlanDisplay = proof;
-    void request("/api/visits/" + scope.id + "/plan-history", { revision: String(scope.revision), proof },
-      {}, followupRequestTimeoutMs).catch(() => {
-      if (submittedPlanDisplay === proof) submittedPlanDisplay = undefined;
-    });
+    queuePatientHistoryReceipt("appointment", proof);
   }, { threshold: 1 });
   planDateObserver = observer;
   observer.observe(date);
@@ -10547,10 +10712,10 @@ function patientPlanHistory() {
       if (!active()) return;
       status.textContent = result.entries.length ? "" : "这个入口暂无可核对的既往日期记录。";
       entries.replaceChildren(...result.entries.map(row =>
-        h("li", {}, h("p", {},
-          "当时签发的复诊日期 ", h("time", { datetime: row.appointment }, row.appointment)),
+        h("li", {}, h("strong", {}, "原随访计划第 " + row.revision + " 版"),
+        h("p", {}, "当时签发的复诊日期 ", h("time", { datetime: row.appointment }, row.appointment)),
         h("p", { class: "helper" }, "签发时间（上海时间） ",
-          h("time", { datetime: row.published_at }, shanghaiInputTime.format(new Date(row.published_at)))),
+          h("time", { datetime: row.published_at }, planHistorySigningTime.format(new Date(row.published_at)))),
         h("p", { class: "helper" }, "来源 " + (row.source === "hospital" ? "院内预约核对" : "本地录入")))));
     } catch (problem) {
       if (!active()) return;
@@ -11237,6 +11402,7 @@ function visitPage() {
     enrolled && updates?.cadence && cadenceReplySection(true),
     isPatient ? h("div", { id: "followup-appointment-header" },
       h("div", { id: "followup-current-appointment" }, appointmentPanel(isPatient, enrolled, ended)),
+      historyReceiptFeedback("appointment"),
       !ended && patientPlanHistory()) : appointmentPanel(isPatient, enrolled, ended),
     !visit.recovery && (isPatient ? visit.ortho_previsit : "escalated" in visit) && orthopedicPrevisitPanel(isPatient),
     isPatient && enrolled && rebookingPanel(),
@@ -11261,7 +11427,9 @@ function visitPage() {
             !verifying && preparedInstruction(isPatient),
             h("div", { id: "question-history", tabindex: "-1" }, eventHistory()),
           ],
+        enrolled && historyReceiptFeedback("question"),
         isPatient ? h("div", { id: "patient-question-actions" }, patientQuestionActions()) : coordinatorActions(),
+        enrolled && !ended && patientQuestionHistory(),
         contactBlock(isPatient),
         isPatient && !urgent && urgentBox(overview.urgent),
       ),
@@ -12978,7 +13146,7 @@ async function pollCadence() {
       visit.rebooking = rebooking || undefined;
       refreshRebookingPanel({ preserveFocus: true });
     }
-    if (pendingQuestionOpen) void saveQuestionOpen();
+    if (patientView) retryPatientHistoryReceipts();
     for (const [id, opening] of pendingReportOpens) void saveReportOpening(id, opening);
     const newReplies = JSON.stringify(next.replies) !== JSON.stringify(previousCadence.replies);
     if (newReplies || received) {
@@ -13127,7 +13295,10 @@ function updateCompactViewport() {
 (visualViewport || window).addEventListener("resize", updateCompactViewport);
 updateCompactViewport();
 
-window.addEventListener("online", observeDisplayedPlanDate);
+window.addEventListener("online", () => {
+  observeDisplayedPlanDate();
+  retryPatientHistoryReceipts();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     cancelVoiceInput();
@@ -13201,7 +13372,11 @@ window.addEventListener("hashchange", () => { if (takeInvitationFragment()) void
 window.addEventListener("pageshow", event => { if (event.persisted && !busy) void start({ preservePatient: true }); });
 accountChanges?.addEventListener("message", event => {
   const next = event.data?.account;
-  if (next === undefined || next === overview?.actor.id) return;
+  if (next === undefined) return;
+  if (next === overview?.actor.id) {
+    closePatientQuestionHistory();
+    return;
+  }
   const sameNurseReturning = !overview && next && expiredCallbackMarkers.some(marker => marker.actor === next);
   const samePatientReturning = !overview && next && reportOpenMarkers().some(marker => marker.actor === next);
   if (!sameNurseReturning && !samePatientReturning) clearAccountWorkspace();

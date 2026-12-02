@@ -108,6 +108,7 @@ from .patient_plan_history import (
     read_patient_plan_history,
     record_plan_display,
 )
+from .patient_question_history import read_patient_question_history
 from .pilot_appointment_notice import AppointmentNotices, NoticeCommand
 from .pilot_bedside import BedsideAccess
 from .pilot_cadence import SHANGHAI, ContactRequestClosed, FollowupCadence
@@ -921,8 +922,10 @@ def create_pilot_app(
             status_code=201,
         )
 
-    def projected(value: str, visit_id: str, *, local_first: bool = False, record_open: bool = True) -> dict:
-        state = store.detail(value, visit_id, record_open=record_open)
+    def projected(
+        value: str, visit_id: str, *, local_first: bool = False, record_open: bool = True, history_namespace: str | None = None,
+    ) -> dict:
+        state = store.detail(value, visit_id, record_open=record_open, history_namespace=history_namespace)
         state["telephone"] = phone(cast(str, state["contact"]))
         revision = cast(int, state["revision"])
         bound = store.hospital_binding(value, visit_id, revision)
@@ -975,7 +978,9 @@ def create_pilot_app(
             await run_in_threadpool(store.role, value, ("patient", *CLINICAL_STAFF, "terminal")) == "patient"
         )
         local_first = patient and view == "patient-opening"
-        state = await run_in_threadpool(projected, value, visit_id, local_first=local_first)
+        state = await run_in_threadpool(
+            projected, value, visit_id, local_first=local_first, history_namespace=namespace if patient else None,
+        )
         if patient and state.get("appointment_status") in {"staff", "current"}:
             state.update(await run_in_threadpool(
                 issue_plan_display_proof, store, value, visit_id, state["revision"], namespace,
@@ -2044,6 +2049,7 @@ def create_pilot_app(
         checkin_hint = (int(reports[1]), tuple(reports[2].split(","))) if reports else None
         state = await run_in_threadpool(
             cadence.status, token(request), _uuid(request.path_params["visit"]), hint, checkin_hint,
+            history_namespace=namespace,
         )
         return JSONResponse(state)
 
@@ -2241,12 +2247,27 @@ def create_pilot_app(
         ))
 
     async def open_question_answer(request: Request) -> Response:
-        fields = await _fields(request, {"revision": 7, "version": 7})
+        fields = await _fields(request, {"revision": 7, "version": 7, "proof": 64}, omittable=("proof",))
         await run_in_threadpool(
             store.open_question_answer, token(request), _uuid(request.path_params["visit"]),
-            _integer(fields["revision"]), _integer(fields["version"]),
+            _integer(fields["revision"]), _integer(fields["version"]), namespace=namespace,
+            receipt_scope=request.headers.get("X-Continu-Receipt-Scope", ""), proof=fields["proof"],
         )
         return JSONResponse({"opened": True})
+
+    async def patient_question_history(request: Request) -> Response:
+        revision = _integer(request.query_params.get("revision", ""))
+        before = None
+        if cursor := request.query_params.get("before"):
+            prior_revision, _, prior_answer = cursor.partition(":")
+            before = (_integer(prior_revision), _integer(prior_answer))
+            if not 0 < before[0] < revision or not before[1]:
+                raise WorkflowError(400, "无效的留言历史位置。")
+        result = await run_in_threadpool(
+            read_patient_question_history, store, token(request), _uuid(request.path_params["visit"]),
+            revision, before, namespace, request.headers.get("X-Continu-Receipt-Scope", ""),
+        )
+        return JSONResponse(result)
 
     async def education(request: Request) -> Response:
         revision = _integer(request.query_params.get("revision", ""))
@@ -2632,6 +2653,7 @@ def create_pilot_app(
         Route("/api/visits/{visit}/question-receipt", patient_question_receipt),
         Route("/api/visits/{visit}/question-answer-receipt", answer_receipt, methods=["POST"]),
         Route("/api/visits/{visit}/question-answer-open", open_question_answer, methods=["POST"]),
+        Route("/api/visits/{visit}/question-history", patient_question_history, methods=["GET"]),
         Route("/api/visits/{visit}/question-draft", draft_answer, methods=["POST"]),
         Route("/api/visits/{visit}/cadence/reply-receipt", confirm_cadence_reply, methods=["POST"]),
         Route("/api/visits/{visit}/cadence/reply-history", cadence_reply_history, methods=["POST"]),
