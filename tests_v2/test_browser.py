@@ -3707,11 +3707,28 @@ def test_staff_answer_receipt_recovers_reads_and_separates_same_text_submissions
         capture(clinician, "doctor-same-text-different-original-request", full_page=False)
 
         store.replace(doctor, visit, 1, False, {**plan, "instruction": "第二版合成出院计划。"})
-        clinician.get_by_role("button", name="更新计划", exact=True).click()
+        clinician.evaluate("""visit => {
+          const originalFetch = window.fetch;
+          window.fetch = async (url, options) => {
+            if (url !== "/api/visits/" + visit || options?.method) return originalFetch(url, options);
+            window.fetch = originalFetch;
+            const response = await originalFetch(url, options);
+            document.documentElement.dataset.staffPlanReadHeld = "true";
+            await new Promise(resolve => { window.releaseStaffPlanRead = resolve; });
+            return response;
+          };
+        }""", visit)
+        refresh_doctor = clinician.get_by_role("button", name="更新计划", exact=True)
+        refresh_doctor.click()
+        expect(clinician.locator("html")).to_have_attribute("data-staff-plan-read-held", "true")
         expect(receipt).to_contain_text("第 1 版计划的问单")
         expect(receipt).to_contain_text(second_question)
         expect(receipt.get_by_role("button", name="重试原回复")).to_have_count(0)
         receipt.get_by_text("查看本次提交的原文", exact=True).click()
+        expect(receipt.get_by_text(same_answer, exact=True)).to_be_visible()
+        clinician.evaluate("window.releaseStaffPlanRead()")
+        expect(clinician.get_by_text("第二版合成出院计划。", exact=True)).to_be_visible()
+        expect(refresh_doctor).to_be_enabled()
         expect(receipt.get_by_text(same_answer, exact=True)).to_be_visible()
         receipt.get_by_role("button", name="收起本次记录").press("Enter")
         folded = clinician.get_by_text("已收起的答复回执", exact=False)

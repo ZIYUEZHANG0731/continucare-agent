@@ -568,7 +568,8 @@ function visitEditorFocused() {
 }
 
 async function loadVisit(id, { change = false, preserve = false, background = false, retryVersion = true,
-  returnFocus = "", preserveTrendFocus = false, opening = false, timeoutMs, contactReport, canOpen, browserReturn = false } = {}) {
+  returnFocus = "", preserveTrendFocus = false, preserveStaffReceiptDetails = false,
+  opening = false, timeoutMs, contactReport, canOpen, browserReturn = false } = {}) {
   const sequence = ++visitReadSequence;
   activeVisitRead = sequence;
   const actor = overview?.actor;
@@ -623,7 +624,7 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   if (differentDraftContext || differentReception) {
     if (differentDraftContext) staffCaseDrafts.delete(id);
     if (retryVersion) return loadVisit(id, {
-      change, preserve, background, retryVersion: false, returnFocus, preserveTrendFocus, opening,
+      change, preserve, background, retryVersion: false, returnFocus, preserveTrendFocus, preserveStaffReceiptDetails, opening,
       timeoutMs, contactReport, canOpen, browserReturn,
     });
     if (differentDraftContext) throw errorMessage(409, { error: "病例或接手权限正在更新，请重新打开。" });
@@ -721,8 +722,11 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   const replies = keepReplies && workspace.querySelector("#cadence-replies");
   const expandedReplies = replies ? [...replies.querySelectorAll("details[open][id]")].map(item => item.id) : [];
   const replyFocus = replies && replies.contains(document.activeElement) ? document.activeElement.id : "";
+  const staffReceipts = preserveStaffReceiptDetails && preserve && !changedVisit && !changedPermission && !next?.stopped
+    && workspace.querySelector("#staff-answer-receipts");
+  const expandedReceipts = staffReceipts ? [...staffReceipts.querySelectorAll("details[open][id]")].map(item => item.id) : [];
   render();
-  for (const id of expandedReplies) document.getElementById(id)?.setAttribute("open", "");
+  for (const id of [...expandedReplies, ...expandedReceipts]) document.getElementById(id)?.setAttribute("open", "");
   if (!focusFallback && replyFocus) {
     const target = document.getElementById(replyFocus);
     if (target?.getClientRects().length) target.focus({ preventScroll: true });
@@ -11402,7 +11406,7 @@ function visitPage() {
     try {
       await run(control, async () => {
         const anchor = selectedReviewEvidence?.anchor;
-        await loadVisit(visit.id, { preserve: true, preserveTrendFocus: true });
+        await loadVisit(visit.id, { preserve: true, preserveTrendFocus: true, preserveStaffReceiptDetails: true });
         if (anchor?.startsWith("active-question-") && !document.activeElement?.closest(".cadence-review-editor")) {
           document.getElementById(anchor + "-evidence")?.focus();
         }
