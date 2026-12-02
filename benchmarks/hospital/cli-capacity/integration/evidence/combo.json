@@ -1,0 +1,41 @@
+{
+  "app_source": "4c75f581a738862a279b3076c0f69e26149ca868",
+  "patch_sha256": "d2ed58c0b4252f722f19aa7df0a915d49a5b1824f282910fd4a6cdd49b78a7b9",
+  "cli_options": [
+    "--pilot-bounded-http",
+    "--pilot-terminal-gzip-level",
+    "1"
+  ],
+  "http": {
+    "terminal_identity": 200,
+    "terminal_gzip": 200,
+    "terminal_cases": 32,
+    "terminal_identity_wire_bytes": 26609,
+    "terminal_gzip_wire_bytes": 1617,
+    "weak_etag_matched": true,
+    "conditional_status": 304,
+    "conditional_body_bytes": 0,
+    "stale_actor_status": 401,
+    "legacy_session_desk_status": 200,
+    "legacy_session_patient_status": 200,
+    "nonterminal_content_encoding": "identity"
+  },
+  "browser": {
+    "engine": "chromium",
+    "terminal_board_visible": true,
+    "terminal_browser_encoding": "gzip",
+    "patient_plan_visible": true,
+    "phone_identity": true,
+    "phone_width_px": 390
+  },
+  "backup": {
+    "cli_operator_exit": 0,
+    "source_terminal_session_after_backup": 200,
+    "integrity_check": "ok",
+    "foreign_key_errors": 0,
+    "backup_session_rows": 0,
+    "original_visit_marked_withdrawn": true,
+    "backup_terminal_old_session": 401,
+    "backup_patient_old_session": 401
+  }
+}

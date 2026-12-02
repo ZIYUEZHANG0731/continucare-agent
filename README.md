@@ -11,6 +11,8 @@ ContinuCare 是一个面向院外随访的 Agent。医生签署随访计划后�
 | 医生 | 核对院内安排和随访依据，签署主动随访计划，修改并确认发给患者的回复 |
 | 医院终端 | 发放医护账号，查看当班待办，交接责任人，检查哪次回访仍待处理 |
 
+项目中的智能体会从合成操作失败中提出新的诊前补问，经过独立病例和反例检验后，由医院终端决定启停。终端可以追溯原预约、签发版次、办结人和换班回执。[技能如何改进](#智能体怎样从失败中改进) · [医护记录与高峰验证](#后端与医护高峰)
+
 ## 产品讲解
 
 [观看 ContinuCare 出院随访（MP4）](docs/media/continu-care-explainer.mp4)。影片从一则公开病例出发，录制患者留言、断线核对、护士转交、医生确认回复和病区换班。影片中的资料和人员均为虚构，操作画面来自实际运行的产品。 [AHRQ PSNet 病例原文](https://psnet.ahrq.gov/web-mm/postdischarge-follow-phone-call)
@@ -59,6 +61,8 @@ python -m continucare_v2 --pilot --port 8789 --dialogue-model compatible \
 医生的多来源查证默认并行读取，可以选用 Plan & Execute。院内来源暂时读不到时，系统保留已核对的出处，并按规则决定补查哪一项，每次最多补查一次。两项必要来源都暂时中断且时间充足时，可分别配置规划和复核模型。系统给实际的院内补查预留时间。本机和机构部署使用同一套模型接口。可用 `python -m continucare_v2.evidence_planning_bench` 复跑 16 个合成取证场景，比较固定读取、规则补查、一个模型与两个模型。
 
 本机模型可指定诸如 `http://127.0.0.1:8000/v1` 的兼容服务地址。配置、工作流与证据读取方式见 [Agent 架构](docs/agent-v2.1.md)。
+
+院内互通已用独立的 HAPI FHIR R4 服务演练。医生签发后，患者能看到新建预约；签后小结重复提交时，服务按唯一标识核实同一份归档。演练覆盖一次病历修订、患者越权读取和撤回医生权限后的复查。[合成病例与复跑命令](benchmarks/fhir-r4/README.md)
 
 ### 本地启用照片取字
 
@@ -145,7 +149,11 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 
 医院还可导出匿名草稿字段组合，供本地演练据此选择下一次合成提交。两种本院分布改变了首个探针，实际发现都用了五次提交，与固定方案持平。医院端能区分采样时补问是否启用。[样本口径与命令](docs/previsit-skill.md#用本院字段组合挑选合成探针)
 
-院内互通已用独立的 HAPI FHIR R4 服务演练。医生签发后，患者能看到新建预约；签后小结重复提交时，服务按唯一标识核实同一份归档。演练覆盖一次病历修订、患者越权读取和撤回医生权限后的复查。[合成病例与复跑命令](benchmarks/fhir-r4/README.md)
+发现过程可以限制提交次数、中断续跑，独立审查会用真实患者 API 补测尚未见过的字段组合。在 64 种合成规则中，原固定验收放过了 7 种存在反例的规则。增加组合审查后，59 种超出假设范围的规则均找到了反例。只有随库规则通过两项检查并取得人工复核资格。[操作与资格](docs/previsit-field-audit.md) · [完整规则空间](benchmarks/previsit/shape-counterexamples/README.md)
+
+病区核对实验把签发、责任人和交班时段拆成可以查原件的字段。两代工具步骤在真实 HTTP 上训练并复测，第二轮独立可运行原问题由 2/13 提高到 11/13。口语提示仍会错派需澄清的请求。[病区工具学习](benchmarks/terminal-tool-skill/README.md) · [口语识别与冻结验收](benchmarks/terminal-tool-skill/intent/README.md)
+
+本地模型训练也用同一业务入口验收。两批各 32 条独立合成口语揭示了训练模板的格式缺陷，以及扩充样本后交班时段识别退化的问题。修正模板后，原始与扩充训练分别完整解决 17 和 12 条。应用继续采用已验证的读取流程。另一轮 24 个新口语情景中，冻结的案例检索策略在一次澄清后完整解决 2 个，正确意图与字段已知时为 12 个。[一次澄清的 HTTP 核对](benchmarks/terminal-tool-skill/independent/round7/README.md)[训练协议与结果](benchmarks/terminal-tool-skill/intent/low-rank/README.md) · [真实终端回放](benchmarks/terminal-tool-skill/independent/postlora-replay.md)
 
 医生补查顺序也做了自进化实验。按来源近期连通或是否带回出处学习，在一些合成病区能找回更多记录，在时段或来源分布改变时会漏掉原本能取得的记录。当前保留固定顺序。开发、校准、独立盲评与医生入口回放均可复跑。[补查策略对照](benchmarks/evidence-calibration/README.md) · [容器内独立解题记录](benchmarks/harbor/README.md)
 
@@ -154,10 +162,6 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 另外三组自进化实验追问患者指的是哪一条记录，以及填表时下一步需要什么。在独立两轮问答中，调整后错用个人事实从 11/60 降到 6/60，但可比任务仍只完成 9/52。拟合的提示顺序和静态规则在诊前填表留出集上持平。患者端继续使用已验证的现有流程。[导航与错对象评测](benchmarks/patient-navigation/README.md) · [诊前填表辅导对照](benchmarks/patient-form-tutor/README.md)
 
 ### Agent 能力评测
-
-终端按随访编号、医护按姓名或编号查找当前负责的病例。3,500 个合成病例的浏览器对照中，终端单次查找的返回量从约 3.1 MB 降至约 1.6 KB，医生和护士分别为 559 B 和 681 B。签发登记可在停止的备份中按病例和版次继续核对。[医院端操作](docs/pilot.md) · [负载复测](benchmarks/hospital/README.md)
-
-护士接班时，即使调度尚未处理刚到截止时间的签到，也能在交接单看到已经到期的回拨。这个缺口来自自动生成并缩减的病区操作序列。同一缺口已做成可在断网容器内独立解答的后端任务。[状态机回归](benchmarks/callback-handoff/README.md) · [交班任务](benchmarks/harbor/callback-shift-cutoff/README.md)
 
 [Harbor 随访资料版本任务](benchmarks/harbor/guide-citation-version/README.md)从固定代码版本启动真实患者 HTTP 入口。空操作通过 10/22 项，参考修复通过 22/22 项；在隔离 Linux 容器中分别获 0 和 1 分。另有两个宿主机负对照，检验统一套用版本号、打开旧记录时误取新版这两种错误实现。
 
@@ -210,15 +214,17 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py -k respects_current
 
 #### 后端与医护高峰
 
+终端按随访编号、医护按姓名或编号查找当前负责的病例。3,500 个合成病例的浏览器对照中，终端单次查找的返回量从约 3.1 MB 降至约 1.6 KB，医生和护士分别为 559 B 和 681 B。签发登记可在停止的备份中按病例和版次继续核对。[医院端操作](docs/pilot.md) · [负载复测](benchmarks/hospital/README.md)
+
+护士接班时，即使调度尚未处理刚到截止时间的签到，也能在交接单看到已经到期的回拨。这个缺口来自自动生成并缩减的病区操作序列。同一缺口已做成可在断网容器内独立解答的后端任务。[状态机回归](benchmarks/callback-handoff/README.md) · [交班任务](benchmarks/harbor/callback-shift-cutoff/README.md)
+
 患者在「本次复诊」旁可查看同一随访此前显示过的签发日期，并核对签发时间与来源。记录从此功能启用后开始，限当前患者入口的最近五个旧版。出发前请核对本次复诊安排。[患者操作与记录范围](docs/pilot.md)
-
-病区核对实验把签发、责任人和交班时段拆成可以查原件的字段。两代工具步骤在真实 HTTP 上训练并复测，第二轮独立可运行原问题由 2/13 提高到 11/13。口语提示仍会错派需澄清的请求。[病区工具学习](benchmarks/terminal-tool-skill/README.md) · [口语识别与冻结验收](benchmarks/terminal-tool-skill/intent/README.md)
-
-本地模型训练也用同一业务入口验收。两批各 32 条独立合成口语揭示了训练模板的格式缺陷，以及扩充样本后交班时段识别退化的问题。修正模板后，原始与扩充训练分别完整解决 17 和 12 条。应用继续采用已验证的读取流程。[训练协议与结果](benchmarks/terminal-tool-skill/intent/low-rank/README.md) · [真实终端回放](benchmarks/terminal-tool-skill/independent/postlora-replay.md)
 
 窄带终端可通过启动参数启用标准 gzip。模拟 5 Mbps、80 ms 的链路下，两种浏览器的完整交班任务从约 11.6 秒降到 2.3 秒。默认关闭，高并发容量结果单独记录。[设置与复跑](benchmarks/hospital/terminal-gzip/README.md)
 
 在普通 CLI 的合成换班回放中，默认连接上限会让部分报告在进入应用前收到 503。试用时可加 `--pilot-bounded-http`。120 个活跃角色、300 个背景病例的正反两轮中，默认分别完成 148 和 136 个工作流，显式排队两轮均完成 360/360，72 份报告逐号唯一。读、写 p95 仍超过本机 1.5、2.5 秒参考线。早期不限连接的回放和独立一、双进程测量另有记录。[普通启动与显式排队](benchmarks/hospital/cli-capacity/README.md) · [进程与写锁对照](benchmarks/hospital/worker-capacity/README.md) · [原容量和传输口径](benchmarks/hospital/shift-peak/README.md)
+
+真实时钟的同机双进程长跑中，12 名合成患者和六名工作人员持续操作近四小时，288/288 个上报、交接和复核周期与数据库吻合。另一个版本连续 62 分钟完成 75/75 个周期。两轮均在服务中滚动重启和在线备份。[两次聚合账本与运行快照](benchmarks/ward-soak/README.md)
 
 医院终端和当前负责医护可按病例与北京时间原预约日查回拨登记。护士换班或任务离开队列后，仍可核对具体哪一笔预约有完成回执、由谁登记。两种手机浏览器均通过丢回包后原请求重试，服务进程中断的 12 次演练均无重复结案。[医护操作](docs/pilot.md) · [故障复跑](benchmarks/callback-handoff/README.md)
 

@@ -1,0 +1,25 @@
+{
+  "app_source": "4c75f581a738862a279b3076c0f69e26149ca868",
+  "patch_sha256": "d2ed58c0b4252f722f19aa7df0a915d49a5b1824f282910fd4a6cdd49b78a7b9",
+  "timed_http": 830,
+  "workflows": 180,
+  "polling_sessions": 108,
+  "reports_recorded_once": 36,
+  "reports_receipt_matches_row": 36,
+  "http_503": {},
+  "transport_failures": {},
+  "p95_ms": {
+    "read": 788.31,
+    "write": 1564.89
+  },
+  "sqlite_integrity": [
+    "ok"
+  ],
+  "separate_combo_changed_measurements": {
+    "terminal_gzip_wire_bytes": [
+      1617,
+      1619
+    ]
+  },
+  "runtime": "macOS arm64"
+}

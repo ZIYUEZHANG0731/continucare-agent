@@ -1,0 +1,377 @@
+{
+  "application_source": "58d7f2a with the five 4c1746c backend files in backend.sha256",
+  "load_start_utc": "2026-12-02T18:14:11.955+00:00",
+  "planned_load_seconds": 14388.045,
+  "ended_utc": "2026-12-02T22:14:00.502+00:00",
+  "exit_code": 0,
+  "samples": 49,
+  "cycle": 288,
+  "business": {
+    "publish_attempted": 60,
+    "publish_verified": 60,
+    "invite_attempted": 12,
+    "invite_verified": 12,
+    "cycles_attempted": 288,
+    "report_attempted": 288,
+    "report_verified": 288,
+    "transfer_attempted": 288,
+    "transfer_verified": 288,
+    "review_attempted": 288,
+    "review_verified": 288,
+    "cycles_verified": 288,
+    "poll_failovers": 4
+  },
+  "ledger": {
+    "integrity_ok": true,
+    "foreign_key_errors": 0,
+    "tables": {
+      "publish": {
+        "records": 60,
+        "planned": 60,
+        "confirmed": 60,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      },
+      "invite": {
+        "records": 12,
+        "planned": 12,
+        "confirmed": 12,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      },
+      "report": {
+        "records": 288,
+        "planned": 288,
+        "confirmed": 288,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      },
+      "review": {
+        "records": 288,
+        "planned": 288,
+        "confirmed": 288,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      },
+      "transfer": {
+        "records": 288,
+        "planned": 288,
+        "confirmed": 288,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      }
+    },
+    "backup_safeguards": {}
+  },
+  "requests_all_phases": {
+    "n": 57783,
+    "unexpected": 0,
+    "unexpected_pct": 0.0,
+    "p50_ms": 8.04,
+    "p95_ms": 15.13,
+    "max_ms": 119.69,
+    "status": {
+      "200": 40223,
+      "201": 696,
+      "304": 15712,
+      "404": 576,
+      "409": 576
+    }
+  },
+  "unexpected_event_counts": {},
+  "worker_restarts": [
+    {
+      "utc": "2026-12-02T19:59:12.984+00:00",
+      "worker": 0,
+      "generation": 2,
+      "worker_unavailable_ms": 1013.16
+    },
+    {
+      "utc": "2026-12-02T19:59:18.971+00:00",
+      "worker": 1,
+      "generation": 2,
+      "worker_unavailable_ms": 985.38
+    }
+  ],
+  "verified_backups": [
+    {
+      "utc": "2026-12-02T19:14:11.971+00:00",
+      "size_bytes": 1253376,
+      "latency_ms": 40.37,
+      "integrity_ok": true,
+      "foreign_key_errors": 0,
+      "tables": {
+        "publish": {
+          "records": 24,
+          "planned": 24,
+          "confirmed": 24,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "invite": {
+          "records": 12,
+          "planned": 12,
+          "confirmed": 12,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "report": {
+          "records": 72,
+          "planned": 72,
+          "confirmed": 72,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "review": {
+          "records": 72,
+          "planned": 72,
+          "confirmed": 72,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "transfer": {
+          "records": 72,
+          "planned": 72,
+          "confirmed": 72,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        }
+      },
+      "backup_safeguards": {
+        "sessions": 0,
+        "live_cases": 0,
+        "backup_snapshots": 1,
+        "snapshot_cases": 24
+      }
+    },
+    {
+      "utc": "2026-12-02T22:14:00.077+00:00",
+      "size_bytes": 1798144,
+      "latency_ms": 30.43,
+      "integrity_ok": true,
+      "foreign_key_errors": 0,
+      "tables": {
+        "publish": {
+          "records": 60,
+          "planned": 60,
+          "confirmed": 60,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "invite": {
+          "records": 12,
+          "planned": 12,
+          "confirmed": 12,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "report": {
+          "records": 288,
+          "planned": 288,
+          "confirmed": 288,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "review": {
+          "records": 288,
+          "planned": 288,
+          "confirmed": 288,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "transfer": {
+          "records": 288,
+          "planned": 288,
+          "confirmed": 288,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        }
+      },
+      "backup_safeguards": {
+        "sessions": 0,
+        "live_cases": 0,
+        "backup_snapshots": 1,
+        "snapshot_cases": 60
+      }
+    }
+  ],
+  "workers": [
+    {
+      "worker": 0,
+      "generation": 1,
+      "samples": 21,
+      "rss_kib": {
+        "first": 52976,
+        "last": 52784,
+        "min": 42352,
+        "max": 56368
+      },
+      "cpu_pct": {
+        "first": 0.4,
+        "last": 0.4,
+        "min": 0.2,
+        "max": 0.7
+      },
+      "tcp_established": {
+        "first": 12,
+        "last": 13,
+        "min": 9,
+        "max": 16
+      }
+    },
+    {
+      "worker": 1,
+      "generation": 1,
+      "samples": 21,
+      "rss_kib": {
+        "first": 53328,
+        "last": 52592,
+        "min": 42112,
+        "max": 56480
+      },
+      "cpu_pct": {
+        "first": 1.3,
+        "last": 1.0,
+        "min": 0.6,
+        "max": 4.4
+      },
+      "tcp_established": {
+        "first": 16,
+        "last": 17,
+        "min": 12,
+        "max": 17
+      }
+    },
+    {
+      "worker": 0,
+      "generation": 2,
+      "samples": 28,
+      "rss_kib": {
+        "first": 52784,
+        "last": 55600,
+        "min": 43568,
+        "max": 58064
+      },
+      "cpu_pct": {
+        "first": 18.9,
+        "last": 1.1,
+        "min": 1.0,
+        "max": 18.9
+      },
+      "tcp_established": {
+        "first": 14,
+        "last": 12,
+        "min": 11,
+        "max": 16
+      }
+    },
+    {
+      "worker": 1,
+      "generation": 2,
+      "samples": 28,
+      "rss_kib": {
+        "first": 51120,
+        "last": 56528,
+        "min": 44752,
+        "max": 58512
+      },
+      "cpu_pct": {
+        "first": 13.6,
+        "last": 0.4,
+        "min": 0.3,
+        "max": 13.6
+      },
+      "tcp_established": {
+        "first": 12,
+        "last": 11,
+        "min": 11,
+        "max": 18
+      }
+    }
+  ],
+  "database_bytes": {
+    "main": {
+      "first": 1089536,
+      "last": 1728512,
+      "min": 1089536,
+      "max": 1728512
+    },
+    "-wal": {
+      "first": 98912,
+      "last": 4132392,
+      "min": 98912,
+      "max": 4132392
+    },
+    "-shm": {
+      "first": 32768,
+      "last": 32768,
+      "min": 32768,
+      "max": 32768
+    }
+  },
+  "sample_p95_ms_by_phase": {
+    "pre_restart": {
+      "first": 16.32,
+      "last": 17.37,
+      "min": 13.19,
+      "max": 18.64
+    },
+    "restarting": {
+      "first": 21.39,
+      "last": 21.39,
+      "min": 21.39,
+      "max": 21.39
+    },
+    "post_restart": {
+      "first": 10.28,
+      "last": 12.25,
+      "min": 10.28,
+      "max": 17.55
+    }
+  }
+}

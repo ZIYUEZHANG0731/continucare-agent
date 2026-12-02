@@ -1,0 +1,377 @@
+{
+  "application_source": "03e2b7e6a827e5be508aece0de6e2bb1c6f53b56",
+  "load_start_utc": "2026-12-02T21:19:43.286+00:00",
+  "planned_load_seconds": 3720.0,
+  "ended_utc": "2026-12-02T22:21:43.563+00:00",
+  "exit_code": 0,
+  "samples": 22,
+  "cycle": 75,
+  "business": {
+    "publish_attempted": 25,
+    "publish_verified": 25,
+    "invite_attempted": 12,
+    "invite_verified": 12,
+    "cycles_attempted": 75,
+    "report_attempted": 75,
+    "report_verified": 75,
+    "transfer_attempted": 75,
+    "transfer_verified": 75,
+    "review_attempted": 75,
+    "review_verified": 75,
+    "cycles_verified": 75,
+    "poll_failovers": 4
+  },
+  "ledger": {
+    "integrity_ok": true,
+    "foreign_key_errors": 0,
+    "tables": {
+      "publish": {
+        "records": 25,
+        "planned": 25,
+        "confirmed": 25,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      },
+      "invite": {
+        "records": 12,
+        "planned": 12,
+        "confirmed": 12,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      },
+      "report": {
+        "records": 75,
+        "planned": 75,
+        "confirmed": 75,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      },
+      "review": {
+        "records": 75,
+        "planned": 75,
+        "confirmed": 75,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      },
+      "transfer": {
+        "records": 75,
+        "planned": 75,
+        "confirmed": 75,
+        "duplicate_keys": 0,
+        "missing": 0,
+        "extra": 0,
+        "incorrect_value": 0,
+        "committed_without_confirmed_response": 0
+      }
+    },
+    "backup_safeguards": {}
+  },
+  "requests_all_phases": {
+    "n": 15013,
+    "unexpected": 0,
+    "unexpected_pct": 0.0,
+    "p50_ms": 7.76,
+    "p95_ms": 14.05,
+    "max_ms": 66.37,
+    "status": {
+      "200": 10456,
+      "201": 200,
+      "304": 4057,
+      "404": 150,
+      "409": 150
+    }
+  },
+  "unexpected_event_counts": {},
+  "worker_restarts": [
+    {
+      "utc": "2026-12-02T21:50:44.296+00:00",
+      "worker": 0,
+      "generation": 2,
+      "worker_unavailable_ms": 1015.57
+    },
+    {
+      "utc": "2026-12-02T21:50:50.312+00:00",
+      "worker": 1,
+      "generation": 2,
+      "worker_unavailable_ms": 1013.48
+    }
+  ],
+  "verified_backups": [
+    {
+      "utc": "2026-12-02T21:43:43.317+00:00",
+      "size_bytes": 1208320,
+      "latency_ms": 40.39,
+      "integrity_ok": true,
+      "foreign_key_errors": 0,
+      "tables": {
+        "publish": {
+          "records": 17,
+          "planned": 17,
+          "confirmed": 17,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "invite": {
+          "records": 12,
+          "planned": 12,
+          "confirmed": 12,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "report": {
+          "records": 29,
+          "planned": 29,
+          "confirmed": 29,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "review": {
+          "records": 29,
+          "planned": 29,
+          "confirmed": 29,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "transfer": {
+          "records": 29,
+          "planned": 29,
+          "confirmed": 29,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        }
+      },
+      "backup_safeguards": {
+        "sessions": 0,
+        "live_cases": 0,
+        "backup_snapshots": 1,
+        "snapshot_cases": 17
+      }
+    },
+    {
+      "utc": "2026-12-02T22:21:43.293+00:00",
+      "size_bytes": 1314816,
+      "latency_ms": 28.53,
+      "integrity_ok": true,
+      "foreign_key_errors": 0,
+      "tables": {
+        "publish": {
+          "records": 25,
+          "planned": 25,
+          "confirmed": 25,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "invite": {
+          "records": 12,
+          "planned": 12,
+          "confirmed": 12,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "report": {
+          "records": 75,
+          "planned": 75,
+          "confirmed": 75,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "review": {
+          "records": 75,
+          "planned": 75,
+          "confirmed": 75,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        },
+        "transfer": {
+          "records": 75,
+          "planned": 75,
+          "confirmed": 75,
+          "duplicate_keys": 0,
+          "missing": 0,
+          "extra": 0,
+          "incorrect_value": 0,
+          "committed_without_confirmed_response": 0
+        }
+      },
+      "backup_safeguards": {
+        "sessions": 0,
+        "live_cases": 0,
+        "backup_snapshots": 1,
+        "snapshot_cases": 25
+      }
+    }
+  ],
+  "workers": [
+    {
+      "worker": 0,
+      "generation": 1,
+      "samples": 11,
+      "rss_kib": {
+        "first": 51296,
+        "last": 57504,
+        "min": 51296,
+        "max": 57504
+      },
+      "cpu_pct": {
+        "first": 0.3,
+        "last": 0.4,
+        "min": 0.2,
+        "max": 0.9
+      },
+      "tcp_established": {
+        "first": 14,
+        "last": 14,
+        "min": 8,
+        "max": 14
+      }
+    },
+    {
+      "worker": 1,
+      "generation": 1,
+      "samples": 11,
+      "rss_kib": {
+        "first": 52864,
+        "last": 58064,
+        "min": 52864,
+        "max": 58064
+      },
+      "cpu_pct": {
+        "first": 0.9,
+        "last": 1.1,
+        "min": 0.8,
+        "max": 2.3
+      },
+      "tcp_established": {
+        "first": 16,
+        "last": 16,
+        "min": 11,
+        "max": 16
+      }
+    },
+    {
+      "worker": 0,
+      "generation": 2,
+      "samples": 11,
+      "rss_kib": {
+        "first": 55664,
+        "last": 57920,
+        "min": 55664,
+        "max": 57920
+      },
+      "cpu_pct": {
+        "first": 0.4,
+        "last": 0.2,
+        "min": 0.2,
+        "max": 0.4
+      },
+      "tcp_established": {
+        "first": 11,
+        "last": 17,
+        "min": 10,
+        "max": 17
+      }
+    },
+    {
+      "worker": 1,
+      "generation": 2,
+      "samples": 11,
+      "rss_kib": {
+        "first": 55712,
+        "last": 58160,
+        "min": 55712,
+        "max": 58160
+      },
+      "cpu_pct": {
+        "first": 1.0,
+        "last": 0.7,
+        "min": 0.7,
+        "max": 1.3
+      },
+      "tcp_established": {
+        "first": 14,
+        "last": 16,
+        "min": 13,
+        "max": 17
+      }
+    }
+  ],
+  "database_bytes": {
+    "main": {
+      "first": 1150976,
+      "last": 1277952,
+      "min": 1150976,
+      "max": 1277952
+    },
+    "-wal": {
+      "first": 107152,
+      "last": 4120032,
+      "min": 107152,
+      "max": 4120032
+    },
+    "-shm": {
+      "first": 32768,
+      "last": 32768,
+      "min": 32768,
+      "max": 32768
+    }
+  },
+  "sample_p95_ms_by_phase": {
+    "pre_restart": {
+      "first": 16.28,
+      "last": 10.3,
+      "min": 10.3,
+      "max": 16.49
+    },
+    "restarting": {
+      "first": 11.74,
+      "last": 11.74,
+      "min": 11.74,
+      "max": 11.74
+    },
+    "post_restart": {
+      "first": 15.76,
+      "last": 13.17,
+      "min": 9.6,
+      "max": 15.76
+    }
+  }
+}
