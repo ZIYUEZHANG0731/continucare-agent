@@ -1,0 +1,74 @@
+[
+  {
+    "job": "synthetic-date-receipt-nop-v1",
+    "task": "continucare/late-plan-display-receipt",
+    "task_checksum": "7cd3f3442ad87b858100a4bb61b3fbce79c29a34bb7463e25fd7ca43d1d6d1aa",
+    "started_at": "2026-12-02T21:00:41.996493Z",
+    "finished_at": "2026-12-02T21:01:04.969980Z",
+    "reward_valid": true,
+    "reward": 0.0,
+    "passed": 5,
+    "total": 10,
+    "verifier_lines": [
+      "PASS current_and_unviewed",
+      "FAIL delayed_within_window POST /api/visits/{synthetic-visit}/plan-history expected 204, got 409",
+      "FAIL exact_first_deadline POST /api/visits/{synthetic-visit}/plan-history expected 204, got 409",
+      "PASS one_millisecond_too_late",
+      "PASS consecutive_signings",
+      "PASS exact_proof_and_invitation",
+      "FAIL restart_and_idempotence POST /api/visits/{synthetic-visit}/plan-history expected 204, got 409",
+      "FAIL stopped_then_resumed POST /api/visits/{synthetic-visit}/plan-history expected 204, got 409",
+      "FAIL hospital_current_authorization POST /api/visits/{synthetic-visit}/plan-history expected 204, got 409",
+      "PASS hospital_historical_subject",
+      "workflows=5/10"
+    ]
+  },
+  {
+    "job": "synthetic-date-receipt-oracle-v1",
+    "task": "continucare/late-plan-display-receipt",
+    "task_checksum": "7cd3f3442ad87b858100a4bb61b3fbce79c29a34bb7463e25fd7ca43d1d6d1aa",
+    "started_at": "2026-12-02T21:01:09.176133Z",
+    "finished_at": "2026-12-02T21:01:32.414712Z",
+    "reward_valid": true,
+    "reward": 1.0,
+    "passed": 10,
+    "total": 10,
+    "verifier_lines": [
+      "PASS current_and_unviewed",
+      "PASS delayed_within_window",
+      "PASS exact_first_deadline",
+      "PASS one_millisecond_too_late",
+      "PASS consecutive_signings",
+      "PASS exact_proof_and_invitation",
+      "PASS restart_and_idempotence",
+      "PASS stopped_then_resumed",
+      "PASS hospital_current_authorization",
+      "PASS hospital_historical_subject",
+      "workflows=10/10"
+    ]
+  },
+  {
+    "job": "synthetic-date-blind-candidate-v1",
+    "task": "continucare/late-plan-display-receipt",
+    "task_checksum": "7cd3f3442ad87b858100a4bb61b3fbce79c29a34bb7463e25fd7ca43d1d6d1aa",
+    "started_at": "2026-12-02T21:05:22.701955Z",
+    "finished_at": "2026-12-02T21:05:46.042897Z",
+    "reward_valid": true,
+    "reward": 1.0,
+    "passed": 10,
+    "total": 10,
+    "verifier_lines": [
+      "PASS current_and_unviewed",
+      "PASS delayed_within_window",
+      "PASS exact_first_deadline",
+      "PASS one_millisecond_too_late",
+      "PASS consecutive_signings",
+      "PASS exact_proof_and_invitation",
+      "PASS restart_and_idempotence",
+      "PASS stopped_then_resumed",
+      "PASS hospital_current_authorization",
+      "PASS hospital_historical_subject",
+      "workflows=10/10"
+    ]
+  }
+]

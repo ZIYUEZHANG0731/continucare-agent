@@ -1,0 +1,73 @@
+{
+  "source_commit": "50164c6285f083d1099144c6c8c19f25838d8a76",
+  "total_workflows": 10,
+  "host_runs": {
+    "nop": {
+      "passed": [
+        "current_and_unviewed",
+        "one_millisecond_too_late",
+        "consecutive_signings",
+        "exact_proof_and_invitation",
+        "hospital_historical_subject"
+      ],
+      "failed": [
+        "delayed_within_window",
+        "exact_first_deadline",
+        "restart_and_idempotence",
+        "stopped_then_resumed",
+        "hospital_current_authorization"
+      ],
+      "reward": 0
+    },
+    "revision-only": {
+      "passed": [
+        "current_and_unviewed",
+        "delayed_within_window",
+        "exact_first_deadline",
+        "exact_proof_and_invitation",
+        "restart_and_idempotence",
+        "stopped_then_resumed",
+        "hospital_current_authorization",
+        "hospital_historical_subject"
+      ],
+      "failed": [
+        "one_millisecond_too_late",
+        "consecutive_signings"
+      ],
+      "reward": 0
+    },
+    "latest-replacement": {
+      "passed": [
+        "current_and_unviewed",
+        "delayed_within_window",
+        "exact_first_deadline",
+        "one_millisecond_too_late",
+        "exact_proof_and_invitation",
+        "restart_and_idempotence",
+        "stopped_then_resumed",
+        "hospital_current_authorization",
+        "hospital_historical_subject"
+      ],
+      "failed": [
+        "consecutive_signings"
+      ],
+      "reward": 0
+    },
+    "oracle": {
+      "passed": [
+        "current_and_unviewed",
+        "delayed_within_window",
+        "exact_first_deadline",
+        "one_millisecond_too_late",
+        "consecutive_signings",
+        "exact_proof_and_invitation",
+        "restart_and_idempotence",
+        "stopped_then_resumed",
+        "hospital_current_authorization",
+        "hospital_historical_subject"
+      ],
+      "failed": [],
+      "reward": 1
+    }
+  }
+}

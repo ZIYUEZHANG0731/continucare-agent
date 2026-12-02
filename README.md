@@ -147,7 +147,7 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 
 医生补查顺序也做了自进化实验。按来源近期连通或是否带回出处学习，在一些合成病区能找回更多记录，在时段或来源分布改变时会漏掉原本能取得的记录。当前保留固定顺序。开发、校准、独立盲评与医生入口回放均可复跑。[补查策略对照](benchmarks/evidence-calibration/README.md) · [容器内独立解题记录](benchmarks/harbor/README.md)
 
-三项 Harbor 任务提供单独的宿主评分和断网容器验收。1.1 版使用独立编写的合成资料，原样代码和参考修复均有实际容器回执。[工作流、版本和六次容器成绩](benchmarks/harbor/README.md)
+四项 Harbor 任务均有宿主评分和真实容器回执。第四题要求修复手机显示日期后迟到的回执。在断网工作容器里，原样代码通过 5/10 个工作流，参考修复和仅见题面的独立编程尝试均通过 10/10。[任务、版本和容器成绩](benchmarks/harbor/README.md)
 
 另外三组自进化实验追问患者指的是哪一条记录，以及填表时下一步需要什么。在独立两轮问答中，调整后错用个人事实从 11/60 降到 6/60，但可比任务仍只完成 9/52。拟合的提示顺序和静态规则在诊前填表留出集上持平。患者端继续使用已验证的现有流程。[导航与错对象评测](benchmarks/patient-navigation/README.md) · [诊前填表辅导对照](benchmarks/patient-form-tutor/README.md)
 

@@ -1,0 +1,13 @@
+# Preserve a delayed patient appointment-date acknowledgement
+
+A patient opens a follow-up and the signed appointment date enters the foreground viewport. The page sends its existing display acknowledgement. A doctor signs a replacement before the request reaches the service. In the current app that ordinary acknowledgement is rejected and the date is missing from the patient's signed-date history.
+
+Fix the date receipt behavior in `/app`. Use the existing patient invitation, display proof, and signed repair workflow. Keep the current HTTP request and response fields.
+
+The patient page reads `GET /api/visits/{visit}` with `X-Continu-View: patient-current-plan` for a projected plan. A verified hospital appointment can also supply the proof from its current appointment route. When the page displays a date, it posts the original projected `revision` and `proof` to `POST /api/visits/{visit}/plan-history`. An accepted acknowledgement returns HTTP 204. The current plan revision in `GET /api/visits/{visit}/plan-history?revision=...` controls the history view. The history continues to show only earlier acknowledged revisions, ordered as today, with the original date, signing time, and source.
+
+Under the same active follow-up, invitation, and patient session, accept a valid original acknowledgement through exactly five minutes after the first replacement of that original signed revision. One millisecond later, reject a first acknowledgement with HTTP 409. Another signature cannot extend that window. An already accepted request can be confirmed again under the same valid scope, even after the window or a service restart on the same database. Repeating it preserves a single receipt and its first server receive time.
+
+Keep the existing rejection behavior for a wrong, missing, or mismatched proof and for a superseded invitation. Loading or projecting a date without a successful display acknowledgement does not record it. A stopped follow-up rejects acknowledgements. A resumed active follow-up can confirm an eligible acknowledgement from the same invitation. For hospital plans, verify current authorization and ensure the original revision and current revision belong to the same configured hospital and patient subject. Old and current manual appointments have no hospital subject.
+
+The proof is issued when the original content is projected. The page reports display and the server records receipt time. Preserve both data sources' roles without inferring when a patient looked relative to the new signature. Scope this change to appointment-date receipts. Use only the provided synthetic records.
