@@ -212,6 +212,8 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py -k respects_current
 
 病区核对实验把签发、责任人和交班时段拆成可以查原件的字段。两代工具步骤在真实 HTTP 上训练并复测，第二轮独立可运行原问题由 2/13 提高到 11/13。口语提示仍会错派需澄清的请求。[病区工具学习](benchmarks/terminal-tool-skill/README.md) · [口语识别与冻结验收](benchmarks/terminal-tool-skill/intent/README.md)
 
+医院换班峰值在 20 和 60 个活跃角色下达到本机读写延迟目标。120 角色档完成全部业务，但读写 p95 均超过 3 秒。逐案数据库核对和两种名单传输的反向对照可复跑。[容量和传输测量](benchmarks/hospital/shift-peak/README.md)
+
 医院终端和当前负责医护可从“计划签发登记”按随访编号查历次签发。每版显示当时的复诊日期、签发时间和来源，可核对已离开待办队列的病例。[医护操作说明](docs/pilot.md)
 
 计划改签后，患者可从「查看既往留言回复」找回在本次邀请中主动打开过的答复，核对原问题、医护署名、签发时间和版次。同一天重复改签的日期也能按版次区分。短时断线后可在原页面重试查看回执。[患者历史与迟到回执验证](benchmarks/patient-history/README.md)

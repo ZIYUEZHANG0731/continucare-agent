@@ -1,0 +1,202 @@
+[
+  {
+    "engine": "chromium 159.0.8154.6",
+    "conditional_status_displayed": 304,
+    "server_conditional_status": 304,
+    "normal_legacy_script_compatible": true,
+    "comparisons": [
+      {
+        "visits": 482,
+        "distinct_lists": 3,
+        "equivalent_fields": true,
+        "independent_snapshot_times_valid": true,
+        "layout_tags_separate": true,
+        "wire_gzip": {
+          "legacy": 57036,
+          "shared": 24412
+        },
+        "json_parse_decode_ms": {
+          "legacy": {
+            "p50": 0.9,
+            "p95": 1.2,
+            "samples": 30
+          },
+          "compact": {
+            "p50": 0.8,
+            "p95": 0.9,
+            "samples": 30
+          }
+        }
+      },
+      {
+        "visits": 482,
+        "distinct_lists": 2,
+        "equivalent_fields": true,
+        "independent_snapshot_times_valid": true,
+        "layout_tags_separate": true,
+        "wire_gzip": {
+          "legacy": 57085,
+          "shared": 24400
+        },
+        "json_parse_decode_ms": {
+          "legacy": {
+            "p50": 0.9,
+            "p95": 1,
+            "samples": 30
+          },
+          "compact": {
+            "p50": 0.8,
+            "p95": 1.4,
+            "samples": 30
+          }
+        }
+      },
+      {
+        "visits": 482,
+        "distinct_lists": 2,
+        "equivalent_fields": true,
+        "independent_snapshot_times_valid": true,
+        "layout_tags_separate": true,
+        "wire_gzip": {
+          "legacy": 56996,
+          "shared": 24441
+        },
+        "json_parse_decode_ms": {
+          "legacy": {
+            "p50": 0.8,
+            "p95": 1.1,
+            "samples": 30
+          },
+          "compact": {
+            "p50": 0.75,
+            "p95": 1.4,
+            "samples": 30
+          }
+        }
+      },
+      {
+        "visits": 482,
+        "distinct_lists": 2,
+        "equivalent_fields": true,
+        "independent_snapshot_times_valid": true,
+        "layout_tags_separate": true,
+        "wire_gzip": {
+          "legacy": 56996,
+          "shared": 24440
+        },
+        "json_parse_decode_ms": {
+          "legacy": {
+            "p50": 0.9,
+            "p95": 1.2,
+            "samples": 30
+          },
+          "compact": {
+            "p50": 0.8,
+            "p95": 0.9,
+            "samples": 30
+          }
+        }
+      }
+    ]
+  },
+  {
+    "engine": "webkit 27.2",
+    "conditional_status_displayed": 200,
+    "server_conditional_status": 304,
+    "normal_legacy_script_compatible": true,
+    "comparisons": [
+      {
+        "visits": 482,
+        "distinct_lists": 3,
+        "equivalent_fields": true,
+        "independent_snapshot_times_valid": true,
+        "layout_tags_separate": true,
+        "wire_gzip": {
+          "legacy": 51653,
+          "shared": 24398
+        },
+        "json_parse_decode_ms": {
+          "legacy": {
+            "p50": 1.0,
+            "p95": 2,
+            "samples": 30
+          },
+          "compact": {
+            "p50": 0.0,
+            "p95": 1,
+            "samples": 30
+          }
+        }
+      },
+      {
+        "visits": 482,
+        "distinct_lists": 2,
+        "equivalent_fields": true,
+        "independent_snapshot_times_valid": true,
+        "layout_tags_separate": true,
+        "wire_gzip": {
+          "legacy": 51422,
+          "shared": 24385
+        },
+        "json_parse_decode_ms": {
+          "legacy": {
+            "p50": 1.0,
+            "p95": 2,
+            "samples": 30
+          },
+          "compact": {
+            "p50": 0.0,
+            "p95": 1,
+            "samples": 30
+          }
+        }
+      },
+      {
+        "visits": 482,
+        "distinct_lists": 2,
+        "equivalent_fields": true,
+        "independent_snapshot_times_valid": true,
+        "layout_tags_separate": true,
+        "wire_gzip": {
+          "legacy": 51474,
+          "shared": 24442
+        },
+        "json_parse_decode_ms": {
+          "legacy": {
+            "p50": 1.0,
+            "p95": 2,
+            "samples": 30
+          },
+          "compact": {
+            "p50": 0.0,
+            "p95": 1,
+            "samples": 30
+          }
+        }
+      },
+      {
+        "visits": 482,
+        "distinct_lists": 2,
+        "equivalent_fields": true,
+        "independent_snapshot_times_valid": true,
+        "layout_tags_separate": true,
+        "wire_gzip": {
+          "legacy": 51474,
+          "shared": 24442
+        },
+        "json_parse_decode_ms": {
+          "legacy": {
+            "p50": 1.0,
+            "p95": 2,
+            "samples": 30
+          },
+          "compact": {
+            "p50": 0.0,
+            "p95": 1,
+            "samples": 30
+          }
+        }
+      }
+    ]
+  }
+]

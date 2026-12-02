@@ -1,0 +1,1082 @@
+[
+  {
+    "status": 200,
+    "content_encoding": null,
+    "content_length": "391294",
+    "visits": 330,
+    "staff": 12,
+    "distinct_owner_sets": 1,
+    "fields": [
+      {
+        "name": "eligible_owner_ids",
+        "bytes": 145860,
+        "pct": 37.28
+      },
+      {
+        "name": "doctor_id",
+        "bytes": 15180,
+        "pct": 3.88
+      },
+      {
+        "name": "nurse_id",
+        "bytes": 14850,
+        "pct": 3.8
+      },
+      {
+        "name": "id",
+        "bytes": 12870,
+        "pct": 3.29
+      },
+      {
+        "name": "doctor",
+        "bytes": 9720,
+        "pct": 2.48
+      },
+      {
+        "name": "nurse",
+        "bytes": 9390,
+        "pct": 2.4
+      },
+      {
+        "name": "appointment",
+        "bytes": 8580,
+        "pct": 2.19
+      },
+      {
+        "name": "callback_needs_booking",
+        "bytes": 8580,
+        "pct": 2.19
+      },
+      {
+        "name": "report_reply_state",
+        "bytes": 8286,
+        "pct": 2.12
+      },
+      {
+        "name": "owner_unavailable",
+        "bytes": 8250,
+        "pct": 2.11
+      },
+      {
+        "name": "patient_opened_at",
+        "bytes": 7920,
+        "pct": 2.02
+      },
+      {
+        "name": "callback_not_reached",
+        "bytes": 7920,
+        "pct": 2.02
+      },
+      {
+        "name": "last_question_at",
+        "bytes": 7590,
+        "pct": 1.94
+      },
+      {
+        "name": "callback_planned",
+        "bytes": 7590,
+        "pct": 1.94
+      },
+      {
+        "name": "rebooking_phase",
+        "bytes": 7260,
+        "pct": 1.86
+      },
+      {
+        "name": "queue_lane",
+        "bytes": 7260,
+        "pct": 1.86
+      },
+      {
+        "name": "invitation_at",
+        "bytes": 7248,
+        "pct": 1.85
+      },
+      {
+        "name": "referred_checkins",
+        "bytes": 6930,
+        "pct": 1.77
+      },
+      {
+        "name": "doctor_basis",
+        "bytes": 6606,
+        "pct": 1.69
+      },
+      {
+        "name": "doctor_available",
+        "bytes": 6600,
+        "pct": 1.69
+      },
+      {
+        "name": "ortho_pending",
+        "bytes": 6600,
+        "pct": 1.69
+      },
+      {
+        "name": "nurse_basis",
+        "bytes": 6276,
+        "pct": 1.6
+      },
+      {
+        "name": "unread_checkins",
+        "bytes": 6270,
+        "pct": 1.6
+      },
+      {
+        "name": "nurse_available",
+        "bytes": 6270,
+        "pct": 1.6
+      },
+      {
+        "name": "callback_at",
+        "bytes": 5940,
+        "pct": 1.52
+      },
+      {
+        "name": "last_action",
+        "bytes": 5940,
+        "pct": 1.52
+      },
+      {
+        "name": "contact_due",
+        "bytes": 4950,
+        "pct": 1.27
+      },
+      {
+        "name": "overdue",
+        "bytes": 4950,
+        "pct": 1.27
+      },
+      {
+        "name": "withdrawn",
+        "bytes": 4290,
+        "pct": 1.1
+      },
+      {
+        "name": "trend_due",
+        "bytes": 4290,
+        "pct": 1.1
+      },
+      {
+        "name": "escalated",
+        "bytes": 4290,
+        "pct": 1.1
+      },
+      {
+        "name": "stopped",
+        "bytes": 3630,
+        "pct": 0.93
+      }
+    ],
+    "encodings": {
+      "original": {
+        "bytes": 391294,
+        "gzip": {
+          "1": 12841,
+          "5": 10800,
+          "9": 10729
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.553,
+          "5": 1.207,
+          "9": 1.554
+        },
+        "packing_and_json_ms_p50": 1.626
+      },
+      "shared_ids": {
+        "bytes": 253140,
+        "gzip": {
+          "1": 11539,
+          "5": 9789,
+          "9": 9656
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.398,
+          "5": 0.768,
+          "9": 1.141
+        },
+        "packing_and_json_ms_p50": 1.222
+      },
+      "shared_roster_indices": {
+        "bytes": 252746,
+        "gzip": {
+          "1": 11438,
+          "5": 9733,
+          "9": 9600
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.375,
+          "5": 0.754,
+          "9": 1.133
+        },
+        "packing_and_json_ms_p50": 1.222
+      }
+    },
+    "roles": 20,
+    "background": 300
+  },
+  {
+    "status": 200,
+    "content_encoding": null,
+    "content_length": "739654",
+    "visits": 390,
+    "staff": 32,
+    "distinct_owner_sets": 1,
+    "fields": [
+      {
+        "name": "eligible_owner_ids",
+        "bytes": 445380,
+        "pct": 60.21
+      },
+      {
+        "name": "doctor_id",
+        "bytes": 17940,
+        "pct": 2.43
+      },
+      {
+        "name": "nurse_id",
+        "bytes": 17550,
+        "pct": 2.37
+      },
+      {
+        "name": "id",
+        "bytes": 15210,
+        "pct": 2.06
+      },
+      {
+        "name": "doctor",
+        "bytes": 11760,
+        "pct": 1.59
+      },
+      {
+        "name": "nurse",
+        "bytes": 11370,
+        "pct": 1.54
+      },
+      {
+        "name": "appointment",
+        "bytes": 10140,
+        "pct": 1.37
+      },
+      {
+        "name": "callback_needs_booking",
+        "bytes": 10140,
+        "pct": 1.37
+      },
+      {
+        "name": "report_reply_state",
+        "bytes": 9858,
+        "pct": 1.33
+      },
+      {
+        "name": "owner_unavailable",
+        "bytes": 9750,
+        "pct": 1.32
+      },
+      {
+        "name": "invitation_at",
+        "bytes": 9744,
+        "pct": 1.32
+      },
+      {
+        "name": "patient_opened_at",
+        "bytes": 9360,
+        "pct": 1.27
+      },
+      {
+        "name": "callback_not_reached",
+        "bytes": 9360,
+        "pct": 1.27
+      },
+      {
+        "name": "last_question_at",
+        "bytes": 8970,
+        "pct": 1.21
+      },
+      {
+        "name": "callback_planned",
+        "bytes": 8970,
+        "pct": 1.21
+      },
+      {
+        "name": "rebooking_phase",
+        "bytes": 8580,
+        "pct": 1.16
+      },
+      {
+        "name": "queue_lane",
+        "bytes": 8580,
+        "pct": 1.16
+      },
+      {
+        "name": "referred_checkins",
+        "bytes": 8190,
+        "pct": 1.11
+      },
+      {
+        "name": "doctor_basis",
+        "bytes": 7818,
+        "pct": 1.06
+      },
+      {
+        "name": "doctor_available",
+        "bytes": 7800,
+        "pct": 1.05
+      },
+      {
+        "name": "ortho_pending",
+        "bytes": 7800,
+        "pct": 1.05
+      },
+      {
+        "name": "nurse_basis",
+        "bytes": 7428,
+        "pct": 1.0
+      },
+      {
+        "name": "unread_checkins",
+        "bytes": 7410,
+        "pct": 1.0
+      },
+      {
+        "name": "nurse_available",
+        "bytes": 7410,
+        "pct": 1.0
+      },
+      {
+        "name": "callback_at",
+        "bytes": 7020,
+        "pct": 0.95
+      },
+      {
+        "name": "last_action",
+        "bytes": 7020,
+        "pct": 0.95
+      },
+      {
+        "name": "contact_due",
+        "bytes": 5850,
+        "pct": 0.79
+      },
+      {
+        "name": "overdue",
+        "bytes": 5850,
+        "pct": 0.79
+      },
+      {
+        "name": "withdrawn",
+        "bytes": 5070,
+        "pct": 0.69
+      },
+      {
+        "name": "trend_due",
+        "bytes": 5070,
+        "pct": 0.69
+      },
+      {
+        "name": "escalated",
+        "bytes": 5070,
+        "pct": 0.69
+      },
+      {
+        "name": "stopped",
+        "bytes": 4290,
+        "pct": 0.58
+      }
+    ],
+    "encodings": {
+      "original": {
+        "bytes": 739654,
+        "gzip": {
+          "1": 22079,
+          "5": 16190,
+          "9": 15873
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 1.092,
+          "5": 2.156,
+          "9": 2.609
+        },
+        "packing_and_json_ms_p50": 2.913
+      },
+      "shared_ids": {
+        "bytes": 304000,
+        "gzip": {
+          "1": 15638,
+          "5": 12938,
+          "9": 12573
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.571,
+          "5": 1.033,
+          "9": 1.473
+        },
+        "packing_and_json_ms_p50": 1.634
+      },
+      "shared_roster_indices": {
+        "bytes": 302966,
+        "gzip": {
+          "1": 15319,
+          "5": 12751,
+          "9": 12382
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.514,
+          "5": 0.947,
+          "9": 1.493
+        },
+        "packing_and_json_ms_p50": 1.624
+      }
+    },
+    "roles": 60,
+    "background": 300
+  },
+  {
+    "status": 200,
+    "content_encoding": null,
+    "content_length": "541594",
+    "visits": 180,
+    "staff": 62,
+    "distinct_owner_sets": 1,
+    "fields": [
+      {
+        "name": "eligible_owner_ids",
+        "bytes": 394560,
+        "pct": 72.85
+      },
+      {
+        "name": "doctor_id",
+        "bytes": 8280,
+        "pct": 1.53
+      },
+      {
+        "name": "nurse_id",
+        "bytes": 8100,
+        "pct": 1.5
+      },
+      {
+        "name": "invitation_at",
+        "bytes": 7488,
+        "pct": 1.38
+      },
+      {
+        "name": "id",
+        "bytes": 7020,
+        "pct": 1.3
+      },
+      {
+        "name": "doctor",
+        "bytes": 6120,
+        "pct": 1.13
+      },
+      {
+        "name": "nurse",
+        "bytes": 5940,
+        "pct": 1.1
+      },
+      {
+        "name": "report_reply_state",
+        "bytes": 4716,
+        "pct": 0.87
+      },
+      {
+        "name": "appointment",
+        "bytes": 4680,
+        "pct": 0.86
+      },
+      {
+        "name": "callback_needs_booking",
+        "bytes": 4680,
+        "pct": 0.86
+      },
+      {
+        "name": "owner_unavailable",
+        "bytes": 4500,
+        "pct": 0.83
+      },
+      {
+        "name": "patient_opened_at",
+        "bytes": 4320,
+        "pct": 0.8
+      },
+      {
+        "name": "callback_not_reached",
+        "bytes": 4320,
+        "pct": 0.8
+      },
+      {
+        "name": "last_question_at",
+        "bytes": 4140,
+        "pct": 0.76
+      },
+      {
+        "name": "callback_planned",
+        "bytes": 4140,
+        "pct": 0.76
+      },
+      {
+        "name": "rebooking_phase",
+        "bytes": 3960,
+        "pct": 0.73
+      },
+      {
+        "name": "queue_lane",
+        "bytes": 3960,
+        "pct": 0.73
+      },
+      {
+        "name": "referred_checkins",
+        "bytes": 3780,
+        "pct": 0.7
+      },
+      {
+        "name": "doctor_basis",
+        "bytes": 3636,
+        "pct": 0.67
+      },
+      {
+        "name": "doctor_available",
+        "bytes": 3600,
+        "pct": 0.66
+      },
+      {
+        "name": "ortho_pending",
+        "bytes": 3600,
+        "pct": 0.66
+      },
+      {
+        "name": "nurse_basis",
+        "bytes": 3456,
+        "pct": 0.64
+      },
+      {
+        "name": "unread_checkins",
+        "bytes": 3420,
+        "pct": 0.63
+      },
+      {
+        "name": "nurse_available",
+        "bytes": 3420,
+        "pct": 0.63
+      },
+      {
+        "name": "callback_at",
+        "bytes": 3240,
+        "pct": 0.6
+      },
+      {
+        "name": "last_action",
+        "bytes": 3240,
+        "pct": 0.6
+      },
+      {
+        "name": "contact_due",
+        "bytes": 2700,
+        "pct": 0.5
+      },
+      {
+        "name": "overdue",
+        "bytes": 2700,
+        "pct": 0.5
+      },
+      {
+        "name": "withdrawn",
+        "bytes": 2340,
+        "pct": 0.43
+      },
+      {
+        "name": "trend_due",
+        "bytes": 2340,
+        "pct": 0.43
+      },
+      {
+        "name": "escalated",
+        "bytes": 2340,
+        "pct": 0.43
+      },
+      {
+        "name": "stopped",
+        "bytes": 1980,
+        "pct": 0.37
+      }
+    ],
+    "encodings": {
+      "original": {
+        "bytes": 541594,
+        "gzip": {
+          "1": 25251,
+          "5": 13006,
+          "9": 12613
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.938,
+          "5": 1.551,
+          "9": 2.011
+        },
+        "packing_and_json_ms_p50": 2.07
+      },
+      "shared_ids": {
+        "bytes": 153190,
+        "gzip": {
+          "1": 14156,
+          "5": 12149,
+          "9": 11599
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.333,
+          "5": 0.69,
+          "9": 1.126
+        },
+        "packing_and_json_ms_p50": 0.872
+      },
+      "shared_roster_indices": {
+        "bytes": 151196,
+        "gzip": {
+          "1": 13234,
+          "5": 11421,
+          "9": 10872
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.318,
+          "5": 0.643,
+          "9": 1.084
+        },
+        "packing_and_json_ms_p50": 0.862
+      }
+    },
+    "roles": 120,
+    "background": 0
+  },
+  {
+    "status": 200,
+    "content_encoding": null,
+    "content_length": "1419694",
+    "visits": 480,
+    "staff": 62,
+    "distinct_owner_sets": 1,
+    "fields": [
+      {
+        "name": "eligible_owner_ids",
+        "bytes": 1052160,
+        "pct": 74.11
+      },
+      {
+        "name": "doctor_id",
+        "bytes": 22080,
+        "pct": 1.56
+      },
+      {
+        "name": "nurse_id",
+        "bytes": 21600,
+        "pct": 1.52
+      },
+      {
+        "name": "id",
+        "bytes": 18720,
+        "pct": 1.32
+      },
+      {
+        "name": "doctor",
+        "bytes": 14820,
+        "pct": 1.04
+      },
+      {
+        "name": "nurse",
+        "bytes": 14340,
+        "pct": 1.01
+      },
+      {
+        "name": "invitation_at",
+        "bytes": 13488,
+        "pct": 0.95
+      },
+      {
+        "name": "appointment",
+        "bytes": 12480,
+        "pct": 0.88
+      },
+      {
+        "name": "callback_needs_booking",
+        "bytes": 12480,
+        "pct": 0.88
+      },
+      {
+        "name": "report_reply_state",
+        "bytes": 12216,
+        "pct": 0.86
+      },
+      {
+        "name": "owner_unavailable",
+        "bytes": 12000,
+        "pct": 0.85
+      },
+      {
+        "name": "patient_opened_at",
+        "bytes": 11520,
+        "pct": 0.81
+      },
+      {
+        "name": "callback_not_reached",
+        "bytes": 11520,
+        "pct": 0.81
+      },
+      {
+        "name": "last_question_at",
+        "bytes": 11040,
+        "pct": 0.78
+      },
+      {
+        "name": "callback_planned",
+        "bytes": 11040,
+        "pct": 0.78
+      },
+      {
+        "name": "rebooking_phase",
+        "bytes": 10560,
+        "pct": 0.74
+      },
+      {
+        "name": "queue_lane",
+        "bytes": 10560,
+        "pct": 0.74
+      },
+      {
+        "name": "referred_checkins",
+        "bytes": 10080,
+        "pct": 0.71
+      },
+      {
+        "name": "doctor_basis",
+        "bytes": 9636,
+        "pct": 0.68
+      },
+      {
+        "name": "doctor_available",
+        "bytes": 9600,
+        "pct": 0.68
+      },
+      {
+        "name": "ortho_pending",
+        "bytes": 9600,
+        "pct": 0.68
+      },
+      {
+        "name": "nurse_basis",
+        "bytes": 9156,
+        "pct": 0.64
+      },
+      {
+        "name": "unread_checkins",
+        "bytes": 9120,
+        "pct": 0.64
+      },
+      {
+        "name": "nurse_available",
+        "bytes": 9120,
+        "pct": 0.64
+      },
+      {
+        "name": "callback_at",
+        "bytes": 8640,
+        "pct": 0.61
+      },
+      {
+        "name": "last_action",
+        "bytes": 8640,
+        "pct": 0.61
+      },
+      {
+        "name": "contact_due",
+        "bytes": 7200,
+        "pct": 0.51
+      },
+      {
+        "name": "overdue",
+        "bytes": 7200,
+        "pct": 0.51
+      },
+      {
+        "name": "withdrawn",
+        "bytes": 6240,
+        "pct": 0.44
+      },
+      {
+        "name": "trend_due",
+        "bytes": 6240,
+        "pct": 0.44
+      },
+      {
+        "name": "escalated",
+        "bytes": 6240,
+        "pct": 0.44
+      },
+      {
+        "name": "stopped",
+        "bytes": 5280,
+        "pct": 0.37
+      }
+    ],
+    "encodings": {
+      "original": {
+        "bytes": 1419694,
+        "gzip": {
+          "1": 48773,
+          "5": 25532,
+          "9": 24912
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 2.584,
+          "5": 4.183,
+          "9": 6.958
+        },
+        "packing_and_json_ms_p50": 5.456
+      },
+      "shared_ids": {
+        "bytes": 380290,
+        "gzip": {
+          "1": 23855,
+          "5": 20290,
+          "9": 19771
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.786,
+          "5": 1.457,
+          "9": 2.273
+        },
+        "packing_and_json_ms_p50": 2.32
+      },
+      "shared_roster_indices": {
+        "bytes": 378296,
+        "gzip": {
+          "1": 22960,
+          "5": 19581,
+          "9": 19060
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 0.791,
+          "5": 1.369,
+          "9": 2.19
+        },
+        "packing_and_json_ms_p50": 2.302
+      }
+    },
+    "roles": 120,
+    "background": 300
+  },
+  {
+    "status": 200,
+    "content_encoding": null,
+    "content_length": "2883194",
+    "visits": 980,
+    "staff": 62,
+    "distinct_owner_sets": 1,
+    "fields": [
+      {
+        "name": "eligible_owner_ids",
+        "bytes": 2148160,
+        "pct": 74.51
+      },
+      {
+        "name": "doctor_id",
+        "bytes": 45080,
+        "pct": 1.56
+      },
+      {
+        "name": "nurse_id",
+        "bytes": 44100,
+        "pct": 1.53
+      },
+      {
+        "name": "id",
+        "bytes": 38220,
+        "pct": 1.33
+      },
+      {
+        "name": "doctor",
+        "bytes": 29320,
+        "pct": 1.02
+      },
+      {
+        "name": "nurse",
+        "bytes": 28340,
+        "pct": 0.98
+      },
+      {
+        "name": "appointment",
+        "bytes": 25480,
+        "pct": 0.88
+      },
+      {
+        "name": "callback_needs_booking",
+        "bytes": 25480,
+        "pct": 0.88
+      },
+      {
+        "name": "report_reply_state",
+        "bytes": 24716,
+        "pct": 0.86
+      },
+      {
+        "name": "owner_unavailable",
+        "bytes": 24500,
+        "pct": 0.85
+      },
+      {
+        "name": "patient_opened_at",
+        "bytes": 23520,
+        "pct": 0.82
+      },
+      {
+        "name": "callback_not_reached",
+        "bytes": 23520,
+        "pct": 0.82
+      },
+      {
+        "name": "invitation_at",
+        "bytes": 23488,
+        "pct": 0.81
+      },
+      {
+        "name": "last_question_at",
+        "bytes": 22540,
+        "pct": 0.78
+      },
+      {
+        "name": "callback_planned",
+        "bytes": 22540,
+        "pct": 0.78
+      },
+      {
+        "name": "rebooking_phase",
+        "bytes": 21560,
+        "pct": 0.75
+      },
+      {
+        "name": "queue_lane",
+        "bytes": 21560,
+        "pct": 0.75
+      },
+      {
+        "name": "referred_checkins",
+        "bytes": 20580,
+        "pct": 0.71
+      },
+      {
+        "name": "doctor_basis",
+        "bytes": 19636,
+        "pct": 0.68
+      },
+      {
+        "name": "doctor_available",
+        "bytes": 19600,
+        "pct": 0.68
+      },
+      {
+        "name": "ortho_pending",
+        "bytes": 19600,
+        "pct": 0.68
+      },
+      {
+        "name": "nurse_basis",
+        "bytes": 18656,
+        "pct": 0.65
+      },
+      {
+        "name": "unread_checkins",
+        "bytes": 18620,
+        "pct": 0.65
+      },
+      {
+        "name": "nurse_available",
+        "bytes": 18620,
+        "pct": 0.65
+      },
+      {
+        "name": "callback_at",
+        "bytes": 17640,
+        "pct": 0.61
+      },
+      {
+        "name": "last_action",
+        "bytes": 17640,
+        "pct": 0.61
+      },
+      {
+        "name": "contact_due",
+        "bytes": 14700,
+        "pct": 0.51
+      },
+      {
+        "name": "overdue",
+        "bytes": 14700,
+        "pct": 0.51
+      },
+      {
+        "name": "withdrawn",
+        "bytes": 12740,
+        "pct": 0.44
+      },
+      {
+        "name": "trend_due",
+        "bytes": 12740,
+        "pct": 0.44
+      },
+      {
+        "name": "escalated",
+        "bytes": 12740,
+        "pct": 0.44
+      },
+      {
+        "name": "stopped",
+        "bytes": 10780,
+        "pct": 0.37
+      }
+    ],
+    "encodings": {
+      "original": {
+        "bytes": 2883194,
+        "gzip": {
+          "1": 89385,
+          "5": 46047,
+          "9": 45176
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 4.804,
+          "5": 8.466,
+          "9": 8.945
+        },
+        "packing_and_json_ms_p50": 11.515
+      },
+      "shared_ids": {
+        "bytes": 758790,
+        "gzip": {
+          "1": 37715,
+          "5": 32300,
+          "9": 31872
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 1.45,
+          "5": 2.729,
+          "9": 4.22
+        },
+        "packing_and_json_ms_p50": 4.593
+      },
+      "shared_roster_indices": {
+        "bytes": 756796,
+        "gzip": {
+          "1": 36768,
+          "5": 31590,
+          "9": 31168
+        },
+        "gzip_cpu_ms_p50": {
+          "1": 1.522,
+          "5": 2.799,
+          "9": 4.156
+        },
+        "packing_and_json_ms_p50": 4.541
+      }
+    },
+    "roles": 120,
+    "background": 800
+  }
+]

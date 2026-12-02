@@ -1,0 +1,400 @@
+{
+  "runtime": {
+    "platform": "macOS-15.7.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.3",
+    "sqlite": "3.49.1",
+    "uid_niceness": 10
+  },
+  "measurements": [
+    {
+      "roles": {
+        "terminal": {
+          "poll_sessions_expected": 36,
+          "workflows_expected": 36,
+          "workflows_passed": 36,
+          "poll_sessions_passed": 36
+        },
+        "doctor": {
+          "poll_sessions_expected": 72,
+          "workflows_expected": 72,
+          "workflows_passed": 72,
+          "poll_sessions_passed": 72
+        },
+        "nurse": {
+          "poll_sessions_expected": 108,
+          "workflows_expected": 108,
+          "workflows_passed": 108,
+          "poll_sessions_passed": 108
+        },
+        "patient": {
+          "workflows_expected": 144,
+          "workflows_passed": 144
+        }
+      },
+      "failures": {},
+      "operations": {
+        "terminal_poll": {
+          "n": 108,
+          "p50": 1212.31,
+          "p95": 2703.9,
+          "p99": 2956.34,
+          "statuses": {
+            "200": 108
+          },
+          "response_bytes": 159025032,
+          "category": "read"
+        },
+        "staff_poll": {
+          "n": 540,
+          "p50": 1101.72,
+          "p95": 2358.99,
+          "p99": 2866.83,
+          "statuses": {
+            "200": 443,
+            "304": 97
+          },
+          "response_bytes": 2404192,
+          "category": "read"
+        },
+        "patient_signed_reply": {
+          "n": 72,
+          "p50": 300.22,
+          "p95": 2230.68,
+          "p99": 2547.75,
+          "statuses": {
+            "200": 72
+          },
+          "response_bytes": 21600,
+          "category": "read"
+        },
+        "terminal_case_search": {
+          "n": 36,
+          "p50": 659.72,
+          "p95": 2409.55,
+          "p99": 2451.37,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 422568,
+          "category": "read"
+        },
+        "publish_plan": {
+          "n": 36,
+          "p50": 2408.32,
+          "p95": 4135.2,
+          "p99": 4234.2,
+          "statuses": {
+            "201": 36
+          },
+          "response_bytes": 2160,
+          "category": "write"
+        },
+        "open_patient_plan": {
+          "n": 72,
+          "p50": 1209.06,
+          "p95": 3029.2,
+          "p99": 3601.33,
+          "statuses": {
+            "200": 72
+          },
+          "response_bytes": 107928,
+          "category": "audited_open"
+        },
+        "submit_report": {
+          "n": 72,
+          "p50": 1204.94,
+          "p95": 4098.91,
+          "p99": 4410.51,
+          "statuses": {
+            "201": 72
+          },
+          "response_bytes": 2952,
+          "category": "write"
+        },
+        "record_display": {
+          "n": 72,
+          "p50": 542.2,
+          "p95": 2781.99,
+          "p99": 5134.2,
+          "statuses": {
+            "204": 72
+          },
+          "response_bytes": 0,
+          "category": "write"
+        },
+        "transfer_nurse": {
+          "n": 36,
+          "p50": 1777.06,
+          "p95": 2726.47,
+          "p99": 4503.77,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 504,
+          "category": "write"
+        },
+        "report_receipt": {
+          "n": 36,
+          "p50": 964.18,
+          "p95": 1620.47,
+          "p99": 4764.12,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 3888,
+          "category": "read"
+        },
+        "open_staff_plan": {
+          "n": 72,
+          "p50": 729.44,
+          "p95": 3034.66,
+          "p99": 3941.65,
+          "statuses": {
+            "200": 72
+          },
+          "response_bytes": 98712,
+          "category": "audited_open"
+        },
+        "replay_publish": {
+          "n": 9,
+          "p50": 1013.95,
+          "p95": 1568.87,
+          "p99": 1568.87,
+          "statuses": {
+            "201": 9
+          },
+          "response_bytes": 540,
+          "category": "write"
+        },
+        "register_denied": {
+          "n": 36,
+          "p50": 566.62,
+          "p95": 2981.51,
+          "p99": 3879.37,
+          "statuses": {
+            "404": 36
+          },
+          "response_bytes": 1944,
+          "category": "read"
+        },
+        "register_exact": {
+          "n": 144,
+          "p50": 418.08,
+          "p95": 2164.97,
+          "p99": 2453.42,
+          "statuses": {
+            "200": 144
+          },
+          "response_bytes": 31284,
+          "category": "read"
+        },
+        "transfer_receipt": {
+          "n": 36,
+          "p50": 525.59,
+          "p95": 2702.63,
+          "p99": 3162.28,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 504,
+          "category": "read"
+        },
+        "revise_plan": {
+          "n": 36,
+          "p50": 716.7,
+          "p95": 2257.16,
+          "p99": 2423.05,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 504,
+          "category": "write"
+        },
+        "nurse_read_report": {
+          "n": 36,
+          "p50": 439.22,
+          "p95": 2938.28,
+          "p99": 4516.02,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 28368,
+          "category": "read"
+        },
+        "refer_report": {
+          "n": 36,
+          "p50": 519.6,
+          "p95": 3053.85,
+          "p99": 4081.42,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 504,
+          "category": "write"
+        },
+        "patient_history": {
+          "n": 36,
+          "p50": 76.46,
+          "p95": 2458.48,
+          "p99": 2515.17,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 3852,
+          "category": "read"
+        },
+        "replay_transfer": {
+          "n": 9,
+          "p50": 428.85,
+          "p95": 2649.17,
+          "p99": 2649.17,
+          "statuses": {
+            "200": 9
+          },
+          "response_bytes": 126,
+          "category": "write"
+        },
+        "replay_report": {
+          "n": 9,
+          "p50": 1425.43,
+          "p95": 4039.68,
+          "p99": 4039.68,
+          "statuses": {
+            "201": 9
+          },
+          "response_bytes": 369,
+          "category": "write"
+        },
+        "doctor_draft": {
+          "n": 36,
+          "p50": 101.72,
+          "p95": 2542.16,
+          "p99": 3314.77,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 12240,
+          "category": "read"
+        },
+        "sign_reply": {
+          "n": 36,
+          "p50": 123.31,
+          "p95": 2280.93,
+          "p99": 4159.22,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 5796,
+          "category": "write"
+        },
+        "open_signed_reply": {
+          "n": 36,
+          "p50": 64.78,
+          "p95": 955.8,
+          "p99": 1037.58,
+          "statuses": {
+            "200": 36
+          },
+          "response_bytes": 540,
+          "category": "write"
+        },
+        "replay_signature": {
+          "n": 9,
+          "p50": 79.64,
+          "p95": 1319.61,
+          "p99": 1319.61,
+          "statuses": {
+            "200": 9
+          },
+          "response_bytes": 1449,
+          "category": "write"
+        }
+      },
+      "categories": {
+        "read": {
+          "n": 1116,
+          "p50": 889.19,
+          "p95": 2374.86,
+          "p99": 2956.34,
+          "statuses": {
+            "200": 983,
+            "304": 97,
+            "404": 36
+          },
+          "response_bytes": 161955472
+        },
+        "write": {
+          "n": 396,
+          "p50": 716.7,
+          "p95": 3063.81,
+          "p99": 4247.79,
+          "statuses": {
+            "201": 126,
+            "204": 72,
+            "200": 198
+          },
+          "response_bytes": 15444
+        },
+        "audited_open": {
+          "n": 144,
+          "p50": 793.67,
+          "p95": 3029.2,
+          "p99": 3601.33,
+          "statuses": {
+            "200": 144
+          },
+          "response_bytes": 206640
+        }
+      },
+      "maximum_in_flight": 138,
+      "workload_wall_s": 39.03,
+      "process_cpu_s": 110.91,
+      "host_load_before": [
+        9.162109375,
+        10.8564453125,
+        10.779296875
+      ],
+      "host_load_after": [
+        10.771484375,
+        10.99658203125,
+        10.82958984375
+      ],
+      "role_count": 120,
+      "rounds": 3,
+      "fixed_background_cases": 300,
+      "replay_cohorts": 9,
+      "sqlite": {
+        "errors": {},
+        "write_begin_ms": {
+          "n": 577,
+          "p50": 4.65,
+          "p95": 2051.9,
+          "p99": 2640.6
+        },
+        "busy_before_transaction_ms": {
+          "n": 0
+        }
+      },
+      "durability": {
+        "checked": {
+          "known_plan_versions": 36,
+          "patient_displays": 36,
+          "new_plans": 36,
+          "transfer": 36,
+          "current_nurse": 36,
+          "patient_reports": 72,
+          "nurse_referral": 36,
+          "doctor_signature": 36,
+          "signature_receipt": 36,
+          "patient_reply_open": 36
+        },
+        "missing": {},
+        "duplicate": {},
+        "wrong": {},
+        "journal_mode": "wal",
+        "foreign_key_errors": 0
+      },
+      "passes_protocol": false
+    }
+  ]
+}
