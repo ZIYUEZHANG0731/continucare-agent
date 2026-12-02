@@ -199,7 +199,18 @@ class PilotStore:
         with closing(self.connect()) as db:
             if db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'workspaces'").fetchone():
                 raise ValueError("请使用独立的试点数据文件。")
-            db.execute("PRAGMA journal_mode = WAL")
+            # On a fresh file another worker may be changing journal mode. SQLite can
+            # report BUSY immediately for this lock upgrade despite the connection timeout.
+            deadline = time.monotonic() + 5
+            while True:
+                try:
+                    db.execute("PRAGMA journal_mode = WAL").fetchone()
+                    break
+                except sqlite3.OperationalError as exc:
+                    busy = (getattr(exc, "sqlite_errorcode", 0) & 0xff) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+                    if not busy or time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.025)
             schema = Path(__file__).with_name("pilot_schema.sql").read_text(encoding="utf-8")
             schema += """
                 CREATE TABLE IF NOT EXISTS hospital_followup_scope (
@@ -1809,11 +1820,14 @@ class PilotStore:
                 (request_id, visit, role, actor["id"], previous, recipient, basis),
             ).fetchone()["sequence"]
             if role == "nurse" and previous != recipient:
+                at = utc_now()
+                # Include callbacks whose cutoff elapsed before the worker could open them.
+                FollowupCadence.advance_slots(db, at, elapsed_visit=visit)
                 db.execute(
                     """INSERT INTO followup_callback_handoffs
                        SELECT ?,id,? FROM followup_cadence_tasks
                        WHERE visit_id=? AND kind='contact' AND closed_at IS NULL""",
-                    (transfer, utc_now(), visit),
+                    (transfer, at, visit),
                 )
 
     @staticmethod

@@ -1,3 +1,4 @@
+from contextlib import closing
 from uuid import uuid4
 
 import pytest
@@ -265,6 +266,47 @@ def test_callback_handoff_tracks_the_actual_work_on_the_original_case(team_on_co
             if scenario == "saved-contact":
                 assert db.execute("SELECT count(*) FROM followup_cadence_actions WHERE task_id=?",
                                   (first_task["id"],)).fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("worker_first", [False, True], ids=["worker-delayed", "worker-current"])
+def test_handoff_captures_callbacks_due_before_the_transfer(team_on_controlled_clock, cadence, monkeypatch, worker_first):
+    patient, original, doctor, terminal, path, visit, provision, _ = team_on_controlled_clock
+    fields, move, scheduler = cadence
+    assert send(doctor, path + "/cadence", fields).is_success
+    assert patient.get(path).is_success
+    move(0, 16)
+    tick = type(scheduler).tick
+
+    def controlled_tick(worker, now=None):
+        if worker is scheduler:
+            tick(worker, now)
+
+    monkeypatch.setattr(type(scheduler), "tick", controlled_tick)
+    incoming_id, incoming = provision("nurse", "合成接手护士")
+    with closing(incoming):
+        move(0, 17, tick=worker_first)
+        assert len(status(original, path)["tasks"]) == int(worker_first)
+        assert reassign(terminal, visit, "nurse", incoming_id).is_success
+        at_transfer = staffing(terminal, visit)
+        scheduler.tick()
+        assert visible_handoff(terminal, visit)["state"] == "pending"
+        assert at_transfer["contact_due"] == 1
+        tasks = status(incoming, path)["tasks"]
+        assert len(tasks) == 1 and tasks[0]["day"] == fields["starts"]
+        assert original.get(path + "/cadence").status_code == 404
+
+        request = uuid4().hex
+        assert act(incoming, path, tasks[0], "contacted", request_id=request).is_success
+        assert act(incoming, path, tasks[0], "contacted", request_id=request).is_success
+        assert visible_handoff(terminal, visit)["state"] == "started"
+        assert visible_handoff(terminal, visit)["first_action"] == "attempt"
+        assert staffing(terminal, visit)["contact_due"] == 0
+        with scheduler.store.tx() as db:
+            saved = db.execute(
+                """SELECT h.task_id,w.attempt_id FROM followup_callback_handoffs h
+                   JOIN followup_callback_handoff_work w USING(transfer_sequence)"""
+            ).fetchall()
+            assert [tuple(row) for row in saved] == [(tasks[0]["id"], request)]
 
 
 def test_returned_assignment_rejects_its_old_form_and_new_task_has_no_old_status(team_on_controlled_clock, cadence):

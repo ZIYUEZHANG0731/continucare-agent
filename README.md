@@ -147,6 +147,8 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 
 ### Agent 能力评测
 
+护士接班时，即使调度尚未处理刚到截止时间的签到，也能在交接单看到已经到期的回拨。这个缺口来自自动生成并缩减的病区操作序列。同一缺口已做成可在断网容器内独立解答的后端任务。[状态机回归](benchmarks/callback-handoff/README.md) · [交班任务](benchmarks/harbor/callback-shift-cutoff/README.md)
+
 [Harbor 随访资料版本任务](benchmarks/harbor/guide-citation-version/README.md)从固定代码版本启动真实患者 HTTP 入口。空操作通过 10/22 项，参考修复通过 22/22 项；在隔离 Linux 容器中分别获 0 和 1 分。另有两个宿主机负对照，检验统一套用版本号、打开旧记录时误取新版这两种错误实现。
 
 | 指标 | 结果 | 口径 |
