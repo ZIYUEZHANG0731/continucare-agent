@@ -476,6 +476,7 @@ class PilotStore:
                     target.execute("DELETE FROM followup_cadence_runtime")
                     target.execute("DELETE FROM followup_guide_observations")
                     target.execute("UPDATE followup_guide_observation_seed SET secret=randomblob(32) WHERE id=1")
+                    target.execute("UPDATE followup_plan_display_seed SET secret=randomblob(32) WHERE id=1")
                     target.execute(
                         """UPDATE followup_guide_restore_floor
                            SET through_version=(SELECT coalesce(max(version),0) FROM followup_guide_improvements) WHERE id=1""",

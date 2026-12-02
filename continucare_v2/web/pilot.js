@@ -29,6 +29,8 @@ const opaqueId = /^[a-f0-9]{32}$/;
 const followupRequestTimeoutMs = 12_000;
 let overview;
 let visit;
+let planDateObserver;
+let submittedPlanDisplay;
 let error;
 let busy = false;
 let guideDraft = "";
@@ -568,7 +570,8 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
       && !busy && !reportSubmission && !visitEditorFocused()));
   let next, nextUpdates, nextReminders;
   try {
-    next = id ? await request("/api/visits/" + id, undefined, opening ? { "X-Continu-View": "patient-opening" } : {}, timeoutMs) : null;
+    const view = actor?.role === "patient" ? { "X-Continu-View": opening ? "patient-opening" : "patient-current-plan" } : {};
+    next = id ? await request("/api/visits/" + id, undefined, view, timeoutMs) : null;
     if (!current()) return false;
     if (id && next?.id !== id) throw errorMessage(0);
     if (next && (teamRole() || (actor.role === "patient" && "escalated" in next))) {
@@ -4998,6 +5001,14 @@ function applyPatientReception(reception) {
   }
   const unverified = ["changed", "unavailable"].includes(visit.appointment_status);
   for (const control of workspace.querySelectorAll("[data-followup-slot]")) control.hidden = planChanged || unverified;
+  const history = workspace.querySelector("#patient-plan-history");
+  if (history) {
+    history.hidden = planChanged;
+    if (planChanged) {
+      if (history.contains(previousFocus)) workspace.querySelector("#reload-followup-plan")?.focus({ preventScroll: true });
+      history.dispatchEvent(new Event("plan-history-close"));
+    }
+  }
   if (planChanged) {
     for (const [selector, noticeSelector, message] of [
       ["#save-appointment-details", "#appointment-download-status", "安排需要重新核对。本次没有下载。"],
@@ -10480,9 +10491,90 @@ function appointmentTravelActions() {
   return [copy, download, copyStatus, manualField, downloadStatus];
 }
 
+function observeDisplayedPlanDate() {
+  planDateObserver?.disconnect();
+  const proof = visit?.plan_display_proof;
+  if (overview?.actor.role !== "patient" || document.hidden || !proof || submittedPlanDisplay === proof
+      || !window.IntersectionObserver) return;
+  const date = workspace.querySelector("#followup-current-appointment [data-appointment='day'] time");
+  if (!date) return;
+  const scope = patientPlanContext({ trackAction: false });
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry?.isIntersecting || entry.intersectionRatio < 1 || document.hidden || !date.isConnected
+        || !scope.current() || date.closest("[hidden]")) return;
+    observer.disconnect();
+    submittedPlanDisplay = proof;
+    void request("/api/visits/" + scope.id + "/plan-history", { revision: String(scope.revision), proof },
+      {}, followupRequestTimeoutMs).catch(() => {
+      if (submittedPlanDisplay === proof) submittedPlanDisplay = undefined;
+    });
+  }, { threshold: 1 });
+  planDateObserver = observer;
+  observer.observe(date);
+}
+
+function patientPlanHistory() {
+  const scope = patientPlanContext({ trackAction: false });
+  const content = h("div", { id: "patient-plan-history-content", hidden: true });
+  const heading = h("h3", { id: "patient-plan-history-title", tabindex: "-1" }, "此前显示的复诊日期");
+  const status = h("p", { class: "helper", role: "status" });
+  const entries = h("ol", { class: "patient-plan-history-list" });
+  const prompt = h("p", { class: "helper" },
+    "这里仅列出这个患者入口曾显示的最近 5 个旧版。出行前请核对本次复诊安排。");
+  const current = button("返回本次复诊", "subtle", () => {
+    close();
+    const title = workspace.querySelector("#current-appointment-title, #visit-title");
+    (title || open).focus();
+  });
+  const open = button("查看此前签发的日期", "subtle", async control => {
+    if (!content.hidden || !scope.current()) return;
+    const attempt = ++requestSequence;
+    const active = () => attempt === requestSequence && scope.current() && panel.isConnected;
+    content.hidden = false;
+    control.hidden = true;
+    control.setAttribute("aria-expanded", "true");
+    status.textContent = "正在读取此前显示的日期…";
+    heading.focus();
+    try {
+      const result = await request("/api/visits/" + scope.id + "/plan-history?revision=" + scope.revision,
+        undefined, {}, followupRequestTimeoutMs);
+      if (!active()) return;
+      status.textContent = result.entries.length ? "" : "这个入口暂无可核对的既往日期记录。";
+      entries.replaceChildren(...result.entries.map(row =>
+        h("li", {}, h("p", {},
+          "当时签发的复诊日期 ", h("time", { datetime: row.appointment }, row.appointment)),
+        h("p", { class: "helper" }, "签发时间（上海时间） ",
+          h("time", { datetime: row.published_at }, shanghaiInputTime.format(new Date(row.published_at)))),
+        h("p", { class: "helper" }, "来源 " + (row.source === "hospital" ? "院内预约核对" : "本地录入")))));
+    } catch (problem) {
+      if (!active()) return;
+      if (problem.status === 401) {
+        await handleConflict(problem);
+        return;
+      }
+      status.textContent = problem.status === 409 ? "随访安排已更新。请更新计划后再查看。"
+        : "暂时读不到既往日期。返回本次复诊后，可以重新打开。";
+    }
+  }, { "aria-controls": content.id, "aria-expanded": "false" });
+  const panel = h("section", { class: "panel patient-plan-history", id: "patient-plan-history", hidden: !!updates?.planNeedsRefresh },
+    open, content);
+  let requestSequence = 0;
+  content.append(heading, prompt, status, entries, current);
+  function close() {
+    requestSequence++;
+    content.hidden = true;
+    entries.replaceChildren();
+    status.textContent = "";
+    open.setAttribute("aria-expanded", "false");
+    open.hidden = false;
+  }
+  panel.addEventListener("plan-history-close", close);
+  return panel;
+}
+
 function appointmentPanel(isPatient, enrolled, ended) {
   return visit.slot && h("section", { class: "panel patient-appointment", "aria-label": "本次复诊安排" },
-      h("div", { class: "care-detail-heading" }, h("h2", {}, "本次复诊"),
+      h("div", { class: "care-detail-heading" }, h("h2", isPatient ? { id: "current-appointment-title", tabindex: "-1" } : {}, "本次复诊"),
         h("span", { class: "appointment-source", id: "followup-appointment-source" }, appointmentSource())),
       slotDetails(visit.slot, true, { "data-followup-slot": "", hidden: !!updates?.planNeedsRefresh }),
       isPatient && [
@@ -10529,7 +10621,8 @@ function restoreVerifiedAppointment(result) {
   Object.assign(visit, verified, { appointment: verified.slot.day,
     appointment_status: result.source === "hospital" ? "current" : "staff" });
   const header = workspace.querySelector("#followup-appointment-header");
-  header?.replaceChildren(appointmentPanel(true, "escalated" in visit, false));
+  header?.querySelector("#followup-current-appointment")?.replaceChildren(appointmentPanel(true, "escalated" in visit, false));
+  observeDisplayedPlanDate();
   const shortcuts = workspace.querySelector(".patient-shortcuts");
   const shortcut = shortcuts?.contains(document.activeElement) && document.activeElement.getAttribute("href");
   shortcuts?.remove();
@@ -11097,7 +11190,7 @@ function visitPage() {
       for (const submit of submits) if (submit.isConnected) submit.disabled = false;
       reconcileVoiceInput();
     }
-  });
+  }, { id: "reload-followup-plan" });
   const verifying = ["checking", "changed", "unavailable"].includes(visit.appointment_status);
   const homeAction = enrolled && patientHomeAction(updates?.cadence?.next_action);
   return h("div", { class: isPatient ? "patient-visit" : null },
@@ -11136,8 +11229,9 @@ function visitPage() {
       patientReportReplyNotice()),
     enrolled && h("div", { class: "care-actions", id: "patient-home-action", hidden: !homeAction }, homeAction),
     enrolled && updates?.cadence && cadenceReplySection(true),
-    isPatient ? h("div", { id: "followup-appointment-header" }, appointmentPanel(isPatient, enrolled, ended))
-      : appointmentPanel(isPatient, enrolled, ended),
+    isPatient ? h("div", { id: "followup-appointment-header" },
+      h("div", { id: "followup-current-appointment" }, appointmentPanel(isPatient, enrolled, ended)),
+      !ended && patientPlanHistory()) : appointmentPanel(isPatient, enrolled, ended),
     !visit.recovery && (isPatient ? visit.ortho_previsit : "escalated" in visit) && orthopedicPrevisitPanel(isPatient),
     isPatient && enrolled && rebookingPanel(),
     enrolled && !visit.slot && h("nav", { class: "patient-shortcuts", "aria-label": "随访常用操作" },
@@ -12988,6 +13082,7 @@ function render() {
     : signIn());
   lockRebookingPlan();
   reconcileVoiceInput();
+  observeDisplayedPlanDate();
 }
 
 
@@ -12999,12 +13094,13 @@ function updateCompactViewport() {
 (visualViewport || window).addEventListener("resize", updateCompactViewport);
 updateCompactViewport();
 
+window.addEventListener("online", observeDisplayedPlanDate);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     cancelVoiceInput();
     hideRevealedCallbackNumbers();
     closeOpenBedside?.();
-  }
+  } else observeDisplayedPlanDate();
   if (!document.hidden && !busy && !reportSubmission && visit?.hospital_bound && Date.now() - visitLoadedAt > 30_000) {
     if (visitEditorFocused()) {
       void pollCadence();

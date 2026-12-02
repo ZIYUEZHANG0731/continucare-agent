@@ -40,6 +40,30 @@ CREATE TABLE IF NOT EXISTS plans (
     PRIMARY KEY (visit_id, revision)
 );
 
+CREATE TABLE IF NOT EXISTS followup_plan_display_seed (
+    id INTEGER PRIMARY KEY CHECK (id=1),
+    secret BLOB NOT NULL CHECK (length(secret)=32)
+);
+INSERT OR IGNORE INTO followup_plan_display_seed VALUES (1,randomblob(32));
+
+CREATE TABLE IF NOT EXISTS followup_plan_displays (
+    visit_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    patient_id TEXT NOT NULL REFERENCES accounts(id),
+    access_cycle TEXT NOT NULL,
+    displayed_at TEXT NOT NULL,
+    PRIMARY KEY (visit_id, patient_id, access_cycle, revision),
+    FOREIGN KEY (visit_id, revision) REFERENCES plans(visit_id, revision)
+);
+
+CREATE TRIGGER IF NOT EXISTS forget_plan_displays_on_new_access
+AFTER UPDATE OF credential_hash, revoked_at ON accounts
+WHEN NEW.credential_hash<>OLD.credential_hash OR (OLD.revoked_at IS NULL AND NEW.revoked_at IS NOT NULL)
+BEGIN
+    DELETE FROM followup_plan_displays
+     WHERE visit_id IN (SELECT id FROM visits WHERE patient_id=NEW.id);
+END;
+
 CREATE TABLE IF NOT EXISTS actions (
     visit_id TEXT NOT NULL,
     revision INTEGER NOT NULL,

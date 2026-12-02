@@ -103,6 +103,11 @@ from .patient_assist import (
     submitted_report_day,
     wound_record_question,
 )
+from .patient_plan_history import (
+    issue_plan_display_proof,
+    read_patient_plan_history,
+    record_plan_display,
+)
 from .pilot_appointment_notice import AppointmentNotices, NoticeCommand
 from .pilot_bedside import BedsideAccess
 from .pilot_cadence import SHANGHAI, ContactRequestClosed, FollowupCadence
@@ -964,9 +969,17 @@ def create_pilot_app(
 
     async def detail(request: Request) -> Response:
         value = token(request)
-        candidate = request.headers.get("x-continu-view") == "patient-opening"
-        local_first = candidate and await run_in_threadpool(store.role, value, ("patient", *CLINICAL_STAFF, "terminal")) == "patient"
-        state = await run_in_threadpool(projected, value, _uuid(request.path_params["visit"]), local_first=local_first)
+        visit_id = _uuid(request.path_params["visit"])
+        view = request.headers.get("x-continu-view")
+        patient = view in {"patient-opening", "patient-current-plan"} and (
+            await run_in_threadpool(store.role, value, ("patient", *CLINICAL_STAFF, "terminal")) == "patient"
+        )
+        local_first = patient and view == "patient-opening"
+        state = await run_in_threadpool(projected, value, visit_id, local_first=local_first)
+        if patient and state.get("appointment_status") in {"staff", "current"}:
+            state.update(await run_in_threadpool(
+                issue_plan_display_proof, store, value, visit_id, state["revision"], namespace,
+            ))
         if "guide" in state:
             state["guide"] = [
                 {**entry, "result": _patient_guide(entry["result"])} for entry in cast(list[dict], state["guide"])
@@ -1012,14 +1025,29 @@ def create_pilot_app(
                 raise WorkflowError(409, "随访安排已更新，请重新打开。")
             status = state["appointment_status"]
             signed_slot = state["slot"] if status == "staff" and state["slot"].get("place") else None
-            return {"id": visit_id, "revision": revision, "appointment_status": status,
-                    "checked_at": utc_now() if signed_slot else state.get("checked_at"),
-                    **({"signed_slot": signed_slot} if signed_slot else {}),
-                    **({"verified_plan": {key: state[key] for key in (
-                        "slot", "instruction", "provenance", "review_options",
-                    )}} if status == "current" else {})}
+            result = {"id": visit_id, "revision": revision, "appointment_status": status,
+                      "checked_at": utc_now() if signed_slot else state.get("checked_at")}
+            if signed_slot:
+                result["signed_slot"] = signed_slot
+            if status == "current":
+                result["verified_plan"] = {key: state[key] for key in ("slot", "instruction", "provenance", "review_options")}
+                result["verified_plan"].update(issue_plan_display_proof(store, value, visit_id, revision, namespace))
+            return result
 
         return JSONResponse(await run_in_threadpool(verify))
+
+    async def patient_plan_history(request: Request) -> Response:
+        value, visit_id = token(request), _uuid(request.path_params["visit"])
+        if request.method == "POST":
+            fields = await _fields(request, {"revision": 7, "proof": 64})
+            await run_in_threadpool(
+                record_plan_display, store, value, visit_id, _integer(fields["revision"]), fields["proof"], namespace,
+            )
+            return Response(status_code=204)
+        result = await run_in_threadpool(
+            read_patient_plan_history, store, value, visit_id, _integer(request.query_params.get("revision", "")), namespace,
+        )
+        return JSONResponse(result)
 
     async def patient_contact_phone(request: Request) -> Response:
         result = await run_in_threadpool(
@@ -1243,6 +1271,7 @@ def create_pilot_app(
             return {**paper_comparison(paper, slot, source), "verified_plan": {
                 "slot": slot, "instruction": basis["instruction"], "provenance": basis["provenance"],
                 "review_options": basis["review_options"],
+                **issue_plan_display_proof(store, value, visit_id, revision, namespace),
             }}
 
         def compare() -> dict:
@@ -2556,6 +2585,7 @@ def create_pilot_app(
         Route("/api/visits", publish, methods=["POST"]),
         Route("/api/visits/{visit}", detail),
         Route("/api/visits/{visit}/appointment", patient_appointment),
+        Route("/api/visits/{visit}/plan-history", patient_plan_history, methods=["GET", "POST"]),
         Route("/api/visits/{visit}/appointment-notice", write_appointment_notice, methods=["POST"]),
         Route("/api/visits/{visit}/revise", revise, methods=["POST"]),
         Route("/api/visits/{visit}/preview-his", preview_refresh, methods=["POST"]),

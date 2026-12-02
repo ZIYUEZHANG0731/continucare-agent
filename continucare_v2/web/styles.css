@@ -863,6 +863,12 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
 .appointment-manual-copy { flex: 1 1 100%; min-width: 0; }
 .appointment-manual-copy:has(input[hidden]) { display: none; }
 .appointment-manual-copy input { width: 100%; min-height: 44px; }
+.patient-plan-history:not([hidden]) { padding: .5rem .9rem; margin-bottom: .9rem; }
+.patient-plan-history button { min-height: 44px; }
+.patient-plan-history h3 { margin-block: .2rem .5rem; }
+.patient-plan-history-list { margin-block: .6rem; padding-inline-start: 1.35rem; }
+.patient-plan-history-list li + li { margin-top: .7rem; }
+.patient-plan-history-list p { margin: .15rem 0; }
 #patient-home-action[hidden], [data-followup-phone][hidden], [data-followup-slot][hidden], [data-callback-fallback][hidden] { display: none; }
 .pilot [data-active-followup][hidden] { display: none; }
 
