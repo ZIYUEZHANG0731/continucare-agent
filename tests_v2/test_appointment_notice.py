@@ -206,14 +206,40 @@ def test_nurse_finds_the_same_paper_task_after_leaving_the_patient_page(browser,
         nurse.get_by_role("button", name="合成床边随访", exact=False).click()
         expect(guide.get_by_role("status")).to_contain_text("尚未确认")
         expect(guide.get_by_role("button", name="登记未联系上", exact=True)).to_have_count(0)
+        case_path = "/api/visits/" + case["visit"]
+        nurse.evaluate("""casePath => {
+          const originalFetch = window.fetch;
+          let reconciled = false;
+          window.fetch = async (url, options) => {
+            const response = await originalFetch(url, options);
+            if (reconciled && url === casePath && !options?.method) {
+              window.fetch = originalFetch;
+              await new Promise(resolve => {
+                window.releasePaperReconcileRead = resolve;
+                document.documentElement.dataset.paperReconcileRead = "held";
+              });
+            } else if (url === casePath + "/appointment-notice" && response.ok) {
+              reconciled = true;
+            }
+            return response;
+          };
+        }""", case_path)
         with nurse.expect_request("**/appointment-notice") as sent:
             guide.get_by_role("button", name="核对本次登记", exact=True).click()
-        expect(guide.get_by_role("status")).to_contain_text("已登记未联系上")
+        expect(nurse.locator("html")).to_have_attribute("data-paper-reconcile-read", "held")
+        expect(guide.get_by_role("status")).to_contain_text("正在刷新当前安排")
+        review = guide.get_by_role("button", name="核对最新安排", exact=True)
+        expect(review).to_be_disabled()
         assert sent.value.post_data_json == original_command
         with case["store"].tx() as db:
             assert db.execute("SELECT count(*) FROM followup_appointment_notice_events WHERE action='unreached'").fetchone()[0] == 1
         case["hospital"]["status"] = 200
-        guide.get_by_role("button", name="核对最新安排", exact=True).click()
+        nurse.evaluate("window.releasePaperReconcileRead()")
+        expect(guide.get_by_role("status")).to_have_text("已登记未联系上，待办仍保留。")
+        expect(review).to_be_enabled()
+        with nurse.expect_response(lambda response: response.url.endswith(case_path) and response.request.method == "GET") as read:
+            review.click()
+        assert read.value.ok and read.value.json()["appointment_status"] == "current"
         nurse.evaluate("""casePath => {
           const originalFetch = window.fetch;
           let saved = false;
@@ -227,7 +253,7 @@ def test_nurse_finds_the_same_paper_task_after_leaving_the_patient_page(browser,
             if (url === casePath + "/appointment-notice" && response.ok) saved = true;
             return response;
           };
-        }""", "/api/visits/" + case["visit"])
+        }""", case_path)
         guide.get_by_role("button", name="确认已向患者补告知", exact=True).click()
         expect(nurse.locator("html")).to_have_attribute("data-paper-read-pending", "true")
         expect(guide.get_by_role("status")).to_contain_text("已登记补告知")

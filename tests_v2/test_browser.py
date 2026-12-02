@@ -914,12 +914,17 @@ def test_scheduled_followup_journey_in_browser(tmp_path, browser, monkeypatch):
                 duplicate.close()
 
         doctor.set_viewport_size({"width": 414, "height": 896})
-        doctor.get_by_role("button", name="更新计划", exact=True).click()
+        reload = doctor.get_by_role("button", name="更新计划", exact=True)
+        with doctor.expect_response(lambda response: response.url.endswith("/checkins") and response.request.method == "GET") as loaded:
+            reload.click()
+        assert loaded.value.ok
+        expect(reload).to_be_enabled()
         review = doctor.get_by_role("region", name="连续变化复核")
         expect(review.get_by_text("第 1 天合成患者自报变差。")).to_be_visible()
         expect(review.get_by_text("第 2 天合成患者自报变差。")).to_be_visible()
         review_input = review.get_by_label("如需回复患者，可写在这里")
         review_input.fill("演练医生已读，请拨打随访电话核对。")
+        expect(review_input).to_be_focused()
         review_input.evaluate("""node => {
           window.originalReview = node;
           node.setSelectionRange(3, 8);

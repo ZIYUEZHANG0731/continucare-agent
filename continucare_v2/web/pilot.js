@@ -569,7 +569,7 @@ function visitEditorFocused() {
 }
 
 async function loadVisit(id, { change = false, preserve = false, background = false, retryVersion = true,
-  returnFocus = "", opening = false, timeoutMs, contactReport, canOpen, browserReturn = false } = {}) {
+  returnFocus = "", preserveTrendFocus = false, opening = false, timeoutMs, contactReport, canOpen, browserReturn = false } = {}) {
   const sequence = ++visitReadSequence;
   activeVisitRead = sequence;
   const actor = overview?.actor;
@@ -624,7 +624,8 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   if (differentDraftContext || differentReception) {
     if (differentDraftContext) staffCaseDrafts.delete(id);
     if (retryVersion) return loadVisit(id, {
-      change, preserve, background, retryVersion: false, returnFocus, opening, timeoutMs, contactReport, canOpen, browserReturn,
+      change, preserve, background, retryVersion: false, returnFocus, preserveTrendFocus, opening,
+      timeoutMs, contactReport, canOpen, browserReturn,
     });
     if (differentDraftContext) throw errorMessage(409, { error: "病例或接手权限正在更新，请重新打开。" });
     if (next.id === visit?.id && updates && applyPatientReception(reception)) updateCadenceReplies(false);
@@ -638,6 +639,8 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   const changedVisit = next?.id !== visit?.id;
   const changedPermission = !changedVisit && next?.reply_draft_scope !== visit?.reply_draft_scope;
   const keepReplies = preserve && !changedVisit && !changedPermission && next?.revision === visit?.revision && !next?.stopped;
+  const focusFallback = returnFocus || (preserveTrendFocus && keepReplies && focusedTrendStillCurrent(nextUpdates?.cadence)
+    ? "checkin-title" : "");
   if (!preserve || changedVisit || next?.revision !== visit?.revision || next?.stopped || changedPermission) {
     const sameCase = preserve && next && visit?.id === next.id;
     if (browserReturn && sameCase && actor.role === "patient" && visit.revision !== next.revision
@@ -713,7 +716,7 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
     const url = visit ? "/preparation?visit=" + visit.id : "/preparation";
     if (location.pathname + location.search !== url) history.pushState(null, "", url);
   }
-  const focus = returnFocus && workspace.contains(document.activeElement) ? document.activeElement : null;
+  const focus = focusFallback && workspace.contains(document.activeElement) ? document.activeElement : null;
   const selection = focus && typeof focus.selectionStart === "number"
     ? [focus.selectionStart, focus.selectionEnd, focus.selectionDirection] : null;
   const replies = keepReplies && workspace.querySelector("#cadence-replies");
@@ -721,17 +724,17 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   const replyFocus = replies && replies.contains(document.activeElement) ? document.activeElement.id : "";
   render();
   for (const id of expandedReplies) document.getElementById(id)?.setAttribute("open", "");
-  if (!returnFocus && replyFocus) {
+  if (!focusFallback && replyFocus) {
     const target = document.getElementById(replyFocus);
     if (target?.getClientRects().length) target.focus({ preventScroll: true });
   }
   if (restoredDoctorReply && !busy) void checkReportReply(restoredDoctorReply, { automatic: true }).catch(problem => {
     if (isCurrentReportReply(restoredDoctorReply)) void handleConflict(problem);
   });
-  if (returnFocus) {
+  if (focusFallback) {
     const candidate = focus?.id ? document.getElementById(focus.id) : null;
     const target = candidate?.getClientRects().length && !candidate.disabled ? candidate
-      : document.getElementById(returnFocus) || workspace.querySelector("#checkin-title, #visit-title");
+      : document.getElementById(focusFallback) || workspace.querySelector("#checkin-title, #visit-title");
     target?.focus({ preventScroll: true });
     if (selection && target === candidate) target.setSelectionRange?.(...selection);
   }
@@ -4265,6 +4268,7 @@ function paperFollowupGuide() {
   async function readGuide(receipt = "") {
     latest = undefined;
     copy.disabled = true;
+    review.disabled = true;
     output.value = "";
     syncActions();
     status.textContent = receipt ? receipt + " 正在刷新当前安排。" : "正在核对当前安排。";
@@ -4278,6 +4282,8 @@ function paperFollowupGuide() {
         : attempt ? "本次登记结果尚未确认。请核对本次登记。"
           : "暂时无法核对随访指引。请核对原出院单，也可以在这里再试。";
       return;
+    } finally {
+      review.disabled = false;
     }
     if (!current()) return;
     if (state?.id !== caseId || state.revision !== revision || state.reply_draft_scope !== assignment) {
@@ -8749,6 +8755,18 @@ function currentTrend(id) {
   return updates?.cadence?.tasks.find(task => task.id === id && task.kind === "trend");
 }
 
+function focusedTrendStillCurrent(cadence) {
+  const input = document.activeElement;
+  if (!input?.matches(".cadence-review-editor textarea[id^='review-note-']") || input.readOnly) return false;
+  const id = input.id.slice("review-note-".length);
+  const current = currentTrend(id);
+  const next = cadence?.tasks?.find(task => task.kind === "trend" && task.id === id);
+  const draft = cadenceReviewDrafts.get(id);
+  return !!current && !!next && current.basis === next.basis && !next.closed_at && !next.unavailable
+    && (!draft || (draft.basis === current.basis && !draft.reviewRequired && !draft.planReviewRequired
+      && (!draft.plan || draft.plan === replyPlanStamp())));
+}
+
 function hasTrendDraft(id) {
   const draft = cadenceReviewDrafts.get(id);
   return !!(draft?.text.trim() || draft?.requestId);
@@ -11383,8 +11401,10 @@ function visitPage() {
     try {
       await run(control, async () => {
         const anchor = selectedReviewEvidence?.anchor;
-        await loadVisit(visit.id, { preserve: true });
-        if (anchor?.startsWith("active-question-")) document.getElementById(anchor + "-evidence")?.focus();
+        await loadVisit(visit.id, { preserve: true, preserveTrendFocus: true });
+        if (anchor?.startsWith("active-question-") && !document.activeElement?.closest(".cadence-review-editor")) {
+          document.getElementById(anchor + "-evidence")?.focus();
+        }
       });
     } finally {
       for (const submit of submits) if (submit.isConnected) submit.disabled = false;
