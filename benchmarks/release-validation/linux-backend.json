@@ -1,0 +1,294 @@
+{
+  "image": "cc-release-validation:arm64",
+  "image_id": "sha256:d6d3cb8a5ceaf8c9f7a298ba0f6be07bf3f54410d9a561a6c1c9d41156a9b088",
+  "isolated_peak": {
+    "normal-48": {
+      "busy_report_retries_preserved_data": 0,
+      "caps": {
+        "cgroup_cpu_max": "200000 100000",
+        "cgroup_memory_max": 1986420736,
+        "cgroup_swap_max": 0,
+        "cpu_nano": 2000000000,
+        "image": "sha256:d6d3cb8a5ceaf8c9f7a298ba0f6be07bf3f54410d9a561a6c1c9d41156a9b088",
+        "memory": 1986422374,
+        "memory_and_swap": 1986422374,
+        "network": "none"
+      },
+      "counts": {
+        "passed": 1
+      },
+      "exit": 0,
+      "http_concurrency": 48,
+      "items": 1,
+      "nonreport_issues": {},
+      "other_running_containers": 0,
+      "report_request_issues": {},
+      "reports": {
+        "duplicate_attempts": 72,
+        "durable_rows": 72,
+        "durable_rows_matching_payload": 72,
+        "request_numbers": 72
+      },
+      "seconds": 32.29,
+      "streaming_checks": {
+        "other": [],
+        "pass_same_201_id_and_row": 12
+      },
+      "synthetic_cases": 96
+    },
+    "stress-96": {
+      "busy_report_retries_preserved_data": 0,
+      "caps": {
+        "cgroup_cpu_max": "200000 100000",
+        "cgroup_memory_max": 1986420736,
+        "cgroup_swap_max": 0,
+        "cpu_nano": 2000000000,
+        "image": "sha256:d6d3cb8a5ceaf8c9f7a298ba0f6be07bf3f54410d9a561a6c1c9d41156a9b088",
+        "memory": 1986422374,
+        "memory_and_swap": 1986422374,
+        "network": "none"
+      },
+      "counts": {
+        "passed": 1
+      },
+      "exit": 0,
+      "http_concurrency": 96,
+      "items": 1,
+      "nonreport_issues": {},
+      "other_running_containers": 0,
+      "report_request_issues": {},
+      "reports": {
+        "duplicate_attempts": 144,
+        "durable_rows": 144,
+        "durable_rows_matching_payload": 144,
+        "request_numbers": 144
+      },
+      "seconds": 43.93,
+      "streaming_checks": {
+        "other": [],
+        "pass_same_201_id_and_row": 24
+      },
+      "synthetic_cases": 192
+    }
+  },
+  "low_capacity": {
+    "cpu_nano": 900000000,
+    "memory": 629145600,
+    "memory_and_swap": 629145600,
+    "network": "none"
+  },
+  "original_full_and_ordinary": {
+    "28de4a0_utc_ordinary_600m": {
+      "counts": {
+        "passed": 834
+      },
+      "exit": 0,
+      "items": 834,
+      "seconds": 304.03
+    },
+    "4c30c56_utc_full": {
+      "counts": {
+        "failed": 1,
+        "passed": 834
+      },
+      "exit": 1,
+      "failure": {
+        "error": "httpx.RemoteProtocolError",
+        "http_response": null,
+        "node": "tests_v2/test_ward_rehearsal.py::test_two_shift_ward[peak]",
+        "original_receipt_row_link": "not_applicable_to_read_request",
+        "request": "GET open_case"
+      },
+      "items": 835,
+      "seconds": 334.81
+    },
+    "732aa90_utc_full": {
+      "counts": {
+        "failed": 20,
+        "passed": 815
+      },
+      "exit": 1,
+      "items": 835,
+      "seconds": 325.01
+    },
+    "9bf9df2_default_utc_full": {
+      "counts": {
+        "failed": 31,
+        "passed": 796
+      },
+      "exit": 1,
+      "items": 827,
+      "seconds": 335.69
+    },
+    "9bf9df2_shanghai_full": {
+      "counts": {
+        "passed": 827
+      },
+      "exit": 0,
+      "items": 827,
+      "seconds": 316.27
+    }
+  },
+  "partition": {
+    "backend_regular": 834,
+    "browsers": 351,
+    "collect_total": 1186,
+    "commit": "28de4a01c1c22874e37ab39110856cbc01a12b07",
+    "missing": 0,
+    "overlap": 0,
+    "separate_peak": "tests_v2/test_ward_rehearsal.py::test_two_shift_ward[peak]"
+  },
+  "release": "28de4a01c1c22874e37ab39110856cbc01a12b07",
+  "same_cap_28de4a0_peak_sqlite_diagnostics": [
+    {
+      "busy_report_retries_preserved_data": 1,
+      "counts": {
+        "passed": 1
+      },
+      "exit": 0,
+      "http_concurrency": 48,
+      "items": 1,
+      "nonreport_issues": {
+        "storage_busy": 4
+      },
+      "other_running_containers": 3,
+      "report_request_issues": {
+        "storage_busy": 1
+      },
+      "reports": {
+        "duplicate_attempts": 73,
+        "durable_rows": 72,
+        "durable_rows_matching_payload": 72,
+        "request_numbers": 72
+      },
+      "seconds": 45.28,
+      "streaming_checks": {
+        "other": [],
+        "pass_same_201_id_and_row": 12
+      },
+      "synthetic_cases": 96
+    },
+    {
+      "busy_report_retries_preserved_data": 0,
+      "counts": {
+        "passed": 1
+      },
+      "exit": 0,
+      "http_concurrency": 48,
+      "items": 1,
+      "nonreport_issues": {},
+      "other_running_containers": 3,
+      "report_request_issues": {},
+      "reports": {
+        "duplicate_attempts": 72,
+        "durable_rows": 72,
+        "durable_rows_matching_payload": 72,
+        "request_numbers": 72
+      },
+      "seconds": 38.89,
+      "streaming_checks": {
+        "other": [],
+        "pass_same_201_id_and_row": 12
+      },
+      "synthetic_cases": 96
+    },
+    {
+      "busy_report_retries_preserved_data": 0,
+      "counts": {
+        "passed": 1
+      },
+      "exit": 0,
+      "http_concurrency": 48,
+      "items": 1,
+      "nonreport_issues": {
+        "storage_busy": 7
+      },
+      "other_running_containers": 1,
+      "report_request_issues": {},
+      "reports": {
+        "duplicate_attempts": 72,
+        "durable_rows": 72,
+        "durable_rows_matching_payload": 72,
+        "request_numbers": 72
+      },
+      "seconds": 52.52,
+      "streaming_checks": {
+        "other": [],
+        "pass_same_201_id_and_row": 12
+      },
+      "synthetic_cases": 96
+    }
+  ],
+  "same_cap_4c30c56_transport_only_peak_diagnostics": [
+    {
+      "exit": 1,
+      "failure": {
+        "http_status": 503,
+        "location": "streamed initial check-in response",
+        "ordinary_same_id_retry_reached": false,
+        "original_row_for_failed_attempt": "not_observed"
+      },
+      "http_503_codes": {
+        "storage_busy": 16
+      },
+      "other_running_containers": 2,
+      "seconds": 26.27,
+      "streamed_initial_storage_busy": 2,
+      "transport_errors": {
+        "ReadError": 4
+      }
+    },
+    {
+      "exit": 0,
+      "http_503_codes": {
+        "storage_busy": 13
+      },
+      "other_running_containers": 1,
+      "seconds": 51.74,
+      "streamed_initial_storage_busy": 0,
+      "transport_errors": {}
+    },
+    {
+      "exit": 0,
+      "http_503_codes": {
+        "storage_busy": 21
+      },
+      "other_running_containers": 0,
+      "seconds": 42.5,
+      "streamed_initial_storage_busy": 0,
+      "transport_errors": {}
+    }
+  ],
+  "same_cap_4c30c56_unmodified_peak_diagnostics": [
+    {
+      "exit": 0,
+      "other_running_containers": 3,
+      "seconds": 41.78
+    },
+    {
+      "exit": 0,
+      "other_running_containers": 3,
+      "seconds": 38.36
+    },
+    {
+      "exit": 1,
+      "failure": {
+        "http_status": 503,
+        "location": "streamed initial check-in response",
+        "ordinary_same_id_retry_reached": false,
+        "original_row_for_failed_attempt": "not_observed"
+      },
+      "other_running_containers": 2,
+      "seconds": 26.85
+    }
+  ],
+  "schema": "release-linux-nonbrowser/v1",
+  "versions": {
+    "kernel": "7.0.0-38-generic",
+    "machine": "aarch64",
+    "pytest": "8.4.2",
+    "python": "3.13.18",
+    "sqlite": "3.40.1",
+    "uvicorn": "0.52.3"
+  }
+}

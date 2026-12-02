@@ -1,0 +1,127 @@
+{
+  "application_commit": "28de4a01c1c22874e37ab39110856cbc01a12b07",
+  "git_tar_sha256": "f575e772c9d0f4214fe44609788c4a0a3a900081d02026f3660fdc668cbf516d",
+  "partition": {
+    "backend": {
+      "count": 835,
+      "text_sha256": "8cf183dc3b5a342c51e5acb8eaff10e5c96c373f770febcf08574843884973ab"
+    },
+    "browser": {
+      "count": 351,
+      "text_sha256": "2b83c90186f6420b9f4ad9a1a2b1baa84c53cb45f4b5fa3ba01434c25c1d0138"
+    }
+  },
+  "macos": {
+    "os": "macOS 15.7.1 arm64",
+    "pytest": "8.4.2",
+    "playwright": "1.65.2",
+    "full_suite_python": "3.13.3",
+    "full_suite_sqlite": "3.49.1",
+    "full_suite_by_engine": {
+      "chromium": {
+        "started_utc": "2026-12-02T22:33:15Z",
+        "finished_utc": "2026-12-02T22:44:44Z",
+        "counts": {
+          "passed": 1186
+        },
+        "shards": [
+          {
+            "shard": 0,
+            "exit": 0,
+            "outcomes": {
+              "passed": 396
+            },
+            "pytest_seconds": 527.51
+          },
+          {
+            "shard": 1,
+            "exit": 0,
+            "outcomes": {
+              "passed": 395
+            },
+            "pytest_seconds": 684.97
+          },
+          {
+            "shard": 2,
+            "exit": 0,
+            "outcomes": {
+              "passed": 395
+            },
+            "pytest_seconds": 536.95
+          }
+        ],
+        "failed_nodes": []
+      },
+      "webkit": {
+        "started_utc": "2026-12-02T22:44:44Z",
+        "finished_utc": "2026-12-02T22:56:23Z",
+        "counts": {
+          "passed": 1181,
+          "skipped": 4,
+          "failed": 1
+        },
+        "shards": [
+          {
+            "shard": 0,
+            "exit": 0,
+            "outcomes": {
+              "passed": 394,
+              "skipped": 2
+            },
+            "pytest_seconds": 534.88
+          },
+          {
+            "shard": 1,
+            "exit": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 393,
+              "skipped": 1
+            },
+            "pytest_seconds": 694.82
+          },
+          {
+            "shard": 2,
+            "exit": 0,
+            "outcomes": {
+              "passed": 394,
+              "skipped": 1
+            },
+            "pytest_seconds": 556.14
+          }
+        ],
+        "failed_nodes": [
+          "tests_v2/test_browser.py::test_staff_answer_receipt_recovers_reads_and_separates_same_text_submissions"
+        ]
+      }
+    },
+    "independent_backend_python_versions": {
+      "3.11.18": {
+        "timezone": "UTC",
+        "sqlite": "3.54.1",
+        "passed": 835,
+        "seconds": 306.83
+      },
+      "3.15.2": {
+        "timezone": "UTC",
+        "sqlite": "3.54.1",
+        "passed": 835,
+        "seconds": 293.29
+      }
+    }
+  },
+  "linux_uninstrumented_isolated_peak": {
+    "default": {
+      "pytest_seconds": 30.27,
+      "cases": 96,
+      "http_concurrency": 48,
+      "lost_report_receipts_recovered": 12
+    },
+    "stress": {
+      "pytest_seconds": 43.31,
+      "cases": 192,
+      "http_concurrency": 96,
+      "lost_report_receipts_recovered": 24
+    }
+  }
+}

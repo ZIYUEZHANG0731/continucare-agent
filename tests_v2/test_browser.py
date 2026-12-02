@@ -3651,6 +3651,30 @@ def test_staff_answer_receipt_recovers_reads_and_separates_same_text_submissions
         assert api_calls and all(method == "GET" for method, _ in api_calls)
 
         another_patient = open_page(phones, "/preparation")
+        refresh = another_patient.get_by_role("button", name="更新计划", exact=True)
+        ask_nurse = another_patient.get_by_role("button", name="给随访护士留言")
+        question = another_patient.get_by_label("想请护士确认什么？")
+        expect(another_patient.get_by_role("region", name="协助记录")).to_contain_text(first_answer)
+        expect(ask_nurse).to_be_enabled()
+        another_patient.evaluate("""visit => {
+          const originalFetch = window.fetch;
+          window.fetch = async (url, options) => {
+            if (url !== "/api/visits/" + visit || options?.method) return originalFetch(url, options);
+            window.fetch = originalFetch;
+            const response = await originalFetch(url, options);
+            document.documentElement.dataset.patientPlanReadHeld = "true";
+            await new Promise(resolve => { window.releasePatientPlanRead = resolve; });
+            return response;
+          };
+        }""", visit)
+        refresh.click()
+        expect(another_patient.locator("html")).to_have_attribute("data-patient-plan-read-held", "true")
+        expect(ask_nurse).to_be_visible()
+        expect(ask_nurse).to_be_disabled()
+        expect(question).to_have_count(0)
+        another_patient.evaluate("window.releasePatientPlanRead()")
+        expect(refresh).to_be_enabled()
+        expect(ask_nurse).to_be_enabled()
         with another_patient.expect_response("**/action") as sent:
             ask(another_patient, second_question)
         assert sent.value.ok
@@ -3710,26 +3734,11 @@ def test_staff_answer_receipt_recovers_reads_and_separates_same_text_submissions
           };
         }""", third_question)
         another_patient.bring_to_front()
-        another_patient.evaluate("""visit => {
-          const originalFetch = window.fetch;
-          window.fetch = async (url, options) => {
-            if (url !== "/api/visits/" + visit || options?.method) return originalFetch(url, options);
-            window.fetch = originalFetch;
-            const response = await originalFetch(url, options);
-            document.documentElement.dataset.patientPlanReadHeld = "true";
-            await new Promise(resolve => { window.releasePatientPlanRead = resolve; });
-            return response;
-          };
-        }""", visit)
-        refresh = another_patient.get_by_role("button", name="更新计划", exact=True)
-        ask_nurse = another_patient.get_by_role("button", name="给随访护士留言")
-        question = another_patient.get_by_label("想请护士确认什么？")
-        refresh.click()
-        expect(another_patient.locator("html")).to_have_attribute("data-patient-plan-read-held", "true")
-        expect(ask_nurse).to_be_visible()
-        expect(ask_nurse).to_be_disabled()
-        expect(question).to_have_count(0)
-        another_patient.evaluate("window.releasePatientPlanRead()")
+        with another_patient.expect_response(
+            lambda response: response.request.method == "GET" and response.url == address + "/api/visits/" + visit,
+        ) as refreshed:
+            refresh.click()
+        assert refreshed.value.ok and refreshed.value.json()["revision"] == 2
         expect(refresh).to_be_enabled()
         expect(ask_nurse).to_be_enabled()
         with another_patient.expect_response("**/action") as sent:
