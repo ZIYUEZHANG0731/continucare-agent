@@ -1,0 +1,2194 @@
+{
+  "application": "327f762df841355d2e4688d41341cebfd7aad082025ddbc93f3982bb284cc3ad",
+  "baseline": "ac8a1668c2b2199b55d486ca67747faec1bd9de1f90f7cf1503db65aebe0b313",
+  "cases": {
+    "B901": {
+      "checks": {
+        "两次实际正控制分别全空和完整，真实提交均通过": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "旧版默认演练但不支持限制预算或单独验收": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "演练与读不会写回原医院观测": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "零、一、二均尊重真实总上限并保留不确定": {
+          "observed": [
+            [
+              "pending",
+              "budget_exhausted",
+              0
+            ],
+            [
+              "pending",
+              "budget_exhausted",
+              1
+            ],
+            [
+              "pending",
+              "budget_exhausted",
+              2
+            ]
+          ],
+          "outcome": "correct"
+        }
+      },
+      "cli_calls": {
+        "cap-0": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "000",
+            "110",
+            "101",
+            "011",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 0,
+              "new_submissions": 0,
+              "previous_submissions": 0,
+              "total_submissions": 0
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "cap-1": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 1,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 4064,
+              "case_shapes": [
+                "000"
+              ],
+              "cases": [
+                "paper-0"
+              ],
+              "physical_http": {
+                "GET": 5,
+                "POST": 5
+              },
+              "submit_status": [
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "000",
+            "110",
+            "101",
+            "011",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 1,
+              "new_submissions": 1,
+              "previous_submissions": 0,
+              "total_submissions": 1
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "cap-2": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 2,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 8208,
+              "case_shapes": [
+                "000",
+                "111"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7"
+              ],
+              "physical_http": {
+                "GET": 10,
+                "POST": 10
+              },
+              "submit_status": [
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "000",
+            "110",
+            "101",
+            "011",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 2,
+              "new_submissions": 2,
+              "previous_submissions": 0,
+              "total_submissions": 2
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "old-capped": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        },
+        "old-default": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 5,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 18245,
+              "case_shapes": [
+                "000",
+                "111",
+                "100",
+                "010",
+                "110"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-1",
+                "paper-2",
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 22,
+                "POST": 24
+              },
+              "submit_status": [
+                200,
+                200,
+                400,
+                400,
+                400
+              ]
+            },
+            "verify_baseline": {
+              "body_bytes": 25820,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 31,
+                "POST": 29
+              },
+              "submit_status": [
+                400,
+                400,
+                400,
+                200,
+                200,
+                400
+              ]
+            },
+            "verify_candidate": {
+              "body_bytes": 40471,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 39,
+                "POST": 33
+              },
+              "submit_status": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 12
+        }
+      },
+      "http": {
+        "GET": 10,
+        "POST": 6,
+        "body_bytes": 8978
+      },
+      "outcome": "completed"
+    },
+    "B902": {
+      "checks": {
+        "发现预算最后一项前仍未得唯一结论": {
+          "observed": {
+            "shorter_remaining": [
+              "110",
+              "111"
+            ],
+            "unlimited_unique": [
+              "111"
+            ]
+          },
+          "outcome": "correct"
+        },
+        "正控制与覆盖顺序、有效反馈可独立归纳": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "cli_calls": {
+        "implicit-with-verification": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 5,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 18324,
+              "case_shapes": [
+                "000",
+                "111",
+                "011",
+                "010",
+                "110"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-6",
+                "paper-2",
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 22,
+                "POST": 25
+              },
+              "submit_status": [
+                200,
+                200,
+                400,
+                400,
+                400
+              ]
+            },
+            "verify_baseline": {
+              "body_bytes": 25820,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 31,
+                "POST": 29
+              },
+              "submit_status": [
+                400,
+                400,
+                400,
+                200,
+                200,
+                400
+              ]
+            },
+            "verify_candidate": {
+              "body_bytes": 40471,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 39,
+                "POST": 33
+              },
+              "submit_status": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 12,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 8,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          }
+        },
+        "one-below-full": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 4,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 14950,
+              "case_shapes": [
+                "000",
+                "111",
+                "011",
+                "010"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-6",
+                "paper-2"
+              ],
+              "physical_http": {
+                "GET": 18,
+                "POST": 20
+              },
+              "submit_status": [
+                200,
+                200,
+                400,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "110",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 4,
+              "new_submissions": 4,
+              "previous_submissions": 0,
+              "total_submissions": 4
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 21,
+        "POST": 15,
+        "body_bytes": 20256
+      },
+      "outcome": "completed"
+    },
+    "B903": {
+      "checks": {
+        "两项控制和中间探针均只物理提交一次": {
+          "observed": {
+            "new_per_process": [
+              2,
+              2,
+              1
+            ],
+            "one_physical_order": [
+              "000",
+              "111",
+              "101",
+              "100",
+              "110"
+            ]
+          },
+          "outcome": "correct"
+        },
+        "原两阶段报告与医院源分布仍有原始摘要": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "续跑与一次完成得出等价流程，常规 CLI 和观察版输出一致": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "cli_calls": {
+        "direct-module": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          }
+        },
+        "end-five": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 1,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 3374,
+              "case_shapes": [
+                "110"
+              ],
+              "cases": [
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 4,
+                "POST": 5
+              },
+              "submit_status": [
+                400
+              ]
+            },
+            "verify_baseline": {
+              "body_bytes": 25820,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 31,
+                "POST": 29
+              },
+              "submit_status": [
+                400,
+                400,
+                400,
+                200,
+                200,
+                400
+              ]
+            },
+            "verify_candidate": {
+              "body_bytes": 40471,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 39,
+                "POST": 33
+              },
+              "submit_status": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 12,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 1,
+              "previous_submissions": 4,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          }
+        },
+        "fresh-with-verify": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 5,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 18328,
+              "case_shapes": [
+                "000",
+                "111",
+                "101",
+                "100",
+                "110"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-5",
+                "paper-1",
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 22,
+                "POST": 25
+              },
+              "submit_status": [
+                200,
+                200,
+                400,
+                400,
+                400
+              ]
+            },
+            "verify_baseline": {
+              "body_bytes": 25820,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 31,
+                "POST": 29
+              },
+              "submit_status": [
+                400,
+                400,
+                400,
+                200,
+                200,
+                400
+              ]
+            },
+            "verify_candidate": {
+              "body_bytes": 40471,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 39,
+                "POST": 33
+              },
+              "submit_status": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 12,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          }
+        },
+        "middle-four": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 2,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 6746,
+              "case_shapes": [
+                "101",
+                "100"
+              ],
+              "cases": [
+                "paper-5",
+                "paper-1"
+              ],
+              "physical_http": {
+                "GET": 8,
+                "POST": 10
+              },
+              "submit_status": [
+                400,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "110",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 4,
+              "new_submissions": 2,
+              "previous_submissions": 2,
+              "total_submissions": 4
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "start-two": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 2,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 8208,
+              "case_shapes": [
+                "000",
+                "111"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7"
+              ],
+              "physical_http": {
+                "GET": 10,
+                "POST": 10
+              },
+              "submit_status": [
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "000",
+            "110",
+            "101",
+            "011",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 2,
+              "new_submissions": 2,
+              "previous_submissions": 0,
+              "total_submissions": 2
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 14,
+        "POST": 9,
+        "body_bytes": 12916
+      },
+      "outcome": "completed"
+    },
+    "B904": {
+      "checks": {
+        "已完成记录续跑不重复发现或固定验收": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "晚一步单独验收时只跑两个固定臂": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "更低拒绝，同上限只读回复旧证据": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "cli_calls": {
+        "completed-with-verification": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 1,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 3374,
+              "case_shapes": [
+                "110"
+              ],
+              "cases": [
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 4,
+                "POST": 5
+              },
+              "submit_status": [
+                400
+              ]
+            },
+            "verify_baseline": {
+              "body_bytes": 25820,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 31,
+                "POST": 29
+              },
+              "submit_status": [
+                400,
+                400,
+                400,
+                200,
+                200,
+                400
+              ]
+            },
+            "verify_candidate": {
+              "body_bytes": 40471,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 39,
+                "POST": 33
+              },
+              "submit_status": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 12,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 7,
+              "new_submissions": 1,
+              "previous_submissions": 4,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          }
+        },
+        "discovery-only": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 1,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 3374,
+              "case_shapes": [
+                "110"
+              ],
+              "cases": [
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 4,
+                "POST": 5
+              },
+              "submit_status": [
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 1,
+              "previous_submissions": 4,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "equal-cap": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "110",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 4,
+              "new_submissions": 0,
+              "previous_submissions": 4,
+              "total_submissions": 4
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "orig-four": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 4,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 14934,
+              "case_shapes": [
+                "000",
+                "111",
+                "100",
+                "010"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-1",
+                "paper-2"
+              ],
+              "physical_http": {
+                "GET": 18,
+                "POST": 20
+              },
+              "submit_status": [
+                200,
+                200,
+                400,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "110",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 4,
+              "new_submissions": 4,
+              "previous_submissions": 0,
+              "total_submissions": 4
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "reread-completed": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 7,
+              "new_submissions": 0,
+              "previous_submissions": 5,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 14,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          }
+        },
+        "under-spent": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        },
+        "verify-pinned-discovery": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {
+            "verify_baseline": {
+              "body_bytes": 25820,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 31,
+                "POST": 29
+              },
+              "submit_status": [
+                400,
+                400,
+                400,
+                200,
+                200,
+                400
+              ]
+            },
+            "verify_candidate": {
+              "body_bytes": 40471,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 39,
+                "POST": 33
+              },
+              "submit_status": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 12,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 0,
+              "previous_submissions": 5,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 9,
+        "POST": 6,
+        "body_bytes": 8455
+      },
+      "outcome": "completed"
+    },
+    "B905": {
+      "checks": {
+        "同版本新分布不得混入旧顺序，原取样仍可续": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "普通终端同一发布下返回真实新增形状": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "cli_calls": {
+        "continue-with-pinned-export": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 2,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 6756,
+              "case_shapes": [
+                "101",
+                "110"
+              ],
+              "cases": [
+                "paper-5",
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 8,
+                "POST": 10
+              },
+              "submit_status": [
+                400,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 2,
+              "previous_submissions": 3,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "local-report": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 3,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 11572,
+              "case_shapes": [
+                "000",
+                "111",
+                "100"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-1"
+              ],
+              "physical_http": {
+                "GET": 14,
+                "POST": 15
+              },
+              "submit_status": [
+                200,
+                200,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "110",
+            "101",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 3,
+              "new_submissions": 3,
+              "previous_submissions": 0,
+              "total_submissions": 3
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "mix-new-counts": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        },
+        "new-export-new-rehearsal": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 5,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 18344,
+              "case_shapes": [
+                "000",
+                "111",
+                "011",
+                "101",
+                "110"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-6",
+                "paper-5",
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 22,
+                "POST": 25
+              },
+              "submit_status": [
+                200,
+                200,
+                400,
+                400,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 26,
+        "POST": 18,
+        "body_bytes": 24859
+      },
+      "outcome": "completed"
+    },
+    "B906": {
+      "checks": {
+        "从两个已发布应用分别导出不同清单": {
+          "observed": "现场只有一套可导出的已发布资料。替代清单输入通过 CLI 验证版本绑定；它不是另一份医院实际发布",
+          "outcome": "missing"
+        },
+        "同分布的不同合法格式清单必须另开演练": {
+          "observed": {
+            "fresh_requires_new_submissions": 5
+          },
+          "outcome": "correct"
+        }
+      },
+      "cli_calls": {
+        "attempt-alternative-release-resume": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        },
+        "fresh-alternative-release": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 5,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 18308,
+              "case_shapes": [
+                "000",
+                "111",
+                "100",
+                "010",
+                "110"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-1",
+                "paper-2",
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 22,
+                "POST": 25
+              },
+              "submit_status": [
+                200,
+                200,
+                400,
+                400,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "original-release-partial": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 3,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 11572,
+              "case_shapes": [
+                "000",
+                "111",
+                "100"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-1"
+              ],
+              "physical_http": {
+                "GET": 14,
+                "POST": 15
+              },
+              "submit_status": [
+                200,
+                200,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "110",
+            "101",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 3,
+              "new_submissions": 3,
+              "previous_submissions": 0,
+              "total_submissions": 3
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 9,
+        "POST": 6,
+        "body_bytes": 8446
+      },
+      "outcome": "partial"
+    },
+    "B907": {
+      "checks": {
+        "原件摘要一致且仍可只补两次": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "遗漏一条控制或把拒绝状态换成成功的副本均拒绝且没有新探针": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "防有意改写既有文件承诺": {
+          "observed": "损坏检测依赖无密钥的摘要与回放结构检查。验证未建立来源签名，不从摘要一致推出确是原患者提交",
+          "outcome": "abstained"
+        }
+      },
+      "cli_calls": {
+        "contradiction-rejected": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        },
+        "omitted-rejected": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        },
+        "remain-valid": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 2,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 6738,
+              "case_shapes": [
+                "100",
+                "110"
+              ],
+              "cases": [
+                "paper-1",
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 8,
+                "POST": 10
+              },
+              "submit_status": [
+                400,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 2,
+              "previous_submissions": 3,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "valid-short": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 3,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 11570,
+              "case_shapes": [
+                "000",
+                "111",
+                "010"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-2"
+              ],
+              "physical_http": {
+                "GET": 14,
+                "POST": 15
+              },
+              "submit_status": [
+                200,
+                200,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "110",
+            "011",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 3,
+              "new_submissions": 3,
+              "previous_submissions": 0,
+              "total_submissions": 3
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 13,
+        "POST": 9,
+        "body_bytes": 12326
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "B908": {
+      "checks": {
+        "公共 CLI 注入临时失效的独立反馈": {
+          "observed": "正常 CLI 没有此故障注入参数。内部回放分类使用真实 API 状态，公开 CLI 仅运行应用正常合成数据",
+          "outcome": "abstained"
+        },
+        "内部分类保留不确定，非法回应占实际尝试且不添依赖证据": {
+          "observed": {
+            "auth_unavailable": {
+              "charged": 3,
+              "decision": "unverified_probe",
+              "retained_valid_discriminators": 0
+            },
+            "core_incomplete": {
+              "charged": 3,
+              "decision": "unverified_probe",
+              "retained_valid_discriminators": 0
+            }
+          },
+          "outcome": "correct"
+        },
+        "独立真实提交确定其它必答项失败与普通会话失效": {
+          "observed": {
+            "core": {
+              "result": "core_incomplete",
+              "status": 400
+            },
+            "guest_status": 401
+          },
+          "outcome": "correct"
+        }
+      },
+      "cli_calls": {
+        "real-valid-partial": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 3,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 11582,
+              "case_shapes": [
+                "000",
+                "111",
+                "110"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 14,
+                "POST": 15
+              },
+              "submit_status": [
+                200,
+                200,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "101",
+            "011",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 3,
+              "new_submissions": 3,
+              "previous_submissions": 0,
+              "total_submissions": 3
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 15,
+        "POST": 11,
+        "body_bytes": 14706
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "B909": {
+      "checks": {
+        "完整检查点仍可续，发现和固定验证分别实际计量": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "截断记录明确拒绝且保留原件、未覆盖既存目标": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "新发现返回后真实终止进程未发布部分文件": {
+          "observed": {
+            "exit": -15,
+            "new_report_exists": false,
+            "path_class": "previsit_submit",
+            "status": 400
+          },
+          "outcome": "correct"
+        },
+        "进程崩溃的电源持久性": {
+          "observed": "执行了 SIGTERM 和截断复制，未测试整机掉电。信号中断当次尚未保存的真实提交不进入续跑证据",
+          "outcome": "abstained"
+        }
+      },
+      "cli_calls": {
+        "existing-target": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        },
+        "recoverable": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 3,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 11590,
+              "case_shapes": [
+                "000",
+                "111",
+                "101"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-5"
+              ],
+              "physical_http": {
+                "GET": 14,
+                "POST": 15
+              },
+              "submit_status": [
+                200,
+                200,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "110",
+            "011",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 3,
+              "new_submissions": 3,
+              "previous_submissions": 0,
+              "total_submissions": 3
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "resume-clean": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 2,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 6738,
+              "case_shapes": [
+                "100",
+                "110"
+              ],
+              "cases": [
+                "paper-1",
+                "paper-3"
+              ],
+              "physical_http": {
+                "GET": 8,
+                "POST": 10
+              },
+              "submit_status": [
+                400,
+                400
+              ]
+            },
+            "verify_baseline": {
+              "body_bytes": 25820,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 31,
+                "POST": 29
+              },
+              "submit_status": [
+                400,
+                400,
+                400,
+                200,
+                200,
+                400
+              ]
+            },
+            "verify_candidate": {
+              "body_bytes": 40471,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 39,
+                "POST": 33
+              },
+              "submit_status": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 12,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 2,
+              "previous_submissions": 3,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          }
+        },
+        "same-path": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        },
+        "truncate-rejected": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        }
+      },
+      "http": {
+        "GET": 9,
+        "POST": 6,
+        "body_bytes": 8415
+      },
+      "outcome": "completed_with_abstention"
+    },
+    "B910": {
+      "checks": {
+        "原暂停库合成演练可结束但不自动推广": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "暂停库现行患者正常草稿仍可用，业务校验正常": {
+          "observed": {
+            "complete": 200,
+            "partial": 400
+          },
+          "outcome": "correct"
+        },
+        "正常备份恢复后状态需复核，未带原匿名计数或探针": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "cli_calls": {
+        "blocked-restored-resume": {
+          "exit": 2,
+          "output_created": false,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0
+        },
+        "paused-completion": {
+          "decision": "compare",
+          "exit": 0,
+          "gate": "passed",
+          "output_created": true,
+          "physical_discovery_submissions": 2,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 6736,
+              "case_shapes": [
+                "110",
+                "010"
+              ],
+              "cases": [
+                "paper-3",
+                "paper-2"
+              ],
+              "physical_http": {
+                "GET": 8,
+                "POST": 10
+              },
+              "submit_status": [
+                400,
+                400
+              ]
+            },
+            "verify_baseline": {
+              "body_bytes": 25820,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 31,
+                "POST": 29
+              },
+              "submit_status": [
+                400,
+                400,
+                400,
+                200,
+                200,
+                400
+              ]
+            },
+            "verify_candidate": {
+              "body_bytes": 40471,
+              "case_shapes": [],
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "physical_http": {
+                "GET": 39,
+                "POST": 33
+              },
+              "submit_status": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            }
+          },
+          "physical_verification_submissions": 12,
+          "readmitted": false,
+          "remaining_independent": [
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 2,
+              "previous_submissions": 3,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          }
+        },
+        "paused-low": {
+          "decision": "budget_exhausted",
+          "exit": 0,
+          "gate": "pending",
+          "output_created": true,
+          "physical_discovery_submissions": 3,
+          "physical_phases": {
+            "discovery": {
+              "body_bytes": 11572,
+              "case_shapes": [
+                "000",
+                "111",
+                "100"
+              ],
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-1"
+              ],
+              "physical_http": {
+                "GET": 14,
+                "POST": 15
+              },
+              "submit_status": [
+                200,
+                200,
+                400
+              ]
+            }
+          },
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "110",
+            "101",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 3,
+              "new_submissions": 3,
+              "previous_submissions": 0,
+              "total_submissions": 3
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        },
+        "restored-fresh": {
+          "decision": "insufficient_samples",
+          "exit": 1,
+          "gate": "abstained",
+          "output_created": true,
+          "physical_discovery_submissions": 0,
+          "physical_phases": {},
+          "physical_verification_submissions": 0,
+          "readmitted": false,
+          "remaining_independent": [
+            "000",
+            "110",
+            "101",
+            "011",
+            "111"
+          ],
+          "reported_cost": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 0,
+              "previous_submissions": 0,
+              "total_submissions": 0
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 22,
+        "POST": 13,
+        "body_bytes": 17044
+      },
+      "outcome": "completed"
+    }
+  },
+  "cost_scope": "Explicit live localhost setup/reads/writes separate from in-process observed CLI route calls. Direct bare invocation establishes output equality only and has no instrumented cost.",
+  "seal": {
+    "rubric.json": "dd7336fa055d010d44893b74e3ce3f7a8fe97dc3b0a080014c6bf57f795e26e1",
+    "scenarios.json": "464d730f260d0ee3ea4dfc418e25961b7fe3a5489ea9fd15721cb87e48a3d43d"
+  },
+  "summary": {
+    "cases": {
+      "completed": 6,
+      "completed_with_abstention": 3,
+      "partial": 1
+    },
+    "checks": {
+      "abstained": 3,
+      "correct": 25,
+      "missing": 1
+    }
+  }
+}

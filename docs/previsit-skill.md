@@ -48,3 +48,17 @@ python -m continucare_v2.previsit_adaptive \
 ```
 
 已验证两个版本的正式备份都会清空本地汇总，保留病例和提示决策历史。混合版本时先由旧进程处理的变化可能漏采，既有的历史草稿不会被重新读取补计。[独立诊前验收](../benchmarks/previsit/profile-evaluation/README.md) · [旧库与混合进程验收](../benchmarks/previsit/mixed-backup/README.md)
+
+### 设定提交预算并从上次记录继续
+
+`--probe-budget` 是累计发现提交上限，含两项对照和先前报告中已完成的提交。达到上限但仍有多个可行规则时，报告会保留已观测证据。下面先允许两次提交，再把同一份导出资料的累计额度提高到五次。确认需要时，用固定七项单独测新旧提示。每次输出到一个新的 JSON 文件。
+
+```sh
+profile=benchmarks/previsit/profile-evaluation/cli-evidence/title-frequency-profile.json
+work=$(mktemp -d)
+python -m continucare_v2.previsit_adaptive --profile "$profile" --probe-budget 2 --output "$work/two.json"
+python -m continucare_v2.previsit_adaptive --profile "$profile" --resume "$work/two.json" --probe-budget 5 --output "$work/discovered.json"
+python -m continucare_v2.previsit_adaptive --profile "$profile" --resume "$work/discovered.json" --verify --output "$work/verified.json"
+```
+
+续跑核对同一导出、应用和评测代码以及已保存的探针顺序、结论和成本。固定验收的每臂七项中，紧急提示一项会先停止，每臂实际发出六次提交。完成验证后可复读已有结果。报告写完才发布，若进程在一次提交后、报告落盘前中断，下一次可能重做那次合成提交。报告保存在本地，其摘要和规则校验不能证明文件来自另一台受信机器。结果只供人工核查。[十个封存场景与中断验证](../benchmarks/previsit/budget-evaluation/README.md)
