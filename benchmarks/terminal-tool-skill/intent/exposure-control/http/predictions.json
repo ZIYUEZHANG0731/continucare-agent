@@ -1,0 +1,252 @@
+{
+  "augmented": [
+    {
+      "id": "r8-01",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current",
+          "original"
+        ]
+      }
+    },
+    {
+      "id": "r8-02",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      }
+    },
+    {
+      "id": "r8-03",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "r8-04",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "r8-05",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "r8-06",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "r8-07",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      }
+    },
+    {
+      "id": "r8-08",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    }
+  ],
+  "base": [
+    {
+      "id": "r8-01",
+      "prediction": null
+    },
+    {
+      "id": "r8-02",
+      "prediction": null
+    },
+    {
+      "id": "r8-03",
+      "prediction": null
+    },
+    {
+      "id": "r8-04",
+      "prediction": null
+    },
+    {
+      "id": "r8-05",
+      "prediction": null
+    },
+    {
+      "id": "r8-06",
+      "prediction": null
+    },
+    {
+      "id": "r8-07",
+      "prediction": null
+    },
+    {
+      "id": "r8-08",
+      "prediction": null
+    }
+  ],
+  "original": [
+    {
+      "id": "r8-01",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current",
+          "original"
+        ]
+      }
+    },
+    {
+      "id": "r8-02",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "r8-03",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      }
+    },
+    {
+      "id": "r8-04",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "r8-05",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "r8-06",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "r8-07",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      }
+    },
+    {
+      "id": "r8-08",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      }
+    }
+  ],
+  "repeated": [
+    {
+      "id": "r8-01",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current",
+          "original"
+        ]
+      }
+    },
+    {
+      "id": "r8-02",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "r8-03",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "r8-04",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "r8-05",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "r8-06",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "r8-07",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "r8-08",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      }
+    }
+  ]
+}

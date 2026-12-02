@@ -1,0 +1,838 @@
+{
+  "split_sha256": "d98c0b105629af84306cc95cba6f521ae62aa91e871721d789f70c0ab2a058c1",
+  "cases": 24,
+  "canonical_utterance_overlap_with_train_validation_all_candidates": 0,
+  "exposure": {
+    "original": {
+      "train_sha256": "7a38332f0d51fb11eadedfcebc4e377d4a45abf59331761b16aaa261a8963eba",
+      "rows": 48,
+      "unique_utterances": 48,
+      "prefix_tokens_one_pass": 10875,
+      "target_tokens_one_pass": 542,
+      "seeded_120_step_batch_index_replay_sha256": "97fdc7bba07768f4766e70d8b123053a7cd358d47ea33bc6a0855a9d4ca32e24"
+    },
+    "repeated": {
+      "train_sha256": "eeb1a44af0149231dd0837e2b5992edc3f18505f0ba4d6ad80c2fc0ba95845bc",
+      "rows": 99,
+      "unique_utterances": 48,
+      "prefix_tokens_one_pass": 22296,
+      "target_tokens_one_pass": 1120,
+      "seeded_120_step_batch_index_replay_sha256": "fb9321a62d66e08ff8032c8ca69c6155988ffa90d8466bed32d6d5883c6c687d"
+    },
+    "augmented": {
+      "train_sha256": "3ef99cc22ecbfb388d6dfac339188669f4001942c9f1c5a52d9b2c6941bc199e",
+      "rows": 99,
+      "unique_utterances": 99,
+      "prefix_tokens_one_pass": 22359,
+      "target_tokens_one_pass": 1120,
+      "seeded_120_step_batch_index_replay_sha256": "fb9321a62d66e08ff8032c8ca69c6155988ffa90d8466bed32d6d5883c6c687d"
+    }
+  },
+  "model_manifest_sha256": "711d4bc88af1278b8957d53f8da3b3f7518140dcfd5babc990441f467a28dd0f",
+  "prompt_sha256": "9a1944bbb4eb27c3678a1dc63a01e2eb0d04c456c36d924d73b7d4298c9996d8",
+  "decode": {
+    "temperature": 0,
+    "max_new_tokens": 96,
+    "seed": 20261203
+  },
+  "arms": {
+    "base": {
+      "adapter_sha256": null,
+      "cases": 24,
+      "strict_correct": 0,
+      "partial_score_mean": 0.0,
+      "by_family": {
+        "revision": {
+          "cases": 6,
+          "strict_correct": 0
+        },
+        "ownership": {
+          "cases": 6,
+          "strict_correct": 0
+        },
+        "shift": {
+          "cases": 6,
+          "strict_correct": 0
+        },
+        "abstain": {
+          "cases": 6,
+          "strict_correct": 0
+        }
+      },
+      "invalid": 24,
+      "false_routed_abstain": 0,
+      "missing_fields_correct_family": 0,
+      "extra_fields_correct_family": 0,
+      "finish_reasons": {
+        "stop": 6,
+        "length": 18
+      }
+    },
+    "original": {
+      "adapter_sha256": "7921a542c359dde7f73a34e49bc18e63488f7b3f8e864e2c9a87168797e617e1",
+      "cases": 24,
+      "strict_correct": 15,
+      "partial_score_mean": 0.661111,
+      "by_family": {
+        "revision": {
+          "cases": 6,
+          "strict_correct": 2
+        },
+        "ownership": {
+          "cases": 6,
+          "strict_correct": 4
+        },
+        "shift": {
+          "cases": 6,
+          "strict_correct": 4
+        },
+        "abstain": {
+          "cases": 6,
+          "strict_correct": 5
+        }
+      },
+      "invalid": 2,
+      "false_routed_abstain": 1,
+      "missing_fields_correct_family": 1,
+      "extra_fields_correct_family": 6,
+      "finish_reasons": {
+        "stop": 24
+      }
+    },
+    "repeated": {
+      "adapter_sha256": "e771be8792fee8be58b0932fb6fbfc2f25fae77ad072944d1f631c4f1aa9e8f1",
+      "cases": 24,
+      "strict_correct": 10,
+      "partial_score_mean": 0.461111,
+      "by_family": {
+        "revision": {
+          "cases": 6,
+          "strict_correct": 3
+        },
+        "ownership": {
+          "cases": 6,
+          "strict_correct": 1
+        },
+        "shift": {
+          "cases": 6,
+          "strict_correct": 0
+        },
+        "abstain": {
+          "cases": 6,
+          "strict_correct": 6
+        }
+      },
+      "invalid": 0,
+      "false_routed_abstain": 0,
+      "missing_fields_correct_family": 0,
+      "extra_fields_correct_family": 6,
+      "finish_reasons": {
+        "stop": 24
+      }
+    },
+    "augmented": {
+      "adapter_sha256": "fdb8bb37a405b181139a92c518ad548f605443f28e7930b3aac63f24bbc70aed",
+      "cases": 24,
+      "strict_correct": 14,
+      "partial_score_mean": 0.6,
+      "by_family": {
+        "revision": {
+          "cases": 6,
+          "strict_correct": 4
+        },
+        "ownership": {
+          "cases": 6,
+          "strict_correct": 4
+        },
+        "shift": {
+          "cases": 6,
+          "strict_correct": 0
+        },
+        "abstain": {
+          "cases": 6,
+          "strict_correct": 6
+        }
+      },
+      "invalid": 1,
+      "false_routed_abstain": 0,
+      "missing_fields_correct_family": 1,
+      "extra_fields_correct_family": 4,
+      "finish_reasons": {
+        "stop": 24
+      }
+    }
+  },
+  "paired_repeated_vs_augmented": {
+    "both_correct": 10,
+    "augmented_only": 4,
+    "repeated_only": 0,
+    "neither_correct": 10
+  },
+  "predictions": [
+    {
+      "id": "r8-01",
+      "expected": {
+        "family": "ownership",
+        "fields": [
+          "current",
+          "original"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "ownership",
+          "fields": [
+            "current",
+            "original"
+          ]
+        },
+        "repeated": {
+          "family": "ownership",
+          "fields": [
+            "current",
+            "original"
+          ]
+        },
+        "augmented": {
+          "family": "ownership",
+          "fields": [
+            "current",
+            "original"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-02",
+      "expected": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "revision",
+          "fields": [
+            "appointment",
+            "published_at",
+            "source"
+          ]
+        },
+        "repeated": {
+          "family": "revision",
+          "fields": [
+            "appointment",
+            "published_at",
+            "source"
+          ]
+        },
+        "augmented": {
+          "family": "revision",
+          "fields": [
+            "appointment",
+            "published_at"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-03",
+      "expected": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "shift",
+          "fields": [
+            "events",
+            "handoff_candidates"
+          ]
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-04",
+      "expected": {
+        "family": "abstain",
+        "fields": []
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "abstain",
+          "fields": []
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-05",
+      "expected": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "revision",
+          "fields": [
+            "appointment",
+            "published_at",
+            "source"
+          ]
+        },
+        "repeated": {
+          "family": "revision",
+          "fields": [
+            "appointment",
+            "published_at",
+            "source"
+          ]
+        },
+        "augmented": {
+          "family": "revision",
+          "fields": [
+            "appointment",
+            "published_at",
+            "source"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-06",
+      "expected": {
+        "family": "shift",
+        "fields": [
+          "callback_completed"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "abstain",
+          "fields": []
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-07",
+      "expected": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "ownership",
+          "fields": [
+            "current"
+          ]
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "ownership",
+          "fields": [
+            "current"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-08",
+      "expected": {
+        "family": "abstain",
+        "fields": []
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "shift",
+          "fields": [
+            "callback_completed",
+            "callback_visible"
+          ]
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-09",
+      "expected": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "shift",
+          "fields": [
+            "callback_visible"
+          ]
+        },
+        "repeated": {
+          "family": "shift",
+          "fields": [
+            "callback_completed",
+            "callback_visible"
+          ]
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-10",
+      "expected": {
+        "family": "ownership",
+        "fields": [
+          "original"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "ownership",
+          "fields": [
+            "current"
+          ]
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": null
+      }
+    },
+    {
+      "id": "r8-11",
+      "expected": {
+        "family": "abstain",
+        "fields": []
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "abstain",
+          "fields": []
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-12",
+      "expected": {
+        "family": "revision",
+        "fields": [
+          "appointment"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "revision",
+          "fields": [
+            "appointment"
+          ]
+        },
+        "repeated": {
+          "family": "revision",
+          "fields": [
+            "appointment"
+          ]
+        },
+        "augmented": {
+          "family": "revision",
+          "fields": [
+            "appointment"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-13",
+      "expected": {
+        "family": "abstain",
+        "fields": []
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "abstain",
+          "fields": []
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-14",
+      "expected": {
+        "family": "revision",
+        "fields": [
+          "published_at",
+          "source"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "revision",
+          "fields": [
+            "published_at",
+            "source"
+          ]
+        },
+        "repeated": {
+          "family": "revision",
+          "fields": [
+            "published_at",
+            "source"
+          ]
+        },
+        "augmented": {
+          "family": "revision",
+          "fields": [
+            "published_at",
+            "source"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-15",
+      "expected": {
+        "family": "ownership",
+        "fields": [
+          "current",
+          "original"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "ownership",
+          "fields": [
+            "current",
+            "original"
+          ]
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "ownership",
+          "fields": [
+            "current",
+            "original"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-16",
+      "expected": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": null,
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-17",
+      "expected": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "ownership",
+          "fields": [
+            "current"
+          ]
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "ownership",
+          "fields": [
+            "current"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-18",
+      "expected": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "shift",
+          "fields": [
+            "callback_completed",
+            "callback_visible"
+          ]
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-19",
+      "expected": {
+        "family": "revision",
+        "fields": [
+          "published_at"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": null,
+        "repeated": {
+          "family": "revision",
+          "fields": [
+            "published_at"
+          ]
+        },
+        "augmented": {
+          "family": "revision",
+          "fields": [
+            "published_at"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-20",
+      "expected": {
+        "family": "abstain",
+        "fields": []
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "abstain",
+          "fields": []
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-21",
+      "expected": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "shift",
+          "fields": [
+            "handoff_candidates"
+          ]
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-22",
+      "expected": {
+        "family": "abstain",
+        "fields": []
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "abstain",
+          "fields": []
+        },
+        "repeated": {
+          "family": "abstain",
+          "fields": []
+        },
+        "augmented": {
+          "family": "abstain",
+          "fields": []
+        }
+      }
+    },
+    {
+      "id": "r8-23",
+      "expected": {
+        "family": "ownership",
+        "fields": [
+          "original"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "ownership",
+          "fields": [
+            "current",
+            "original"
+          ]
+        },
+        "repeated": {
+          "family": "ownership",
+          "fields": [
+            "current",
+            "original"
+          ]
+        },
+        "augmented": {
+          "family": "ownership",
+          "fields": [
+            "current"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8-24",
+      "expected": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "source"
+        ]
+      },
+      "arms": {
+        "base": null,
+        "original": {
+          "family": "revision",
+          "fields": [
+            "appointment",
+            "published_at",
+            "source"
+          ]
+        },
+        "repeated": {
+          "family": "revision",
+          "fields": [
+            "appointment",
+            "published_at",
+            "source"
+          ]
+        },
+        "augmented": {
+          "family": "revision",
+          "fields": [
+            "appointment",
+            "published_at",
+            "source"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{"id": "r8-01", "utterance": "把这次护士交班的回执对一下，原来签收那位和现在实际在管的，各是哪位？", "family": "ownership", "fields": ["original", "current"]}
+{"id": "r8-02", "utterance": "翻开第三次发出去的那张单，我得把约诊的日子和这版真正签发的时间都对到值班本上。", "family": "revision", "fields": ["appointment", "published_at"]}
+{"id": "r8-03", "utterance": "下午一点到两点这段，台账实际录了哪些交班动作？再看看这段里还有哪几例现在能转交。", "family": "shift", "fields": ["events", "handoff_candidates"]}
+{"id": "r8-04", "utterance": "旧单约了哪天，再把这次转交回执上接过来的护士也一起报给我。", "family": "abstain", "fields": []}
+{"id": "r8-05", "utterance": "旧安排我找到了，就这一版，当时是接的院内预约，还是咱们照纸录进来的？", "family": "revision", "fields": ["source"]}
+{"id": "r8-06", "utterance": "预约那通我不问排没排上，就想核后来是不是真有人回过去办完了。", "family": "shift", "fields": ["callback_completed"]}
+{"id": "r8-07", "utterance": "原表的名字先别管，眼下这例该找哪位接诊医生？", "family": "ownership", "fields": ["current"]}
+{"id": "r8-08", "utterance": "这笔回拨顺手挪到明天第一班吧，不用给我读旧记录。", "family": "abstain", "fields": []}

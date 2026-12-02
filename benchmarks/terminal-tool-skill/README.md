@@ -58,3 +58,5 @@ PYTHONDONTWRITEBYTECODE=1 python ../terminal-replay-full/independent/round3/term
 两轮本地低秩适配沿用相同的病区任务合同。修正监督目标后，原样本和扩充样本在第六轮严格解析中分别正确 21/32 和 14/32，传入同一个终端读取器后分别完整解决 17/32 和 12/32。训练协议、数据和复跑步骤已公开。[低秩训练](intent/low-rank/README.md) · [第五、六轮真实入口回放](independent/postlora-replay.md)
 
 第七轮用原案例和扩充案例做相似检索，并实际询问句意不清的操作人一次。基于开发集选择的字符检索严格正确 7/24，出现一次误分派。澄清前后经真实终端取得完整业务证据的题数为 0 和 2，静态手工给对意图的参考上界为 6 和 12。实验继续离线。[四组检索与冻结条件](intent/case-retrieval/README.md) · [合成操作人与终端回放](independent/round7/README.md)
+
+第八轮增加 99 行重复原句的训练分支，与 99 行审核扩充逐行配对。新编 24 个请求中，扩充与重复分别答对 14 和 10 个，原始 48 句训练答对 15 个。独立考官事先从每个意图选两题建立八份真实 HTTP 场景，扩充解决 5 个，重复与原始各解决 3 个。给对标签仍有两个事实任务缺少原件。[训练与逐题对照](intent/exposure-control/README.md) · [八个终端场景](intent/exposure-control/http/README.md)

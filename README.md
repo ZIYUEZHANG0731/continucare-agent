@@ -153,7 +153,9 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 
 病区核对实验把签发、责任人和交班时段拆成可以查原件的字段。两代工具步骤在真实 HTTP 上训练并复测，第二轮独立可运行原问题由 2/13 提高到 11/13。口语提示仍会错派需澄清的请求。[病区工具学习](benchmarks/terminal-tool-skill/README.md) · [口语识别与冻结验收](benchmarks/terminal-tool-skill/intent/README.md)
 
-本地模型训练也用同一业务入口验收。两批各 32 条独立合成口语揭示了训练模板的格式缺陷，以及扩充样本后交班时段识别退化的问题。修正模板后，原始与扩充训练分别完整解决 17 和 12 条。应用继续采用已验证的读取流程。另一轮 24 个新口语情景中，冻结的案例检索策略在一次澄清后完整解决 2 个，正确意图与字段已知时为 12 个。[一次澄清的 HTTP 核对](benchmarks/terminal-tool-skill/independent/round7/README.md)[训练协议与结果](benchmarks/terminal-tool-skill/intent/low-rank/README.md) · [真实终端回放](benchmarks/terminal-tool-skill/independent/postlora-replay.md)
+本地模型训练也用同一业务入口验收。两批各 32 条独立合成口语揭示了训练模板的格式缺陷，以及扩充样本后交班时段识别退化的问题。修正模板后，原始与扩充训练分别完整解决 17 和 12 条。应用继续采用已验证的读取流程。另一轮 24 个新口语情景中，冻结的案例检索策略在一次澄清后完整解决 2 个，正确意图与字段已知时为 12 个。[一次澄清的 HTTP 核对](benchmarks/terminal-tool-skill/independent/round7/README.md) · [训练协议与结果](benchmarks/terminal-tool-skill/intent/low-rank/README.md) · [真实终端回放](benchmarks/terminal-tool-skill/independent/postlora-replay.md)
+
+等行数训练对照进一步区分了样本重复和新措辞。面对同一套 24 条新口语，99 行重复原句答对 10 题，99 行审核后扩充答对 14 题，48 条原训练答对 15 题。在其中八条真实终端回放中，三支分别完整解决 3、5、3 条，给对意图和字段后完成 6 条。记录把误分派、找错原件和工具缺证分别保留下来。[训练对照](benchmarks/terminal-tool-skill/intent/exposure-control/README.md) · [原件核查](benchmarks/terminal-tool-skill/intent/exposure-control/http/README.md)
 
 医生补查顺序也做了自进化实验。按来源近期连通或是否带回出处学习，在一些合成病区能找回更多记录，在时段或来源分布改变时会漏掉原本能取得的记录。当前保留固定顺序。开发、校准、独立盲评与医生入口回放均可复跑。[补查策略对照](benchmarks/evidence-calibration/README.md) · [容器内独立解题记录](benchmarks/harbor/README.md)
 
