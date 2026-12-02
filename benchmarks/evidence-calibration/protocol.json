@@ -1,0 +1,26 @@
+{
+  "protocol": "repair-selection-calibration/v1",
+  "train_seed": "092036849911cf1738f3f34d35543836",
+  "calibration_seed": "42199d58ffdbb65d29f4d7df221581dd",
+  "final_seed": "3866a75d998c5ede18aee7277e88355b",
+  "independent_episodes_per_family_orientation": [
+    48,
+    32,
+    48
+  ],
+  "families": [
+    "stable",
+    "noisy",
+    "sparse",
+    "drift",
+    "loaded",
+    "empty",
+    "biased",
+    "neutral"
+  ],
+  "pairing": "Orientation is mirrored with shared exogenous events; episode, both orientations and all families travel together in uncertainty resampling.",
+  "data": "Only binary state of forced retries for predictor. Evaluation retains both pre-sampled surfaceable citation outcomes. Signals from tie retries are ineligible. No patient IDs, contents or online exploration.",
+  "grid": "Recent observations up to 16 or 32, minimum 4 or 8 per source, Wilson intervals with z 1.28 or 1.645. TTL 600s. Choose largest episode-clustered 95% lower bound on synthetic training citation lift vs strict, then smaller window, larger minimum and larger z.",
+  "gate": "Fixed candidate must beat strict and fixed in citation recovery (paired lower bound >0), each stress family no worse than strict by more than 2 percentage points on citation yield, no access/resource invariants broken at calibration and final. Report reachability, citations, empty, repair/request, maximum reads, abstention, by family. Never change candidate after calibration or final.",
+  "http": "Replay at least one full final episode, both mirrored directions, per family and strategy through normal doctor evidence POST with test-generated FHIR responses. Check returned lanes/citations, repair/request cap and risk-free controls. Only initial workload + one retry. High load uses existing source semaphore."
+}

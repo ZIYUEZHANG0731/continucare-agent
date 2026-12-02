@@ -1,0 +1,126 @@
+{
+  "frozen": {
+    "both_connected_but_unrelated": {
+      "cited": [],
+      "reads": {
+        "followup": 2,
+        "record": 1
+      },
+      "retried": "followup"
+    },
+    "capacity_lost_during_review": {
+      "hospital_reads": 2,
+      "repairs_dispatched": 0
+    },
+    "full_capacity": {
+      "busy_sources": 2,
+      "hospital_reads": 0
+    },
+    "history": {
+      "hospital_reads": 48,
+      "observed_single_source_repairs": 16,
+      "requests": 16
+    },
+    "reversed_mix": {
+      "cited": [],
+      "reads": {
+        "followup": 2,
+        "record": 1
+      },
+      "retried": "followup"
+    },
+    "revoked_at_decision": {
+      "reads": {
+        "followup": 1,
+        "record": 1
+      },
+      "repairs": 0,
+      "status": 401
+    },
+    "same_mix": {
+      "cited": [
+        "followup"
+      ],
+      "reads": {
+        "followup": 2,
+        "record": 1
+      },
+      "retried": "followup"
+    },
+    "timed_out_read": {
+      "cited": [
+        "followup"
+      ],
+      "reads": {
+        "followup": 1,
+        "record": 1
+      }
+    },
+    "unassigned_or_wrong_role": {
+      "denied": 4,
+      "hospital_reads": 0
+    }
+  },
+  "static": {
+    "both_connected_but_unrelated": {
+      "cited": [],
+      "reads": {
+        "followup": 1,
+        "record": 2
+      },
+      "retried": "record"
+    },
+    "capacity_lost_during_review": {
+      "hospital_reads": 2,
+      "repairs_dispatched": 0
+    },
+    "full_capacity": {
+      "busy_sources": 2,
+      "hospital_reads": 0
+    },
+    "history": {
+      "hospital_reads": 48,
+      "observed_single_source_repairs": 16,
+      "requests": 16
+    },
+    "reversed_mix": {
+      "cited": [
+        "record"
+      ],
+      "reads": {
+        "followup": 1,
+        "record": 2
+      },
+      "retried": "record"
+    },
+    "revoked_at_decision": {
+      "reads": {
+        "followup": 1,
+        "record": 1
+      },
+      "repairs": 0,
+      "status": 401
+    },
+    "same_mix": {
+      "cited": [],
+      "reads": {
+        "followup": 1,
+        "record": 2
+      },
+      "retried": "record"
+    },
+    "timed_out_read": {
+      "cited": [
+        "followup"
+      ],
+      "reads": {
+        "followup": 1,
+        "record": 1
+      }
+    },
+    "unassigned_or_wrong_role": {
+      "denied": 4,
+      "hospital_reads": 0
+    }
+  }
+}

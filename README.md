@@ -143,6 +143,8 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 
 医院终端可打开「骨科诊前提示版本」，查看这项技能从哪些填报失败中学到、通过了多少演练，并为本院停用或恢复。患者下次打开草稿时按当前设置补问。每次启停均可查操作人和回执。[终端操作与演练](docs/previsit-skill.md)
 
+医生补查顺序也做了自进化实验。按来源近期连通或是否带回出处学习，在一些合成病区能找回更多记录，在时段或来源分布改变时会漏掉原本能取得的记录。当前保留固定顺序。开发、校准、独立盲评与医生入口回放均可复跑。[补查策略对照](benchmarks/evidence-calibration/README.md) · [容器内独立解题记录](benchmarks/harbor/README.md)
+
 ### Agent 能力评测
 
 [Harbor 随访资料版本任务](benchmarks/harbor/guide-citation-version/README.md)从固定代码版本启动真实患者 HTTP 入口。空操作通过 10/22 项，参考修复通过 22/22 项；在隔离 Linux 容器中分别获 0 和 1 分。另有两个宿主机负对照，检验统一套用版本号、打开旧记录时误取新版这两种错误实现。

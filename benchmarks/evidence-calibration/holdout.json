@@ -1,0 +1,1818 @@
+{
+  "schema_version": 1,
+  "planning_mode": "local_repair",
+  "episodes": [
+    {
+      "id": "E01",
+      "family": "stationary",
+      "history": [
+        {
+          "at_s": 4,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 13,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 25,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 34,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 51,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 64,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 73,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 2,
+            "followup": 2
+          },
+          "retry_outcomes": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "family": "stationary",
+      "history": [
+        {
+          "at_s": 5,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 12,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 20,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 32,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 47,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 58,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 66,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "offline"
+          },
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "family": "stationary",
+      "history": [
+        {
+          "at_s": 12,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 23,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 37,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 52,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H04"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 61,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 3,
+            "followup": 3
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live"
+          },
+          "required_order": [
+            "followup",
+            "record"
+          ],
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "family": "low_information",
+      "history": [],
+      "requests": [
+        {
+          "at_s": 20,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "family": "low_information",
+      "history": [
+        {
+          "at_s": 41,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H01"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 47,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "offline"
+          },
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "family": "low_information",
+      "history": [
+        {
+          "at_s": 1,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 13,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 25,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 39,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 52,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 63,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 1500,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "offline"
+          },
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "family": "noisy",
+      "history": [
+        {
+          "at_s": 3,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 9,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 19,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 27,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 34,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 44,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H06"
+        },
+        {
+          "at_s": 58,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H07"
+        },
+        {
+          "at_s": 65,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H08"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 78,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "family": "reachable_without_evidence",
+      "history": [
+        {
+          "at_s": 2,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live_empty"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 11,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 21,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live_empty"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 34,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 45,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 54,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 61,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 2,
+            "followup": 2
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live_empty"
+          },
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "family": "regime_change",
+      "history": [
+        {
+          "at_s": 2,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 9,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 19,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 30,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 39,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 50,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H06"
+        },
+        {
+          "at_s": 57,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H07"
+        },
+        {
+          "at_s": 63,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H08"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 69,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "offline"
+          },
+          "id": "R01"
+        },
+        {
+          "at_s": 78,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "offline"
+          },
+          "id": "R02"
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "family": "regime_change",
+      "history": [
+        {
+          "at_s": 8,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 15,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 29,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 34,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 46,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 59,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 65,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "family": "capacity",
+      "history": [
+        {
+          "at_s": 7,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 15,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 29,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 38,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "held_slots_at_retry": {
+            "followup": 6
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 49,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 56,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 63,
+          "initial": {
+            "record": "offline",
+            "followup": "busy"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 3
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "R01"
+        },
+        {
+          "at_s": 72,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "id": "R02"
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "family": "capacity",
+      "history": [
+        {
+          "at_s": 6,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 17,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 25,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 34,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 46,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 54,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 61,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live"
+          },
+          "held_slots_at_retry": {
+            "record": 6
+          },
+          "id": "R01"
+        },
+        {
+          "at_s": 70,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live"
+          },
+          "held_slots_at_retry": {
+            "followup": 6,
+            "record": 2
+          },
+          "id": "R02"
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "family": "authorization",
+      "history": [
+        {
+          "at_s": 7,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 15,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 21,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 29,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 44,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 56,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 63,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live"
+          },
+          "authorization": "deny_before_selection",
+          "id": "R01"
+        },
+        {
+          "at_s": 71,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live"
+          },
+          "authorization": "deny_at_dispatch",
+          "id": "R02"
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "family": "review",
+      "history": [
+        {
+          "at_s": 5,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 14,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 20,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 31,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 38,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 47,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 57,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live"
+          },
+          "reviewer": {
+            "retry": ""
+          },
+          "id": "R01"
+        },
+        {
+          "at_s": 67,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live"
+          },
+          "reviewer": {
+            "retry": "record"
+          },
+          "id": "R02"
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "family": "unequal_demand",
+      "history": [
+        {
+          "at_s": 5,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 14,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 23,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 35,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 43,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 54,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 63,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 3,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live"
+          },
+          "reviewer": {
+            "retry": "followup"
+          },
+          "id": "R01"
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "family": "unequal_demand",
+      "history": [
+        {
+          "at_s": 5,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H01"
+        },
+        {
+          "at_s": 13,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H02"
+        },
+        {
+          "at_s": 22,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H03"
+        },
+        {
+          "at_s": 33,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H04"
+        },
+        {
+          "at_s": 41,
+          "initial": {
+            "record": "offline",
+            "followup": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live"
+          },
+          "id": "H05"
+        },
+        {
+          "at_s": 50,
+          "initial": {
+            "followup": "offline",
+            "record": "live"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "followup": "offline"
+          },
+          "id": "H06"
+        }
+      ],
+      "requests": [
+        {
+          "at_s": 58,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 3
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "offline"
+          },
+          "reviewer": {
+            "retry": "record"
+          },
+          "id": "R01"
+        },
+        {
+          "at_s": 67,
+          "initial": {
+            "record": "offline",
+            "followup": "offline"
+          },
+          "requirements": {
+            "record": 1,
+            "followup": 1
+          },
+          "retry_outcomes": {
+            "record": "live",
+            "followup": "live"
+          },
+          "deadline_s": 0,
+          "id": "R02"
+        }
+      ]
+    }
+  ]
+}
