@@ -260,7 +260,7 @@ python -m continucare_v2.evaluate --mode offline --as-of 2026-12-03 --cases cont
 python -m continucare_v2.evaluate --mode offline --as-of 2026-12-03 --cases continucare_v2/data/followup_eval.json --compare-report /tmp/continucare-baseline-trace.json > /tmp/continucare-candidate-trace.json
 ```
 
-FTS5 和本地句向量实验仍固定使用资料包 `2026.12.4`，以保留原有候选排序和错引模拟的可复现性。[固定资料包复跑](../benchmarks/retrieval/README.md)
+以上 FTS5 和本地句向量历史数据测于 `2026.12.4`。从资料包 `2026.12.7` 起，复跑读取现行核对过的资料，并在结果中保留输入指纹。[检索对照与版次](../benchmarks/retrieval/README.md)
 
 本次待发布快照按浏览器分别运行全部 1,049 项回归。Chromium 通过 1,049 项；WebKit 通过 1,045 项，另外 4 项依赖 Chromium 专用的回环 TLS 主机映射或虚拟认证器。Ruff、Python 编译和前端脚本语法检查通过。Pyright 仍报已有的 21 项类型诊断。
 
@@ -327,3 +327,9 @@ Pyright 1.1.414 检查 60 个核心模块，基础环境从 21 项降到 1 项�
 ## 独立合成病历里的附件字符集
 
 Synthea 4.0.0 两次用固定种子和日期生成 R4 病历，两批各有 316 份 DocumentReference，均将 UTF-8 写在附件媒体类型参数中。原来的医生查证只认裸 `text/plain`。在 HAPI FHIR 9.0.0 中给合成出院记录附上这种媒体类型，原版医生入口返回空出处。现在可以读回原文和字段定位，更新后的资源呈现第 2 版。未支持的文本编码、冲突参数和 HTML 继续走既有空出处路径，25 项临床查证回归通过。生成器的 316 份记录本身均为其他类型，本次借其检验附件格式；实际院方导出仍待对接。[生成命令与独立统计](../benchmarks/fhir-r4/README.md)
+
+## 资料来源换版与旧问答追溯
+
+24 张卡中，三张原引 MedlinePlus 上获特定授权的 A.D.A.M. 材料，六张原引医院或报刊署名的科普。分别在 `2026.12.6` 与 `2026.12.7` 换用核对过的 NIA、CMS、FDA、NHLBI 与 CDC 来源。卡片注明哪些记录字段由项目定义，归属与使用说明同患者和医护的出处一起显示。旧问答回执保留当时的资料编号、版本与原文链接。用旧回执重新要求整理会得到 409，整理器零次调用。当前患者主动选择现役卡后仍可整理。退役规则在当前应用中生效，旧应用整包回滚须另行核对。[逐主题使用范围](education-sources.md)
+
+原评测默认读取了旧版摘要副本。现在检索对照读取现行资料，将确切版次和指纹写入结果，复跑时可指定所需指纹。旧版在公开测试中保留逐卡指纹和版本，旧格式加载使用合成说明复演。换源后从患者实际问答入口回放四组，完整通过 24/24、18/18、20/24、22/44，指定首位出处分别为 16/16、10/10、12/16、6/26，均无意外结构化引用。新资料上的 FTS5 旧口语集首位 10/16、前三 11/16。B、C 的口语覆盖缺口持续存在。[检索复跑](../benchmarks/retrieval/README.md)

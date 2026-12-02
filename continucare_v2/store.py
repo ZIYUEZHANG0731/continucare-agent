@@ -26,6 +26,7 @@ from .care import (
     shared_progress,
 )
 from .harness import EvidenceContext, KnowledgeResult
+from .knowledge import historical_citation
 
 Role = Literal["patient", "nurse", "doctor"]
 Action = Literal["confirmed", "handed_off", "replied"]
@@ -344,11 +345,17 @@ class Store:
         return cls._present_run(row)
 
     @staticmethod
+    def _historical_sources(result: KnowledgeResult) -> KnowledgeResult:
+        for answer in result["answers"]:
+            answer["citations"] = [historical_citation(card) for card in answer["citations"]]
+        return result
+
+    @staticmethod
     def _present_run(row: sqlite3.Row) -> dict[str, object]:
         return {
             "id": row["id"], "parent_id": row["parent_id"], "context_card": row["context_card"],
             "created_at": row["created_at"], "question": row["question"],
-            "result": json.loads(row["result"]), "saved": True,
+            "result": Store._historical_sources(json.loads(row["result"])), "saved": True,
         }
 
     def transition(
@@ -451,6 +458,9 @@ class Store:
             for event in trail
         ]
         proposal: Proposal = json.loads(row["proposal"])
+        proposal["cards"] = [historical_citation(card) for card in proposal["cards"]]
+        if evidence := proposal.get("evidence"):
+            proposal["evidence"] = Store._historical_sources(evidence)
         confirmed = (
             {"observations": row["observations"], "questions": row["questions"]}
             if row["observations"] is not None else None

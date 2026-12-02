@@ -10,7 +10,7 @@ from continucare_v2.harness import CareHarness
 from continucare_v2.pilot_store import PilotStore, local_day
 
 CARD = "home-oxygen-recording"
-SOURCE = "https://www.btch.edu.cn/xxdt/mtbd/1c4086cc11e7461ba5d7c2d0e07b9fea.htm"
+SOURCE = "https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics"
 
 
 @pytest.mark.parametrize(("question", "expected"), [

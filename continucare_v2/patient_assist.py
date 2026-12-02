@@ -386,6 +386,10 @@ def patient_assist(question: str, state: dict, today: date) -> dict | None:
         card = RELEASE.get(WOUND_CARD)
         if card and card.active(today) and not card.excludes(compact(question), RELEASE.topic_context(question)):
             result.update(source=f"{card.title} · {card.publisher}", source_url=card.url)
+            if card.credit:
+                result["source_credit"] = card.credit
+            if card.reuse_policy:
+                result["source_reuse_policy"] = card.reuse_policy
         return result
     if explanation := barrier_question(question):
         return {"answer": explanation, "contact": True, **draft,

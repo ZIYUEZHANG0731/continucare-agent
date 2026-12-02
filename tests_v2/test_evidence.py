@@ -49,7 +49,7 @@ def test_release_citations_reproduce_and_expiry_is_enforced(tmp_path):
     assert engine.inquire("那张要怎么准备？", context, current=future)["answers"][0]["reason"] == "context_stale"
 
     broken = json.loads(PACK.read_text())
-    broken["sources"]["visit"]["url"] = "http://example.invalid/"
+    broken["sources"][RELEASE.get("visit").source_id]["url"] = "http://example.invalid/"
     altered = tmp_path / "altered.json"
     altered.write_text(json.dumps(broken), encoding="utf-8")
     with pytest.raises(ValueError, match="source URL"):
@@ -296,3 +296,20 @@ def test_new_speech_or_one_sided_arm_difficulty_preempts_education(question):
     result = CareHarness().inquire(question)
     assert result["notice"] and result["answers"][0]["decision"] == "urgent"
     assert result["answers"][0]["citations"] == []
+
+
+def test_saved_draft_retains_retired_source_metadata_without_republishing_the_summary(tmp_path):
+    store = Store(tmp_path / "old-draft.sqlite")
+    token = store.start()
+    question = "家里测过峰流速，怎么记给护士？"
+    draft = CareHarness().draft(question)
+    [card] = draft["cards"]
+    retired_url = "https://www.pumch.cn/detail/14051.html"
+    card.update(url=retired_url, version="2026.12.5", summary="合成的退役摘要")
+    row = store.draft(token, uuid4().hex, question, draft)
+    saved = next(record["proposal"] for record in store.state(token)["records"] if record["id"] == row)
+    direct = saved["cards"][0]
+    embedded = saved["evidence"]["answers"][0]["citations"][0]
+    assert direct == embedded
+    assert (direct["url"], direct["version"], direct["archived"]) == (retired_url, "2026.12.5", "retired")
+    assert "summary" not in direct

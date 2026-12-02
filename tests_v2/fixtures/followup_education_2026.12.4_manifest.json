@@ -1,0 +1,152 @@
+{
+  "source_commit": "00a72f9bfa7173c9471c1acb3c82227fc1767eb0",
+  "release": "2026.12.4",
+  "pack_sha256": "422a3bd114e37177b73ecabda62247127e0afdf36a4df3732cb7f75d975a73b0",
+  "release_digest": "e1932eff477f14fe94b3f16a54749455e2cff18fb89f94a68f7236c591d23164",
+  "cards": [
+    {
+      "id": "copy-medical-records",
+      "version": "2026.11.6",
+      "digest": "369ee8fb2b4f56841fc072aa8c2c53e525ffb8ce28e49175faa9e380b2bacd85",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "community-followup",
+      "version": "2026.11.6",
+      "digest": "815e73ed31c01308a781016232b48db4ffac5afecb6763953e0957fe3ba8671d",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "home-bp-recording",
+      "version": "2026.11.7",
+      "digest": "6f1118453536b0e9e49d2c47f55f5e8fad0c70eec5b0a090faee0e9973734447",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "home-glucose-recording",
+      "version": "2026.11.8",
+      "digest": "62f59bc3b06f9f1fd865aedec4258a3390f0132efb0a42347c89e428381fcef0",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "home-temperature-recording",
+      "version": "2026.12.2",
+      "digest": "c243fbfd7041d1f588127c8cd10cdf45965d12aca8e405fbcd17ca051f96dc15",
+      "review_by": "2027-11-30"
+    },
+    {
+      "id": "home-peak-flow-recording",
+      "version": "2026.12.3",
+      "digest": "b968da6d8789868a2b12cf90ccd8dd451ab4dd9d0ac47a9350d137d2461cc690",
+      "review_by": "2027-11-30"
+    },
+    {
+      "id": "home-oxygen-recording",
+      "version": "2026.12.4",
+      "digest": "36f980432c2f13fe32c7f76f1a544494a79c3b9db093a5698e515da43f968696",
+      "review_by": "2027-11-30"
+    },
+    {
+      "id": "wound-observation-recording",
+      "version": "2026.11.9",
+      "digest": "1f478334cc81563665688c12b0ea13f06f38701bc29037f9e5e705c19098b968",
+      "review_by": "2027-11-29"
+    },
+    {
+      "id": "visit",
+      "version": "2026.11.5",
+      "digest": "e37dc8c7c9fcff11fe2e7434a2a858446ba16ac29ef24f5d5f49c2482f077a8a",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "discharge",
+      "version": "2026.11.5",
+      "digest": "2c4e34108adbcb5ac65bbd0932deda004a518330cd6d9fffb30a170486496eaa",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "medication-list",
+      "version": "2026.11.5",
+      "digest": "2f46ac29fa5095a6e7f4b829ff82fb74dd526d81a54466b2f1fd64cd6b102d47",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "symptom-log",
+      "version": "2026.11.5",
+      "digest": "d99fbfabe7bf6224975d352aff3677b9f8f4349eb4b9bdd341ce1916ab92d7ee",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "visit-papers",
+      "version": "2026.11.5",
+      "digest": "14744facd9b43ca37b3ff75a215ebe841a2d4e66ef6a7dde7d644bed5e5a6e18",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "care-contact",
+      "version": "2026.11.5",
+      "digest": "5387f95e502bc47f0e8a0b0d085741ba68ad7f6a20690b78bad178537a31eecd",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "pending-results",
+      "version": "2026.11.5",
+      "digest": "a1bab2bda37edc3ba7268f1f3fc8e9432ea254b7b6d25181588b50b55da3f328",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "appointment",
+      "version": "2026.11.5",
+      "digest": "f46b7acc3699fed814b3077b7ba27a556c652ee8755b342c3a3da12c2e512082",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "medication-questions",
+      "version": "2026.11.5",
+      "digest": "e967808f50a62d1dc0dc1e7fd4fccfc5fcdeac507af3cfcd92b8c5d2a9ef74b6",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "teach-back",
+      "version": "2026.11.5",
+      "digest": "528d6c20ce3f58d47f0a91a2a75a14c2b800312bacd9d94f16c1fb71da3d0b41",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "telehealth",
+      "version": "2026.11.5",
+      "digest": "2a0f8e20295f5e7bca11e7a6baec0cc740060b9c383c64c0e5988cd983552acb",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "telehealth-support",
+      "version": "2026.11.5",
+      "digest": "0175263d9d75e997a47a942439c0df4f974739bbee0c86b71cb7e2f3d4dff7fb",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "copd-followup",
+      "version": "2026.11.5",
+      "digest": "6a67e951f4233af906de0a8cd74f9deef4d1b329f0efb6e67e9d187b14fb40e3",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "ckd-followup",
+      "version": "2026.11.5",
+      "digest": "8095edf497179bc0eb1d301c9582d49982cef602d99a67b26652c1d42e2ced88",
+      "review_by": "2027-11-27"
+    },
+    {
+      "id": "heart-failure-weight",
+      "version": "2026.12.1",
+      "digest": "49ffab0230dc2577ce66489c0c7476b0cfe9f190c19dfcf68ae371b6bb6b5375",
+      "review_by": "2027-11-30"
+    },
+    {
+      "id": "stroke-rehab-log",
+      "version": "2026.12.1",
+      "digest": "71260cebbea32c6f505a76f2ebc13bdef18aba6986d970b699ab49028b3dcba4",
+      "review_by": "2027-11-30"
+    }
+  ]
+}

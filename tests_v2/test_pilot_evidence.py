@@ -259,7 +259,7 @@ def test_peak_flow_reuses_the_exact_patient_report_chart_and_questionnaire_witho
     assert saved["text"] == "PEF：360.00 L/min"
     assert saved["reference"] == "v1:QuestionnaireResponse/call-a.item[1].answer[0].valueQuantity@2"
     assert saved["encounter"] == "Encounter/asthma-followup"
-    assert lane["knowledge"]["citations"][0]["url"] == "https://www.pumch.cn/detail/14051.html"
+    assert lane["knowledge"]["citations"][0]["url"] == "https://www.nhlbi.nih.gov/sites/default/files/publications/SoYouHaveAsthma_PRINT-reduced-filesize.pdf#page=29"
     assert sorted(calls) == ["followup", "record"]
 
     values["record"] = (503, {})
@@ -301,8 +301,8 @@ def test_fingertip_oxygen_retrieval_preserves_patient_provenance_and_does_not_re
     [public] = current["knowledge"]["citations"]
     card = RELEASE.get("home-oxygen-recording")
     assert card
-    assert public["reference"] == f"knowledge:2026.12.5:home-oxygen-recording:{card.digest[:12]}"
-    assert "btch.edu.cn" in public["url"]
+    assert public["reference"] == f"knowledge:2026.12.7:home-oxygen-recording:{card.digest[:12]}"
+    assert public["url"] == "https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics"
     assert sorted(calls) == ["followup", "record"]
 
 

@@ -58,7 +58,7 @@ def test_unknown_or_personal_medical_question_returns_no_answer(message):
 
 
 @pytest.mark.parametrize(("message", "expected", "edition"), [
-    ("复诊需要带什么？", "visit", "2026.11.5"),
+    ("复诊需要带什么？", "visit", "2026.12.6"),
     ("出院小结从哪里找联系渠道？", "care-contact", "2026.12.5"),
     ("怎么列用药清单？", "medication-list", "2026.11.5"),
     ("补取上次住院病历去哪儿办？", "copy-medical-records", "2026.12.5"),

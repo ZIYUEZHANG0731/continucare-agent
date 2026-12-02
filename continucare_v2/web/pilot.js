@@ -5914,6 +5914,8 @@ function caseEvidenceSources(sources) {
           citation.freshness, citation.retrieved_at,
         ].filter(Boolean).join(" · ")),
         citation.url && safeLink(citation.source_title, citation.url),
+        citation.credit && h("p", { class: "helper" }, citation.credit),
+        citation.reuse_policy && safeLink("查看资料使用说明", citation.reuse_policy),
         citation.section && h("p", { class: "helper" }, citation.section),
         group.kind !== "patient" && h("p", { class: "helper" }, citation.reference),
         citation.encounter && h("p", { class: "helper" }, "院内就诊 " + citation.encounter))));
@@ -9235,6 +9237,8 @@ function planReply(reply, showContact) {
       callbackReplyCopy(reply.callback_status, reply.callback_stale)) : h("p", {}, reply.answer),
     reply.prompt && h("small", {}, reply.prompt),
     reply.source && (reply.source_url ? safeLink(reply.source, reply.source_url) : h("small", {}, reply.source)),
+    reply.source_credit && h("p", { class: "helper" }, reply.source_credit),
+    reply.source_reuse_policy && safeLink("查看资料使用说明", reply.source_reuse_policy),
     reportNotice && h("p", { class: "helper", "data-separate-symptom-note": "", hidden: !separate },
       "原留言仍在等回复。可单独报告这次变化。"),
     h("div", { class: "care-actions" },
@@ -9365,7 +9369,8 @@ function educationTopic(reference, title, bodyId = "") {
     const card = await request(url, undefined, {}, followupRequestTimeoutMs);
     if (card?.reference !== reference || typeof card.summary !== "string") throw errorMessage(0);
     return [h("p", {}, card.summary), safeLink(card.source_title + " · " + card.publisher, card.url),
-      h("p", { class: "helper" }, "原文位置 " + card.section + " · 资料版本 " + card.version + " · 复核期限 " + card.review_by)];
+      h("p", { class: "helper" }, "原文位置 " + card.section + " · 资料版本 " + card.version + " · 复核期限 " + card.review_by),
+      card.credit && h("p", { class: "helper" }, card.credit), card.reuse_policy && safeLink("查看资料使用说明", card.reuse_policy)];
   });
 }
 
@@ -9700,8 +9705,11 @@ function knowledgeReply(answer, showQuestion, runId, cardId) {
     answer.organization_note && h("p", { class: "helper", role: "status" }, answer.organization_note),
     (answer.citations || []).map(card => {
       const pastReview = card.review_by && card.review_by < today;
-      const canRecord = !pastReview && updates && !visit.stopped && !updates.planEnded && !updates.planNeedsRefresh;
-      return h("div", {}, pastReview
+      const retired = card.archived === "retired";
+      const canRecord = !retired && !pastReview && updates && !visit.stopped && !updates.planEnded && !updates.planNeedsRefresh;
+      return h("div", {}, retired
+        ? h("p", { class: "helper" }, "这条资料已下线。可核对当时的出处和版本，也可在资料库查看当前资料。")
+        : pastReview
         ? h("p", { class: "helper" }, "这条资料已过复核日期。请以当前随访安排为准。")
         : answer.organization === "steps"
           ? h("ol", {}, card.summary.split(/(?<=[。！？])(?=.)/u).map(sentence => h("li", {}, sentence)))
@@ -9711,7 +9719,8 @@ function knowledgeReply(answer, showQuestion, runId, cardId) {
         h("p", {}, card.source_title + " · " + card.section),
         h("p", { class: "helper" }, [card.version && "资料版本 " + card.version,
           card.checked_on && "核对日期 " + card.checked_on, card.review_by && "复核期限 " + card.review_by]
-          .filter(Boolean).join(" · "))),
+          .filter(Boolean).join(" · ")),
+        card.credit && h("p", { class: "helper" }, card.credit), card.reuse_policy && safeLink("查看资料使用说明", card.reuse_policy)),
       canRecord && card.reference === "home-bp-recording" && button("把自测血压加到近况", "subtle",
         () => showHomeMeasurement("home-bp-panel", bloodPressurePanel)),
       canRecord && card.reference === "home-glucose-recording" && button("把自测血糖加到近况", "subtle",
@@ -9724,7 +9733,7 @@ function knowledgeReply(answer, showQuestion, runId, cardId) {
         () => showHomeMeasurement("home-oxygen-panel", oxygenPanel)),
       canRecord && card.reference === "heart-failure-weight" && button("记录一次居家体重", "subtle",
         () => showHomeMeasurement("home-weight-panel", bodyWeightPanel)),
-      runId && card.reference && (!cardId || card.reference === cardId) && !pastReview && [
+      runId && card.reference && (!cardId || card.reference === cardId) && !retired && !pastReview && [
         button("追问这条资料", "subtle", () => {
           if (!busy) selectGuideSource({ run: runId, card: card.reference, title: card.title });
         }, { "aria-label": "追问这条资料 · " + card.title }),
@@ -9733,7 +9742,7 @@ function knowledgeReply(answer, showQuestion, runId, cardId) {
             lookup("public", "", { organizeSource: { run: runId, card: card.reference } })),
           { "aria-label": "联网整理这条资料 · " + card.title }),
           h("span", { class: "helper" }, "仅发送这条公开资料的标题、编号和摘要。")),
-        !answer.organization && !overview.public_model && h("p", { class: "helper" }, "当前未启用联网整理，可查看以上资料原文。"),
+        !answer.organization && !overview.public_model && h("p", { class: "helper" }, "当前未启用联网整理，可查看资料摘要与出处。"),
       ]);
     }),
     answer.next_step && h("p", {}, answer.next_step),

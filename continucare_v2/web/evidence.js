@@ -19,17 +19,19 @@ function statusCopy(answer) {
 function citation(ui, run, card, currentCard, index, actions) {
   const { h, button, link } = ui;
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
-  const stale = card.review_by < today || currentCard?.digest !== card.digest;
+  const retired = card.archived === "retired";
+  const stale = retired || card.review_by < today || currentCard?.digest !== card.digest;
   return h("article", { class: "citation" },
     h("div", { class: "citation-heading" },
       h("span", { class: "citation-index", "aria-hidden": "true" }, String(index + 1)),
       h("h4", {}, card.title),
       stale && h("span", { class: "badge badge-draft" }, "历史资料")),
-    h("p", { class: "citation-summary" }, card.summary),
+    h("p", { class: "citation-summary" }, retired ? "这条资料已下线。可核对当时的出处和版本。" : card.summary),
     h("details", { class: "citation-source" },
       h("summary", {}, "出处 · " + card.publisher),
       h("p", {}, card.section),
       h("p", {}, "出处核对 " + card.checked_on + " · v" + card.version),
+      card.credit && h("p", {}, card.credit), card.reuse_policy && link("查看资料使用说明", card.reuse_policy),
       link(card.source_title + " ↗", card.url)),
     stale ? currentCard && button("查看当前资料", "citation-action", () => actions.openCard(currentCard))
       : button("继续问这条资料", "citation-action", () => actions.follow(run, card), {

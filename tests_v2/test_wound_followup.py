@@ -12,8 +12,8 @@ from test_patient_entry import team_case
 from continucare_v2.harness import CareHarness
 from continucare_v2.pilot_store import PilotStore, local_day
 
-SECTION = "第三部分 · 警惕异常信号，及时就医不拖延"
-SOURCE = "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202609/t20260915_4864560.html"
+SECTION = "Signs and symptoms / Reducing risk · Once you are home"
+SOURCE = "https://www.cdc.gov/surgical-site-infections/index.html"
 CARD = "wound-observation-recording"
 
 

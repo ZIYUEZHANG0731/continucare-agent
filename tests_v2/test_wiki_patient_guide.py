@@ -225,3 +225,143 @@ def test_patient_opens_a_wiki_topic_without_sending_the_unfinished_question(brow
         expect(editor).to_have_value("合成草稿：还有个问题没写完。")
         assert not [url for url in posts if url.endswith(("/guide", "/ask-plan", "/checkins"))]
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+
+def test_retired_sources_keep_receipt_metadata_and_new_editions_can_be_organized(case):
+    store, _, visit = case
+    spy = Spy()
+    app = create_pilot_app(store.path, origin=ORIGIN, dialogue=spy)
+    route = "/api/visits/" + visit["id"]
+    question = "复诊前要准备什么？"
+    retired = "https://medlineplus.gov/ency/patientinstructions/000860.htm"
+    old = CareHarness().inquire(question, allow_model=False)
+    [old_card] = old["answers"][0]["citations"]
+    old_card.update(url=retired, version="2026.11.5", digest="0" * 64, summary="合成的退役摘要占位符")
+    old_run = uuid4().hex
+    token = store.login(visit["access_code"])
+    store.save_guide(token, visit["id"], 1, old_run, question, "local", old)
+    old_reference = {"evidence_run": old_run, "evidence_card": "visit"}
+
+    with TestClient(app, base_url=ORIGIN) as patient:
+        sign_in(patient, visit["access_code"])
+        history = patient.get(route + "/guide?revision=1").json()["entries"]
+        [archived] = history[0]["result"]["answers"][0]["citations"]
+        assert (archived["url"], archived["version"], archived["archived"]) == (retired, "2026.11.5", "retired")
+        assert "summary" not in archived
+        fields = {"mode": "public", "question": "", "revision": "1"}
+        assert write(patient, route + "/guide", {**fields, **old_reference, "request_id": uuid4().hex}).status_code == 409
+        local = {"mode": "local", "question": "那要怎么准备？", "request_id": uuid4().hex}
+        stale = write(patient, route + "/guide", {**fields, **old_reference, **local})
+        assert stale.is_success and stale.json()["answers"][0]["citations"] == []
+        assert "重新提问" in stale.json()["answers"][0]["next_step"]
+        assert spy.turns == []
+
+        for card_id, wording in (
+            ("visit", question), ("symptom-log", "复诊时症状记录怎么写？"), ("discharge", "出院计划怎么看？"),
+        ):
+            topic = patient.get(route + f"/education/{card_id}?revision=1")
+            assert topic.is_success and topic.json()["version"] == "2026.12.6"
+            assert "medlineplus.gov" not in topic.json()["url"]
+            current_run = uuid4().hex
+            current = write(patient, route + "/guide", {
+                **fields, "mode": "local", "question": wording, "request_id": current_run,
+            })
+            assert current.is_success, current.text
+            assert current.json()["answers"][0]["citations"][0] == topic.json()
+            organized = write(patient, route + "/guide", {
+                **fields, "request_id": uuid4().hex, "evidence_run": current_run, "evidence_card": card_id,
+            })
+            assert organized.is_success, organized.text
+            assert organized.json()["answers"][0]["citations"] == [topic.json()]
+            turns, followup = spy.turns[-1]
+            assert followup and turns[0]["evidence"][0]["summary"] == topic.json()["summary"]
+        assert len(spy.turns) == 3
+
+
+def test_patient_history_shows_retired_citation_without_continuation(browser, case):
+    store, _, visit = case
+    card = RELEASE.get("visit")
+    question = "复诊前要准备什么？"
+    old = CareHarness().inquire(question, allow_model=False)
+    [source] = old["answers"][0]["citations"]
+    retired_url = "https://medlineplus.gov/ency/patientinstructions/000860.htm"
+    source.update(url=retired_url, version="2026.11.5", digest="0" * 64, summary="合成的退役摘要占位符")
+    store.save_guide(store.login(visit["access_code"]), visit["id"], 1, uuid4().hex, question, "local", old)
+
+    with (
+        stub_api(lambda *_args: (503, {})) as upstream,
+        live_url(store.path, "--pilot", "--dialogue-model", "compatible", "--model-base-url", upstream + "/v1", "--model",
+                 "synthetic-organizer") as address,
+        browser.new_context(viewport={"width": 320, "height": 800}) as device,
+    ):
+        page = device.new_page()
+        page.goto(address + "/preparation#invite=" + visit["access_code"])
+        history = page.locator("#patient-guide-history")
+        old_run = history.locator(".pilot-run").first
+        expect(old_run).to_contain_text("这条资料已下线")
+        expect(old_run.get_by_role("link", name=card.title, exact=False)).to_have_attribute("href", retired_url)
+        old_run.get_by_text("核对出处与版本", exact=True).click()
+        expect(old_run.get_by_text("资料版本 2026.11.5", exact=False)).to_be_visible()
+        expect(old_run.get_by_text("合成的退役摘要占位符")).to_have_count(0)
+        expect(old_run.get_by_role("button", name="追问这条资料", exact=False)).to_have_count(0)
+        expect(old_run.get_by_role("button", name="联网整理这条资料", exact=False)).to_have_count(0)
+
+        page.get_by_text("按主题查随访资料", exact=True).click()
+        library = page.locator("#education-library")
+        library.get_by_text("就诊、出院与联系渠道", exact=True).click()
+        library.get_by_text(card.title, exact=True).click()
+        expect(library.get_by_role("link", name=card.source_title, exact=False)).to_have_attribute("href", card.url)
+        expect(library.get_by_text(card.credit, exact=True)).to_be_visible()
+        expect(library.get_by_role("link", name="查看资料使用说明", exact=True)).to_have_attribute("href", card.reuse_policy)
+        expect(library.get_by_text("资料版本 " + card.version, exact=False)).to_be_visible()
+
+
+@pytest.mark.parametrize(("card_id", "question", "retired_url"), [
+    ("home-glucose-recording", "家庭指尖血糖怎么记？", "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202211/t20221116_2860488.html"),
+    ("home-temperature-recording", "家里用体温计测完了，随访要记下什么？",
+     "https://www.zhoukou.gov.cn/page_pc/zwgk/zdlygk/shgysy/jbylws/jkkp/article26aac295aee94bdebbee92e355b96e58.html"),
+    ("home-peak-flow-recording", "家里测过峰流速，怎么记给护士？", "https://www.pumch.cn/detail/14051.html"),
+    ("home-oxygen-recording", "家里用指夹血氧仪测过，血氧饱和度怎么记给护士？",
+     "https://www.btch.edu.cn/xxdt/mtbd/1c4086cc11e7461ba5d7c2d0e07b9fea.htm"),
+    ("wound-observation-recording", "术后切口怎么记？", "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202609/t20260915_4864560.html"),
+    ("heart-failure-weight", "已经确诊心衰，实际称到的体重怎么记？",
+     "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202611/t20261126_4958625.html"),
+])
+def test_replaced_recording_source_retires_the_old_receipt_on_the_patient_api(case, card_id, question, retired_url):
+    from dataclasses import replace
+
+    store, _, visit = case
+    spy = Spy()
+    app = create_pilot_app(store.path, origin=ORIGIN, dialogue=spy)
+    route = "/api/visits/" + visit["id"]
+    card = RELEASE.get(card_id)
+    old = CareHarness().inquire(question, allow_model=False)
+    [source] = old["answers"][0]["citations"]
+    expired = replace(card, url=retired_url, summary="合成的退役记录文本", version="2026.12.5", digest="0" * 64)
+    source.update(expired.public())
+    assert not expired.active(card.checked_on)
+    request = uuid4().hex
+    store.save_guide(store.login(visit["access_code"]), visit["id"], 1, request, question, "local", old)
+    with TestClient(app, base_url=ORIGIN) as patient:
+        sign_in(patient, visit["access_code"])
+        history = patient.get(route + "/guide?revision=1").json()["entries"]
+        [archived] = history[0]["result"]["answers"][0]["citations"]
+        assert (archived["url"], archived["version"], archived["archived"]) == (retired_url, "2026.12.5", "retired")
+        assert "summary" not in archived
+        organizer = {"mode": "public", "question": "", "revision": "1", "evidence_card": card_id}
+        result = write(patient, route + "/guide", {**organizer, "evidence_run": request, "request_id": uuid4().hex})
+        assert result.status_code == 409 and spy.turns == []
+        current_run = uuid4().hex
+        current = write(patient, route + "/guide", {
+            "mode": "local", "question": question, "revision": "1", "request_id": current_run,
+        })
+        assert current.is_success, current.text
+        [citation] = current.json()["answers"][0]["citations"]
+        topic = patient.get(route + f"/education/{card_id}?revision=1")
+        assert topic.is_success and topic.json() == citation
+        assert citation["url"] == card.url and citation["version"] == "2026.12.7"
+        assert citation["credit"] == card.credit and citation["reuse_policy"] == card.reuse_policy
+        cloud = write(patient, route + "/guide", {**organizer, "evidence_run": current_run, "request_id": uuid4().hex})
+        assert cloud.is_success and cloud.json()["answers"][0]["citations"] == [citation]
+        [(turns, followup)] = spy.turns
+        assert followup and turns[0]["evidence"] == [{"id": card_id, "title": card.title, "summary": card.summary}]

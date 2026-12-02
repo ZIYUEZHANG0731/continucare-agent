@@ -10,7 +10,7 @@ from continucare_v2.harness import CareHarness
 from continucare_v2.pilot_store import PilotStore, local_day
 
 CARD = "home-peak-flow-recording"
-SOURCE = "https://www.pumch.cn/detail/14051.html"
+SOURCE = "https://www.nhlbi.nih.gov/sites/default/files/publications/SoYouHaveAsthma_PRINT-reduced-filesize.pdf#page=29"
 
 
 @pytest.mark.parametrize(("question", "expected"), [

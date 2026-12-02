@@ -141,7 +141,7 @@ def test_doctor_can_keep_writing_when_evidence_is_incomplete(browser, tmp_path, 
                 expect(panel.get_by_text("Peak expiratory flow：360.00 L/min", exact=True)).to_be_visible()
                 expect(panel.get_by_text("FEV1", exact=False)).to_have_count(0)
                 assert [citation["url"] for source in result["sources"] if source["kind"] == "knowledge"
-                        for citation in source["citations"]] == ["https://www.pumch.cn/detail/14051.html"]
+                        for citation in source["citations"]] == ["https://www.nhlbi.nih.gov/sites/default/files/publications/SoYouHaveAsthma_PRINT-reduced-filesize.pdf#page=29"]
                 assert reads == {"record": 1, "followup": 1} and not first.inputs and not review.inputs
             elif planning:
                 assert states["record"] == "offline" and states["followup"] == "available"

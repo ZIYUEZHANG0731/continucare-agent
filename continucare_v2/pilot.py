@@ -62,7 +62,15 @@ from .harness import (
     KnowledgeResult,
     contains_source_reference,
 )
-from .knowledge import RELEASE, URGENT_NOTICE, URGENT_URL, Release, candidates, compact
+from .knowledge import (
+    RELEASE,
+    URGENT_NOTICE,
+    URGENT_URL,
+    Release,
+    candidates,
+    compact,
+    historical_citation,
+)
 from .models import EvidenceRanker
 from .ocr import IMAGE_TYPES, MAX_IMAGE, LocalOCR, OCRError
 from .ortho_previsit import (
@@ -230,7 +238,10 @@ GUIDE_NEXT = {
     "review_due": "相关资料正在复核。可以请随访人员确认。",
     "individual_care": "这需要结合你的情况判断。可以请随访人员确认。",
 }
-GUIDE_CITATION_FIELDS = ("title", "summary", "publisher", "source_title", "url", "section", "version", "checked_on", "review_by")
+GUIDE_CITATION_FIELDS = (
+    "title", "summary", "publisher", "source_title", "url", "section", "version", "checked_on", "review_by",
+    "credit", "reuse_policy", "archived",
+)
 GUIDE_REFERENCE_FIELDS = {"evidence_run": 36, "evidence_card": 60}
 PATIENT_PLAN_SCOPE = re.compile(r"复诊|预约|报到|出院(?:小结|须知|说明)")
 PATIENT_CLAUSE = re.compile(r"[，,；;。\r\n]")
@@ -286,18 +297,19 @@ def _patient_guide(result: KnowledgeResult) -> dict:
             citations = sorted(citations, key=lambda card: positions.get(card["id"], len(positions)))
         presented: dict = {
             "question": answer["question"],
-            "citations": [_guide_citation(card) for card in citations],
+            "citations": [_guide_citation(historical_citation(card)) for card in citations],
         }
         if result.get("source_reference") and dialogue:
-            # Replays and the history window remain useful even when the originally shown edition expires.
+            # Retired sources retain citation metadata in an organized reply without its old summary.
             if not citations or not _current_guide_card(citations[0]):
-                presented.update(citations=[], next_step=GUIDE_NEXT["context_stale"])
+                archived = [card for card in presented["citations"] if card.get("archived")]
+                presented.update(citations=archived, next_step=GUIDE_NEXT["context_stale"])
             elif dialogue["status"] == "used":
                 presented["organization"] = dialogue["replies"][0]["format"]
                 presented["organization_note"] = dialogue["opening"]
             else:
                 presented["organization"] = "fallback"
-                presented["organization_note"] = "联网整理暂不可用，以下为本机保存的资料原文。"
+                presented["organization_note"] = "联网整理暂不可用，以下为本机保存的资料摘要。"
         if not citations:
             presented["next_step"] = GUIDE_NEXT.get(answer["reason"], "暂无能回答这个问题的资料。可以请随访人员确认。")
             presented["can_ask_staff"] = answer["decision"] in {"care", "unsupported"}

@@ -128,12 +128,12 @@ def test_staff_search_polls_without_loading_desk_and_removes_transferred_row(des
         page.get_by_role("searchbox").fill("山田ＣＡＦＥ\u0301 42")
         page.get_by_role("button", name="查找", exact=True).click()
         expect(queue.get_by_role("button", name="合成病例 山田Ｃａｆé 42", exact=False)).to_be_visible()
-        with page.expect_response(lambda item: item.url.endswith(SEARCH) and item.status == 200,
-                                  timeout=12000) as polled:
-            store.terminal_reassign(sessions["terminal"], cases[-1], "nurse", roles["relief"][0], "1:0", uuid4().hex)
-        assert polled.value.request.method == "POST"
-        assert polled.value.json()["total"] == 0
+        # A poll already in flight may have read the old assignment before the handoff commits.
+        responses = []
+        page.on("response", lambda item: responses.append(item) if item.url.endswith(SEARCH) else None)
+        store.terminal_reassign(sessions["terminal"], cases[-1], "nurse", roles["relief"][0], "1:0", uuid4().hex)
         expect(queue.get_by_text("当前授权范围内没有匹配的随访。", exact=True)).to_be_visible(timeout=12000)
+        assert any(item.request.method == "POST" and item.status == 200 and item.json()["total"] == 0 for item in responses)
         assert ("GET", "/api/visits") not in requests
         assert not any("山田" in url or cases[-1] in url for _, url in requests)
         page.get_by_role("button", name="清除查找", exact=True).click()

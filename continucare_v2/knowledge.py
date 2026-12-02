@@ -39,8 +39,30 @@ AGE_TAG = "age:"
 SOURCE_HOSTS = {
     "medlineplus.gov", "www.ahrq.gov", "www.fda.gov", "telehealth.hhs.gov", "www.ezhou.gov.cn",
     "www.nhc.gov.cn", "www.cdc.gov", "wjw.changzhi.gov.cn", "wjw.beijing.gov.cn", "www.zhoukou.gov.cn",
-    "www.pumch.cn", "www.btch.edu.cn",
+    "www.pumch.cn", "www.btch.edu.cn", "www.nia.nih.gov", "www.nhlbi.nih.gov", "www.medicare.gov",
 }
+
+RETIRED_EDUCATION_URLS = {
+    "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202211/t20221116_2860488.html",
+    "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202609/t20260915_4864560.html",
+    "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202611/t20261126_4958625.html",
+    "https://www.btch.edu.cn/xxdt/mtbd/1c4086cc11e7461ba5d7c2d0e07b9fea.htm",
+    "https://www.pumch.cn/detail/14051.html",
+    "https://www.zhoukou.gov.cn/page_pc/zwgk/zdlygk/shgysy/jbylws/jkkp/article26aac295aee94bdebbee92e355b96e58.html",
+}
+
+
+def retired_education_source(url: str) -> bool:
+    source = urlsplit(url)
+    if source.hostname == "medlineplus.gov" and source.path.startswith("/ency/"):
+        return True
+    return source._replace(query="", fragment="").geturl() in RETIRED_EDUCATION_URLS
+
+
+def historical_citation(card: dict[str, str]) -> dict[str, str]:
+    if not retired_education_source(card["url"]):
+        return card
+    return {**{key: value for key, value in card.items() if key != "summary"}, "archived": "retired"}
 
 
 def compact(text: str) -> str:
@@ -113,9 +135,11 @@ class Card:
     digest: str
     excluded_phrases: tuple[str, ...] = ()
     minimum_age: int | None = None
+    credit: str = ""
+    reuse_policy: str = ""
 
     def active(self, today: date) -> bool:
-        return self.checked_on <= today <= self.review_by
+        return not retired_education_source(self.url) and self.checked_on <= today <= self.review_by
 
     def recipient_unclear(self, scope: tuple[str, ...]) -> bool:
         return bool(RECIPIENT_UNCLEAR in scope and ("儿童" in self.excluded_phrases or self.minimum_age is not None))
@@ -142,6 +166,8 @@ class Card:
             "checked_on": self.checked_on.isoformat(),
             "review_by": self.review_by.isoformat(),
             "digest": self.digest,
+            **({"credit": self.credit} if self.credit else {}),
+            **({"reuse_policy": self.reuse_policy} if self.reuse_policy else {}),
         }
 
 
@@ -186,6 +212,11 @@ def load_release(path: Path = PACK, *, wiki_path: Path | None = None) -> Release
         url = urlsplit(source["url"])
         if url.scheme != "https" or url.netloc not in SOURCE_HOSTS:
             raise ValueError("Unsupported knowledge source URL")
+        _strings(source, tuple(key for key in ("credit", "reuse_policy") if key in source))
+        if policy := source.get("reuse_policy"):
+            parsed = urlsplit(policy)
+            if parsed.scheme != "https" or parsed.netloc != url.netloc:
+                raise ValueError("Unsupported knowledge reuse policy URL")
 
     cards = []
     ids = set()
@@ -234,6 +265,7 @@ def load_release(path: Path = PACK, *, wiki_path: Path | None = None) -> Release
             related=tuple(entry["related"]), weak_terms=tuple(entry["weak_terms"]),
             context_terms=tuple(entry["context_terms"]), scope_groups=tuple(tuple(group) for group in groups),
             source_id=entry["source"], section=entry["section"],
+            credit=source.get("credit", ""), reuse_policy=source.get("reuse_policy", ""),
             category=entry["category"], version=edition, checked_on=card_checked,
             excluded_phrases=tuple(excluded), minimum_age=minimum_age, review_by=card_review, digest=_digest({
                 "entry": {key: value for key, value in entry.items() if key not in {"version", *dates}},

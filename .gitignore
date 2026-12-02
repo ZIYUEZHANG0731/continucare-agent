@@ -16,3 +16,6 @@ __pycache__/
 *.sqlite-*
 *.log
 *.guide-locks/
+
+# Retired local source snapshot; public revision checks use its fingerprint manifest.
+/tests_v2/fixtures/followup_education_2026.12.4.json

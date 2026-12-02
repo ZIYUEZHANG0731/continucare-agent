@@ -99,6 +99,8 @@ class Citation(TypedDict):
     url: NotRequired[str]
     section: NotRequired[str]
     source_title: NotRequired[str]
+    credit: NotRequired[str]
+    reuse_policy: NotRequired[str]
     encounter: NotRequired[str]
 
 
@@ -422,12 +424,17 @@ def record_citation(revision: int, kind: RecordKind, read: ClinicalRead, row: Re
 
 
 def knowledge_citation(card: Card) -> Citation:
-    return {
+    citation: Citation = {
         "reference": f"knowledge:{card.version}:{card.id}:{card.digest[:12]}",
         "label": "医学参考 · " + card.title, "text": card.summary, "source_type": "knowledge",
         "freshness": f"公开资料 · 核验于 {card.checked_on}", "version": card.version, "section": card.section,
         "url": card.url, "source_title": f"{card.publisher}｜{card.source_title}",
     }
+    if card.credit:
+        citation["credit"] = card.credit
+    if card.reuse_policy:
+        citation["reuse_policy"] = card.reuse_policy
+    return citation
 
 
 @dataclass

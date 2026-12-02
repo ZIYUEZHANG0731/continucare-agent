@@ -517,11 +517,13 @@ function cardItem(card, expanded = false) {
   },
     h("p", { class: "label" }, "患者教育"),
     h("h3", {}, card.title),
-    h("p", {}, card.summary),
+    h("p", {}, card.archived === "retired" ? "这条资料已下线。可核对当时的出处和版本。" : card.summary),
     h("div", { class: "knowledge-meta" },
       h("span", {}, card.publisher + " · v" + card.version),
       card.section && h("span", {}, card.section),
       link(card.source_title + " ↗", card.url),
+      card.credit && h("p", {}, card.credit),
+      card.reuse_policy && link("查看资料使用说明", card.reuse_policy),
     ),
   );
 }

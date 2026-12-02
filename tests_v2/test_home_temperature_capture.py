@@ -10,8 +10,8 @@ from continucare_v2.harness import CareHarness
 from continucare_v2.pilot_store import PilotStore, local_day
 
 CARD = "home-temperature-recording"
-SOURCE = ("https://www.zhoukou.gov.cn/page_pc/zwgk/zdlygk/shgysy/jbylws/jkkp/"
-          "article26aac295aee94bdebbee92e355b96e58.html")
+SOURCE = ("https://www.fda.gov/medical-devices/general-hospital-devices-and-supplies/"
+          "non-contact-infrared-thermometers")
 
 
 @pytest.mark.parametrize("wording, expected", [

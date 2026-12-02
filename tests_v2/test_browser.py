@@ -8774,8 +8774,10 @@ def test_followup_team_across_phone_desktop_and_terminal(tmp_path, browser):
         note = "合成患者说伤口比昨天更红了。"
         phone.get_by_label("我想问", exact=True).fill(note)
         phone.get_by_role("button", name="提问", exact=True).click()
-        citation = phone.locator("#personal-answer").get_by_role("link", name="北京小汤山医院", exact=False)
-        expect(citation).to_have_attribute("href", "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202609/t20260915_4864560.html")
+        personal_answer = phone.locator("#personal-answer")
+        citation = personal_answer.get_by_role("link", name="CDC · 美国疾病控制与预防中心", exact=False)
+        expect(personal_answer).to_contain_text("原文可免费查阅")
+        expect(citation).to_have_attribute("href", "https://www.cdc.gov/surgical-site-infections/index.html")
         add_report = phone.get_by_role("button", name="用来填近况")
         add_report.click()
         combined = original + "\n\n" + note
@@ -8961,8 +8963,8 @@ def test_desktop_zero_key_followup_loop(demo_url, browser):
     page.get_by_role("textbox", name="用自己的话写一条随访").fill("昨晚没有头晕。复诊要带什么？")
     page.get_by_role("button", name="整理成草稿").click()
     expect(page.get_by_role("heading", name="核对这条随访")).to_be_visible()
-    expect(page.get_by_role("link", name="Make the most of your doctor visit")).to_have_attribute(
-        "href", "https://medlineplus.gov/ency/patientinstructions/000860.htm"
+    expect(page.get_by_role("link", name="How To Prepare for a Doctor’s Appointment")).to_have_attribute(
+        "href", "https://www.nia.nih.gov/health/medical-care-and-appointments/how-prepare-doctors-appointment"
     )
     page.get_by_role("button", name="护士", exact=True).click()
     expect(page.get_by_text("当前队列没有随访。")).to_be_visible()

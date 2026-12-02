@@ -16,7 +16,7 @@ from continucare_v2.pilot_store import PilotStore, local_day
 
 NOW = date(2026, 12, 3)
 CARD = "home-glucose-recording"
-SOURCE = "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202211/t20221116_2860488.html"
+SOURCE = "https://www.fda.gov/consumers/womens-health-topics/your-glucose-meter"
 
 
 @pytest.mark.parametrize(("question", "decision", "citation"), [
@@ -66,7 +66,7 @@ def test_patient_can_follow_up_on_exact_glucose_evidence_during_hospital_outage(
     assert response.is_success
     [citation] = response.json()["answers"][0]["citations"]
     assert citation["reference"] == CARD and citation["url"] == SOURCE
-    assert "测量时间" in citation["section"] and "单位" in citation["summary"]
+    assert "record results and testing time" in citation["section"] and "单位" in citation["summary"]
     assert not {"model_state", "trace"}.intersection(response.json())
     assert send(nurse, path + "/guide", original).status_code == 403
     followup = {**original, "question": "那要怎么记录？", "request_id": uuid4().hex,

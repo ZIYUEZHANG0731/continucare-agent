@@ -1,17 +1,27 @@
 {
-  "release": "2026.12.5",
+  "release": "2026.12.7",
   "checked_on": "2026-11-29",
   "review_by": "2027-11-27",
   "sources": {
-    "visit": {
-      "publisher": "MedlinePlus · 美国国家医学图书馆",
-      "title": "Make the most of your doctor visit",
-      "url": "https://medlineplus.gov/ency/patientinstructions/000860.htm"
+    "nia-visit-prep": {
+      "publisher": "National Institute on Aging, National Institutes of Health · 美国国立老龄研究所",
+      "title": "How To Prepare for a Doctor’s Appointment",
+      "url": "https://www.nia.nih.gov/health/medical-care-and-appointments/how-prepare-doctors-appointment",
+      "credit": "Adapted from the National Institute on Aging, National Institutes of Health, by ContinuCare.",
+      "reuse_policy": "https://www.nia.nih.gov/about/policies"
     },
-    "discharge": {
-      "publisher": "MedlinePlus · 美国国家医学图书馆",
-      "title": "Leaving the hospital - your discharge plan",
-      "url": "https://medlineplus.gov/ency/patientinstructions/000867.htm"
+    "nia-symptom-communication": {
+      "publisher": "National Institute on Aging, National Institutes of Health · 美国国立老龄研究所",
+      "title": "What Do I Need to Tell the Doctor?",
+      "url": "https://www.nia.nih.gov/health/medical-care-and-appointments/what-do-i-need-tell-doctor",
+      "credit": "Adapted from the National Institute on Aging, National Institutes of Health, by ContinuCare.",
+      "reuse_policy": "https://www.nia.nih.gov/about/policies"
+    },
+    "cms-discharge-checklist-11376": {
+      "publisher": "CMS · 美国医疗保险和医疗补助服务中心",
+      "title": "Your discharge planning checklist (CMS 11376, December 2025)",
+      "url": "https://www.medicare.gov/publications/11376-your-discharge-planning-checklist.pdf",
+      "credit": "项目自写核对提示。外链为 CMS 面向患者和照护人的出院清单。"
     },
     "ideal": {
       "publisher": "AHRQ · 美国医疗研究与质量局",
@@ -63,35 +73,47 @@
       "publisher": "国家卫生健康委",
       "url": "https://www.nhc.gov.cn/fzs/c100048/202509/2f3f7cce449145f8b361e70b3ed4ae9a/files/WS%20T%20872%E2%80%942025-20250930105429913.pdf"
     },
-    "beijing-friendship-home-glucose-2022": {
-      "title": "准确自测血糖的方法和技巧，您掌握多少？",
-      "publisher": "北京友谊医院 · 北京市卫健委发布",
-      "url": "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202211/t20221116_2860488.html"
+    "fda-home-glucose": {
+      "publisher": "FDA · 美国食品药品监督管理局",
+      "title": "Your Glucose Meter",
+      "url": "https://www.fda.gov/consumers/womens-health-topics/your-glucose-meter",
+      "credit": "Source: U.S. Food and Drug Administration.",
+      "reuse_policy": "https://www.fda.gov/about-fda/about-website/website-policies"
     },
-    "zhoukou-home-temperature-2025": {
-      "title": "选好家用体温计 准确测量体温",
-      "publisher": "周口市中心医院撰写 · 周口晚报 · 周口市人民政府网站刊载",
-      "url": "https://www.zhoukou.gov.cn/page_pc/zwgk/zdlygk/shgysy/jbylws/jkkp/article26aac295aee94bdebbee92e355b96e58.html"
+    "fda-non-contact-thermometers": {
+      "publisher": "FDA · 美国食品药品监督管理局",
+      "title": "Non-contact Infrared Thermometers",
+      "url": "https://www.fda.gov/medical-devices/general-hospital-devices-and-supplies/non-contact-infrared-thermometers",
+      "credit": "Source: U.S. Food and Drug Administration. 原页说明非接触式额温设备。读数、时间和部位是本项目的记录字段。",
+      "reuse_policy": "https://www.fda.gov/about-fda/about-website/website-policies"
     },
-    "pumch-peak-flow-2017": {
-      "title": "如何进行峰流速测定和记录哮喘日记",
-      "publisher": "北京协和医院 · 变态反应科",
-      "url": "https://www.pumch.cn/detail/14051.html"
+    "nhlbi-asthma-135248": {
+      "publisher": "NHLBI NIH · 美国国家心肺血液研究所",
+      "title": "So You Have Asthma: A Guide for Patients and their Families (NIH 13-5248, revised March 2013)",
+      "url": "https://www.nhlbi.nih.gov/sites/default/files/publications/SoYouHaveAsthma_PRINT-reduced-filesize.pdf#page=29",
+      "credit": "Source: National Heart, Lung, and Blood Institute; National Institutes of Health; U.S. Department of Health and Human Services.",
+      "reuse_policy": "https://www.nhlbi.nih.gov/about/contact/trademark-branding-and-logo"
     },
-    "btch-home-oxygen-2024": {
-      "title": "血氧监测仪您用对了吗",
-      "publisher": "清华大学附属北京清华长庚医院 · 护理科普",
-      "url": "https://www.btch.edu.cn/xxdt/mtbd/1c4086cc11e7461ba5d7c2d0e07b9fea.htm"
+    "fda-pulse-oximeter-basics": {
+      "publisher": "FDA · 美国食品药品监督管理局",
+      "title": "Pulse Oximeter Basics",
+      "url": "https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics",
+      "credit": "Source: U.S. Food and Drug Administration.",
+      "reuse_policy": "https://www.fda.gov/about-fda/about-website/website-policies"
     },
-    "beijing-xiaotangshan-wound-2026": {
-      "title": "术后伤口愈合的科学护理：避开误区，助力快速康复",
-      "publisher": "北京小汤山医院 · 北京市卫健委发布",
-      "url": "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202609/t20260915_4864560.html"
+    "cdc-surgical-site-infection-basics": {
+      "publisher": "CDC · 美国疾病控制与预防中心",
+      "title": "Surgical Site Infection Basics",
+      "url": "https://www.cdc.gov/surgical-site-infections/index.html",
+      "credit": "Source: CDC。原文可免费查阅。链接与项目记录提示不代表 CDC、ATSDR、HHS 或美国政府认可本项目。",
+      "reuse_policy": "https://www.cdc.gov/other/agencymaterials.html"
     },
-    "beijing-heart-monitoring-2026": {
-      "title": "全国心力衰竭日丨心力衰竭的“稳”，藏在每一天的管理里",
-      "publisher": "北京中医医院怀柔医院 · 北京市卫生健康委员会",
-      "url": "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202611/t20261126_4958625.html"
+    "nhlbi-living-with-heart-failure": {
+      "publisher": "NHLBI NIH · 美国国家心肺血液研究所",
+      "title": "Heart Failure – Living With Heart Failure",
+      "url": "https://www.nhlbi.nih.gov/health/heart-failure/living-with",
+      "credit": "Source: National Heart, Lung, and Blood Institute; National Institutes of Health; U.S. Department of Health and Human Services.",
+      "reuse_policy": "https://www.nhlbi.nih.gov/about/contact/trademark-branding-and-logo"
     },
     "nhc-stroke-rehab-2021": {
       "title": "中国脑卒中防治指导规范（2021年版）· 中国脑卒中康复指导规范",
@@ -324,13 +346,13 @@
     },
     {
       "id": "home-glucose-recording",
-      "version": "2026.12.5",
+      "version": "2026.12.7",
       "checked_on": "2026-12-03",
       "title": "家庭指尖血糖怎样记录",
       "category": "居家自测",
-      "source": "beijing-friendship-home-glucose-2022",
-      "section": "如何正确测血糖？ · 采血后记录数值和测量时间",
-      "summary": "北京友谊医院建议记下指尖血糖的读数和实测时间。填随访记录时，写上日期，照血糖仪的显示抄写数值和单位，保留显示的小数位。看不清单位时可标为待核对。整理好后，可把记录交给负责这位患者的医护人员。",
+      "source": "fda-home-glucose",
+      "section": "7 Helpful Tips for Testing Your Blood Sugar and Caring for Your Meter · record results and testing time",
+      "summary": "FDA 建议记下血糖读数和实测时间。填随访记录时，可写日期，按血糖仪的显示填写数值和单位，保留显示的小数位。看不清单位时可标为待核对。",
       "terms": [
         "家庭血糖记录",
         "指尖血糖怎么写",
@@ -406,14 +428,14 @@
     },
     {
       "id": "home-temperature-recording",
-      "version": "2026.12.5",
+      "version": "2026.12.7",
       "checked_on": "2026-12-03",
       "review_by": "2027-11-30",
       "title": "居家体温怎样记录",
       "category": "居家自测",
-      "source": "zhoukou-home-temperature-2025",
-      "section": "如何精准测量体温 · 测量后 / 读懂体温数值 · 不同部位的读数",
-      "summary": "这份儿童科普建议家长记下体温数值、实测时间和测量部位。填随访记录时，可写上体温计读数和单位，把腋温、耳温、额温等分开写。部位或单位认不准时，可以注明待核对。",
+      "source": "fda-non-contact-thermometers",
+      "section": "Limitations of NCITs / Proper Use of NCITs · Using the NCIT",
+      "summary": "把每次量到的体温单独记一条，写上实测时间、屏幕的读数和单位，再标记实际测量部位，例如腋下、耳内或额头。看不清单位或想不起部位，可以填待核对。",
       "terms": ["居家体温记录", "体温怎么记", "体温读数怎么记录", "额温读数怎么写"],
       "keywords": ["读数", "测量时间", "测温部位", "单位", "记录"],
       "related": ["symptom-log", "wound-observation-recording"],
@@ -430,14 +452,14 @@
     },
     {
       "id": "home-peak-flow-recording",
-      "version": "2026.12.5",
+      "version": "2026.12.7",
       "checked_on": "2026-12-03",
       "review_by": "2027-11-30",
       "title": "峰流速和哮喘日记怎样记录",
       "category": "居家自测",
-      "source": "pumch-peak-flow-2017",
-      "section": "“记录什么内容呢？”后的测定步骤 4）和 5）及日记内容",
-      "summary": "成年人按医护安排测了峰流速，可按日期和测量时间记下本次峰流速。协和医院的日记说明取同次多次测量中的最高读数，也可补记当时的不适或已知诱因。填随访记录时，可照仪器标注写明单位，拿不准处注明待核对。",
+      "source": "nhlbi-asthma-135248",
+      "section": "PDF p. 29 (printed p. 25) · How to Use a Peak Flow Meter",
+      "summary": "成人按随访安排量过峰流速，可以把实测日期、测量时间和仪器显示的单位写在同一条。医护已经要求在同一次测量时取最高值的，就照安排填写那次的最高读数。记不清读数或单位时可标为待核对。",
       "terms": ["峰流速读数怎样记录", "哮喘日记怎么写"],
       "keywords": ["喘息", "日记", "读数", "测量时间", "单位", "随访"],
       "related": ["symptom-log"],
@@ -455,14 +477,14 @@
     },
     {
       "id": "home-oxygen-recording",
-      "version": "2026.12.5",
+      "version": "2026.12.7",
       "checked_on": "2026-12-03",
       "review_by": "2027-11-30",
       "title": "指夹血氧仪的读数怎样记录",
       "category": "居家自测",
-      "source": "btch-home-oxygen-2024",
-      "section": "正文开头的读数说明 · 使用注意第二项 · 结尾关于仪器适用人群的提示",
-      "summary": "指夹血氧仪的 SpO₂ 是血氧饱和度百分比，PR 是每分钟脉搏次数。手指冰冷可能影响读数。成人填写随访记录时，可抄下已经测得的 SpO₂ 百分比并写上测量时间。知道当时是否吸氧的话，也可在记录上写明。",
+      "source": "fda-pulse-oximeter-basics",
+      "section": "What is a pulse oximeter? / Using a pulse oximeter",
+      "summary": "血氧仪屏幕的 SpO₂ 是血氧饱和度，单位是百分比。PR 是每分钟脉搏次数。成人填写随访记录时，可抄下当次的 SpO₂、日期和实测时间。知道当时是否吸氧，也可在本项目的记录里写明。",
       "terms": ["指夹血氧怎么记", "指脉氧怎样记录", "家庭血氧记录怎么填"],
       "keywords": ["读数", "指夹", "血氧", "百分比", "测量时间"],
       "related": ["symptom-log"],
@@ -484,9 +506,9 @@
       "review_by": "2027-11-29",
       "title": "术后切口变化怎样告诉医护",
       "category": "术后沟通",
-      "source": "beijing-xiaotangshan-wound-2026",
-      "section": "第三部分 · 警惕异常信号，及时就医不拖延",
-      "summary": "医院科普提示留意切口红肿、疼痛加重、渗液颜色和发热，发现异常及时就医。写随访近况时，可以记下哪处切口、什么时候发现变化、看到的红肿范围或渗液多少，以及疼痛怎么变。量过体温可附实测数字和时间，看不清或记不准处可以留空。",
+      "source": "cdc-surgical-site-infection-basics",
+      "section": "Signs and symptoms / Reducing risk · Once you are home",
+      "summary": "写随访近况时，可以说明是哪处切口、什么时候发现变化、看得到的红肿范围或渗液颜色和多少，以及疼痛有没有变化。量过体温就附上读数和时间，看不准的内容可以标为待核对。发现新出现或加重的异常，按出院说明联系医护。",
       "terms": [
         "术后切口观察记录",
         "术后伤口怎样描述",
@@ -544,16 +566,17 @@
         "烧伤",
         "咬伤"
       ],
-      "version": "2026.12.5"
+      "version": "2026.12.7"
     },
     {
       "id": "visit",
-      "version": "2026.11.5",
+      "version": "2026.12.6",
+      "checked_on": "2026-12-03",
       "title": "复诊前准备什么",
       "category": "复诊准备",
-      "source": "visit",
-      "section": "How to Prepare",
-      "summary": "把最想问的问题、最近的症状变化和正在用的药记在一起。就诊时带上这份笔记，方便逐项和医生谈。",
+      "source": "nia-visit-prep",
+      "section": "Make a list and prioritize your concerns / Keep your doctor up to date",
+      "summary": "出门前列一份简短的问题清单，把最想请医生解释的事放在前面。另记上次就诊以来有哪些变化，带着笔记逐项谈。",
       "terms": [
         "复诊要带",
         "复诊需要带",
@@ -593,13 +616,13 @@
     },
     {
       "id": "discharge",
-      "version": "2026.12.5",
+      "version": "2026.12.6",
       "checked_on": "2026-12-03",
       "title": "看懂出院计划",
       "category": "出院衔接",
-      "source": "discharge",
-      "section": "Your Discharge Checklist",
-      "summary": "先从出院说明里找复诊安排、用药说明和联系方法。把不清楚或缺失的项目圈出来，向原照护团队核对。",
+      "source": "cms-discharge-checklist-11376",
+      "section": "PDF pp. 2–3 and 5 · Action items and My appointments",
+      "summary": "把手上的出院说明拿给出院团队一起过一遍。可以分别核对后续哪天复诊、哪份用药说明是最新的、有疑问需要联系谁。把说明里还没弄清楚的事项记下来，当面问或请团队补一份能看懂的书面说明。",
       "terms": [
         "出院计划",
         "出院材料",
@@ -680,12 +703,13 @@
     },
     {
       "id": "symptom-log",
-      "version": "2026.11.5",
+      "version": "2026.12.6",
+      "checked_on": "2026-12-03",
       "title": "如何写症状记录",
       "category": "复诊准备",
-      "source": "visit",
-      "section": "How to Prepare · symptoms",
-      "summary": "用自己的话记录不舒服的表现、出现的时间和部位、持续多久，以及后来有什么变化。复诊时可以带上这些记录。",
+      "source": "nia-symptom-communication",
+      "section": "Share any symptoms you have",
+      "summary": "先记这次不舒服是什么感觉，再补上从什么时候开始、每次多久、多久出现一次。可以另写最近有什么变化，以及有没有影响平时做事，方便就诊时讲清楚。",
       "terms": [
         "症状记录",
         "症状怎么记",
@@ -1251,10 +1275,10 @@
     {
       "id": "heart-failure-weight",
       "title": "心衰居家体重记录",
-      "source": "beijing-heart-monitoring-2026",
-      "section": "正文第一部分 · 居家管理中的容量管理段落",
+      "source": "nhlbi-living-with-heart-failure",
+      "section": "Know when to seek help · weight checks and reporting changes",
       "category": "慢病随访",
-      "summary": "资料建议心力衰竭患者居家在固定时间、相同条件下称体重。已经确诊并进入随访的成人，填随访记录时可写下测量日期、时间和体重，带给医护人员核对。具体称重安排请按医护交代。",
+      "summary": "已经确诊心衰、并按随访安排称过体重的成人，可以记下当天日期、实际称重时间和秤上显示的读数及单位。什么时候称、隔多久称一次以及何时需要报告体重变化，按医护交代，尚未约定的可向随访人员核对。",
       "keywords": [
         "体重",
         "称重",
@@ -1309,7 +1333,7 @@
         "疑似心衰",
         "疑似心力衰竭"
       ],
-      "version": "2026.12.5",
+      "version": "2026.12.7",
       "checked_on": "2026-12-03",
       "review_by": "2027-11-30",
       "minimum_age": 18,

@@ -11,8 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = ROOT / "continucare_v2" / "data"
-FROZEN_PACK = ROOT / "tests_v2" / "fixtures" / "followup_education_2026.12.4.json"
-CARDS_SHA = "422a3bd114e37177b73ecabda62247127e0afdf36a4df3732cb7f75d975a73b0"
+CURRENT_PACK = DATA / "followup_education.json"
 FIELDS = ("title", "summary", "terms", "keywords")
 
 
@@ -20,12 +19,14 @@ def normalize(text):
     return unicodedata.normalize("NFKC", text).casefold()
 
 
-def load_inputs(cases_path, pack_path):
+def load_inputs(cases_path, pack_path, expected_sha=None):
     card_bytes = pack_path.read_bytes()
-    if hashlib.sha256(card_bytes).hexdigest() != CARDS_SHA:
-        raise ValueError("The public education release differs from the pinned benchmark.")
+    pack_digest = hashlib.sha256(card_bytes).hexdigest()
+    if expected_sha is not None and pack_digest != expected_sha:
+        raise ValueError("The education release differs from the requested digest.")
+    data = json.loads(card_bytes)
     docs = {}
-    for card in json.loads(card_bytes)["cards"]:
+    for card in data["cards"]:
         parts = []
         for field in FIELDS:
             value = card[field]
@@ -44,7 +45,7 @@ def load_inputs(cases_path, pack_path):
         target = case["expected"][0]
         if (target["decision"] == "grounded") != ("required" in target) or ("required" in target and target["required"] not in docs):
             raise ValueError("The answer key must specify one known card for each grounded case.")
-    return docs, cases, hashlib.sha256(case_bytes).hexdigest()
+    return docs, cases, hashlib.sha256(case_bytes).hexdigest(), data["release"], pack_digest
 
 
 def fts_rankings(docs, questions):
@@ -111,16 +112,17 @@ def equivalence(encoder, questions, docs_ranked, cases, digest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", type=Path, default=DATA / "followup_probes_spoken_holdout.json")
-    parser.add_argument("--pack", type=Path, default=FROZEN_PACK, help="Path to the pinned 2026.12.4 public education pack.")
+    parser.add_argument("--pack", type=Path, default=CURRENT_PACK, help="Reviewed education pack to compare.")
+    parser.add_argument("--expect-pack-sha256", help="Require a particular pack for repeat runs.")
     parser.add_argument("--model-dir", type=Path, help="Compare the pinned local Chinese encoder as well.")
     parser.add_argument("--equivalence", action="store_true", help="Replay the rejected citation rule on one documented dataset.")
     args = parser.parse_args()
     if args.equivalence and args.model_dir is None:
         parser.error("--equivalence requires --model-dir")
     try:
-        docs, cases, digest = load_inputs(args.cases, args.pack)
+        docs, cases, digest, release, pack_digest = load_inputs(args.cases, args.pack, args.expect_pack_sha256)
         questions = [normalize(c["question"]) for c in cases]
-        report = {"cards_sha256": CARDS_SHA, "cases_sha256": digest, "cases": len(cases),
+        report = {"release": release, "cards_sha256": pack_digest, "cases_sha256": digest, "cases": len(cases),
                   "sqlite_version": sqlite3.sqlite_version,
                   "fts5": coverage(cases, fts_rankings(docs, questions))}
         if args.model_dir is not None:
@@ -133,6 +135,7 @@ def main():
             ranks = [[key for key, _ in sorted(zip(docs, row, strict=True), key=lambda x: (-x[1], x[0]))[:3]] for row in rows]
             report["bge"] = {"revision": REVISION, **coverage(cases, ranks)}
             if args.equivalence:
+                report["historical_baseline_pack"] = "2026.12.4"
                 report["rejected_citation_replay"] = equivalence(encoder, questions, ranks, cases, digest)
     except (OSError, sqlite3.Error, ImportError, ValueError, KeyError, TypeError) as exc:
         parser.exit(2, f"Comparison unavailable: {exc}\n")
