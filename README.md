@@ -218,7 +218,7 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py -k respects_current
 
 窄带终端可通过启动参数启用标准 gzip。模拟 5 Mbps、80 ms 的链路下，两种浏览器的完整交班任务从约 11.6 秒降到 2.3 秒。默认关闭，高并发容量结果单独记录。[设置与复跑](benchmarks/hospital/terminal-gzip/README.md)
 
-医院换班峰值在 20 和 60 个活跃角色下达到本机读写延迟目标。120 角色档完成全部业务，但读写 p95 均超过 3 秒。逐案数据库核对和两种名单传输的反向对照可复跑。[容量和传输测量](benchmarks/hospital/shift-peak/README.md)
+在普通 CLI 的合成换班回放中，默认连接上限会让部分报告在进入应用前收到 503。试用时可加 `--pilot-bounded-http`。120 个活跃角色、300 个背景病例的正反两轮中，默认分别完成 148 和 136 个工作流，显式排队两轮均完成 360/360，72 份报告逐号唯一。读、写 p95 仍超过本机 1.5、2.5 秒参考线。早期不限连接的回放和独立一、双进程测量另有记录。[普通启动与显式排队](benchmarks/hospital/cli-capacity/README.md) · [进程与写锁对照](benchmarks/hospital/worker-capacity/README.md) · [原容量和传输口径](benchmarks/hospital/shift-peak/README.md)
 
 医院终端和当前负责医护可按病例与北京时间原预约日查回拨登记。护士换班或任务离开队列后，仍可核对具体哪一笔预约有完成回执、由谁登记。两种手机浏览器均通过丢回包后原请求重试，服务进程中断的 12 次演练均无重复结案。[医护操作](docs/pilot.md) · [故障复跑](benchmarks/callback-handoff/README.md)
 

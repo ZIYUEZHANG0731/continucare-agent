@@ -1,0 +1,288 @@
+{
+  "application": {
+    "admission": "b65ece3598101f369b5286036da5870e1636b9c381c39f329fc1e1c27925f8af",
+    "pilot": "db620376b2119b212a4085875162aded89a58fc23d5e731898fd0662c15186ba",
+    "store": "c7a8a874a84d6e0d4ee0b70089ae29558dec782e34d6bd8ef52cfb59a7b4a5f0"
+  },
+  "limits": {
+    "active": 1,
+    "wait_seconds": 0.8,
+    "waiting": 1
+  },
+  "rounds": [
+    {
+      "order": [
+        "queued_disconnect",
+        "wait_expires",
+        "lost_receipt"
+      ],
+      "outcomes": {
+        "lost_receipt": {
+          "after_transport_close": {
+            "free_activity": 0,
+            "waiting": 0
+          },
+          "lookup": [
+            "unknown",
+            "recorded",
+            "recorded"
+          ],
+          "original_content_exact": true,
+          "probe": {
+            "application_exception": null,
+            "asgi_body_bytes": 150,
+            "asgi_receive": [
+              "http.request"
+            ],
+            "asgi_response_status": 201,
+            "downstream": true,
+            "task_cancelled": false,
+            "timeline": [
+              "transport_full_request",
+              "admission_enter",
+              "downstream_enter",
+              "http.request",
+              "application_response_start",
+              "pre_body_gate",
+              "transport_disconnected",
+              "response_body_released",
+              "application_finally"
+            ],
+            "wire_bytes": 150,
+            "wire_complete": true
+          },
+          "real_response_head": {
+            "body_expected": 41,
+            "body_received": 0,
+            "status": 201
+          },
+          "retry_status": 201,
+          "same_receipt_id": true,
+          "sqlite_rows_before_close": 1,
+          "sqlite_rows_final": 1
+        },
+        "queued_disconnect": {
+          "after_transport_close": {
+            "free_activity": 0,
+            "waiting": 1
+          },
+          "after_unblocking": {
+            "free_activity": 1,
+            "waiting": 0
+          },
+          "lookup": [
+            "unknown",
+            "unknown"
+          ],
+          "probe": {
+            "application_exception": null,
+            "asgi_body_bytes": 0,
+            "asgi_receive": [
+              "http.disconnect"
+            ],
+            "asgi_response_status": 400,
+            "downstream": true,
+            "task_cancelled": false,
+            "timeline": [
+              "transport_full_request",
+              "admission_enter",
+              "transport_disconnected",
+              "downstream_enter",
+              "http.disconnect",
+              "application_response_start",
+              "application_finally"
+            ],
+            "wire_bytes": 155,
+            "wire_complete": true
+          },
+          "queued_state": {
+            "free_activity": 0,
+            "waiting": 1
+          },
+          "sqlite_rows_before_unblocking": 0,
+          "sqlite_rows_final": 0
+        },
+        "wait_expires": {
+          "after_expiration_while_active_held": {
+            "free_activity": 0,
+            "waiting": 0
+          },
+          "http": [
+            503,
+            201,
+            201
+          ],
+          "lookup": [
+            "unknown",
+            "recorded"
+          ],
+          "original_content_exact": true,
+          "overload": {
+            "cache_control": "no-store",
+            "code": "pilot_overloaded",
+            "retry_after": "1",
+            "wait_matches_limit": true
+          },
+          "probe": {
+            "application_exception": null,
+            "asgi_body_bytes": 0,
+            "asgi_receive": [],
+            "asgi_response_status": 503,
+            "downstream": false,
+            "task_cancelled": false,
+            "timeline": [
+              "transport_full_request",
+              "admission_enter",
+              "application_response_start",
+              "application_finally"
+            ],
+            "wire_bytes": 150,
+            "wire_complete": true
+          },
+          "same_receipt_id": true,
+          "sqlite_rows_at_timeout": 0,
+          "sqlite_rows_final": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "lost_receipt",
+        "wait_expires",
+        "queued_disconnect"
+      ],
+      "outcomes": {
+        "lost_receipt": {
+          "after_transport_close": {
+            "free_activity": 0,
+            "waiting": 0
+          },
+          "lookup": [
+            "unknown",
+            "recorded",
+            "recorded"
+          ],
+          "original_content_exact": true,
+          "probe": {
+            "application_exception": null,
+            "asgi_body_bytes": 150,
+            "asgi_receive": [
+              "http.request"
+            ],
+            "asgi_response_status": 201,
+            "downstream": true,
+            "task_cancelled": false,
+            "timeline": [
+              "transport_full_request",
+              "admission_enter",
+              "downstream_enter",
+              "http.request",
+              "application_response_start",
+              "pre_body_gate",
+              "transport_disconnected",
+              "response_body_released",
+              "application_finally"
+            ],
+            "wire_bytes": 150,
+            "wire_complete": true
+          },
+          "real_response_head": {
+            "body_expected": 41,
+            "body_received": 0,
+            "status": 201
+          },
+          "retry_status": 201,
+          "same_receipt_id": true,
+          "sqlite_rows_before_close": 1,
+          "sqlite_rows_final": 1
+        },
+        "queued_disconnect": {
+          "after_transport_close": {
+            "free_activity": 0,
+            "waiting": 1
+          },
+          "after_unblocking": {
+            "free_activity": 1,
+            "waiting": 0
+          },
+          "lookup": [
+            "unknown",
+            "unknown"
+          ],
+          "probe": {
+            "application_exception": null,
+            "asgi_body_bytes": 0,
+            "asgi_receive": [
+              "http.disconnect"
+            ],
+            "asgi_response_status": 400,
+            "downstream": true,
+            "task_cancelled": false,
+            "timeline": [
+              "transport_full_request",
+              "admission_enter",
+              "transport_disconnected",
+              "downstream_enter",
+              "http.disconnect",
+              "application_response_start",
+              "application_finally"
+            ],
+            "wire_bytes": 155,
+            "wire_complete": true
+          },
+          "queued_state": {
+            "free_activity": 0,
+            "waiting": 1
+          },
+          "sqlite_rows_before_unblocking": 0,
+          "sqlite_rows_final": 0
+        },
+        "wait_expires": {
+          "after_expiration_while_active_held": {
+            "free_activity": 0,
+            "waiting": 0
+          },
+          "http": [
+            503,
+            201,
+            201
+          ],
+          "lookup": [
+            "unknown",
+            "recorded"
+          ],
+          "original_content_exact": true,
+          "overload": {
+            "cache_control": "no-store",
+            "code": "pilot_overloaded",
+            "retry_after": "1",
+            "wait_matches_limit": true
+          },
+          "probe": {
+            "application_exception": null,
+            "asgi_body_bytes": 0,
+            "asgi_receive": [],
+            "asgi_response_status": 503,
+            "downstream": false,
+            "task_cancelled": false,
+            "timeline": [
+              "transport_full_request",
+              "admission_enter",
+              "application_response_start",
+              "application_finally"
+            ],
+            "wire_bytes": 150,
+            "wire_complete": true
+          },
+          "same_receipt_id": true,
+          "sqlite_rows_at_timeout": 0,
+          "sqlite_rows_final": 1
+        }
+      }
+    }
+  ],
+  "seal": "6d7c34e057c727b0e5a8a21bd9b2a584a09119ccb0aed66539db8e8f8d35a833",
+  "stable_reverse_order": true,
+  "transport": "loopback TCP, Uvicorn h11, no transport body pre-read",
+  "uvicorn": "0.52.3"
+}

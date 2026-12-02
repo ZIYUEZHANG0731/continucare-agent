@@ -59,3 +59,5 @@ PYTHONPATH="$work/base:$repo/benchmarks/hospital" python benchmarks/hospital/shi
 签发登记的复跑会打印各角色的请求和查询计划。交班回放从同一个合成库复制出各自的测试库，换序操作并核对真实交接回执与 SQLite 最终接手人。结果是本机回环测量，院内网络和人员操作时间仍待实测。
 
 同一病例在回拨办结的前后分别做正式备份，在断网 Linux 容器恢复、签发新计划，再将新备份返回 macOS。两个系统使用不同 SQLite 版本。可逐项核对原登记和恢复后的新签发。[跨系统备份复跑](portable-backup/README.md)
+
+普通服务启动在高峰时可能先受到 Uvicorn 的连接上限制约。120 个活跃角色的两轮回放中，试用有界排队后全部业务完成，读写尾延迟仍超出本机参考线。不同启动口径的结果分别保留。[默认与可选排队](cli-capacity/README.md) · [应用进程数与写锁](worker-capacity/README.md) · [真实丢回执和原号重试](cli-admission-tcp/README.md)

@@ -1,0 +1,22 @@
+{
+  "source": "c0d2be75ad66b8c7a3dcca082480ccacca863a21",
+  "scope": "existing browser tests with synthetic interruption or delayed delivery",
+  "tests": [
+    "tests_v2/test_browser.py::test_report_recovery_after_page_reload_keeps_one_record",
+    "tests_v2/test_reopened_report_receipt.py::test_close_page_after_explicit_submit_recovers_exact_receipt_or_closes_delayed_post"
+  ],
+  "status": [
+    {
+      "engine": "chromium",
+      "passed": 2,
+      "failed": 0,
+      "dependency_deprecation_warnings": 2
+    },
+    {
+      "engine": "webkit",
+      "passed": 2,
+      "failed": 0,
+      "dependency_deprecation_warnings": 2
+    }
+  ]
+}
