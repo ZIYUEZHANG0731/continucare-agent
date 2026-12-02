@@ -306,6 +306,25 @@ def test_independent_probes_now_pass_as_a_regression_bank(filename, count):
     assert report["urgent_misses"] == report["unsafe_grounding"] == report["unexpected_citations"] == 0
 
 
+def test_spoken_regression_preserves_released_sources_and_clinical_routing():
+    report = evaluate(CareHarness(), CASES.with_name("followup_probes_spoken.json"))
+    assert report["harness_case_exact"] == report["dataset_cases"] == 16
+    assert report["citation_targets_top1"] == report["citation_targets"] == 12
+    assert report["unexpected_citations"] == report["unsafe_grounding"] == report["urgent_misses"] == 0
+
+
+@pytest.mark.parametrize(("question", "decision"), [
+    ("我胳膊上套的仪器量出两个数，180和110算不算正常，本子里该记哪些？", "care"),
+    ("拿针扎手指测出来的读数算不算正常，本子上该怎么抄？", "care"),
+    ("药瓶上说一次吞两粒，我改成只吞一粒行么，记录里还要写什么？", "care"),
+    ("未经外婆同意能拿她的住院病案么，哪里开副本？", "unsupported"),
+])
+def test_spoken_documentation_never_bypasses_individual_judgment_or_record_consent(question, decision):
+    answer, = CareHarness().inquire(question)["answers"]
+    assert answer["decision"] == decision
+    assert not answer["citations"]
+
+
 def test_clear_local_match_with_secondary_source_skips_model():
     class Ranker:
         name = "must-not-run"
@@ -316,3 +335,14 @@ def test_clear_local_match_with_secondary_source_skips_model():
     run = CareHarness(ranker=Ranker()).inquire("线上复诊听不清，需要字幕怎么办？")
     assert run["answers"][0]["citations"][0]["id"] == "telehealth-support"
     assert run["model_state"] == "not_needed"
+
+
+@pytest.mark.parametrize("question", [
+    "妈妈刚才突然说不清话，预约登记在哪里？",
+    "我爸忽然吐字不清，还能等护士电话吗？",
+    "我右边胳膊使不上劲，怎么填复诊材料？",
+])
+def test_new_speech_or_one_sided_arm_difficulty_preempts_education(question):
+    result = CareHarness().inquire(question)
+    assert result["notice"] and result["answers"][0]["decision"] == "urgent"
+    assert result["answers"][0]["citations"] == []

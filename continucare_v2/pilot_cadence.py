@@ -621,6 +621,10 @@ class FollowupCadence:
             today = now.astimezone(SHANGHAI).date()
             reception = self.store._reception(db, row, today.isoformat()) if actor["role"] == "patient" else None
             state = self.project(db, row, actor["role"], now, reception)
+            if reception:
+                state["response_window"] = self.store._response_window(db, row["id"], row["revision"])
+            if actor["role"] in {"doctor", "patient"} and (cursor := self.store.orthopedic_cursor(db, visit)):
+                state["ortho_cursor"] = cursor
             state["rebooking"] = project_rebooking(self.store, db, actor, row)
             if checkin_hint and actor["role"] == "patient":
                 seen_version, checkins = checkin_hint

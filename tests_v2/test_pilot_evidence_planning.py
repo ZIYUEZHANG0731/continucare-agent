@@ -2,7 +2,7 @@ import asyncio
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
-from threading import Event
+from threading import Event, Lock
 from time import monotonic
 
 import pytest
@@ -32,6 +32,33 @@ class Choice:
             entered.set()
             assert release.wait(3)
         return self.result
+
+
+@pytest.mark.parametrize(("sources", "requirements", "proposed", "review", "expected"), [
+    (("record", "followup"), (1, 1), None, None, "record"),
+    (("followup", "record"), (1, 1), None, None, "record"),
+    (("record", "followup"), (1, 3), "followup", None, "followup"),
+    (("record", "followup"), (1, 3), "record", None, "followup"),
+    (("record", "followup"), (1, 3), None, "record", "followup"),
+    (("record", "followup"), (1, 1), None, "followup", "followup"),
+    (("record", "followup"), (1, 1), None, "", None),
+], ids=["tie", "reversed-tie", "higher-count", "planner-lower-count", "reviewer-lower-count", "reviewer-tie", "reviewer-stop"])
+def test_repair_uses_one_tool_and_respects_current_evidence_priority(sources, requirements, proposed, review, expected):
+    planner = Choice({"retry": proposed}) if proposed is not None else None
+    reviewer = Choice({"retry": review}) if review is not None else None
+    policy = EvidencePlanning(planner=planner, reviewer=reviewer)
+    plan = EvidenceReadPlan(sources, dict(zip(sources, requirements, strict=True)))
+    before = {kind: {"state": "offline", "excerpts": [], "read_at": ""} for kind in sources}
+    reads = dict(before)
+    called = []
+
+    def read(kind):
+        called.append(kind)
+        return {"state": "found", "excerpts": [], "read_at": "synthetic"}
+
+    asyncio.run(policy.repair(plan, reads, read, lambda: None, monotonic() + 5))
+    assert called == ([expected] if expected else [])
+    assert {kind for kind, result in reads.items() if result != before[kind]} == set(called)
 
 
 @pytest.fixture
@@ -279,6 +306,49 @@ def test_busy_repair_keeps_the_observed_hospital_failure(monkeypatch):
     receipt = asyncio.run(planning.repair(plan, reads, lambda _: {}, lambda: None, monotonic() + 1))
     assert receipt == ("repair:record:busy",)
     assert reads == {"record": offline, "followup": available}
+
+
+@pytest.mark.parametrize(("blocked", "healthy"), [("record", "followup"), ("followup", "record")])
+def test_healthy_evidence_source_remains_available_when_its_peer_saturates(blocked, healthy):
+    planning = EvidencePlanning()
+    release = Event()
+    lock = Lock()
+    entered = 0
+
+    def read(kind):
+        nonlocal entered
+        if kind == blocked and not release.is_set():
+            with lock:
+                entered += 1
+            assert release.wait(5)
+        return {"state": "live", "excerpts": [], "read_at": kind}
+
+    async def exercise():
+        deadline = monotonic() + 5
+        tasks = [
+            asyncio.create_task(planning.read_source(read, blocked, lambda: None, deadline))
+            for _ in range(8)
+        ]
+        try:
+            async with asyncio.timeout(3):
+                while True:
+                    with lock:
+                        started = entered
+                    if started + sum(task.done() for task in tasks) == len(tasks):
+                        break
+                    await asyncio.sleep(.005)
+            observed = [
+                await planning.read_source(read, healthy, lambda: None, deadline)
+                for _ in range(4)
+            ]
+        finally:
+            release.set()
+            original = await asyncio.gather(*tasks)
+        assert [result["read_at"] for result in observed] == [healthy] * 4
+        assert Counter(result["state"] for result in original) == {"live": 6, "busy": 2}
+        assert (await planning.read_source(read, blocked, lambda: None, monotonic() + 1))["state"] == "live"
+
+    asyncio.run(exercise())
 
 
 def test_late_dual_outage_uses_remaining_time_on_the_evidence_read():

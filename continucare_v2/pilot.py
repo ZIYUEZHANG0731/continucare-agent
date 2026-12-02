@@ -63,6 +63,13 @@ from .harness import (
 from .knowledge import RELEASE, URGENT_NOTICE, URGENT_URL, candidates
 from .models import EvidenceRanker
 from .ocr import IMAGE_TYPES, MAX_IMAGE, LocalOCR, OCRError
+from .ortho_previsit import (
+    DOCTOR_FIELDS,
+    PATIENT_FIELDS,
+    IntakePlanner,
+    Operation,
+    OrthoPrevisit,
+)
 from .patient_assist import (
     CALLBACK_HISTORY_HOURS,
     NEXT,
@@ -219,6 +226,7 @@ PATIENT_LOCAL_GUIDE_CARDS = {
     "copy-medical-records", "community-followup", "home-bp-recording", "home-glucose-recording", "wound-observation-recording",
     "home-temperature-recording",
     "home-peak-flow-recording", "home-oxygen-recording", "stroke-rehab-log",
+    "pending-results", "telehealth-support", "heart-failure-weight",
 }
 
 
@@ -272,6 +280,9 @@ def _split_plan_questions(question: str) -> list[str]:
             return "barrier"
         return appointment_question(text) if PATIENT_PLAN_SCOPE.search(text) and not describes_symptom(text) else ""
 
+    def education_topic(text: str) -> bool:
+        return any(hit.specific and hit.card.id in PATIENT_LOCAL_GUIDE_CARDS for hit in candidates(text, spoken=True))
+
     parts = [part.strip() for part in re.split(r"(?<=[？?])", question, maxsplit=MAX_QUESTIONS) if part.strip()]
     results = []
     for part in parts:
@@ -289,6 +300,8 @@ def _split_plan_questions(question: str) -> list[str]:
             history_after = report_question(adjacent) in {"latest", "dated", "draft"}
             if ((symptom and (after or history_after)) or ((before or history_before) and describes_symptom(adjacent))
                     or (before and after and before != after)
+                    or (after == "appointment" and not before and education_topic(left))
+                    or (before == "appointment" and not after and education_topic(adjacent))
                     or (before in {"callback", "next", "barrier"} and history_after)
                     or (after in {"callback", "next", "barrier"} and history_before)):
                 # Keep sentence punctuation in a symptom note, while removing the join to the separate question.
@@ -407,6 +420,7 @@ def create_pilot_app(
     enable_guide_improvements: bool = False, evidence_planning: EvidencePlanning | None = None,
     enable_routine_checkins: bool = False,
     summary_archive: HospitalSummaryArchive | None = None,
+    previsit_planner: IntakePlanner | None = None,
 ) -> Starlette:
     host, secure = _origin(origin)
     local_ocr = ocr if not secure else None
@@ -427,6 +441,7 @@ def create_pilot_app(
         passkeys = PilotPasskeys(store, origin)
     passkey_cookie = "__Host-continucare-verify"
     cadence = FollowupCadence(store)
+    orthopedic = OrthoPrevisit(store, hospital, previsit_planner)
     callback_contacts = CallbackContacts(store)
     report_drafts = PatientReportDrafts(store)
     summaries = HandoffSummaries(store)
@@ -456,8 +471,8 @@ def create_pilot_app(
             while True:
                 try:
                     await run_in_threadpool(reminders.dispatch)
-                except sqlite3.Error:
-                    logging.getLogger(__name__).error("Device reminder dispatch unavailable")
+                except Exception as problem:  # noqa: BLE001 — isolate a failed scan from the periodic worker.
+                    logging.getLogger(__name__).error("Device reminder dispatch interrupted (%s)", type(problem).__name__)
                 await asyncio.sleep(5)
 
         workers = [asyncio.create_task(run_schedule())]
@@ -477,6 +492,22 @@ def create_pilot_app(
         if not CODE.fullmatch(value):
             raise WorkflowError(401, "请使用访问码登录。")
         return value
+
+    def conditional_json(payload: dict, condition: str, snapshot: list | None = None) -> Response:
+        if snapshot is None:
+            response = JSONResponse(payload)
+            digest = sha256(response.body).hexdigest()
+        else:
+            response = None
+            digest = sha256(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+        tag = f'"{digest}"'
+        headers = {"ETag": "W/" + tag}
+        if condition.strip() == "*" or any(entry.strip().removeprefix("W/") == tag for entry in condition.split(",")):
+            return Response(status_code=304, headers=headers)
+        if response is None:
+            return JSONResponse(payload, headers=headers)
+        response.headers.update(headers)
+        return response
 
     async def boundary(request: Request, call_next: RequestResponseEndpoint) -> Response:
         try:
@@ -515,6 +546,14 @@ def create_pilot_app(
             elif isinstance(error, SessionChanged):
                 body["code"] = "session_changed"
             response = JSONResponse(body, status_code=error.status)
+        except sqlite3.OperationalError as error:
+            if (getattr(error, "sqlite_errorcode", 0) & 0xFF) not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                raise
+            response = JSONResponse(
+                {"error": "随访系统正在处理其他操作。请稍后核对本次结果再继续。", "code": "storage_busy"},
+                status_code=503,
+                headers={"Retry-After": "1"},
+            )
         microphone = "(self)" if request.url.path == "/preparation" and voice and voice.ready else "()"
         policy = CSP + "; manifest-src 'self'; worker-src 'self'"
         if microphone == "(self)":
@@ -745,15 +784,19 @@ def create_pilot_app(
         actor = cast(dict[str, str], result["actor"])
         patients = await run_in_threadpool(store.hospital_roster, value, namespace) \
             if hospital is not None and actor["role"] in {"coordinator", "doctor"} else []
-        return JSONResponse({**result, "public_model": bool(dialogue), "ocr_ready": bool(local_ocr and local_ocr.ready),
-                             "bedside_qr": bedside.ready and actor["role"] == "nurse",
-                             "browser_ocr_ready": browser_ocr_assets is not None and actor["role"] == "patient",
-                             "voice_ready": bool(voice and voice.ready and actor["role"] != "terminal"),
-                             "guide_improvements": bool(improvements and actor["role"] == "terminal"),
-                             "routine_checkins": enable_routine_checkins and actor["role"] == "doctor",
-                             "hospital": hospital is not None, "patients": patients,
-                             "nurses": await run_in_threadpool(store.nurses, value) if actor["role"] == "doctor" else [],
-                             "urgent": {"text": URGENT_NOTICE, "url": URGENT_URL}})
+        payload = {**result, "public_model": bool(dialogue), "ocr_ready": bool(local_ocr and local_ocr.ready),
+                   "bedside_qr": bedside.ready and actor["role"] == "nurse",
+                   "browser_ocr_ready": browser_ocr_assets is not None and actor["role"] == "patient",
+                   "voice_ready": bool(voice and voice.ready and actor["role"] != "terminal"),
+                   "guide_improvements": bool(improvements and actor["role"] == "terminal"),
+                   "routine_checkins": enable_routine_checkins and actor["role"] == "doctor",
+                   "hospital": hospital is not None, "patients": patients,
+                   "nurses": await run_in_threadpool(store.nurses, value) if actor["role"] == "doctor" else [],
+                   "urgent": {"text": URGENT_NOTICE, "url": URGENT_URL}}
+        if actor["role"] in {"doctor", "nurse"}:
+            condition = ",".join(request.headers.getlist("if-none-match"))
+            return await run_in_threadpool(conditional_json, payload, condition)
+        return JSONResponse(payload)
 
     async def plan_fields(
         request: Request, contract: dict[str, int], value: str, *, omittable: tuple[str, ...] = (),
@@ -1271,9 +1314,10 @@ def create_pilot_app(
                 i for i, part in enumerate(parts[:MAX_QUESTIONS])
                 if i not in results and (not describes_symptom(part) or wound_record_question(part) or temperature_record_question(part))
                 and not PATIENT_REBOOKING.search(part)
+                and not (PATIENT_PLAN_SCOPE.search(part) and appointment_question(part) == "appointment")
                 and ((reference and contains_source_reference(part)) or any(
                     hit.specific and hit.card.id in PATIENT_LOCAL_GUIDE_CARDS and hit.card.active(today)
-                    for hit in candidates(part, local.release)
+                    for hit in candidates(part, local.release, spoken=True)
                 ))
             }
             needs_appointment = any(
@@ -1422,14 +1466,9 @@ def create_pilot_app(
             status["hospital_appointment_read"],
             health["stalled"], health["last_tick"] if health["stalled"] else None,
             None if push is None else (push["stalled"], push["last_scan"] if push["stalled"] else None,
-                                       push["unconfirmed_attempts"], push["observation_minutes"]),
+                                       push["unconfirmed_attempts"], push["gone_attempts"], push["observation_minutes"]),
         ]
-        digest = sha256(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
-        tag = f'"{digest}"'
-        headers = {"ETag": "W/" + tag}
-        if condition.strip() == "*" or any(entry.strip().removeprefix("W/") == tag for entry in condition.split(",")):
-            return Response(status_code=304, headers=headers)
-        return JSONResponse(status, headers=headers)
+        return conditional_json(status, condition, snapshot)
 
     async def team_terminal(request: Request) -> Response:
         condition = ",".join(request.headers.getlist("if-none-match"))
@@ -1762,6 +1801,57 @@ def create_pilot_app(
         _integer(fields["schedule"])
         await run_in_threadpool(cadence.sign, token(request), _uuid(request.path_params["visit"]), fields)
         return JSONResponse({"saved": True})
+
+    async def ortho_read(request: Request) -> Response:
+        return JSONResponse(await run_in_threadpool(orthopedic.read, token(request), _uuid(request.path_params["visit"])))
+
+    async def ortho_reports(request: Request) -> Response:
+        visit = _uuid(request.path_params["visit"])
+        revision = _integer(request.query_params.get("revision", ""))
+        return JSONResponse(await run_in_threadpool(orthopedic.reports, token(request), visit, revision))
+
+    async def ortho_continuity(request: Request) -> Response:
+        visit = _uuid(request.path_params["visit"])
+        prior = request.query_params.get("prior")
+        return JSONResponse(await run_in_threadpool(orthopedic.continuity.candidates, token(request), visit,
+                                                   _uuid(prior) if prior is not None else ""))
+
+    async def ortho_link(request: Request) -> Response:
+        visit = _uuid(request.path_params["visit"])
+        fields = await _fields(request, {"request_id": 36, "revision": 7, "assignment": 64, "confirmed": 1,
+                                         "prior": 36, "basis": 64, "proof": 32},
+                               optional=("confirmed",), omittable=("basis", "proof"))
+        fields["prior"] = _uuid(fields["prior"])
+        key = _uuid(fields.pop("request_id"))
+        return JSONResponse(await run_in_threadpool(orthopedic.continuity.link, token(request), visit, key, fields))
+
+    async def ortho_unlink(request: Request) -> Response:
+        visit = _uuid(request.path_params["visit"])
+        fields = await _fields(request, {"request_id": 36, "revision": 7, "assignment": 64, "confirmed": 1, "link": 36})
+        fields["link"] = _uuid(fields["link"])
+        key = _uuid(fields.pop("request_id"))
+        return JSONResponse(await run_in_threadpool(orthopedic.continuity.unlink, token(request), visit, key, fields))
+
+    async def ortho_handoff_code(request: Request) -> Response:
+        visit = _uuid(request.path_params["visit"])
+        fields = await _fields(request, {"request_id": 36})
+        return JSONResponse(await run_in_threadpool(orthopedic.continuity.handoff_code,
+                                                   token(request), visit, _uuid(fields["request_id"])))
+
+    async def ortho_command(request: Request) -> Response:
+        operation = request.path_params["operation"]
+        if operation not in {"start", "save", "submit", "sign"}:
+            raise WorkflowError(404, "该接诊操作不可用。")
+        common = {"revision": 7, "version": 7, "request_id": 36, "round": 36}
+        content = ({"confirmed": 1, "new_appointment": 1} if operation == "start"
+                   else DOCTOR_FIELDS if operation == "sign" else PATIENT_FIELDS)
+        constraints = {**common, **content, **({"assignment": 64} if operation in {"start", "sign"} else {})}
+        fields = await _fields(request, constraints, omittable=("round", *content))
+        visit = _uuid(request.path_params["visit"])
+        revision, version, key = _integer(fields.pop("revision")), _integer(fields.pop("version")), _uuid(fields.pop("request_id"))
+        return JSONResponse(await run_in_threadpool(
+            orthopedic.command, token(request), visit, cast(Operation, operation), key, revision, version, fields,
+        ))
 
     async def cadence_status(request: Request) -> Response:
         cursor = re.fullmatch(r"([0-9]{1,7}):([a-f0-9]{64})", request.headers.get("x-continu-inbox", ""))
@@ -2332,6 +2422,13 @@ def create_pilot_app(
         Route("/api/visits/{visit}/education/stroke-rehab-log", stroke_recovery_education, methods=["GET"]),
         Route("/api/visits/{visit}/guide", guide_window, methods=["GET"]),
         Route("/api/visits/{visit}/response-window", response_window, methods=["POST"]),
+        Route("/api/visits/{visit}/previsit", ortho_read),
+        Route("/api/visits/{visit}/previsit/reports", ortho_reports),
+        Route("/api/visits/{visit}/previsit/continuity", ortho_continuity),
+        Route("/api/visits/{visit}/previsit/link", ortho_link, methods=["POST"]),
+        Route("/api/visits/{visit}/previsit/unlink", ortho_unlink, methods=["POST"]),
+        Route("/api/visits/{visit}/previsit/handoff-code", ortho_handoff_code, methods=["POST"]),
+        Route("/api/visits/{visit}/previsit/{operation}", ortho_command, methods=["POST"]),
         Route("/api/visits/{visit}/summary", summary_preview),
         Route("/api/visits/{visit}/summary", sign_summary, methods=["POST"]),
         Route("/api/visits/{visit}/summary/{summary}/print", printed_summary),

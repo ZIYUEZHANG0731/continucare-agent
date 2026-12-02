@@ -1,0 +1,329 @@
+"""Typed, resumable preparation and clinician confirmation for an orthopedic return visit."""
+
+import hashlib
+import http.client
+import json
+import sqlite3
+from datetime import date
+from typing import Literal, Protocol
+from uuid import uuid4
+
+from .agent import education_urgent_notice
+from .discharge import VisitAuthority, hospital_namespace
+from .handoff import HospitalDataError, HospitalReader
+from .ortho_continuity import (
+    HISTORY_LIMIT,
+    ChartContinuity,
+    ReplacementLookup,
+    signed_history,
+)
+from .ortho_reports import read_ortho_reports
+from .pilot_store import PilotStore, local_day
+from .store import WorkflowError, utc_now
+
+PATIENT_FIELDS = {"reason": 320, "changes": 800, "daily": 400, "questions": 500,
+                  "paper_title": 120, "paper_date": 10, "paper_text": 3000, "remember": 1}
+DOCTOR_FIELDS = {"note": 1200, "carry": 400, "source": 90, "report_basis": 64, "confirmed": 1, "same_appointment": 1}
+PROMPTS = {
+    "reason": "这次复诊，你最想解决什么？",
+    "changes": "上次见医生之后，你留意到哪些变化？没有变化也可以直接说明。",
+    "daily": "走路、上下楼或其他日常活动有什么变化？没有变化或暂不清楚也可以说明。",
+}
+Operation = Literal["start", "save", "submit", "sign"]
+
+
+class IntakePlanner(Protocol):
+    def next_prompt(self, missing: tuple[str, ...], *, has_previous: bool) -> str:
+        """Select one allowed prompt. The application supplies field names only."""
+        ...
+
+
+def _fingerprint(value: object) -> str:
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def next_prompt(intake: dict, previous: bool, planner: IntakePlanner | None = None) -> str:
+    missing = [key for key in PROMPTS if not intake.get(key, "").strip()]
+    if not missing:
+        return ""
+    if planner and len(missing) > 1:
+        try:
+            suggested = planner.next_prompt(tuple(missing), has_previous=previous)
+            if isinstance(suggested, str) and suggested in missing:
+                return suggested
+        except (OSError, ValueError, TypeError, RuntimeError, http.client.HTTPException):
+            pass
+    return missing[0]
+
+
+class OrthoPrevisit:
+    def __init__(self, store: PilotStore, hospital: HospitalReader | None, planner: IntakePlanner | None = None):
+        self.store = store
+        self.hospital = hospital
+        self.namespace = hospital_namespace(hospital.base) if hospital else ""
+        self.planner = planner
+        self.continuity = ChartContinuity(store, hospital)
+
+    def _current(self, db: sqlite3.Connection, token: str, visit: str, role: str | tuple[str, ...]):
+        actor = self.store._actor(db, token, role)
+        plan = self.store._visit(db, actor, visit)
+        self.store._require_recovered_plan(db, plan)
+        if not plan["nurse_id"]:
+            raise WorkflowError(404, "这份随访没有接诊团队。")
+        bound = self.store._bound_source(db, visit, plan["revision"])
+        if bound and not self.store._bound_granted(db, plan, bound):
+            raise WorkflowError(403, "请由医院核对当前患者与接诊团队。")
+        row = db.execute("""SELECT r.id,r.sequence,e.version,e.revision,e.operation,e.payload,e.at
+                              FROM orthopedic_rounds r JOIN orthopedic_round_events e ON e.round_id=r.id
+                              WHERE r.visit_id=? ORDER BY r.sequence DESC,e.version DESC LIMIT 1""", (visit,)).fetchone()
+        event = {**dict(row), **json.loads(row["payload"])} if row else None
+        return actor, plan, bound, event
+
+    @staticmethod
+    def _appointment_basis(plan: sqlite3.Row, bound: VisitAuthority | None) -> str:
+        return bound["namespace"] + "/" + bound["reference"] if bound else plan["appointment"]
+
+    def _appointment_changed(self, current: dict | None, plan: sqlite3.Row, bound: VisitAuthority | None) -> bool:
+        if not current or current.get("signed"):
+            return False
+        basis = self._appointment_basis(plan, bound)
+        return current.get("appointment_basis", basis) != basis
+
+    def _can_restart(self, db, current, plan, bound) -> bool:
+        if (plan["withdrawn"] or plan["appointment"] < local_day().isoformat()
+                or not self._appointment_changed(current, plan, bound)):
+            return False
+        return not db.execute(
+            """SELECT 1 FROM orthopedic_rounds r JOIN orthopedic_round_events e ON e.round_id=r.id
+               WHERE r.visit_id=? AND e.operation='start' AND json_extract(e.payload,'$.appointment_basis')=?""",
+            (plan["id"], self._appointment_basis(plan, bound)),
+        ).fetchone()
+
+    @staticmethod
+    def _superseded(db, visit: str, doctor: bool) -> list[dict]:
+        rows = db.execute(
+            """SELECT prior.operation,prior.revision,prior.payload,p.appointment FROM orthopedic_rounds r
+               JOIN orthopedic_round_events started ON started.round_id=r.id AND started.operation='start'
+               JOIN orthopedic_round_events prior ON prior.round_id=json_extract(started.payload,'$.supersedes.round')
+                   AND prior.version=json_extract(started.payload,'$.supersedes.version')
+               JOIN plans p ON p.visit_id=r.visit_id AND p.revision=prior.revision
+               WHERE r.visit_id=? ORDER BY r.sequence DESC LIMIT ?""", (visit, HISTORY_LIMIT),
+        )
+        return [{"appointment": stored.get("appointment_day", row["appointment"]), "revision": row["revision"],
+                 "intake": stored["intake"] if not doctor or row["operation"] == "submit" else {}}
+                for row in rows if (stored := json.loads(row["payload"]))]
+
+    @staticmethod
+    def _next_round(db: sqlite3.Connection, plan: sqlite3.Row, bound: VisitAuthority | None, current: dict | None) -> bool:
+        if plan["withdrawn"] or plan["appointment"] < local_day().isoformat():
+            return False
+        if not current:
+            return True
+        signed = current.get("signed")
+        if not signed or plan["appointment"] <= signed["appointment"]:
+            return False
+        return not bound or not db.execute(
+            """SELECT 1 FROM orthopedic_rounds r JOIN orthopedic_round_events e ON e.round_id=r.id
+               WHERE r.visit_id=? AND e.operation='sign' AND json_extract(e.payload,'$.signed.appointment_ref')=?""",
+            (plan["id"], bound["reference"]),
+        ).fetchone()
+
+    def read(self, token: str, visit: str) -> dict:
+        return self.continuity.read_with_replacement(lambda lookup: self._read(token, visit, lookup))
+
+    def _read(self, token: str, visit: str, lookup: ReplacementLookup) -> dict:
+        with self.store.tx() as db:
+            actor, plan, bound, current = self._current(db, token, visit, ("patient", "doctor"))
+            doctor = actor["role"] == "doctor"
+            previous = None
+            local = signed_history(db, visit, through=current["sequence"] - 1) if current else []
+            carried = self.continuity.history(db, plan, bound, lookup) if len(local) < HISTORY_LIMIT else []
+            older = (local + carried)[:HISTORY_LIMIT]
+            history = []
+            for old in older:
+                record = old["signed"]
+                history.append({"round": old["id"], "version": old["version"], "at": record["at"],
+                                "appointment": record["appointment"], "note": record["note"],
+                                "author": record["author"], "report": record["report"]})
+            if older and older[0]["intake"].get("remember") == "1" and older[0]["signed"]["carry"]:
+                previous = {**{key: history[0][key] for key in ("round", "version", "at", "appointment", "author")},
+                            "text": older[0]["signed"]["carry"]}
+            signed = current.get("signed") if current else None
+            cadence = None
+            if signed:
+                timer = db.execute("""SELECT id,starts,enabled FROM followup_cadences WHERE visit_id=? AND revision=?
+                                       ORDER BY id DESC LIMIT 1""", (visit, plan["revision"])).fetchone()
+                if timer and timer["enabled"] and timer["id"] > signed["cadence_floor"] and not plan["withdrawn"]:
+                    cadence = {"id": timer["id"], "starts": timer["starts"]}
+            stage = {"start": "draft", "save": "draft", "submit": "submitted", "sign": "signed"}[current["operation"]] if current else "inactive"
+            intake = current.get("intake", {}) if current and (not doctor or stage != "draft") else {}
+            result = {"stage": stage, "revision": plan["revision"], "appointment": plan["appointment"],
+                      "round": current["id"] if current else "", "version": current["version"] if current else 0,
+                      "hospital": bool(bound), "intake": intake, "previous": previous, "signed": signed, "history": history,
+                      "chart": self.store.orthopedic_chart_marker(db, visit),
+                      "appointment_changed": self._appointment_changed(current, plan, bound),
+                      "superseded": self._superseded(db, visit, doctor),
+                      "paper_handoff": not doctor and not bound and bool(signed_history(db, visit)),
+                      "intake_revision": current["revision"] if current else plan["revision"],
+                      "followup": cadence, "can_start": doctor and self._next_round(db, plan, bound, current),
+                      "can_restart": doctor and self._can_restart(db, current, plan, bound),
+                      "can_sign": doctor and stage == "submitted" and not plan["withdrawn"]
+                      and plan["appointment"] <= local_day().isoformat(),
+                      "can_edit": not doctor and stage in {"draft", "submitted"} and not plan["withdrawn"]
+                      and plan["appointment"] >= local_day().isoformat()}
+        step = next_prompt(intake, bool(previous), self.planner) if result["can_edit"] else ""
+        notice = None if doctor else education_urgent_notice("\n".join(intake.get(key, "") for key in PROMPTS))
+        next_action = "open_followup" if signed else "wait_for_clinician"
+        if result["can_edit"]:
+            next_action = "urgent_help" if notice else step or "confirm_submission"
+        result["agent"] = {"status": "warning" if notice else "success", "summary": PROMPTS.get(step, "请核对本次就诊进度。"),
+                           "next_action": next_action, "artifact": result["round"], "notice": notice}
+        return result
+
+    def _read_reports(self, bound: VisitAuthority) -> dict:
+        if not self.hospital or bound["namespace"] != self.namespace:
+            return {"state": "unavailable", "reports": []}
+        try:
+            reports = read_ortho_reports(self.hospital, bound["subject"])
+        except HospitalDataError as problem:
+            return {"state": problem.state, "reports": []}
+        except (OSError, ValueError, http.client.HTTPException):
+            return {"state": "offline", "reports": []}
+        return {"state": "current" if reports else "empty", "reports": reports}
+
+    def reports(self, token: str, visit: str, revision: int) -> dict:
+        with self.store.tx() as db:
+            actor, plan, bound, current = self._current(db, token, visit, ("patient", "doctor"))
+            if not current or plan["revision"] != revision or plan["withdrawn"] or current["operation"] == "sign":
+                raise WorkflowError(409, "请重新读取本次复诊。")
+            before = self.store._reply_draft_scope(db, actor, visit, bound)
+        result = self._read_reports(bound) if bound else {"state": "paper", "reports": []}
+        with self.store.tx() as db:
+            current_actor, after, same, latest = self._current(db, token, visit, actor["role"])
+            if (after["revision"] != revision or after["withdrawn"] or not latest or latest["id"] != current["id"]
+                    or latest["operation"] == "sign" or same != bound
+                    or self.store._reply_draft_scope(db, current_actor, visit, same) != before):
+                raise WorkflowError(409, "预约或接诊人已更新，请重新核对报告。")
+        return result
+
+    @staticmethod
+    def _paper_valid(fields: dict, *, complete: bool) -> None:
+        paper = [fields.get(key, "").strip() for key in ("paper_title", "paper_date", "paper_text")]
+        if paper[1]:
+            try:
+                valid = date.fromisoformat(paper[1]).isoformat() == paper[1] and paper[1] <= local_day().isoformat()
+            except ValueError:
+                valid = False
+            if not valid:
+                raise WorkflowError(400, "请填写纸面资料上的有效检查日期。")
+        if complete and any(paper) and not all(paper):
+            raise WorkflowError(400, "纸面资料需要标题、日期及核对过的原文摘录。")
+
+    def _validate(self, db, actor, plan, bound, current, operation, fields, revision, version) -> None:
+        if plan["withdrawn"] or plan["revision"] != revision or (current["version"] if current else 0) != version:
+            raise WorkflowError(409, "预约或诊前记录已更新。请先重新读取。")
+        if actor["role"] == "doctor" and fields.get("assignment") != self.store._reply_draft_scope(db, actor, plan["id"], bound):
+            raise WorkflowError(409, "接诊授权已更新。请先重新读取。")
+        if operation == "start":
+            restart = fields.get("new_appointment") == "1"
+            eligible = self._can_restart(db, current, plan, bound) if restart else self._next_round(db, plan, bound, current)
+            if not eligible or fields.get("confirmed") != "1" or (restart and fields.get("round") != current["id"]):
+                raise WorkflowError(409, "请先完成当前接诊，并明确核对下一次预约。")
+        elif not current or fields.get("round") != current["id"] or current["operation"] == "sign":
+            raise WorkflowError(409, "本次接诊状态已更新。请先重新读取。")
+        elif operation == "sign":
+            if (current["operation"] != "submit" or fields.get("confirmed") != "1"
+                    or plan["appointment"] > local_day().isoformat() or not fields.get("note", "").strip()):
+                raise WorkflowError(409, "请在接诊后核对患者已提交的资料，并填写本次接诊记录。")
+            if self._appointment_changed(current, plan, bound) and fields.get("same_appointment") != "1":
+                raise WorkflowError(409, "预约编号或纸面日期已变更。请先核对是否属于同一次接诊。")
+        elif plan["appointment"] < local_day().isoformat():
+            raise WorkflowError(409, "本次预约已过，请联系随访科室。")
+
+    def command(self, token: str, visit: str, operation: Operation, request: str, revision: int, version: int, fields: dict) -> dict:
+        role = "doctor" if operation in {"start", "sign"} else "patient"
+        request_hash = _fingerprint([operation, revision, version, fields])
+
+        def replay(db, actor):
+            saved = db.execute("""SELECT r.visit_id,e.actor_id,e.request_hash,e.round_id,e.version
+                                   FROM orthopedic_round_events e JOIN orthopedic_rounds r ON r.id=e.round_id
+                                   WHERE e.request_id=?""", (request,)).fetchone()
+            if saved and tuple(saved)[:3] != (visit, actor["id"], request_hash):
+                raise WorkflowError(409, "这次提交编号已使用，请核对原记录。")
+            return {"round": saved["round_id"], "version": saved["version"], "saved": True} if saved else None
+
+        def prepare(db):
+            actor, plan, bound, current = self._current(db, token, visit, role)
+            saved = replay(db, actor)
+            if not saved:
+                self._validate(db, actor, plan, bound, current, operation, fields, revision, version)
+            return actor, plan, bound, current, saved
+
+        selected = None
+        evidence_bound = None
+        if operation == "sign" and fields.get("source", "").startswith("DiagnosticReport/"):
+            with self.store.tx() as db:
+                _, _, evidence_bound, _, saved = prepare(db)
+                if saved:
+                    return saved
+            if not evidence_bound:
+                raise WorkflowError(400, "本次预约未绑定医院报告来源。")
+            result = self._read_reports(evidence_bound)
+            selected = next((item for item in result["reports"] if item["reference"] == fields["source"]
+                             and item["basis"] == fields.get("report_basis")), None)
+            if selected is None:
+                raise WorkflowError(409, "该院内报告已变更或暂时读不到。请重新核对原报告。")
+
+        with self.store.tx(write=True) as db:
+            actor, plan, bound, current, saved = prepare(db)
+            if saved:
+                return saved
+            if operation == "start":
+                round_id, number = uuid4().hex, 1
+                db.execute("INSERT INTO orthopedic_rounds VALUES (?,?,?)", (round_id, visit, current["sequence"] + 1 if current else 1))
+                payload: dict = {"intake": {}, "appointment_basis": self._appointment_basis(plan, bound),
+                                 "appointment_day": plan["appointment"]}
+                if fields.get("new_appointment") == "1":
+                    if current is None:
+                        raise WorkflowError(409, "请先完成当前接诊，并明确核对下一次预约。")
+                    payload["supersedes"] = {"round": current["id"], "version": current["version"]}
+            else:
+                if current is None:
+                    raise WorkflowError(409, "本次接诊状态已更新。请先重新读取。")
+                round_id, number = current["id"], version + 1
+                if operation == "sign":
+                    intake = current["intake"]
+                    source = fields.get("source")
+                    if selected:
+                        if evidence_bound != bound:
+                            raise WorkflowError(409, "院内来源已更新。请重新核对原报告。")
+                        report = {"kind": "hospital", **selected}
+                    elif source == "paper" and intake.get("paper_text"):
+                        report = {"kind": "paper", "title": intake["paper_title"], "date": intake["paper_date"], "text": intake["paper_text"]}
+                    elif source == "none":
+                        report = {"kind": "none"}
+                    else:
+                        raise WorkflowError(400, "请选择已核对的院内报告、纸面原件或未核对报告。")
+                    carry = fields.get("carry", "").strip()
+                    if carry and intake.get("remember") != "1":
+                        raise WorkflowError(409, "患者尚未选择延续本次确认事项。请清空下次带入的文字。")
+                    floor = db.execute("SELECT coalesce(max(id),0) FROM followup_cadences WHERE visit_id=?", (visit,)).fetchone()[0]
+                    payload = {"intake": intake, "signed": {"note": fields["note"].strip(), "carry": carry, "report": report,
+                               "appointment": plan["appointment"], "appointment_ref": bound["reference"] if bound else "",
+                               "confirmed_appointment_change": self._appointment_changed(current, plan, bound),
+                               "intake_version": version, "intake_revision": current["revision"], "cadence_floor": floor,
+                               "author": actor["label"], "at": utc_now()}}
+                else:
+                    intake = {key: fields.get(key, "").strip() for key in PATIENT_FIELDS}
+                    if intake["remember"] not in {"", "1"}:
+                        raise WorkflowError(400, "请选择有效的记忆选项。")
+                    self._paper_valid(intake, complete=operation == "submit")
+                    if operation == "submit" and next_prompt(intake, False):
+                        raise WorkflowError(400, "请先补全本次复诊的情况。")
+                    payload = {"intake": intake, "appointment_basis": current.get("appointment_basis", self._appointment_basis(plan, bound)),
+                               "appointment_day": current.get("appointment_day", plan["appointment"])}
+            db.execute("INSERT INTO orthopedic_round_events VALUES (?,?,?,?,?,?,?,?,?)",
+                       (round_id, number, revision, actor["id"], request, request_hash, utc_now(), operation,
+                        json.dumps(payload, ensure_ascii=False)))
+            self.store._audit(db, actor["id"], visit, "ortho_previsit_" + operation)
+            return {"round": round_id, "version": number, "saved": True}

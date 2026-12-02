@@ -65,6 +65,7 @@ LIMIT = 120
 PUBLISHERS = ("coordinator", "doctor")
 CLINICAL_STAFF = (*PUBLISHERS, "nurse")
 PERSONNEL = ("doctor", "nurse", "terminal")
+STAFF_QUEUE_LANES = ("priority", "pending", "quiet")
 
 
 class PaperAppointmentBasis(TypedDict):
@@ -79,6 +80,36 @@ def local_day() -> date:
     return datetime.now(ZoneInfo("Asia/Shanghai")).date()
 
 
+def _staff_queue_lane(item: dict, role: str) -> str:
+    if item.get("recovery_history"):
+        return "pending" if item.get("recovery_reissue_pending") else "quiet"
+    if recovery := item.get("recovery"):
+        return "quiet" if recovery["decision"] == "keep_stopped" else "pending"
+    contact = item["contact_due"] and not item["callback_planned"]
+    pending_handoff = item.get("callback_handoff", {}).get("state") == "pending"
+    if role == "doctor":
+        priority = item["trend_due"]
+        pending = item.get("doctor_work") or item.get("ortho_pending")
+    elif role == "nurse":
+        priority = item["worsening_checkins"] or (contact and item["callback_at"])
+        pending = (contact or pending_handoff or item["unread_checkins"] or item.get("callback_suggestion")
+                   or item.get("appointment_notice") or item.get("rebooking_phase") == "nurse"
+                   or (item["last_request"] == "ask" and not item["escalated"])
+                   or item.get("invitation_unopened_since") or (not item["stopped"] and not item["invitation_at"]))
+    else:
+        priority = item["owner_unavailable"] or item["overdue"] or (contact and item["callback_at"]) or item["trend_due"]
+        pending = (contact or pending_handoff or item["last_action"] == "ask" or item["unread_checkins"]
+                   or item["referred_checkins"] or item.get("rebooking_phase") or item.get("appointment_notice") or item["ortho_pending"]
+                   or (not item["stopped"] and not item["patient_opened_at"]))
+    return "priority" if priority else "pending" if pending else "quiet"
+
+
+def _group_staff_queue(items: list[dict], role: str) -> None:
+    for item in items:
+        item["queue_lane"] = _staff_queue_lane(item, role)
+    items.sort(key=lambda item: STAFF_QUEUE_LANES.index(item["queue_lane"]))
+
+
 def _staff_queue_order(item: dict, role: str) -> tuple:
     waiting = item["last_request"] == "ask"
     if role == "nurse":
@@ -88,7 +119,7 @@ def _staff_queue_order(item: dict, role: str) -> tuple:
                 item["callback_planned"], not item["stopped"] and not item["invitation_at"])
     else:
         work = (item["trend_due"], item["referred_checkins"], item.get("rebooking_phase") == "doctor",
-                waiting and item["escalated"])
+                waiting and item["escalated"], item.get("ortho_pending"))
     if item.get("recovery_history"):
         return (len(work) + 1, 0, "", True, item["appointment"], item["id"])
     first = next((index for index, pending in enumerate(work) if pending), len(work))
@@ -201,6 +232,7 @@ class PilotStore:
             schema += Path(__file__).with_name("pilot_team.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_appointment_notice.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_cadence.sql").read_text(encoding="utf-8")
+            schema += Path(__file__).with_name("ortho_previsit.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_amendments.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_callback_contacts.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_report_drafts.sql").read_text(encoding="utf-8")
@@ -215,6 +247,8 @@ class PilotStore:
                           "escalations", "invitation_requests", "followup_staff_transfers", "followup_checkins", "followup_checkin_reviews",
                           "followup_checkin_submissions", "followup_checkin_request_closures", "followup_routine_checkins",
                           "followup_checkin_referrals", "followup_checkin_replies", "followup_cadences",
+                          "orthopedic_rounds", "orthopedic_round_events", "orthopedic_handoff_codes",
+                          "orthopedic_chart_links", "orthopedic_chart_unlinks",
                           "followup_cadence_actions", "followup_cadence_evidence", "followup_cadence_callbacks",
                           "followup_cadence_contact_notes",
                           "followup_callback_handoffs", "followup_callback_handoff_work",
@@ -678,6 +712,9 @@ class PilotStore:
                             WHERE r.visit_id=v.id AND r.phase IN ('nurse','doctor')) END AS rebooking_phase,
                           CASE WHEN :clinical THEN (SELECT r.id FROM followup_rebookings r
                             WHERE r.visit_id=v.id AND r.phase IN ('nurse','doctor')) END AS rebooking_task,
+                          CASE WHEN :doctor THEN (SELECT e.operation='submit' FROM orthopedic_rounds o
+                            JOIN orthopedic_round_events e ON e.round_id=o.id WHERE o.visit_id=v.id
+                            ORDER BY o.sequence DESC,e.version DESC LIMIT 1) END AS ortho_pending,
                           (SELECT a.action FROM actions a WHERE a.visit_id = v.id AND a.revision = v.revision
                                AND a.action IN ('ask','answer','withdraw') ORDER BY a.sequence DESC LIMIT 1) AS last_request
                    FROM assigned a JOIN visits v ON v.id=a.id
@@ -710,6 +747,8 @@ class PilotStore:
                     if review and not review["decision"]:
                         continue
                     visible["recovery_history"] = True
+                    if actor["role"] == "doctor" and review and review["decision"] == "resume":
+                        visible["recovery_reissue_pending"] = True
                 trend, question = visible.pop("trend_task"), visible.pop("question_sequence")
                 if actor["role"] in {"nurse", "doctor"}:
                     visible["stopped"] = bool(item["withdrawn"] or item["appointment"] < today)
@@ -736,6 +775,8 @@ class PilotStore:
                 if not visible["rebooking_phase"] or visible.get("recovery_history"):
                     visible.pop("rebooking_phase")
                     visible.pop("rebooking_task")
+                if visible["withdrawn"] or visible.get("recovery_history") or not visible.get("ortho_pending"):
+                    visible.pop("ortho_pending")
                 items.append(visible)
             if actor["role"] in {"nurse", "doctor"}:
                 items.sort(key=lambda item: _staff_queue_order(item, actor["role"]))
@@ -743,6 +784,8 @@ class PilotStore:
             if actor["role"] == "nurse":
                 self._add_callback_handoffs(db, items)
                 attach_pending_notices(db, items)
+            if actor["role"] in {"nurse", "doctor"}:
+                _group_staff_queue(items, actor["role"])
             for item in items:
                 item.pop("contact_opened_at")
                 hospital = item.pop("has_hospital_source")
@@ -810,6 +853,23 @@ class PilotStore:
         return inbox
 
     @staticmethod
+    def orthopedic_cursor(db: sqlite3.Connection, visit: str) -> dict | None:
+        row = db.execute("""SELECT r.id AS round,e.version FROM orthopedic_rounds r
+                            JOIN orthopedic_round_events e ON e.round_id=r.id WHERE r.visit_id=?
+                            ORDER BY r.sequence DESC,e.version DESC LIMIT 1""", (visit,)).fetchone()
+        return {**dict(row), "chart": PilotStore.orthopedic_chart_marker(db, visit)} if row else None
+
+    @staticmethod
+    def orthopedic_chart_marker(db: sqlite3.Connection, visit: str) -> str:
+        row = db.execute(
+            """SELECT l.id,coalesce((SELECT group_concat(u.link_id) FROM orthopedic_chart_unlinks u
+                    JOIN json_each(l.ancestors) a ON a.value=u.link_id),'') AS revoked
+               FROM orthopedic_chart_links l WHERE l.target_visit=?
+               AND NOT EXISTS(SELECT 1 FROM orthopedic_chart_unlinks u WHERE u.link_id=l.id)""", (visit,),
+        ).fetchone()
+        return hashlib.sha256((row["id"] + row["revoked"]).encode()).hexdigest() if row else ""
+
+    @staticmethod
     def _response_window(db: sqlite3.Connection, visit: str, revision: int) -> dict:
         saved = db.execute(
             """SELECT version,days,opens,closes FROM followup_response_windows
@@ -861,6 +921,8 @@ class PilotStore:
             if row["nurse_id"]:
                 inbox = self._question_inbox(db, row, actor["role"], today)
                 detail["inbox"] = inbox
+                if actor["role"] in {"doctor", "patient"} and self.orthopedic_cursor(db, visit):
+                    detail["ortho_previsit"] = True
                 if rebooking := project_rebooking(self, db, actor, row):
                     detail["rebooking"] = rebooking
                 for key in ("escalated", "coordinator_active", "doctor_available"):
@@ -1652,6 +1714,9 @@ class PilotStore:
                             AND a.action='ask') AS last_question_at,
                           (SELECT r.phase FROM followup_rebookings r WHERE r.visit_id=v.id
                             AND r.phase IN ('nurse','doctor')) AS rebooking_phase,
+                          CASE WHEN NOT v.withdrawn THEN (SELECT e.operation='submit' FROM orthopedic_rounds o
+                            JOIN orthopedic_round_events e ON e.round_id=o.id WHERE o.visit_id=v.id
+                            ORDER BY o.sequence DESC,e.version DESC LIMIT 1) END AS ortho_pending,
                           EXISTS (SELECT 1 FROM escalations e WHERE e.visit_id=v.id AND e.revision=v.revision
                             AND e.question_sequence=(SELECT max(a.sequence) FROM actions a WHERE a.visit_id=v.id
                                   AND a.revision=v.revision AND a.action IN ('ask','answer','withdraw'))) AS escalated
@@ -1663,7 +1728,7 @@ class PilotStore:
                    LEFT JOIN followup_backup_current bkp ON bkp.visit_id=v.id AND bkp.revision=v.revision AND v.withdrawn
                    WHERE (NOT v.withdrawn AND p.appointment>=:today) OR last_action='ask'
                       OR unread_checkins>0 OR referred_checkins>0 OR contact_due>0 OR trend_due>0 OR bkp.visit_id IS NOT NULL
-                      OR rebooking_phase IS NOT NULL
+                      OR rebooking_phase IS NOT NULL OR ortho_pending
                       OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id)
                    ORDER BY (nurse_available AND doctor_available), escalated DESC, p.appointment, v.created_at, v.id""",
                 {"today": today},
@@ -1682,6 +1747,7 @@ class PilotStore:
             _add_checkin_work_versions(db, events, actor)
             self._add_callback_handoffs(db, events)
             attach_pending_notices(db, events)
+            _group_staff_queue(events, "terminal")
             last_tick = tick["last_tick_at"] if tick else None
             stalled = last_tick is None or now - datetime.fromisoformat(last_tick) > timedelta(seconds=90)
             return {"terminal_account": actor["id"], "as_of": at, "staff": people, "visits": events,

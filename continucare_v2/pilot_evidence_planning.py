@@ -16,6 +16,7 @@ MODEL_SECONDS = 1.25
 REPAIR_READ_RESERVE_SECONDS = 1.25
 MODEL_SLOTS = 4
 SOURCE_SLOTS = 8
+SOURCE_RESERVE = 2
 PLAN_PROMPT = (
     "Prioritize one additional authorized evidence read after a transient outage. "
     "Use the number of pending requirements, then consider clinical record before questionnaire. "
@@ -40,6 +41,8 @@ class EvidencePlanning:
         self.reviewer = reviewer
         self._model_slots = BoundedSemaphore(MODEL_SLOTS)
         self._source_slots = BoundedSemaphore(SOURCE_SLOTS)
+        per_source = max(1, SOURCE_SLOTS - SOURCE_RESERVE)
+        self._slots_by_source = {kind: BoundedSemaphore(per_source) for kind in ("record", "followup")}
 
     async def read_source(
         self, read: Callable[[RecordKind], ClinicalRead], kind: RecordKind,
@@ -51,14 +54,20 @@ class EvidencePlanning:
         def dispatch() -> ClinicalRead:
             if time.monotonic() >= deadline:
                 return unavailable()
-            if not self._source_slots.acquire(blocking=False):
+            slots = self._slots_by_source[kind]
+            if not slots.acquire(blocking=False):
                 return unavailable("busy")
             try:
-                # Scope is checked in the same worker that will perform the external read.
-                verify()
-                return read(kind) if time.monotonic() < deadline else unavailable()
+                if not self._source_slots.acquire(blocking=False):
+                    return unavailable("busy")
+                try:
+                    # Scope and capacity stay with the worker until its read actually returns.
+                    verify()
+                    return read(kind) if time.monotonic() < deadline else unavailable()
+                finally:
+                    self._source_slots.release()
             finally:
-                self._source_slots.release()
+                slots.release()
 
         with move_on_after(max(0, deadline - time.monotonic())) as limit:
             response = await to_thread.run_sync(dispatch, abandon_on_cancel=True)
@@ -98,14 +107,17 @@ class EvidencePlanning:
         verify: Callable[[], None],
         deadline: float,
     ) -> tuple[str, ...]:
-        candidates = tuple(kind for kind in plan.required if reads[kind]["state"] == "offline")
+        candidates: tuple[RecordKind, ...] = tuple(kind for kind in plan.required if reads[kind]["state"] == "offline")
         if len(plan.required) < 2 or not candidates or deadline <= time.monotonic():
             return ()
         with move_on_after(max(0, deadline - time.monotonic())) as verified:
             await to_thread.run_sync(verify, abandon_on_cancel=True)
         if verified.cancel_called:
             return ("repair:budget",)
-        priority = max(candidates, key=lambda source: plan.requirements[source])
+        priority: RecordKind = max(candidates, key=lambda source: (plan.requirements[source], source == "record"))
+        leaders: tuple[RecordKind, ...] = tuple(
+            kind for kind in candidates if plan.requirements[kind] == plan.requirements[priority]
+        )
         outcomes = {"sources": [
             {"kind": kind, "state": reads[kind]["state"], "requirements": plan.requirements[kind]}
             for kind in plan.required
@@ -113,19 +125,16 @@ class EvidencePlanning:
         # Models share a deadline that leaves time for the one hospital read.
         model_deadline = deadline - REPAIR_READ_RESERVE_SECONDS
         receipts = []
-        if len(candidates) > 1 and self.planner:
+        if len(leaders) > 1 and self.planner:
             choice = await self._pick(self.planner, PLAN_PROMPT, outcomes, candidates, model_deadline)
-            planned = next((kind for kind in candidates if kind == choice), None)
-            receipts.append("planner:used" if planned else "planner:fallback")
-            if planned:
-                priority = planned
+            receipts.append("planner:used" if choice == priority else "planner:rejected" if choice else "planner:fallback")
         if len(candidates) > 1 and self.reviewer:
             choice = await self._pick(self.reviewer, REVIEW_PROMPT, {**outcomes, "suggested": priority},
                                       (*candidates, ""), model_deadline)
-            receipts.append("reviewer:used" if choice is not None else "reviewer:fallback")
             if choice == "":
-                return (*receipts, "repair:stopped")
-            selected = next((kind for kind in candidates if kind == choice), None)
+                return (*receipts, "reviewer:used", "repair:stopped")
+            selected: RecordKind | None = next((kind for kind in leaders if kind == choice), None)
+            receipts.append("reviewer:used" if selected else "reviewer:rejected" if choice else "reviewer:fallback")
             if selected:
                 priority = selected
         if deadline <= time.monotonic():

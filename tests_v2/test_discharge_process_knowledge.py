@@ -94,11 +94,32 @@ def test_patient_can_follow_two_domestic_discharge_sources_while_hospital_is_una
             expect(saved_answer).to_contain_text("暂无能回答这个问题的资料")
             expect(community).to_have_count(0)
 
+            pending = ask("有份化验还没回来，出院以后该打给谁？", "guide")
+            assert "pending-results" in pending.text()
+            expect(saved_answer.get_by_role("link", name="确认待出报告怎么跟进", exact=False)).to_be_visible()
+            assert len(reads) == count
+            personal_result = ask("替我查一下我这份化验报告，帮我查进度。", "guide").json()
+            assert not any(answer["citations"] for answer in personal_result["answers"])
+
             mixed = ask("出院转社区后怎么联系家庭医生？这次医院复诊几点到？", "ask-plan")
             assert len(reads) == count + 1
             assert mixed.json()["appointment_status"] == "unavailable"
             expect(answer.get_by_role("link", name="出院后联系社区家庭医生", exact=False)).to_have_attribute("href", COMMUNITY_SOURCE)
             expect(answer).to_contain_text("这份安排暂时无法核实")
             expect(answer).not_to_contain_text("09:40")
+
+            combined = ask("有份化验还没回来，出院以后该打给谁，复诊到底哪天去？", "ask-plan").json()
+            assert len(reads) == count + 2
+            assert combined["appointment_status"] == "unavailable"
+            assert any("pending-results" in [citation["reference"] for citation in reply.get("citations", [])]
+                       for reply in combined["replies"])
+            expect(answer).to_contain_text("这份安排暂时无法核实")
+
+            online = True
+            with_record = ask("胳膊上套的仪器量出两个数，要抄在本子上，复诊到底哪天去？", "ask-plan").json()
+            assert any(reply.get("hospital_appointment") for reply in with_record["replies"])
+            expect(answer).to_contain_text("09:40")
+            assert any("home-bp-recording" in [citation["reference"] for citation in reply.get("citations", [])]
+                       for reply in with_record["replies"])
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             capture(page, "patient-sees-local-community-guide-and-missing-appointment-separately", full_page=False)

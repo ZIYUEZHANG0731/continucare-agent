@@ -21,11 +21,16 @@ from .dialogue import (
     DialogueResult,
     validated_dialogue,
 )
+from .education_language import (
+    PATIENT_ACTION,
+    UNAUTHORIZED_RECORD,
+    spoken_measurement_judgment,
+)
 from .knowledge import RELEASE, Candidate, Release, candidates, compact
 from .models import EvidenceRanker
 from .patient_assist import oxygen_question_guard
 
-HARNESS_VERSION = "care-harness/2.1"
+HARNESS_VERSION = "care-harness/2.2"
 MAX_QUESTIONS = 5
 MAX_CITATIONS = 2
 # Four points is the score of one matched character in the phrase ranker.
@@ -45,11 +50,17 @@ CLINICAL_SCOPE = re.compile(
     r"(伤口|切口|疼|头晕|发烧|血压|血糖|发热).{0,12}(?:怎么办|要不要去|要紧吗)|"
     r"应该.{0,8}(?:吃|停|用).{0,8}(?:药|片)|我该不该|照这个量|"
     r"(?:药|颗|片).{0,14}(?:先不吃|先别吃|不吃.{0,4}吗|不服.{0,4}吗|隔天(?:用|吃|服)|"
-    r"改成.{0,8}(?:每天|一天|一周|每周))"
+    r"改成.{0,8}(?:每天|一天|一周|每周))|"
+    r"(?:药|剂量).{0,12}(?:砍|掰|省|减|少吃|少用).{0,4}(?:一半|半片|半颗|半粒|半支|一顿|一回)|"
+    r"(?:少吃|少用|停吃|省一顿).{0,8}(?:药|降压片|降糖药)|"
+    r"(?:药|剂量).{0,8}(?:先)?(?:省掉|跳过|略过)|(?:省掉|跳过|略过).{0,8}(?:这顿|这次|的药)|"
+    r"(?:药|大夫开|医生开).{0,22}(?:直接停了|就停了)|"
+    r"(?:医生开|医嘱|按处方).{0,28}(?:少吃|少服|漏了).{0,18}(?:多吞|补过去|多吃)|"
+    r"(?:药|处方).{0,30}改成(?:只|就|先)?(?:吞|吃|服|用).{0,5}(?:粒|颗|片|支|毫克|毫升)"
 )
 BLOOD_PRESSURE_JUDGMENT = re.compile(
     r"(?:血压|高压|低压|收缩压|舒张压).{0,28}(?:偏高吗|偏低吗|太高吗|太低吗|算高吗|算低吗|高不高|低不低|"
-    r"是(?:不是)?高血压|高血压吗|有没有危险|要不要(?:去医院|就医)|"
+    r"是(?:不是)?高血压|算不算正常|高血压吗|有没有危险|要不要(?:去医院|就医)|"
     r"(?:需要|需不需要|是不是该|该不该)(?:赶紧|现在|马上|立刻)?(?:去医院|就医|看医生|去急诊))"
 )
 BLOOD_GLUCOSE_JUDGMENT = re.compile(
@@ -82,6 +93,7 @@ BOUNDARIES = re.compile(
     r"(?<=[。！？!?；;])|[\r\n]+|[，,、](?=(?:还想|另外|顺便|以及|也想|药单|用药清单|线上复诊|视频复诊|远程就诊))"
     r"|(?<=，)(?=你也帮我)|(?=顺便帮我)"
 )
+ELABORATION = re.compile(r"^(?:我)?(?:想先|主要是|就是想|打算先|准备先)")
 
 Decision = Literal["grounded", "care", "clarify", "unsupported", "urgent"]
 ModelState = Literal["offline", "not_needed", "used", "fallback"]
@@ -152,16 +164,16 @@ class CareHarness:
         preamble: tuple[str, ...], reference_scope: tuple[str, ...],
     ) -> tuple[Answer, list[Candidate]]:
         normalized = compact(question)
-        if any(rule.search(normalized) for rule in (
+        if spoken_measurement_judgment(normalized) or any(rule.search(normalized) for rule in (
             CLINICAL_SCOPE, BLOOD_PRESSURE_JUDGMENT, BLOOD_GLUCOSE_JUDGMENT, PEAK_FLOW_JUDGMENT,
         )):
             return _answer(question, "care", "individual_care"), []
         if PEAK_FLOW.search(normalized) and OTHER_LUNG_MEASUREMENT.search(normalized):
             return _answer(question, "clarify", "choose_measurement"), []
         outside = {match[0] for match in OUTSIDE_SCOPE.finditer(normalized)}
-        if outside - RECORD_COPY_PROCEDURE:
+        if outside - RECORD_COPY_PROCEDURE or PATIENT_ACTION.search(normalized) or UNAUTHORIZED_RECORD.search(normalized):
             return _answer(question, "unsupported", "outside_library"), []
-        hits = candidates(question, self.release, context=preamble)
+        hits = candidates(question, self.release, context=preamble, spoken=True)
         if stroke_record_question(question):
             hits = [hit for hit in hits if hit.card.id == "stroke-rehab-log"]
         if outside:
@@ -244,9 +256,20 @@ class CareHarness:
         plans: list[tuple[str, tuple[str, ...]]] = []
         preamble: tuple[str, ...] = ()
         for item in items:
+            # Attach a declarative explanation to its question only when each names the same education card.
+            if plans and item.endswith("。") and ELABORATION.match(item) and not CLINICAL_SCOPE.search(compact(item)):
+                previous, prior_scope = plans[-1]
+                now = candidates(item, self.release, context=prior_scope, spoken=True)
+                earlier = candidates(previous, self.release, context=prior_scope, spoken=True)
+                if len(now) == len(earlier) == 1 and now[0].specific and now[0].card.id == earlier[0].card.id:
+                    plans[-1] = (previous + item, prior_scope)
+                    continue
             if (
-                has_question and item.endswith(("。", "！", "!")) and not QUESTION.search(item)
+                has_question and item.endswith(("。", "！", "!", "；", ";")) and not QUESTION.search(item)
                 and not CLINICAL_SCOPE.search(compact(item))
+                and (not item.endswith(("；", ";")) or not any(
+                    hit.specific for hit in candidates(item, self.release, context=preamble, spoken=True)
+                ))
             ):
                 preamble = tuple(dict.fromkeys((*preamble, *self.release.topic_context(item))))
                 continue

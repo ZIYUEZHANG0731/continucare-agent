@@ -104,7 +104,7 @@ def test_terminal_shows_elapsed_signoffs_and_open_cases_in_the_same_window(brows
         desk.goto(origin + "/preparation")
         desk.get_by_label("访问码", exact=True).fill(terminal_key)
         desk.get_by_role("button", name="进入工作区", exact=True).click()
-        desk.get_by_text("按时间看交班事项", exact=True).click()
+        desk.get_by_text("按时间看签到与回拨", exact=True).click()
         desk.get_by_label("开始时间", exact=True).fill(day + "T16:00")
         desk.get_by_label("结束时间", exact=True).fill(day + "T18:00")
         desk.get_by_role("button", name="查看交班事项", exact=True).click()

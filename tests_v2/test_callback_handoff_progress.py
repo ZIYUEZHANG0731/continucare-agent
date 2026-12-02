@@ -138,7 +138,7 @@ def test_terminal_resumes_the_same_shift_window_after_each_handoff(browser, cade
         page.goto(origin + "/preparation")
         page.get_by_label("访问码", exact=True).fill(terminal_key)
         page.get_by_role("button", name="进入工作区", exact=True).click()
-        page.get_by_text("按时间看交班事项", exact=True).click()
+        page.get_by_text("按时间看签到与回拨", exact=True).click()
         page.get_by_label("开始时间", exact=True).fill(start)
         page.get_by_label("结束时间", exact=True).fill(end)
         with page.expect_response("**/api/terminal/shift-window?*") as listed:
@@ -462,7 +462,7 @@ def test_terminal_shift_window_shows_the_missed_attempt_and_then_the_new_booking
         desk.goto(origin + "/preparation")
         desk.get_by_label("访问码", exact=True).fill(terminal_key)
         desk.get_by_role("button", name="进入工作区", exact=True).click()
-        desk.get_by_text("按时间看交班事项", exact=True).click()
+        desk.get_by_text("按时间看签到与回拨", exact=True).click()
         desk.get_by_label("开始时间", exact=True).fill(day + "T19:00")
         desk.get_by_label("结束时间", exact=True).fill(day + "T20:00")
         check = desk.get_by_role("button", name="查看交班事项", exact=True)

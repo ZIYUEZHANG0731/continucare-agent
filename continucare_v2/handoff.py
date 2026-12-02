@@ -485,17 +485,25 @@ class HospitalReader:
                 return {"state": "not_observed", "observed_at": None}
             return {"state": observed[3], "observed_at": observed[2].isoformat()}
 
-    def clinical(self, subject: str, resource: Literal["DocumentReference", "QuestionnaireResponse"]) -> dict:
-        if not PATIENT_REF.fullmatch(subject) or resource not in {"DocumentReference", "QuestionnaireResponse"}:
+    def clinical(self, subject: str, resource: Literal["DocumentReference", "QuestionnaireResponse", "DiagnosticReport"]) -> dict:
+        if not PATIENT_REF.fullmatch(subject) or resource not in {"DocumentReference", "QuestionnaireResponse", "DiagnosticReport"}:
             raise HospitalDataError("invalid")
         params: dict[str, str | int] = {"patient": "Patient/" + subject, "_count": 30}
         if resource == "QuestionnaireResponse":
             params["questionnaire"] = self.followup_form
+        elif resource == "DiagnosticReport":
+            params.update({"category": "http://terminology.hl7.org/CodeSystem/v2-0074|RAD", "_total": "accurate",
+                           "status": "final,amended,corrected"})
         else:
             params["type"] = f"{DISCHARGE_SYSTEM}|{DISCHARGE_CODE}"
         return self._fetch(resource, params)
 
-    def _fetch(self, resource: str, params: dict[str, str | int]) -> dict:
+    def patient_identity(self, subject: str) -> dict:
+        if not PATIENT_REF.fullmatch(subject):
+            raise HospitalDataError("invalid")
+        return self._fetch("Patient/" + subject, {}, expected="Patient")
+
+    def _fetch(self, resource: str, params: dict[str, str | int], *, expected: str = "Bundle") -> dict:
         parsed = urlsplit(self.base)
         host = parsed.hostname
         if not host:
@@ -506,7 +514,7 @@ class HospitalReader:
         if self.token:
             headers["Authorization"] = "Bearer " + self.token
         try:
-            path = parsed.path.rstrip("/") + "/" + resource + "?" + urlencode(params)
+            path = parsed.path.rstrip("/") + "/" + resource + ("?" + urlencode(params) if params else "")
             client.request("GET", path, headers=headers)
             response = client.getresponse()
             if response.status in {401, 403}:
@@ -519,7 +527,7 @@ class HospitalReader:
             if len(encoded) > 819_200:
                 raise HospitalDataError("invalid")
             payload = json.loads(encoded, parse_float=Decimal if resource == "QuestionnaireResponse" else None)
-            if not isinstance(payload, dict) or payload.get("resourceType") != "Bundle":
+            if not isinstance(payload, dict) or payload.get("resourceType") != expected:
                 raise HospitalDataError("invalid")
             return payload
         except (ssl.SSLError, json.JSONDecodeError, UnicodeError, RecursionError, InvalidOperation):

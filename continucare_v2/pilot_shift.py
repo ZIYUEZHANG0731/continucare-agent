@@ -89,6 +89,13 @@ def read_shift_window(store: "PilotStore", token: str, start: str, end: str) -> 
                    WHERE c.closed_at IS NULL AND c.next_callback IS NULL AND c.last_attempt_outcome IN ('reached','no_answer')
                      AND NOT EXISTS (SELECT 1 FROM contact_cutoffs s WHERE s.task_id=c.id)
                    UNION ALL
+                   SELECT c.visit_id,'carried_contact',min(s.cutoff_at),NULL,NULL,NULL
+                   FROM followup_cadence_contact_state c JOIN original_contact_cutoffs s ON s.task_id=c.id
+                   WHERE c.closed_at IS NULL AND c.next_callback IS NULL AND c.last_attempt_outcome IS NULL
+                     AND s.occurrence=1 AND s.cutoff_at<:start AND s.cutoff_at<=:observed
+                     AND NOT EXISTS (SELECT 1 FROM contact_cutoffs current WHERE current.task_id=c.id)
+                   GROUP BY c.id,c.visit_id
+                   UNION ALL
                    SELECT c.visit_id,'open_contact',s.cutoff,
                           CASE WHEN c.next_callback IS NOT NULL THEN 'booked'
                                WHEN c.last_attempt_outcome='reached' THEN 'awaiting_time'

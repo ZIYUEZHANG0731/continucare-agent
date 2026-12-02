@@ -38,8 +38,11 @@ def open_case(page, address, nurse_code):
     page.get_by_role("button", name="合成护士处理病例", exact=False).click()
 
 
-@pytest.mark.parametrize("outage", ["none", "write", "next-read", "next-changed"])
-def test_review_and_continue_preserves_the_current_record_on_interruptions(case, browser, outage):
+@pytest.mark.parametrize(("kind", "outage"), [
+    ("review", "none"), ("review", "write"), ("review", "next-read"), ("review", "next-changed"),
+    ("refer", "manual"), ("refer", "none"), ("refer", "write"), ("refer", "next-read"),
+])
+def test_review_and_continue_preserves_the_current_record_on_interruptions(case, browser, kind, outage):
     store, visit, report, _, _, nurse_id, nurse_code, *_ = case
     _, doctor_code = store.issue_staff("合成下一位的医生", "doctor")
     nurse = store.login(nurse_code)
@@ -58,12 +61,14 @@ def test_review_and_continue_preserves_the_current_record_on_interruptions(case,
         open_case(page, origin, nurse_code)
         source = page.locator("#checkin-" + report)
         target = page.locator("#checkin-" + next_report)
-        action = source.get_by_role("button", name="核对并打开下一条", exact=True)
+        button_name = ("核对并打开下一条" if kind == "review" else
+                       "转交这条近况" if outage == "manual" else "转交并打开下一条")
+        action = source.get_by_role("button", name=button_name, exact=True)
         writes = []
         page.on("request", lambda req: writes.append(req.url) if req.method == "POST" and "/checkins/" in req.url else None)
-        if outage != "none":
-            path = "/api/visits/" + (visit + "/checkins/review" if outage == "write" else next_visit + "/checkins")
-            page.evaluate("""({ path, outage }) => {
+        if outage not in {"none", "manual"}:
+            path = "/api/visits/" + (visit + "/checkins/" + kind if outage == "write" else next_visit + "/checkins")
+            page.evaluate("""({ path, outage, kind }) => {
               const fetchNow = window.fetch;
               window.syntheticNextReviewAttempts = 0;
               window.fetch = (url, options) => {
@@ -73,18 +78,27 @@ def test_review_and_continue_preserves_the_current_record_on_interruptions(case,
                   document.documentElement.dataset.nextReviewHeld = "true";
                   window.releaseNextReview = () => resolve(fetchNow(url, options));
                 });
+                if (outage === "write" && kind === "refer") return fetchNow(url, options).then(result => {
+                  if (!result.ok) return result;
+                  throw new TypeError("合成转交回包丢失");
+                });
                 return Promise.resolve(new Response('{"error":"合成读取或保存中断"}', {
                   status: 503, headers: {"Content-Type":"application/json"},
                 }));
               };
               window.restoreNextReview = () => { window.fetch = fetchNow; };
-            }""", {"path": path, "outage": outage})
+            }""", {"path": path, "outage": outage, "kind": kind})
         action.click()
         if outage == "write":
             expect(source.get_by_role("status")).to_contain_text("这次提交的结果待核对")
             expect(target).to_have_count(0)
+            if kind == "refer":
+                source.get_by_role("button", name="重新读取近况", exact=True).click()
+                expect(source.locator("[data-checkin-stage]")).to_have_text("已转给负责医生")
+                expect(target).to_have_count(0)
         elif outage == "next-read":
-            expect(source.get_by_role("status")).to_contain_text("已核对。暂时无法打开")
+            expected = "已核对" if kind == "review" else "已转交给医生"
+            expect(source.get_by_role("status")).to_contain_text(expected + "。暂时无法打开")
             expect(target).to_have_count(0)
             page.evaluate("window.restoreNextReview()")
             source.get_by_role("button", name="重新打开下一条", exact=True).click()
@@ -95,12 +109,21 @@ def test_review_and_continue_preserves_the_current_record_on_interruptions(case,
             page.evaluate("window.releaseNextReview()")
             expect(source.get_by_role("status")).to_contain_text("下一条待办有更新")
             expect(target).to_have_count(0)
+        elif outage == "manual":
+            expect(source.locator("[data-checkin-stage]")).to_have_text("已转给负责医生")
+            expect(source).to_be_focused()
+            page.get_by_role("button", name="返回计划列表", exact=True).click()
+            page.get_by_role("button", name="下一份合成随访", exact=False).click()
+            expect(target).to_be_focused()
         else:
             expect(target).to_be_focused()
-        if outage != "none":
+        if outage not in {"none", "manual"}:
             assert page.evaluate("window.syntheticNextReviewAttempts") == 1
-        assert writes == ([] if outage == "write" else [origin + "/api/visits/" + visit + "/checkins/review"])
-        assert bool(store.checkins(nurse, visit)["entries"][0]["reviewed_at"]) == (outage != "write")
+        saved = outage != "write" or kind == "refer"
+        assert writes == ([origin + "/api/visits/" + visit + "/checkins/" + kind] if saved else [])
+        result = store.checkins(nurse, visit)["entries"][0]
+        assert bool(result["reviewed_at"]) == saved
+        assert bool(result["doctor_pending"]) == (kind == "refer" and saved)
         assert bool(store.checkins(nurse, next_visit)["entries"][0]["reviewed_at"]) == (outage == "next-changed")
 
 

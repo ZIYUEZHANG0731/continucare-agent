@@ -37,16 +37,16 @@ def test_open_nurse_callback_distinguishes_the_first_cutoff_from_current_invitat
         card.focus()
         move(1, 9, 30)
         invite = store.release_invitation(nurse, visit, 1, uuid4().hex)
-        expect(reason).to_contain_text("邀请已生成，尚未记录患者打开", timeout=9_500)
+        expect(reason).to_contain_text("邀请已生成，尚未收到患者端打开请求", timeout=9_500)
         expect(card).to_be_focused()
         patient = store.login(invite, role="patient")
         store.detail(patient, visit)
-        expect(reason).to_contain_text("患者已打开当前入口", timeout=9_500)
+        expect(reason).to_contain_text("已收到患者端打开请求", timeout=9_500)
         expect(reason).to_contain_text(historical)
         expect(reason).not_to_contain_text("请先核对患者入口")
         move(1, 17, 2)
         expect(card).to_contain_text("2 天待核对", timeout=9_500)
-        expect(reason).to_contain_text("患者已打开当前入口")
+        expect(reason).to_contain_text("已收到患者端打开请求")
         tasks = scheduler.status(nurse, visit)["tasks"]
         assert len(tasks) == 1 and tasks[0]["id"] == task["id"]
         assert tasks[0]["reason"] == "not_invited" and tasks[0]["attempt_count"] == 0

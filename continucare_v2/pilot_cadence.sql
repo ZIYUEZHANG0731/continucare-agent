@@ -53,6 +53,9 @@ CREATE TABLE IF NOT EXISTS followup_cadence_slots (
     PRIMARY KEY(cadence_id,day)
 );
 CREATE INDEX IF NOT EXISTS cadence_slots_due ON followup_cadence_slots(due_at) WHERE resolved_at IS NULL;
+CREATE INDEX IF NOT EXISTS cadence_pending_due ON followup_cadence_slots(due_at,cadence_id)
+    WHERE resolved_at IS NULL AND skipped_at IS NULL AND contact_task IS NULL;
+CREATE INDEX IF NOT EXISTS cadence_slots_by_day ON followup_cadence_slots(day);
 
 CREATE TABLE IF NOT EXISTS followup_checkin_submissions (
     checkin_id TEXT PRIMARY KEY REFERENCES followup_checkins(id),

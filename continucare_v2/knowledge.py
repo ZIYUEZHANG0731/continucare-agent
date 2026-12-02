@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from .education_language import spoken_topic
+
 URGENT_URL = "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202607/t20260713_4759730.html"
 URGENT_NOTICE = "如果你或身边的人正在经历突发严重不适，请立即联系当地急救服务（中国大陆 120）。随访留言不会实时监看。"
 
@@ -255,7 +257,7 @@ def _scope_match(card: Card, question: str, context: tuple[str, ...]) -> tuple[s
 
 
 def candidates(
-    question: str, release: Release = RELEASE, *, context: tuple[str, ...] = ()
+    question: str, release: Release = RELEASE, *, context: tuple[str, ...] = (), spoken: bool = False,
 ) -> list[Candidate]:
     normalized = compact(question)
     found = []
@@ -281,4 +283,9 @@ def candidates(
         score = max(phrase_score, scope_score) + len(phrases) * 2 + len(words)
         specific = bool(composed) or any(term not in card.weak_terms for term in phrases)
         found.append(Candidate(card, (composed or phrases)[:3], score, specific))
+    if spoken and (not found or all(not hit.specific or hit.card.id in {"care-contact", "discharge", "visit"} for hit in found)):
+        topic = spoken_topic(normalized, compact("".join(context)))
+        if topic and (card := release.get(topic)) and not card.excludes(normalized, audience):
+            # Keep the same released source and scope. Never send matched patient wording to a ranker.
+            return [Candidate(card, (card.title,), 1)]
     return sorted(found, key=lambda hit: -hit.score)

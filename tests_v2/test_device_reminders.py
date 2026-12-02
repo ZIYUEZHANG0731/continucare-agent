@@ -4,7 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta
 from hashlib import sha256
-from threading import Event
+from http.client import BadStatusLine, LineTooLong
+from threading import Event, Lock
+from time import perf_counter, sleep
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -149,7 +151,7 @@ def test_terminal_detects_stalled_device_dispatch_while_site_checkins_keep_worki
         assert send(channels, path + "/device-reminders", subscription()).is_success
         cold = operator.get("/api/terminal")
         assert cold.json()["device_reminder_health"] == {"last_scan": None, "stalled": True,
-                                                     "unconfirmed_attempts": 0, "observation_minutes": 15}
+                                                     "unconfirmed_attempts": 0, "gone_attempts": 0, "observation_minutes": 15}
         reminders.dispatch(now)
         fresh = operator.get("/api/terminal", headers={"If-None-Match": cold.headers["etag"]})
         assert fresh.status_code == 200 and not fresh.json()["device_reminder_health"]["stalled"]
@@ -164,7 +166,7 @@ def test_terminal_detects_stalled_device_dispatch_while_site_checkins_keep_worki
         late = operator.get("/api/terminal", headers={"If-None-Match": fresh.headers["etag"]})
         assert late.status_code == 200
         assert late.json()["device_reminder_health"] == {"last_scan": checkpoint, "stalled": True,
-                                                     "unconfirmed_attempts": 0, "observation_minutes": 15}
+                                                     "unconfirmed_attempts": 0, "gone_attempts": 0, "observation_minutes": 15}
         assert not late.json()["cadence_health"]["stalled"]
         assert status(channels, path)["today"]["stage"] == "due"
         assert channels.get(path + "/device-reminders").json()["enabled"]
@@ -190,7 +192,7 @@ def test_terminal_detects_stalled_device_dispatch_while_site_checkins_keep_worki
         scheduler.store.backup(snapshot)
         restored = DeviceReminders(PilotStore(snapshot), sender, ORIGIN)
         assert restored.health() == {"last_scan": None, "stalled": True,
-                                                     "unconfirmed_attempts": 0, "observation_minutes": 15}
+                                                     "unconfirmed_attempts": 0, "gone_attempts": 0, "observation_minutes": 15}
 
 
 @pytest.mark.parametrize("dispatched_first", [False, True])
@@ -239,9 +241,11 @@ def test_checked_patient_state_wins_before_push_claim(team, device_session, acti
 
 
 @pytest.mark.parametrize("action", ["report", "skip", "pause", "disable", "withdraw", "replace_device", "revoke_scope"])
-def test_state_committed_while_preparing_push_wins_before_transport(team, device_session, monkeypatch, action):
+@pytest.mark.parametrize("parallel", [False, True])
+def test_state_committed_while_preparing_push_wins_before_transport(team, device_session, monkeypatch, action, parallel):
     patient, _, doctor, terminal, path, visit, *_ = team
     channels, enroll, advance, reminders, sender = device_session
+    sender.concurrent_sends = parallel
     enroll(channels)
     at = advance(0, 9)
     state = status(channels, path)
@@ -342,9 +346,11 @@ def test_prompt_selected_near_reminder_time_yields_to_the_later_phase(team, devi
         assert [row["phase"] for row in db.execute("SELECT phase FROM followup_push_attempts WHERE visit_id=?", (visit,))] == ["reminder"]
 
 
-def test_patient_can_submit_while_transport_is_busy_and_unknown_send_is_not_retried(team, device_session, monkeypatch):
+@pytest.mark.parametrize("parallel", [False, True])
+def test_patient_can_submit_while_transport_is_busy_and_unknown_send_is_not_retried(team, device_session, monkeypatch, parallel):
     patient, _, _, _, path, visit, *_ = team
     channels, enroll, advance, reminders, sender = device_session
+    sender.concurrent_sends = parallel
     enroll(channels)
     at = advance(0, 9)
     started = Event()
@@ -370,6 +376,144 @@ def test_patient_can_submit_while_transport_is_busy_and_unknown_send_is_not_retr
     assert len(sender.sends) == 1
     with reminders.store.tx() as db:
         assert db.execute("SELECT outcome FROM followup_push_attempts WHERE visit_id=?", (visit,)).fetchone()[0] == "unconfirmed"
+
+
+@pytest.mark.parametrize("error", [BadStatusLine("synthetic invalid status"), LineTooLong("synthetic header")])
+def test_malformed_provider_reply_does_not_stop_other_due_pushes_or_repeat_the_claim(cadence, error, monkeypatch):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    enrolled_at = move(0, 8)
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return enrolled_at.astimezone(tz) if tz else enrolled_at.replace(tzinfo=None)
+
+    monkeypatch.setattr("continucare_v2.pilot_push.datetime", Clock)
+    _, doctor_key = store.issue_staff("合成提醒医生", "doctor")
+    nurse_id, nurse_key = store.issue_staff("合成提醒护士", "nurse")
+    doctor, nurse = store.login(doctor_key), store.login(nurse_key)
+
+    class FirstResponseMalformed(FakePush):
+        def send(self, *args):
+            response = super().send(*args)
+            if len(self.sends) == 1:
+                raise error
+            return response
+
+    sender = FirstResponseMalformed()
+    reminders = DeviceReminders(store, sender, ORIGIN)
+    plan = {"kind": "check-appointment", "instruction": "合成安排。", "provenance": "合成签署",
+            "contact": "010-55550123", "appointment": fields["ends"]}
+    for index in range(2):
+        visit = store.publish(doctor, {**plan, "label": f"合成提醒 {index}"}, uuid4().hex, nurse=nurse_id)["id"]
+        scheduler.sign(doctor, visit, fields, now=enrolled_at)
+        invite = store.release_invitation(nurse, visit, 1, uuid4().hex)
+        patient = store.login(invite, role="patient")
+        store.detail(patient, visit)
+        reminders.enable(patient, visit, subscription(f"{ENDPOINT}-{index}", b64(bytes([index + 1]) * 32)))
+
+    now = move(0, 9)
+    reminders.dispatch(now)
+    reminders.dispatch(now)
+    assert len(sender.sends) == 2
+    with store.tx() as db:
+        assert [row[0] for row in db.execute("SELECT outcome FROM followup_push_attempts ORDER BY outcome")] == [
+            "accepted", "unconfirmed",
+        ]
+        assert db.execute("SELECT count(*) FROM followup_push_runtime").fetchone()[0] == 1
+    reminders.dispatch(move(0, 12))
+    assert len(sender.sends) == 4
+
+
+def test_reminder_worker_resumes_scanning_after_a_dispatch_exception(tmp_path, monkeypatch):
+    failed = Event()
+    recovered = Event()
+
+    def simulated_dispatch(_reminders):
+        if not failed.is_set():
+            failed.set()
+            raise RuntimeError("合成发件线程启动失败")
+        recovered.set()
+
+    monkeypatch.setattr(DeviceReminders, "dispatch", simulated_dispatch)
+    app = create_pilot_app(tmp_path / "worker.sqlite", origin=ORIGIN, push_transport=FakePush())
+    with TestClient(app, base_url=ORIGIN):
+        assert failed.wait(timeout=3)
+        assert recovered.wait(timeout=8)
+
+
+@pytest.mark.parametrize("parallel", [False, True], ids=["serial", "bounded_parallel"])
+def test_ward_push_wave_stays_in_the_delivery_window(cadence, monkeypatch, parallel):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    reference = move(0, 8)
+    started = None
+    speed = 30
+    total = 120
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            moment = reference if started is None else reference + timedelta(seconds=(perf_counter() - started) * speed)
+            return moment.astimezone(tz) if tz else moment.replace(tzinfo=None)
+
+    class SlowTransport(FakePush):
+        concurrent_sends = parallel
+
+        def __init__(self):
+            super().__init__()
+            self.lock = Lock()
+            self.active = self.peak = 0
+            self.returned_after = []
+
+        def send(self, *args):
+            with self.lock:
+                self.active += 1
+                self.peak = max(self.peak, self.active)
+                super().send(*args)
+            sleep(3 / speed)
+            with self.lock:
+                self.active -= 1
+                self.returned_after.append((Clock.now(reference.tzinfo) - reference).total_seconds())
+            return 201
+
+    monkeypatch.setattr("continucare_v2.pilot_push.datetime", Clock)
+    sender = SlowTransport()
+    reminders = DeviceReminders(store, sender, ORIGIN)
+    _, doctor_code = store.issue_staff("合成医生", "doctor")
+    nurse_id, nurse_code = store.issue_staff("合成护士", "nurse")
+    doctor, nurse = store.login(doctor_code), store.login(nurse_code)
+    plan = {"kind": "check-appointment", "instruction": "合成安排。", "provenance": "合成署名",
+            "appointment": fields["ends"], "contact": "010-55550123"}
+    for index in range(total):
+        visit = store.publish(doctor, {**plan, "label": f"合成提醒 {index}"}, uuid4().hex, nurse=nurse_id)["id"]
+        scheduler.sign(doctor, visit, fields, now=reference)
+        code = store.release_invitation(nurse, visit, 1, uuid4().hex)
+        patient = store.login(code, role="patient")
+        store.detail(patient, visit)
+        reminders.enable(patient, visit, subscription(f"{ENDPOINT}-{index}", b64(index.to_bytes(32, "big"))))
+
+    reference = move(0, 9)
+    started = perf_counter()
+    deadline = reference + timedelta(minutes=5)
+    while Clock.now(reference.tzinfo) < deadline and len(sender.sends) < total:
+        reminders.dispatch()
+        if len(sender.sends) < total:
+            sleep(5 / speed)
+    reminders.dispatch()
+    accepted_in_window = sum(elapsed <= 300 for elapsed in sender.returned_after)
+    with store.tx() as db:
+        assert db.execute("SELECT count(*) FROM followup_push_attempts WHERE outcome='accepted'").fetchone()[0] == len(sender.sends)
+    assert len({sent["topic"] for sent in sender.sends}) == len(sender.sends)
+    print(json.dumps({"parallel": parallel, "devices": total, "attempted": len(sender.sends),
+                      "accepted_in_window": accepted_in_window, "peak_in_flight": sender.peak,
+                      "last_provider_response_virtual_seconds": round(max(sender.returned_after), 1)}))
+    if parallel:
+        assert accepted_in_window == total
+        assert 1 < sender.peak <= 4
+    else:
+        assert 0 < accepted_in_window < total
+        assert sender.peak == 1
 
 
 def test_push_permissions_outcomes_backup_and_reissue(team, device_session, tmp_path):
@@ -523,7 +667,8 @@ def test_vapid_envelopes_are_encrypted_and_recipient_url_never_redirects(tmp_pat
     assert len(attempts) == 1
 
 
-def test_terminal_observes_recent_unconfirmed_attempts_even_when_worker_is_healthy(team, device_session):
+@pytest.mark.parametrize("outcome", ["unconfirmed", "gone"])
+def test_terminal_observes_recent_failed_attempts_even_when_worker_is_healthy(team, device_session, outcome):
     _, nurse, _, terminal, path, visit, *_ = team
     channels, enroll, advance, reminders, sender = device_session
     with closing(TestClient(channels.app, base_url=ORIGIN, cookies=terminal.cookies)) as desk:
@@ -531,25 +676,30 @@ def test_terminal_observes_recent_unconfirmed_attempts_even_when_worker_is_healt
         reminders.dispatch(advance(0, 8, 59))
         initial = desk.get("/api/terminal")
         assert not initial.json()["device_reminder_health"]["stalled"]
-        sender.response = TimeoutError("Synthetic attempt with no provider receipt")
+        sender.response = TimeoutError("Synthetic attempt with no provider receipt") if outcome == "unconfirmed" else 410
+        counter = "unconfirmed_attempts" if outcome == "unconfirmed" else "gone_attempts"
         now = advance(0, 9)
         reminders.dispatch(now)
         reminders.dispatch(now)
         with reminders.store.tx() as db:
-            assert db.execute("SELECT outcome FROM followup_push_attempts WHERE visit_id=?", (visit,)).fetchone()[0] == "unconfirmed"
+            assert db.execute("SELECT outcome FROM followup_push_attempts WHERE visit_id=?", (visit,)).fetchone()[0] == outcome
         assert len(sender.sends) == 1 and not status(nurse, path)["tasks"]
         uncertain = desk.get("/api/terminal", headers={"If-None-Match": initial.headers["etag"]})
         assert uncertain.status_code == 200
         delivery = uncertain.json()["device_reminder_health"]
-        assert not delivery["stalled"] and delivery["unconfirmed_attempts"] == 1 and delivery["observation_minutes"] == 15
+        assert not delivery["stalled"] and delivery[counter] == 1 and delivery["observation_minutes"] == 15
+        if outcome == "gone":
+            assert delivery["unconfirmed_attempts"] == 0
 
         reminders.dispatch(advance(0, 9, 14))
         assert desk.get("/api/terminal", headers={"If-None-Match": uncertain.headers["etag"]}).status_code == 304
         reminders.dispatch(advance(0, 9, 15))
         expired = desk.get("/api/terminal", headers={"If-None-Match": uncertain.headers["etag"]})
         assert expired.status_code == 200 and not expired.json()["device_reminder_health"]["stalled"]
-        assert expired.json()["device_reminder_health"]["unconfirmed_attempts"] == 0
+        assert expired.json()["device_reminder_health"][counter] == 0
 
+        if outcome == "gone":
+            assert send(channels, path + "/device-reminders", subscription()).is_success
         sender.response = 201
         reminders.dispatch(advance(0, 12))
         assert len(sender.sends) == 2

@@ -95,6 +95,7 @@ def test_patient_retries_when_both_initial_followup_reads_are_unavailable(browse
     _, _, scheduler = cadence
     store = scheduler.store
     visit, _, invite, _, _, _ = team_case(store, local_day())
+    _, terminal_key = store.issue_staff("合成终端", "terminal")
     blocked = False
     original_checkins = PilotStore.checkins
     original_cadence = FollowupCadence.status
@@ -111,9 +112,11 @@ def test_patient_retries_when_both_initial_followup_reads_are_unavailable(browse
 
     monkeypatch.setattr(PilotStore, "checkins", read_checkins)
     monkeypatch.setattr(FollowupCadence, "status", read_cadence)
-    with voice_browser_server(store.path, None) as address, browser.new_context(
-        viewport={"width": 320, "height": 568}, is_mobile=True, has_touch=True,
-    ) as phone:
+    with (
+        voice_browser_server(store.path, None) as address,
+        browser.new_context(viewport={"width": 320, "height": 568}, is_mobile=True, has_touch=True) as phone,
+        browser.new_context() as office,
+    ):
         page = phone.new_page()
         opening = address + "/preparation"
         patient_heading = page.get_by_role("heading", name="打开我的随访", exact=True)
@@ -131,6 +134,13 @@ def test_patient_retries_when_both_initial_followup_reads_are_unavailable(browse
             expect(page.get_by_role("heading", name="为患者安排复诊")).to_have_count(0)
             expect(page.get_by_role("heading", name="待处理随访")).to_have_count(0)
             assert not page.url.endswith("#invite=" + invite)
+            if attempt == "invite":
+                desk = office.new_page()
+                desk.goto(address + "/preparation")
+                desk.get_by_label("访问码", exact=True).fill(terminal_key)
+                desk.get_by_role("button", name="进入工作区", exact=True).click()
+                expect(desk.get_by_text("已收到患者端打开请求", exact=True)).to_be_visible()
+                expect(visit_heading).to_have_count(0)
             blocked = False
             retry.click()
             expect(visit_heading).to_be_focused()

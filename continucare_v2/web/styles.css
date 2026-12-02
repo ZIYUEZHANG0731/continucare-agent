@@ -903,6 +903,12 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
 
 .team-single { max-width: 740px; }
 .callback-filter { min-height: 44px; margin-bottom: 12px; }
+.staff-queue-tabs, .staff-queue-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.staff-queue-tabs { margin-top: 12px; }
+.staff-queue-tabs button, .staff-queue-nav button { min-height: 44px; }
+.staff-queue-tabs button[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: #fff; }
+.staff-queue-nav { margin-top: 12px; }
+.staff-queue-nav span { flex: 1 1 12rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .nurse-queue-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .nurse-queue-filters .callback-filter { margin: 0; }
 .nurse-queue-filters button[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: #fff; }

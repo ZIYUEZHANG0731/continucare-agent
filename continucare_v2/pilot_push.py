@@ -5,8 +5,12 @@ import hashlib
 import json
 import re
 import sqlite3
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
+from http.client import HTTPException
 from pathlib import Path
+from threading import Lock, local
 from typing import TYPE_CHECKING, Protocol
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -20,6 +24,7 @@ if TYPE_CHECKING:
 
 _WINDOW_SECONDS = 300
 _BATCH_SEND_LIMIT = 20
+_SEND_WORKERS = 4
 _HEALTH_TICK_SECONDS = 30
 _HEALTH_STALL_SECONDS = 180
 _HEALTH_OBSERVATION_MINUTES = 15
@@ -87,23 +92,26 @@ def web_push_transport(key_file: str, contact: str) -> PushTransport:
         raise ValueError("推送运营方的联系地址无效。") from None
 
     class Transport:
+        concurrent_sends = True
         public_key = base64.urlsafe_b64encode(public).decode().rstrip("=")
 
         def __init__(self) -> None:
-            self.opener = build_opener(ProxyHandler({}), _NoRedirect())
+            self.sender = local()
+            self.auth_lock = Lock()
             self.auth_headers: dict[str, tuple[datetime, dict[str, str]]] = {}
 
         def send(self, endpoint: str, p256dh: str, auth: str, payload: str, ttl: int, topic: str) -> int:
             origin = provider_origin(endpoint)
             now = datetime.now(UTC)
-            expires, headers = self.auth_headers.get(origin, (now, {}))
-            if expires < now + timedelta(hours=1):
-                expires = now + timedelta(hours=12)
-                try:
-                    headers = vapid.sign({"aud": origin, "sub": contact, "exp": int(expires.timestamp())})
-                except VapidException:
-                    raise ValueError("invalid VAPID claims") from None
-                self.auth_headers[origin] = (expires, headers)
+            with self.auth_lock:
+                expires, headers = self.auth_headers.get(origin, (now, {}))
+                if expires < now + timedelta(hours=1):
+                    expires = now + timedelta(hours=12)
+                    try:
+                        headers = vapid.sign({"aud": origin, "sub": contact, "exp": int(expires.timestamp())})
+                    except VapidException:
+                        raise ValueError("invalid VAPID claims") from None
+                    self.auth_headers[origin] = (expires, headers)
             try:
                 message = WebPusher({"endpoint": endpoint, "keys": {"p256dh": p256dh, "auth": auth}})
                 body = message.encode(payload.encode())["body"]
@@ -113,8 +121,10 @@ def web_push_transport(key_file: str, contact: str) -> PushTransport:
                 **headers, "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
                 "TTL": str(ttl), "Topic": topic, "Urgency": "normal",
             })
+            if not hasattr(self.sender, "opener"):
+                self.sender.opener = build_opener(ProxyHandler({}), _NoRedirect())
             try:
-                with self.opener.open(request, timeout=3) as response:
+                with self.sender.opener.open(request, timeout=3) as response:
                     return response.status
             except HTTPError as problem:
                 problem.close()
@@ -269,16 +279,17 @@ class DeviceReminders:
         with self.store.tx() as db:
             row = db.execute("SELECT last_scan_at FROM followup_push_runtime WHERE transport_hash=?",
                              (self._transport_hash,)).fetchone()
-            unconfirmed = db.execute(
-                """SELECT count(*) FROM followup_push_attempts
-                   WHERE outcome IN ('claimed','unconfirmed') AND claimed_at>? AND claimed_at<=?
-                     AND (outcome='unconfirmed' OR claimed_at<=?)""",
-                (stamp(now - timedelta(minutes=_HEALTH_OBSERVATION_MINUTES)), stamp(now),
-                 stamp(now - timedelta(seconds=_CLAIM_GRACE_SECONDS))),
-            ).fetchone()[0]
+            attempts = db.execute(
+                """SELECT count(*) FILTER (WHERE outcome='unconfirmed' OR (outcome='claimed' AND claimed_at<=:grace)),
+                          count(*) FILTER (WHERE outcome='gone')
+                   FROM followup_push_attempts
+                   WHERE outcome IN ('claimed','unconfirmed','gone') AND claimed_at>:first AND claimed_at<=:now""",
+                {"first": stamp(now - timedelta(minutes=_HEALTH_OBSERVATION_MINUTES)), "now": stamp(now),
+                 "grace": stamp(now - timedelta(seconds=_CLAIM_GRACE_SECONDS))},
+            ).fetchone()
         last_scan = row["last_scan_at"] if row else None
         stalled = last_scan is None or now - datetime.fromisoformat(last_scan) > timedelta(seconds=_HEALTH_STALL_SECONDS)
-        return {"last_scan": last_scan, "stalled": stalled, "unconfirmed_attempts": unconfirmed,
+        return {"last_scan": last_scan, "stalled": stalled, "unconfirmed_attempts": attempts[0], "gone_attempts": attempts[1],
                 "observation_minutes": _HEALTH_OBSERVATION_MINUTES}
 
     def dispatch(self, now: datetime | None = None) -> None:
@@ -296,35 +307,54 @@ class DeviceReminders:
             )
 
     def _dispatch(self, transport: PushTransport, now: datetime | None) -> None:
-        authorized = 0
-        # A candidate lost to another worker must not exhaust the batch's delivery slots.
-        for _ in range(2 * _BATCH_SEND_LIMIT):
-            with self.store.tx() as db:
-                job = self._candidate(db, now or datetime.now(UTC), transport.public_key)
-            if not job:
-                return
-            identity = (job["visit_id"], job["day"], job["phase"])
-            topic = hashlib.sha256((job["device_id"] + "|" + "|".join(identity)).encode()).hexdigest()[:32]
-            expires = min(datetime.fromisoformat(job["valid_until"]),
-                          datetime.fromisoformat(job["offered_at"]) + timedelta(seconds=_WINDOW_SECONDS))
-            if not self._claim(job, transport.public_key, now):
-                continue
-            authorized += 1
-            remaining = (expires - (now or datetime.now(UTC))).total_seconds()
-            outcome = "unconfirmed"
-            if remaining >= 1:
-                try:
-                    code = transport.send(job["endpoint"], job["p256dh"], job["auth"], self.payload,
-                                          min(_WINDOW_SECONDS, int(remaining)), topic)
-                    outcome = "accepted" if 200 <= code < 300 else "gone" if code in {404, 410} else "unconfirmed"
-                except (OSError, ValueError, WorkflowError):
-                    # A timeout might have been accepted. Retry would risk a second device alert.
-                    outcome = "unconfirmed"
-            with self.store.tx(write=True) as db:
-                db.execute("UPDATE followup_push_attempts SET outcome=? WHERE visit_id=? AND day=? AND phase=?",
-                           (outcome, *identity))
-                if outcome == "gone":
-                    db.execute("DELETE FROM followup_push_devices WHERE visit_id=? AND device_id=? AND endpoint=? AND consented_at=?",
-                               (job["visit_id"], job["device_id"], job["endpoint"], job["consented_at"]))
-            if authorized == _BATCH_SEND_LIMIT:
-                return
+        # Local or injected transports can keep their serial send contract.
+        context = ThreadPoolExecutor(max_workers=_SEND_WORKERS) if getattr(transport, "concurrent_sends", False) else nullcontext()
+        with context as workers:
+            pending = set()
+            authorized = 0
+            # A candidate lost to another worker must not exhaust the batch's delivery slots.
+            for _ in range(2 * _BATCH_SEND_LIMIT):
+                if len(pending) == _SEND_WORKERS:
+                    completed, pending = wait(pending, return_when=FIRST_COMPLETED)
+                    for future in completed:
+                        future.result()
+                with self.store.tx() as db:
+                    job = self._candidate(db, now or datetime.now(UTC), transport.public_key)
+                if not job:
+                    break
+                identity = (job["visit_id"], job["day"], job["phase"])
+                topic = hashlib.sha256((job["device_id"] + "|" + "|".join(identity)).encode()).hexdigest()[:32]
+                # Only claim when a sender has room. The claim rechecks consent and clinical state.
+                if not self._claim(job, transport.public_key, now):
+                    continue
+                authorized += 1
+                if workers is None:
+                    self._send_claimed(job, identity, topic, transport, now)
+                else:
+                    pending.add(workers.submit(self._send_claimed, job, identity, topic, transport, now))
+                if authorized == _BATCH_SEND_LIMIT:
+                    break
+            for future in pending:
+                future.result()
+
+    def _send_claimed(
+        self, job: sqlite3.Row, identity: tuple[str, str, str], topic: str, transport: PushTransport, now: datetime | None,
+    ) -> None:
+        expires = min(datetime.fromisoformat(job["valid_until"]),
+                      datetime.fromisoformat(job["offered_at"]) + timedelta(seconds=_WINDOW_SECONDS))
+        remaining = (expires - (now or datetime.now(UTC))).total_seconds()
+        outcome = "unconfirmed"
+        if remaining >= 1:
+            try:
+                code = transport.send(job["endpoint"], job["p256dh"], job["auth"], self.payload,
+                                      min(_WINDOW_SECONDS, int(remaining)), topic)
+                outcome = "accepted" if 200 <= code < 300 else "gone" if code in {404, 410} else "unconfirmed"
+            except (OSError, ValueError, WorkflowError, HTTPException):
+                # A timeout or malformed response can leave acceptance unknown. Keep the claim.
+                outcome = "unconfirmed"
+        with self.store.tx(write=True) as db:
+            db.execute("UPDATE followup_push_attempts SET outcome=? WHERE visit_id=? AND day=? AND phase=?",
+                       (outcome, *identity))
+            if outcome == "gone":
+                db.execute("DELETE FROM followup_push_devices WHERE visit_id=? AND device_id=? AND endpoint=? AND consented_at=?",
+                           (job["visit_id"], job["device_id"], job["endpoint"], job["consented_at"]))

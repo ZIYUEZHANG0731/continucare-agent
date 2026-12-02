@@ -171,3 +171,37 @@ def test_next_shift_keeps_a_missed_booked_callback_visible_until_rebooked_or_clo
         task = status(incoming, path)["tasks"][0]
         assert act(incoming, path, task, "contacted").is_success
         assert not events()
+
+
+def test_next_shift_carries_one_unhandled_missing_checkin_without_counting_it_twice(
+    cadence, team_on_controlled_clock, monkeypatch,
+):
+    fields, move, _ = cadence
+    patient, _, doctor, terminal, path, visit, provision, _ = team_on_controlled_clock
+    day = fields["starts"]
+    assert send(doctor, path + "/cadence", fields).is_success
+    assert patient.get(path).is_success
+    cutoff = move(0, 17)
+    observed = move(0, 18)
+    monkeypatch.setattr("continucare_v2.pilot_shift.utc_now", lambda: stamp(observed))
+    incoming_id, incoming = provision("nurse", "合成夜班护士")
+
+    def read(start, end):
+        result = terminal.get("/api/terminal/shift-window", params={"start": day + "T" + start, "end": day + "T" + end})
+        assert result.is_success
+        return result.json()
+
+    with incoming:
+        assert reassign(terminal, visit, "nurse", incoming_id).is_success
+        old = read("16:00", "18:00")
+        assert old["checkins"]["unreported"] == 1
+        assert [event["kind"] for event in old["cases"][0]["events"]] == ["open_contact"]
+        current = read("18:00", "22:00")
+        assert current["checkins"]["total"] == 0
+        assert len(current["cases"]) == 1
+        row = current["cases"][0]
+        assert row["id"] == visit and row["nurse"] == "合成夜班护士"
+        assert row["events"] == [{"kind": "carried_contact", "at": stamp(cutoff), "elapsed": True}]
+        task = status(incoming, path)["tasks"][0]
+        assert act(incoming, path, task, "contacted").is_success
+        assert not read("18:00", "22:00")["cases"]
