@@ -21,6 +21,7 @@ RESOURCES: dict[RecordKind, Literal["DocumentReference", "QuestionnaireResponse"
 }
 FHIR_ID = re.compile(r"[A-Za-z0-9.-]{1,64}")
 ENCOUNTER = re.compile(r"Encounter/[A-Za-z0-9.-]{1,64}")
+PLAIN_UTF8 = re.compile(r'text/plain(?:[ \t]*;[ \t]*charset[ \t]*=[ \t]*(?:utf-8|"utf-8"))?', re.ASCII | re.IGNORECASE)
 
 
 class RecordExcerpt(TypedDict):
@@ -73,7 +74,10 @@ def _document_fields(resource: dict) -> list[tuple[str, str]]:
         raise HospitalDataError("invalid")
     for index, item in enumerate(attachments):
         attachment = item.get("attachment") if isinstance(item, dict) else None
-        if not isinstance(attachment, dict) or attachment.get("contentType") != "text/plain":
+        if not isinstance(attachment, dict):
+            continue
+        media_type = attachment.get("contentType")
+        if not isinstance(media_type, str) or not PLAIN_UTF8.fullmatch(media_type):
             continue
         data = attachment.get("data")
         if not isinstance(data, str) or len(data) > 32_768:

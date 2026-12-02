@@ -13,6 +13,7 @@ from test_handoff_review import completion, stub_api
 
 from continucare_v2.alignment import CompatibleFocus
 from continucare_v2.clinical_rag import CLINICAL_RELEASE
+from continucare_v2.clinical_records import extract_bundle
 from continucare_v2.handoff import HospitalReader
 from continucare_v2.handoff_app import create_handoff_app
 from continucare_v2.handoff_bench import bundle
@@ -369,7 +370,8 @@ def test_local_knowledge_pack_specificity_and_provenance():
         assert card.publisher and card.section and card.url.startswith("https://") and len(card.digest) == 64
 
 
-def test_inline_chart_and_nested_followup_have_exact_field_anchors(tmp_path):
+@pytest.mark.parametrize("media_type", ["text/plain", "text/plain; charset=utf-8", 'Text/Plain; Charset="UTF-8"'])
+def test_inline_chart_and_nested_followup_have_exact_field_anchors(tmp_path, media_type):
     db = Ledger(tmp_path / "inline.sqlite")
     run = db.start("合成随访", [("A", "病例 A")], connect=False)
     case = db.view(run)["cases"][0]["id"]
@@ -377,7 +379,7 @@ def test_inline_chart_and_nested_followup_have_exact_field_anchors(tmp_path):
     prefix = "出院前信息\n\n"
     original = prefix + HOSPITAL_QUOTE
     chart["resource"]["content"].append({"attachment": {
-        "contentType": "text/plain", "data": base64.b64encode(original.encode()).decode(),
+        "contentType": media_type, "data": base64.b64encode(original.encode()).decode(),
     }})
     report = followup()
     report["resource"]["item"] = [{"linkId": "group", "item": report["resource"]["item"]}]
@@ -392,6 +394,15 @@ def test_inline_chart_and_nested_followup_have_exact_field_anchors(tmp_path):
     assert reference["source_type"] == "knowledge"
     resumed = agent.ask(run, 3, uuid4().hex, "那这个指标是什么？", "remember")
     assert [item["reference"] for item in resumed["citations"]] == [reference["reference"]]
+
+
+@pytest.mark.parametrize("media_type", ["text/html", "text/plain; charset=utf-16", "text/plain; charset=utf-8; charset=gbk"])
+def test_unhandled_attachment_format_is_not_read_as_utf8(media_type):
+    chart = doc(text="")
+    chart["resource"]["content"] = [{"attachment": {
+        "contentType": media_type, "data": base64.b64encode(HOSPITAL_QUOTE.encode()).decode(),
+    }}]
+    assert extract_bundle(bundle(chart), "A", "record") == []
 
 
 def test_offline_questionnaire_import_keeps_exact_quantity_value(tmp_path):

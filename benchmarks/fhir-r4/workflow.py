@@ -83,7 +83,7 @@ def seed(fhir):
         content=[
             {
                 "attachment": {
-                    "contentType": "text/plain",
+                    "contentType": "text/plain; charset=utf-8",
                     "data": base64.b64encode(NOTE.encode()).decode("ascii"),
                 }
             }
