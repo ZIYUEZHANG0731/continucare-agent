@@ -11095,10 +11095,18 @@ function visitPage() {
     !isPatient && button("返回计划列表", "citation-action pilot-back", control => run(control, async () => {
       const search = activeDeskSearch();
       if (search) {
+        const id = visit.id;
         const result = await readDeskSearch(search.raw, search.result.page, search.result);
         if (search !== activeDeskSearch()) return;
+        // A changed case can affect the counters outside the search. An unchanged visit needs only this page.
+        const currentRow = result.visits.find(row => row.id === id);
+        const boardRow = overview.visits.find(row => row.id === id);
+        if (!currentRow || JSON.stringify(currentRow) !== JSON.stringify(boardRow)) {
+          await reloadOverview(undefined, overview);
+          if (search !== activeDeskSearch()) return;
+        }
         deskSearchResults = { ...search, result };
-      } else await reloadOverview();
+      } else await reloadOverview(undefined, overview);
       await loadVisit(null, { change: true });
     })),
     title(isPatient ? "我的随访" : "复诊安排", visit.label,
@@ -12353,6 +12361,16 @@ async function pollDeskSearch(active) {
     }
     updateDeskNotice(undefined);
     deskSearchResults = { ...active, result };
+    if (lost && focus?.id === "desk-search-query" && overview.actor.role !== "terminal") {
+      // Remove transferred cases immediately without detaching the search input during composition.
+      const list = workspace.querySelector("#desk-team-search-results");
+      const nextList = teamOverview().querySelector("#desk-team-search-results");
+      if (list && nextList) {
+        list.replaceWith(nextList);
+        if (stamp) stamp.textContent = "更新于 " + when.format(staffPolledAt);
+        return;
+      }
+    }
     render();
     if (focus?.closest("#desk-team-search-results") || focus?.id === "desk-queue-title") {
       workspace.querySelector("#desk-queue-title")?.focus({ preventScroll: true });

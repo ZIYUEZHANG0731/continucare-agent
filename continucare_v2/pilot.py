@@ -11,7 +11,7 @@ from datetime import date, datetime
 from hashlib import sha256
 from pathlib import Path
 from threading import BoundedSemaphore, Lock
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, Literal, TypedDict, cast
 from urllib.parse import urlsplit
 
 from starlette.applications import Starlette
@@ -113,7 +113,7 @@ from .pilot_plan_register import read_plan_register
 from .pilot_previsit_review import PaperPromptReview
 from .pilot_push import DeviceReminders, PushTransport
 from .pilot_rebooking import PATIENT_REBOOKING, Rebookings, RebookingSignature
-from .pilot_report_drafts import PatientReportDrafts
+from .pilot_report_drafts import PatientReportDrafts, ReportDraftPayload
 from .pilot_shift import read_shift_window
 from .pilot_store import (
     CLINICAL_STAFF,
@@ -172,6 +172,12 @@ ALIGNMENT_ACTIONS = {
     "update": {"response": 800, "basis": 200, "appointment": 10, "instruction": 1000},
     "seen": {}, "withdraw": {},
 }
+
+
+class CheckinSubmissionOptions(TypedDict, total=False):
+    reply_source: tuple[str, str | None]
+    draft_generation: int
+    draft_request: str
 
 
 def _integer(text: str) -> int:
@@ -1695,13 +1701,15 @@ def create_pilot_app(
         ident = _uuid(fields["request_id"])
         action = fields["action"]
         context = [fields[key] for key in ("schedule", "day", "schedule_revision")]
-        payload = None
+        payload: ReportDraftPayload | None = None
         if action == "save":
             if any(context) and not all(context):
                 raise WorkflowError(400, "请核对草稿对应的签到。")
-            payload = {key: fields[key] for key in ("mode", "body", "trend", "prepared_day")}
-            payload["revision"] = revision
-            payload["origin_revision"] = _integer(fields["origin_revision"]) if fields["origin_revision"] else revision
+            payload = {
+                "mode": fields["mode"], "body": fields["body"], "trend": fields["trend"],
+                "prepared_day": fields["prepared_day"], "revision": revision,
+                "origin_revision": _integer(fields["origin_revision"]) if fields["origin_revision"] else revision,
+            }
             if context[0]:
                 payload["occurrence"] = {"schedule": str(_integer(context[0])), "day": context[1],
                                          "revision": str(_integer(context[2]))}
@@ -1739,13 +1747,17 @@ def create_pilot_app(
         if (notice := urgent_notice(body)) and (separate or reply_source or not CHECKIN_ABSENCE.fullmatch(body)):
             await run_in_threadpool(store.require_patient, value, visit, revision)
             return JSONResponse({"notice": notice})
+        options: CheckinSubmissionOptions = {}
+        if reply_source:
+            options["reply_source"] = reply_source
+        if draft_generation is not None:
+            options["draft_generation"] = draft_generation
+        if draft_request:
+            options["draft_request"] = draft_request
         result = await run_in_threadpool(store.record_checkin, value, visit, revision, fields["trend"],
                                          body, _uuid(fields["request_id"]),
                                          (_integer(fields["schedule"]), fields["day"]) if scheduled else None,
-                                         separate=separate == "1", prepared_day=fields.get("prepared_day", ""),
-                                         **({"reply_source": reply_source} if reply_source else {}),
-                                         **({"draft_generation": draft_generation} if draft_generation is not None else {}),
-                                         **({"draft_request": draft_request} if draft_request else {}))
+                                         separate=separate == "1", prepared_day=fields.get("prepared_day", ""), **options)
         return JSONResponse({"id": result}, status_code=201)
 
     async def checkin_record(request: Request) -> Response:

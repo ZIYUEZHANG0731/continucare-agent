@@ -160,8 +160,8 @@ def _requested(question: str, previous: ClinicalQuery | None, reports: list[Cita
 
 def _indicator_plan(requests: list[list[ClinicalSource]]) -> EvidenceReadPlan:
     kinds: tuple[RecordKind, ...] = ("record", "followup")
-    counts = {kind: sum(kind in wanted for wanted in requests) for kind in kinds}
-    required = tuple(kind for kind in kinds if counts[kind])
+    counts: dict[RecordKind, int] = {kind: sum(kind in wanted for wanted in requests) for kind in kinds}
+    required: tuple[RecordKind, ...] = tuple(kind for kind in kinds if counts[kind])
     return EvidenceReadPlan(required, {kind: counts[kind] for kind in required})
 
 
@@ -240,9 +240,9 @@ class PilotEvidence:
         work = partial(self.current, *args, **kwargs, deadline=deadline)
         with move_on_after(_evidence_time_left(deadline)) as limit:
             scope = await to_thread.run_sync(work, abandon_on_cancel=True)
-        if limit.cancel_called:
-            raise EvidenceReadBusy()
-        return scope
+            if not limit.cancel_called:
+                return scope
+        raise EvidenceReadBusy()
 
     def _read(self, scope: EvidenceScope, kind: RecordKind) -> ClinicalRead:
         binding = scope.binding
@@ -384,7 +384,7 @@ class PilotEvidence:
         is_new_pair = len(named_pair) == 2
         old_pair = prior.get("glucose_pair", []) if prior and not medical_decision else []
         requested_pair = named_pair if is_new_pair else glucose_pair_followup(question, old_pair) if old_pair else None
-        remembered = query or prior
+        remembered: ClinicalQuery | None = query or prior
         receipts: list[str] = []
 
         def verify() -> None:

@@ -2479,8 +2479,9 @@ def test_phone_staff_can_find_a_known_followup_outside_the_current_queue_filter(
         expect(terminal.get_by_role("heading", name="查找结果 · 1 例", exact=True)).to_be_focused()
         result = terminal.get_by_role("region", name="随访运营")
         expect(result.get_by_text(case_ref, exact=False)).to_be_visible()
-        with terminal.expect_response("**/api/terminal", timeout=9000):
+        with terminal.expect_response("**/api/team/desk-search", timeout=9000) as polled:
             term_query.evaluate("(node) => { node.focus(); node.setSelectionRange(2, 6); }")
+        assert polled.value.status == 204 and polled.value.request.method == "POST"
         expect(term_query).to_be_focused()
         assert term_query.evaluate("(node) => node.selectionStart === 2 && node.selectionEnd === 6")
         expect(result.get_by_label("接手护士", exact=True)).to_have_count(0)

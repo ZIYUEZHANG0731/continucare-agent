@@ -71,7 +71,9 @@ class EvidencePlanning:
 
         with move_on_after(max(0, deadline - time.monotonic())) as limit:
             response = await to_thread.run_sync(dispatch, abandon_on_cancel=True)
-        return unavailable() if limit.cancel_called else response
+            if not limit.cancel_called:
+                return response
+        return unavailable()
 
     async def _pick(self, model: Planner, prompt: str, observations: dict, allowed: tuple[str, ...],
                     deadline: float) -> str | None:
@@ -90,14 +92,12 @@ class EvidencePlanning:
         try:
             with move_on_after(remaining) as limit:
                 response = await to_thread.run_sync(complete, abandon_on_cancel=True)
-            if limit.cancel_called:
-                return None
-            if not isinstance(response, dict) or set(response) != {"retry"}:
-                return None
-            value = response["retry"]
-            return value if isinstance(value, str) and value in allowed else None
+                if not limit.cancel_called and isinstance(response, dict) and set(response) == {"retry"}:
+                    value = response["retry"]
+                    return value if isinstance(value, str) and value in allowed else None
         except (OSError, ValueError, TypeError, RuntimeError):
             return None
+        return None
 
     async def repair(
         self,

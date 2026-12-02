@@ -12,6 +12,7 @@ from collections import Counter
 from threading import Lock
 from typing import NamedTuple
 
+from .clinical_records import ClinicalRead, RecordKind
 from .pilot_evidence_planning import (
     EvidencePlanning,
     EvidenceReadPlan,
@@ -30,7 +31,7 @@ class Scenario(NamedTuple):
     reviewer: str = "agree"
 
 
-SOURCES = ("record", "followup")
+SOURCES: tuple[RecordKind, ...] = ("record", "followup")
 CASES = (
     Scenario("healthy", ("found", "found"), ("found", "found")),
     Scenario("solo_record_recovers", ("offline", "found"), ("found", "found")),
@@ -53,12 +54,14 @@ CASES = (
 
 
 class ScriptedModelPort:
-    def __init__(self, case, *, reviewer=False):
+    def __init__(self, case: Scenario, *, reviewer: bool = False):
         self.case = case
         self.reviewer = reviewer
         self.calls = 0
 
-    def complete_json(self, _prompt, observations, *, timeout):
+    def complete_json(self, prompt: str, observations: object, *, timeout: float) -> dict[str, object]:
+        if not isinstance(observations, dict):
+            raise TypeError("scripted evidence planner expects a JSON object")
         self.calls += 1
         time.sleep(self.case.model_delay)
         if self.reviewer:
@@ -71,7 +74,7 @@ def percentile(values, fraction):
     return sorted(values)[math.ceil(len(values) * fraction) - 1]
 
 
-async def run_case(case, arm):
+async def run_case(case: Scenario, arm: str):
     planner = ScriptedModelPort(case) if arm in {"single", "dual"} else None
     reviewer = ScriptedModelPort(case, reviewer=True) if arm == "dual" else None
     execution = EvidencePlanning(planner=planner, reviewer=reviewer)
@@ -79,7 +82,7 @@ async def run_case(case, arm):
     source_calls = Counter()
     lock = Lock()
 
-    def read(kind):
+    def read(kind: RecordKind) -> ClinicalRead:
         with lock:
             source_calls[kind] += 1
             attempt = source_calls[kind]

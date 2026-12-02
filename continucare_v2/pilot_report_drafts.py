@@ -3,12 +3,28 @@
 import json
 import sqlite3
 from datetime import date
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 
 from .store import WorkflowError, utc_now
 
 if TYPE_CHECKING:
     from .pilot_store import PilotStore
+
+
+class DraftOccurrence(TypedDict):
+    schedule: str
+    day: str
+    revision: str
+
+
+class ReportDraftPayload(TypedDict):
+    mode: str
+    body: str
+    trend: str
+    prepared_day: str
+    revision: int
+    origin_revision: int
+    occurrence: NotRequired[DraftOccurrence]
 
 
 def _draft(db: sqlite3.Connection, visit: str) -> sqlite3.Row | None:
@@ -76,7 +92,7 @@ class PatientReportDrafts:
             return _state(_draft(db, visit))
 
     def write(self, token: str, visit: str, revision: int, generation: int, request_id: str,
-              payload: dict | None, today: date) -> dict:
+              payload: ReportDraftPayload | None, today: date) -> dict:
         serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True) if payload is not None else None
         with self.store.tx(write=True) as db:
             actor = self.store._actor(db, token, "patient")
@@ -105,8 +121,8 @@ class PatientReportDrafts:
             return _state(_draft(db, visit))
 
     @staticmethod
-    def _validate_content(db: sqlite3.Connection, visit: str, payload: dict, today: date) -> None:
-        mode, trend, body = (payload[key] for key in ("mode", "trend", "body"))
+    def _validate_content(db: sqlite3.Connection, visit: str, payload: ReportDraftPayload, today: date) -> None:
+        mode, trend, body = payload["mode"], payload["trend"], payload["body"]
         if mode not in {"ordinary", "separate", "scheduled"} or trend not in {"", "better", "same", "worse", "unsure"}:
             raise WorkflowError(400, "请核对草稿中的近况选择。")
         if not body and not trend:

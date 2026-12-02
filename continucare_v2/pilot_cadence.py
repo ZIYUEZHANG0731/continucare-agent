@@ -522,7 +522,7 @@ class FollowupCadence:
                   "patient_pause": dict(pause) if pause else None}
         if role == "doctor":
             result["signing_days"] = _signing_days(row, cadence, now)
-            if schedule and cadence["routine"]:
+            if cadence is not None and schedule and cadence["routine"]:
                 schedule["routine"] = True
         if reception is not None:
             result["reception"] = reception

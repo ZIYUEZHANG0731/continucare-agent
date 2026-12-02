@@ -254,7 +254,7 @@ def glucose_lookup_needs_clarification(question: str) -> bool:
         for match in TIMED_AFTER_MEAL.finditer(normalized)
     ):
         return True
-    requested = [key for key, pattern in GLUCOSE_PATTERNS.items() if pattern.search(normalized)]
+    requested: list[GlucoseSelector] = [key for key, pattern in GLUCOSE_PATTERNS.items() if pattern.search(normalized)]
     if len(requested) != 1:
         return len(requested) > 1
     selector = requested[0]

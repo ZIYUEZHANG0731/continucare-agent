@@ -2260,7 +2260,8 @@ class PilotStore:
             except ValueError:
                 raise WorkflowError(400, "近况的填写日期有误。") from None
         mode = "scheduled" if occurrence else "separate" if separate else "ordinary"
-        submission = (mode, *(occurrence or (None, prepared_day or None)))
+        schedule, day = occurrence or (None, prepared_day or None)
+        submission = (mode, schedule, day)
         with self.tx(write=True) as db:
             actor = self._actor(db, token, "patient")
             row = self._visit(db, actor, visit)
@@ -2311,7 +2312,7 @@ class PilotStore:
                 match_report(db, visit, revision, checkin, trend, at)
             if (draft_generation is not None or draft_request) and not reply_source:
                 reconcile_submitted_draft(db, visit, draft_generation, draft_request, at,
-                                          revision=revision, mode=mode, schedule=submission[1], day=submission[2])
+                                          revision=revision, mode=mode, schedule=schedule, day=day)
             self._audit(db, actor["id"], visit, "patient_followed_up_on_reply" if reply_source else "patient_reported_checkin")
             return checkin
 

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from threading import Lock
 
-from .handoff import SHANGHAI
+from .handoff import SHANGHAI, AppointmentReadObservation
 from .pilot_store import PilotStore
 from .store import utc_now
 
@@ -24,7 +24,7 @@ def matches_etag(condition: str, tag: str) -> bool:
 class TerminalSnapshot:
     version: Version
     tag: str
-    observation: dict | None
+    observation: AppointmentReadObservation | None
     captured: datetime
     through: datetime
 
@@ -88,7 +88,7 @@ class TerminalPoll:
             self._reset()
             return None
 
-    def unchanged(self, token: str, condition: str, observation: dict | None) -> str | None:
+    def unchanged(self, token: str, condition: str, observation: AppointmentReadObservation | None) -> str | None:
         if not condition:
             return None
         with self.store.tx() as db:
