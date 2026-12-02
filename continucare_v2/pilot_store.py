@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 from .alignment import _markers
 from .care import STEPS, CareEvent, Step, project, shared_progress
-from .clinic_time import local_day
+from .clinic_time import clinic_date
 from .discharge import (
     BoundVisit,
     VisitAuthority,
@@ -79,6 +79,10 @@ class PaperAppointmentBasis(TypedDict):
     instruction: str
     provenance: str
     review_options: list[str]
+
+
+def local_day() -> date:
+    return clinic_date(datetime.now(UTC))
 
 
 def _staff_queue_lane(item: dict, role: str) -> str:
