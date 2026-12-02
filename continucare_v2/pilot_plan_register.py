@@ -1,15 +1,55 @@
 """Look up signed follow-up plan revisions from a known case number."""
 
-import re
+from __future__ import annotations
 
-from .pilot_store import PilotStore
+import re
+import sqlite3
+from typing import TYPE_CHECKING
+
 from .store import WorkflowError
+
+if TYPE_CHECKING:
+    from .pilot_store import PilotStore
 
 PAGE_SIZE = 10
 
 
 def _valid_revision(value: str) -> bool:
     return bool(re.fullmatch(r"[1-9][0-9]{0,18}", value)) and int(value) <= 2**63 - 1
+
+
+def register_visit(
+    store: PilotStore, db: sqlite3.Connection, actor: sqlite3.Row, namespace: str, number: str,
+) -> sqlite3.Row:
+    terminal = actor["role"] == "terminal"
+    params = {"prefix": number + "*", "actor": actor["id"], "terminal": terminal, "namespace": namespace}
+    candidates = db.execute(
+        """SELECT v.id,v.revision,v.withdrawn,
+                  CASE WHEN v.withdrawn THEN EXISTS (
+                      SELECT 1 FROM followup_backup_current b WHERE b.visit_id=v.id AND b.revision=v.revision
+                  ) ELSE 0 END AS backup
+           FROM visits v JOIN visit_staffing t ON t.visit_id=v.id
+           LEFT JOIN hospital_plan_sources h ON h.visit_id=v.id AND h.revision=v.revision
+           WHERE v.id GLOB :prefix
+           AND (:terminal OR v.coordinator_id=:actor OR t.nurse_id=:actor)
+           AND (h.visit_id IS NULL OR h.namespace=:namespace)""", params,
+    )
+    match = None
+    for candidate in candidates:
+        if not terminal:
+            # Includes the current hospital roster and backup-recovery access rules.
+            try:
+                store._visit(db, actor, candidate["id"])
+            except WorkflowError as problem:
+                if problem.status == 404:
+                    continue
+                raise
+        if match is not None:
+            raise WorkflowError(409, "有多个可访问的随访使用这个短编号，请核对完整编号。")
+        match = candidate
+    if match is None:
+        raise WorkflowError(404, "找不到可核对的计划签发登记。")
+    return match
 
 
 def read_plan_register(
@@ -27,34 +67,8 @@ def read_plan_register(
             raise WorkflowError(400, "翻页版次无效，请重新查看登记。")
         if revision and (before or not _valid_revision(revision)):
             raise WorkflowError(400, "请输入有效的签发版次，指定版次时无需翻页。")
-        terminal = actor["role"] == "terminal"
-        params = {"prefix": number + "*", "actor": actor["id"], "terminal": terminal, "namespace": namespace}
-        candidates = db.execute(
-            """SELECT v.id,v.revision,v.withdrawn,
-                      CASE WHEN v.withdrawn THEN EXISTS (
-                          SELECT 1 FROM followup_backup_current b WHERE b.visit_id=v.id AND b.revision=v.revision
-                      ) ELSE 0 END AS backup
-               FROM visits v JOIN visit_staffing t ON t.visit_id=v.id
-               LEFT JOIN hospital_plan_sources h ON h.visit_id=v.id AND h.revision=v.revision
-               WHERE v.id GLOB :prefix
-               AND (:terminal OR v.coordinator_id=:actor OR t.nurse_id=:actor)
-               AND (h.visit_id IS NULL OR h.namespace=:namespace)""", params,
-        )
-        match = None
-        for candidate in candidates:
-            if not terminal:
-                # Includes the current hospital roster and backup-recovery access rules.
-                try:
-                    store._visit(db, actor, candidate["id"])
-                except WorkflowError as problem:
-                    if problem.status == 404:
-                        continue
-                    raise
-            if match is not None:
-                raise WorkflowError(409, "有多个可访问的随访使用这个短编号，请核对完整编号。")
-            match = candidate
-        if match is None:
-            raise WorkflowError(404, "找不到可核对的计划签发登记。")
+        match = register_visit(store, db, actor, namespace, number)
+        params = {"actor": actor["id"], "terminal": actor["role"] == "terminal", "namespace": namespace}
         if revision:
             bound, through, limit = "=", int(revision), 1
         else:

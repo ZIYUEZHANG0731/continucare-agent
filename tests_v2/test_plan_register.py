@@ -208,7 +208,7 @@ def test_plan_register_on_nurse_and_terminal_desks(desk, browser):
                 page.get_by_label("访问码", exact=True).fill(staff[role][1])
                 page.get_by_role("button", name="进入工作区", exact=True).click()
                 panel = page.locator("details").filter(has=page.locator("summary", has_text="计划签发登记"))
-                panel.locator("summary").click()
+                panel.locator(":scope > summary").click()
                 panel.get_by_label("随访编号（12 位或完整编号）").fill(visit[:12].upper())
                 panel.get_by_role("button", name="查询签发记录").click()
                 expect(panel.get_by_text("第 1 版 · 本地录入", exact=True)).to_be_visible()
@@ -217,7 +217,7 @@ def test_plan_register_on_nurse_and_terminal_desks(desk, browser):
                 expect(panel.get_by_text("第 1 版 · 本地录入", exact=True)).to_have_count(0)
                 panel.get_by_role("button", name="查询签发记录").click()
                 expect(panel.get_by_text("所选来源没有可查看的签发记录。")).to_be_visible()
-                panel.locator("summary").click()
+                panel.locator(":scope > summary").click()
                 expect(panel.get_by_text("所选来源没有可查看的签发记录。")).to_have_count(0)
 
 
@@ -237,7 +237,7 @@ def test_exact_register_query_on_mobile(desk, browser):
         page.get_by_label("访问码", exact=True).fill(staff["nurse"][1])
         page.get_by_role("button", name="进入工作区", exact=True).tap()
         panel = page.locator("details").filter(has=page.locator("summary", has_text="计划签发登记"))
-        panel.locator("summary").tap()
+        panel.locator(":scope > summary").tap()
         panel.get_by_label("随访编号（12 位或完整编号）").fill(visit[:12])
         revision = panel.get_by_label("签发版次（选填）")
         assert revision.get_attribute("inputmode") == "numeric"
@@ -283,7 +283,7 @@ def test_register_removes_displayed_history_on_nurse_transfer(desk, browser, exa
         page.get_by_label("访问码", exact=True).fill(staff["nurse"][1])
         page.get_by_role("button", name="进入工作区", exact=True).click()
         panel = page.locator("details").filter(has=page.locator("summary", has_text="计划签发登记"))
-        panel.locator("summary").click()
+        panel.locator(":scope > summary").click()
         panel.get_by_label("随访编号（12 位或完整编号）").fill(visit[:12])
         if exact:
             panel.get_by_label("签发版次（选填）").fill("1")

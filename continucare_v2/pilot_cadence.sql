@@ -194,6 +194,19 @@ CREATE TABLE IF NOT EXISTS followup_cadence_callback_dispositions (
     disposition TEXT NOT NULL CHECK(disposition IN ('keep','due'))
 );
 
+CREATE INDEX IF NOT EXISTS cadence_dispositions_by_booking ON followup_cadence_callback_dispositions(callback_id);
+
+CREATE TABLE IF NOT EXISTS followup_callback_booking_plans (
+    booking_id TEXT PRIMARY KEY REFERENCES followup_cadence_callbacks(id),
+    visit_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    FOREIGN KEY(visit_id,revision) REFERENCES plans(visit_id,revision)
+);
+CREATE TABLE IF NOT EXISTS followup_callback_booking_completions (
+    booking_id TEXT PRIMARY KEY REFERENCES followup_cadence_callbacks(id),
+    action_id TEXT NOT NULL UNIQUE REFERENCES followup_cadence_actions(id)
+);
+
 CREATE TABLE IF NOT EXISTS followup_cadence_callback_suggestions (
     id TEXT PRIMARY KEY,
     booking_id TEXT NOT NULL REFERENCES followup_cadence_callbacks(id),

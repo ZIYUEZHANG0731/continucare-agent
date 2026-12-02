@@ -264,7 +264,7 @@ async function request(path, fields, headers = {}, timeoutMs) {
   const clinical = ["coordinator", "doctor", "nurse"].includes(principal?.role) && path.startsWith("/api/hospital/");
   const operational = principal?.role === "terminal" && (path === "/api/terminal" || path.startsWith("/api/terminal/"));
   const passkeySettings = principal && path.startsWith("/api/passkeys/") && !path.startsWith("/api/passkeys/enter/");
-  const planRegister = principal && path.startsWith("/api/team/plan-register?");
+  const planRegister = principal && (path.startsWith("/api/team/plan-register?") || path.startsWith("/api/team/callback-register?"));
   const bound = caseScoped || clinical || operational || passkeySettings || planRegister || (principal && deskSearchRead) || (principal && path === "/api/logout");
   if (bound) headers = { "X-Continu-Actor": principal.id, ...headers };
   const controller = timeoutMs ? new AbortController() : undefined;
@@ -8395,6 +8395,7 @@ function callbackActions(task) {
   const disabled = callbackSubmissions.has(task.id) || callbackNeedsReview(task) || callbackNoteNeedsReview(task);
   const outcomes = [["reached", ""], ["contacted", ""], ["no_answer", task.next_callback ? "keep" : ""], ["declined", ""]];
   if (task.next_callback && !task.callback_planned) outcomes.push(["no_answer", "due"]);
+  if (task.active_booking && !visit.stopped) outcomes.push(["contacted", "completed_booking"]);
   return h("div", { class: "care-actions team-inline cadence-contact-actions" },
     outcomes.map(([outcome, disposition]) =>
       button(callbackAttemptLabel(outcome, disposition), outcome === "no_answer" ? "subtle" : "secondary", control =>
@@ -8404,13 +8405,15 @@ function callbackActions(task) {
           if (currentCallback(task.id)?.basis === task.basis && !callbackNeedsReview(task) && !callbackNoteNeedsReview(task)) {
             const note = callbackNotes.get(task.id)?.text.trim();
             await submitCallback(task, "attempt", {
-              outcome, message: "", ...(disposition && { disposition }), ...(note && { staff_note: note }),
+              outcome, message: "", ...(disposition === "completed_booking"
+                ? { completed_booking: task.active_booking } : disposition && { disposition }), ...(note && { staff_note: note }),
             });
           }
         }), { disabled, "data-callback-action": disposition || outcome })));
 }
 
 function callbackAttemptLabel(outcome, disposition) {
+  if (disposition === "completed_booking") return "登记这笔预约回拨已完成";
   if (disposition === "keep") return "提前拨打未接";
   if (disposition === "due") return "按约回拨未接";
   return actionLabels[outcome];
@@ -11822,6 +11825,49 @@ async function resumeTerminalWindow(view) {
   workspace.querySelector("#" + target)?.focus();
 }
 
+function callbackRegisterPanel(visitId) {
+  const results = h("div", { "aria-live": "polite" });
+  let generation = 0;
+  function clear() {
+    generation += 1;
+    results.replaceChildren();
+  }
+  function stamp(value) {
+    return h("time", { datetime: value }, planHistorySigningTime.format(new Date(value)));
+  }
+  async function lookup(day, before) {
+    clear();
+    const pending = generation;
+    const params = new URLSearchParams({ visit: visitId, day });
+    if (before) params.set("before", before);
+    const result = await request("/api/team/callback-register?" + params, undefined, {}, followupRequestTimeoutMs);
+    if (generation !== pending || !panel.isConnected || !panel.open) return;
+    const title = h("h4", { tabindex: "-1" }, day + " 的原预约回拨");
+    results.replaceChildren(title);
+    if (result.entries.length) {
+      results.append(h("ol", { class: "checkin-list" }, result.entries.map(row =>
+        h("li", { class: "care-message" },
+          h("p", {}, "原预约 ", stamp(row.scheduled_for)),
+          h("p", { class: "helper" }, row.booked_by, " 登记于 ", stamp(row.booked_at), " · 原预约编号 ", row.id),
+          row.disposition && h("p", {}, row.attempted_by,
+            row.disposition === "due" ? " 登记按约未接通 · " : " 登记提前拨打未接、保留原约 · ", stamp(row.attempted_at)),
+          row.completed_at ? h("p", {}, row.completed_by, " 已登记这笔预约回拨完成 · ", stamp(row.completed_at))
+            : h("p", {}, "未查到直接对应这笔预约的完成登记。")))));
+    } else results.append(h("p", {}, "当天没有可核对原归属的预约回拨。"));
+    if (result.next_before) results.append(button("查看当天更早登记的回拨", "secondary",
+      control => run(control, () => lookup(day, result.next_before))));
+    title.focus();
+  }
+  const form = formNode([
+    field("day", "原预约日期（北京时间）", new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" }),
+      { type: "date" }),
+  ], "核对原预约回拨", values => lookup(values.day));
+  const panel = h("details", { class: "pilot-later" }, h("summary", {}, "查看本例的回拨登记"), form, results);
+  form.addEventListener("input", clear);
+  panel.addEventListener("toggle", () => { if (!panel.open) clear(); });
+  return panel;
+}
+
 function planRegisterPanel() {
   const output = h("div", { "aria-live": "polite" });
   const originNames = { hospital: "院内预约核对", manual: "本地录入" };
@@ -11856,6 +11902,7 @@ function planRegisterPanel() {
       output.append(button("查看更早的签发记录", "secondary",
         control => run(control, () => read(result.visit, source, { before: result.next_before }))));
     }
+    output.append(callbackRegisterPanel(result.visit));
     heading.focus();
   }
   const form = formNode([

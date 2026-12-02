@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from .patient_assist import CALLBACK_HISTORY_HOURS, next_followup_action
 from .pilot_bedside import expire_bedside_codes
 from .pilot_callback_contacts import current_callback_number, expire_callback_contacts
+from .pilot_callback_register import booking_matches_current_plan
 from .pilot_rebooking import project as project_rebooking
 from .reply_draft import (
     ReplyDraftChanged,
@@ -221,6 +222,8 @@ def _contact_detail(db: sqlite3.Connection, task: str, *, suggestions_after: str
         **{key: state[key] for key in ("last_attempt", "last_attempt_outcome", "last_attempt_by", "next_callback")},
         "attempt_count": attempts[0]["total"] if attempts else 0, "attempts": attempts, "bookings": bookings,
         **({"latest_staff_note": dict(latest_note)} if latest_note else {}),
+        **({"active_booking": state["booking_id"]} if state["next_callback"]
+           and booking_matches_current_plan(db, state["visit_id"], state["booking_id"]) else {}),
         **({"patient_suggestion": dict(suggestion)} if suggestion and suggestion["suggested_at"] > suggestions_after else {}),
     }
 
@@ -995,7 +998,7 @@ class FollowupCadence:
             self.store._audit(db, actor["id"], visit, "patient_resumed_scheduled_checkins")
 
     def act(self, token: str, visit: str, task_id: str, outcome: str, request: str, message: str, basis: str,
-            disposition: str = "", draft_basis: str = "", *, staff_note: str = "",
+            disposition: str = "", draft_basis: str = "", *, staff_note: str = "", completed_booking: str = "",
             expected_plan: ReplyPlan | None = None) -> None:
         with self.store.tx(write=True) as db:
             actor = self.store._actor(db, token, ("nurse", "doctor"))
@@ -1014,19 +1017,22 @@ class FollowupCadence:
                 raise WorkflowError(400, "拟稿依据仅用于含回复的医生复核。")
             if expected_plan is not None and expected != "doctor":
                 raise WorkflowError(400, "随访版次仅用于医生复核。")
+            if completed_booking and (expected != "nurse" or outcome != "contacted"):
+                raise WorkflowError(400, "只有负责护士登记已完成回访时可以关联原预约。")
             if disposition and (outcome != "no_answer" or disposition not in {"keep", "due"}):
                 raise WorkflowError(400, "请选择有效的回拨结果。")
             plan_context = json.dumps(expected_plan, separators=(",", ":")) if expected_plan else ""
             prior = db.execute(
                 """SELECT a.task_id,a.actor_id,a.outcome,a.message,coalesce(b.basis,''),coalesce(d.disposition,''),
-                          coalesce(q.staff_note,''),coalesce(p.context,'')
+                          coalesce(q.staff_note,''),coalesce(p.context,''),coalesce(done.booking_id,'')
                    FROM followup_cadence_actions a LEFT JOIN followup_cadence_review_basis b ON b.action_id=a.id
                    LEFT JOIN followup_cadence_callback_dispositions d ON d.action_id=a.id
                    LEFT JOIN followup_cadence_contact_notes q ON q.action_id=a.id
                    LEFT JOIN followup_cadence_reply_plan_receipts p ON p.action_id=a.id
+                   LEFT JOIN followup_callback_booking_completions done ON done.action_id=a.id
                    WHERE a.id=?""", (request,),
             ).fetchone()
-            if prior and tuple(prior) == (task_id, actor["id"], outcome, message, basis, disposition, staff_note, plan_context):
+            if prior and tuple(prior) == (task_id, actor["id"], outcome, message, basis, disposition, staff_note, plan_context, completed_booking):
                 return
             self.store._require_recovered_plan(db, row)
             if expected == "nurse" and _contact_request_closed(db, task_id, actor["id"], "attempt", request):
@@ -1045,6 +1051,9 @@ class FollowupCadence:
                     raise ReplyDraftChanged()
             else:
                 current = self._contact_for_write(db, visit, task_id, at, basis)
+                if completed_booking and (row["withdrawn"] or not current["next_callback"]
+                        or completed_booking != current["booking_id"] or not booking_matches_current_plan(db, visit, completed_booking)):
+                    raise WorkflowError(409, "这笔原预约或随访归属已变化，请重新核对。")
                 if outcome == "no_answer" and current["next_callback"] and not disposition:
                     raise WorkflowError(409, "请刷新回访，确认是提前拨打还是按约回拨。")
                 if disposition:
@@ -1057,6 +1066,8 @@ class FollowupCadence:
                        (request, task_id, actor["id"], outcome, at, message))
             if staff_note:
                 db.execute("INSERT INTO followup_cadence_contact_notes VALUES (?,?)", (request, staff_note))
+            if completed_booking:
+                db.execute("INSERT INTO followup_callback_booking_completions VALUES (?,?)", (completed_booking, request))
             if booking:
                 db.execute("INSERT INTO followup_cadence_callback_dispositions VALUES (?,?,?)", (request, booking, disposition))
             if basis:
@@ -1189,6 +1200,7 @@ class FollowupCadence:
             if callback <= at:
                 raise WorkflowError(400, "请选择未来的回拨时间。")
             db.execute("INSERT INTO followup_cadence_callbacks VALUES (?,?,?,?,?)", (request, task_id, actor["id"], at, callback))
+            db.execute("INSERT INTO followup_callback_booking_plans VALUES (?,?,?)", (request, visit, row["revision"]))
             db.execute("INSERT INTO followup_cadence_callback_revisions VALUES (?,?,?)",
                        (request, basis, state["attempt_id"]))
             if suggestion_id:

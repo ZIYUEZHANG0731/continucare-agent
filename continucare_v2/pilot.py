@@ -113,6 +113,7 @@ from .pilot_appointment_notice import AppointmentNotices, NoticeCommand
 from .pilot_bedside import BedsideAccess
 from .pilot_cadence import SHANGHAI, ContactRequestClosed, FollowupCadence
 from .pilot_callback_contacts import CallbackContacts
+from .pilot_callback_register import read_callback_register
 from .pilot_desk_search import DeskSearch, project_page, search_page
 from .pilot_evidence import EvidenceContinuationChanged, EvidenceTarget, PilotEvidence
 from .pilot_evidence_planning import EvidencePlanning
@@ -1608,6 +1609,14 @@ def create_pilot_app(
             terminal_poll.remember(actor, before, status, response.headers["ETag"])
         return response
 
+    async def callback_register(request: Request) -> Response:
+        query = request.query_params
+        result = await run_in_threadpool(
+            read_callback_register, store, token(request), namespace, _uuid(query.get("visit", "")),
+            query.get("day", ""), _uuid(query["before"]) if query.get("before") else "",
+        )
+        return JSONResponse(result)
+
     async def team_terminal(request: Request) -> Response:
         condition = ",".join(request.headers.getlist("if-none-match"))
         return await run_in_threadpool(terminal_response, token(request), condition)
@@ -2082,13 +2091,14 @@ def create_pilot_app(
     async def cadence_action(request: Request) -> Response:
         fields = await _fields(request, {"task": 36, "outcome": 12, "request_id": 36, "message": 800, "basis": 64,
                                          "disposition": 4, "draft_basis": 64, "staff_note": 400,
-                                         "revision": 7, "stopped": 1, "scope": 60},
+                                         "revision": 7, "stopped": 1, "scope": 60, "completed_booking": 36},
                                optional=("message", "basis"),
-                               omittable=("disposition", "draft_basis", "staff_note", "revision", "stopped", "scope"))
+                               omittable=("disposition", "draft_basis", "staff_note", "revision", "stopped", "scope", "completed_booking"))
         await run_in_threadpool(cadence.act, token(request), _uuid(request.path_params["visit"]),
                                 _uuid(fields["task"]), fields["outcome"], _uuid(fields["request_id"]),
                                 fields["message"], fields["basis"], fields["disposition"], _followup_draft_proof(fields),
-                                staff_note=fields["staff_note"], expected_plan=_reply_plan(fields))
+                                staff_note=fields["staff_note"], expected_plan=_reply_plan(fields),
+                                completed_booking=_uuid(fields["completed_booking"]) if fields["completed_booking"] else "")
         return JSONResponse({"saved": True})
 
     async def review_reply_draft(request: Request) -> Response:
@@ -2587,6 +2597,7 @@ def create_pilot_app(
         Route("/api/visits", overview),
         Route("/api/team/desk-search", desk_search, methods=["POST"]),
         Route("/api/team/plan-register", plan_register),
+        Route("/api/team/callback-register", callback_register),
         Route("/api/terminal", team_terminal),
         Route("/api/terminal/previsit-skill", review_previsit_skill, methods=["GET", "POST"]),
         Route("/api/terminal/guide-improvements", review_guide_improvements, methods=["GET", "POST"]),
