@@ -26,3 +26,5 @@ python -m continucare_v2.previsit_audit.field_combinations \
 对 64 种受控的合成字段校验器，固定七项放过了 7 种有未见反例的规则。完整组合审查辨认了全部 59 种超出既定假设的校验器，只在随库三字段规则与原固定验收均符合时给出人工复核资格。[完整空间和复跑](../benchmarks/previsit/shape-counterexamples/README.md)
 
 同一字段组合还可能因值而不被接受。例如三项都填完但检查日期在未来，手机会保留输入，说明检查日期不能晚于北京时间今天。当上海日期翻到所填的那一天，同一组合可以按正常校验继续。两个手机引擎的日期、空白、紧急提示和改签情景见[字段值与情境边界](../benchmarks/previsit/value-boundary-evaluation/README.md)。
+
+如果发现的两字段规则与八种组合完全一致，但固定七项验收被拒绝，命令同样以 1 退出。独立变异测试逐个改动人工复核资格的状态或原因，在这个函数的 40 个可执行变体中，既有测试能发现 32 个，补充两字段规则的真实提交回归后能发现 40 个。[范围与复跑](../benchmarks/previsit/review-gate-mutations/README.md)

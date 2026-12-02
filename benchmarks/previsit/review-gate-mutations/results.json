@@ -1,0 +1,202 @@
+[
+  {
+    "mutation": 1,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 2,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 3,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 4,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 5,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 6,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 7,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 8,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 9,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 10,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 11,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 12,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 13,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 14,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 15,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 16,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 17,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 18,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 19,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 20,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 21,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 22,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 23,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 24,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 25,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 26,
+    "original": "survived",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 27,
+    "original": "survived",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 28,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 29,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 30,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 31,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 32,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 33,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 34,
+    "original": "detected",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 35,
+    "original": "survived",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 36,
+    "original": "survived",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 37,
+    "original": "survived",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 38,
+    "original": "survived",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 39,
+    "original": "survived",
+    "with_pair_rule_regression": "detected"
+  },
+  {
+    "mutation": 40,
+    "original": "survived",
+    "with_pair_rule_regression": "detected"
+  }
+]

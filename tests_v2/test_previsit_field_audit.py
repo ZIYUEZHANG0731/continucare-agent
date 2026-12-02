@@ -43,6 +43,7 @@ def test_existing_version_bound_report_can_resume_verify_and_audit(tmp_path, mon
                                     "--output", str(output)]) == 0
     actual = json.loads(output.read_bytes())
     assert json.loads(capsys.readouterr().out)["gate"] == "review_ready"
+    assert actual["review_reason"] == "field_audit_and_fixed_verification_passed"
     assert actual["eligible_for_manual_review"] and not actual["promotion_allowed"]
     assert actual["discovery_report_digest"] == verified["report_digest"]
     assert actual["discovery_evidence_digest"] == adaptive.digest(discovery["discovery"])
@@ -190,3 +191,30 @@ def test_changed_versions_profile_and_resealed_trace_fail_before_replay(monkeypa
     changed["report_digest"] = adaptive.digest({key: value for key, value in changed.items() if key != "report_digest"})
     with pytest.raises(ValueError, match="续跑报告"):
         field_combinations.audit(PROFILE, changed)
+
+
+def test_a_complete_pair_rule_keeps_separate_pending_and_rejected_fixed_gates(monkeypatch, tmp_path):
+    validate = OrthoPrevisit._paper_valid
+
+    def require_title_and_date(values, *, complete):
+        validate(values, complete=False)
+        if complete and bool(values.get("paper_title")) != bool(values.get("paper_date")):
+            raise WorkflowError(400, "纸面资料需要标题与日期。")
+
+    monkeypatch.setattr(OrthoPrevisit, "_paper_valid", staticmethod(require_title_and_date))
+    discovered = adaptive.budgeted_rehearsal(PROFILE, budget=6)
+    pending = field_combinations.audit(PROFILE, discovered)
+    assert pending["field_audit"]["status"] == "passed"
+    assert (pending["gate"], pending["review_reason"]) == ("pending_fixed_verification", "fixed_verification_not_run")
+    assert not pending["eligible_for_manual_review"]
+
+    rejected = adaptive.budgeted_rehearsal(PROFILE, budget=6, resume=discovered, verify=True)
+    input_profile, input_report, output = (tmp_path / name for name in ("profile.json", "report.json", "audit.json"))
+    input_profile.write_text(json.dumps(PROFILE), encoding="utf-8")
+    input_report.write_text(json.dumps(rejected), encoding="utf-8")
+    assert field_combinations.main(["--profile", str(input_profile), "--report", str(input_report),
+                                    "--output", str(output)]) == 1
+    audited = json.loads(output.read_bytes())
+    assert audited["field_audit"]["status"] == "passed" and audited["fixed_verification"]["status"] == "rejected"
+    assert (audited["gate"], audited["review_reason"]) == ("ineligible", "fixed_verification_rejected")
+    assert not audited["eligible_for_manual_review"] and not audited["promotion_allowed"]
