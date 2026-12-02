@@ -311,8 +311,8 @@ async function run(control, operation) {
   busy = true;
   const staffBack = workspace.querySelector("#staff-visit-back");
   if (staffBack) staffBack.disabled = true;
-  const reportReplyControl = workspace.querySelector("#patient-open-report-reply");
-  if (reportReplyControl && reportReplyControl !== control) reportReplyControl.disabled = true;
+  const patientActions = "#patient-open-report-reply, #followup-ask-action button, #guide-ask-local";
+  for (const action of workspace.querySelectorAll(patientActions)) action.disabled = true;
   const medicationDraftButtons = workspace.querySelectorAll("[data-medication-draft]:enabled");
   medicationDraftButtons.forEach(button => { button.disabled = true; });
   const sequence = ++actionSequence;
@@ -344,8 +344,7 @@ async function run(control, operation) {
       busy = false;
       const staffBack = workspace.querySelector("#staff-visit-back");
       if (staffBack) staffBack.disabled = false;
-      const reportReply = workspace.querySelector("#patient-open-report-reply");
-      if (reportReply) reportReply.disabled = false;
+      for (const action of workspace.querySelectorAll(patientActions)) action.disabled = false;
     }
     if (form?.closest("#followup-plan-management")) lockRebookingPlan();
   }
@@ -2510,7 +2509,7 @@ function askStaffButton() {
     ? button("escalated" in visit ? "给随访护士留言" : "请协调员确认", "secondary", () => {
       if (sharing && !draftReply && !questionAttempt) closeQuestion();
       else openQuestion();
-    }, { "aria-expanded": String(sharing && !draftReply) })
+    }, { "aria-expanded": String(sharing && !draftReply), disabled: busy })
     : h("a", { href: "#followup-contact", class: "source-link" },
       visit.telephone ? "查看随访电话" : "查看随访联系方式"));
 }
@@ -9628,7 +9627,9 @@ function guidePanel() {
   const form = formNode([h("label", { for: question.id, class: "field-label" }, "我想问"), question],
     "提问", values => values.question.trim() && lookup("local", values.question));
   form.id = "patient-question-form";
-  form.querySelector('button[type="submit"]').id = "guide-ask-local";
+  const submit = form.querySelector('button[type="submit"]');
+  submit.id = "guide-ask-local";
+  submit.disabled = busy;
   if ("escalated" in visit) {
     addVoiceToForm(form, "question", "patient-guide",
       () => visit.stopped || updates?.planEnded ? null : {}, handleConflict,

@@ -75,14 +75,35 @@ def test_patient_can_keep_exact_peak_flow_and_uncertain_unit_in_an_independent_d
         assert store.checkins(nurse, visit)["entries"] == []
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         phone.set_offline(False)
+        page.evaluate("""visit => {
+          const originalFetch = window.fetch;
+          window.fetch = async (url, options) => {
+            if (url !== "/api/visits/" + visit + "/checkins" || options?.method) return originalFetch(url, options);
+            window.fetch = originalFetch;
+            const response = await originalFetch(url, options);
+            document.documentElement.dataset.reportHistoryReadHeld = "true";
+            await new Promise(resolve => { window.releaseReportHistoryRead = resolve; });
+            return response;
+          };
+        }""", visit)
         with page.expect_response(lambda response: response.url.endswith("/checkins")
                                   and response.request.method == "POST") as saved:
             page.get_by_role("button", name="提交近况", exact=True).click()
         assert saved.value.status == 201 and saved.value.request.post_data_json["separate"] == "1"
         assert [item["body"] for item in store.checkins(nurse, visit)["entries"]] == [exact]
+        expect(page.locator("html")).to_have_attribute("data-report-history-read-held", "true")
         question = page.get_by_label("我想问", exact=True)
-        question.fill("肺功能单写的是FEV1 1.8，哮喘日记里的峰流速一栏应该怎么写？")
-        page.get_by_role("button", name="提问", exact=True).click()
+        distinct_measurement = "肺功能单写的是FEV1 1.8，哮喘日记里的峰流速一栏应该怎么写？"
+        question.fill(distinct_measurement)
+        ask = page.get_by_role("button", name="提问", exact=True)
+        expect(ask).to_be_visible()
+        expect(ask).to_be_disabled()
+        page.evaluate("window.releaseReportHistoryRead()")
+        expect(ask).to_be_enabled()
+        expect(question).to_have_value(distinct_measurement)
+        with page.expect_response("**/ask-plan") as clarified:
+            ask.click()
+        assert clarified.value.ok and clarified.value.request.post_data_json["question"] == distinct_measurement
         expect(page.get_by_text("请先核对仪器或报告上的项目名称。", exact=False)).to_be_visible()
         expect(page.get_by_role("button", name="把峰流速记录加到近况", exact=True)).to_have_count(0)
         question.fill("我这会儿喘得连一句整话也讲不下来，哮喘日记要写些什么？")

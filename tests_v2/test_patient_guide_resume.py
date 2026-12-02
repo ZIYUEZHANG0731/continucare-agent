@@ -43,9 +43,29 @@ def test_patient_refresh_restores_the_chosen_citation_only_for_the_matching_cont
         kidney = lookup(KIDNEY)
         old = kidney.request.post_data_json["request_id"]
         assert kidney.json()["answers"][0]["citations"][0]["reference"] == "ckd-followup"
+        history = page.locator("#patient-guide-history")
+        opened = history.locator("details.pilot-run[open] > summary")
+        expect(opened).to_have_text(KIDNEY)
+        if change == "reload":
+            page.evaluate("""() => {
+              const fetchGuide = window.fetch;
+              window.fetch = async (url, options) => {
+                const response = await fetchGuide(url, options);
+                if (response.ok && String(url).includes("/guide?revision=") && !options?.method) {
+                  window.fetch = fetchGuide;
+                  await new Promise(resolve => { window.releaseGuideHistory = resolve; });
+                }
+                return response;
+              };
+            }""")
         lungs = lookup(LUNG)
         assert lungs.json()["answers"][0]["citations"][0]["reference"] == "copd-followup"
-        history = page.locator("#patient-guide-history")
+        if change == "reload":
+            page.wait_for_function("typeof window.releaseGuideHistory === 'function'")
+            expect(opened).to_have_text(KIDNEY)
+            expect(history.get_by_text(LUNG, exact=True)).to_have_count(0)
+            page.evaluate("window.releaseGuideHistory()")
+        expect(opened).to_have_text(LUNG)
         history.get_by_text(KIDNEY, exact=True).first.click()
         history.get_by_role("button", name=re.compile("追问这条资料.*慢性肾脏病")).click()
         context = page.locator("#guide-source-context")
