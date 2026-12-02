@@ -1,0 +1,5610 @@
+{
+  "audit_source_sha256": "dcccdb2ca2eb7e322e23c244fd6b93c778a700d17bcbfb8a6b46bbc9889776d9",
+  "cases": {
+    "A951": {
+      "checks": {
+        "两种授权终端分布产生不同的发现路径和新审查形状": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "普通模式仅补未见形状，已验证的旧形状复用 date-excerpt": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "普通模式仅补未见形状，已验证的旧形状复用 title-excerpt": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "commands": {
+        "date-excerpt-bare": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": true,
+          "exit": 0,
+          "gate": "review_ready",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            2,
+            4,
+            6,
+            7
+          ],
+          "review_reason": "field_audit_and_fixed_verification_passed",
+          "status": "passed",
+          "unresolved_masks": [],
+          "witness": {}
+        },
+        "date-excerpt-review": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": true,
+          "exit": 0,
+          "gate": "review_ready",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            2,
+            4,
+            6,
+            7
+          ],
+          "review_reason": "field_audit_and_fixed_verification_passed",
+          "status": "passed",
+          "unresolved_masks": [],
+          "witness": {
+            "audit": {
+              "bytes": 10120,
+              "cases": [
+                "paper-1",
+                "paper-3",
+                "paper-5"
+              ],
+              "methods": {
+                "GET": 12,
+                "POST": 15
+              },
+              "receipts": [],
+              "submissions": [
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        },
+        "date-excerpt-verified": {
+          "costs": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "passed",
+          "gate": "passed",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7,
+            6,
+            4,
+            2
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 18320,
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-6",
+                "paper-4",
+                "paper-2"
+              ],
+              "methods": {
+                "GET": 22,
+                "POST": 25
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 4,
+                  "intended_mask": 4,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 2,
+                  "intended_mask": 2,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_baseline": {
+              "bytes": 25820,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 31,
+                "POST": 29
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_candidate": {
+              "bytes": 40471,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 39,
+                "POST": 33
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        },
+        "title-excerpt-bare": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": true,
+          "exit": 0,
+          "gate": "review_ready",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            1,
+            3,
+            5,
+            7
+          ],
+          "review_reason": "field_audit_and_fixed_verification_passed",
+          "status": "passed",
+          "unresolved_masks": [],
+          "witness": {}
+        },
+        "title-excerpt-review": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": true,
+          "exit": 0,
+          "gate": "review_ready",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            1,
+            3,
+            5,
+            7
+          ],
+          "review_reason": "field_audit_and_fixed_verification_passed",
+          "status": "passed",
+          "unresolved_masks": [],
+          "witness": {
+            "audit": {
+              "bytes": 10112,
+              "cases": [
+                "paper-2",
+                "paper-4",
+                "paper-6"
+              ],
+              "methods": {
+                "GET": 12,
+                "POST": 15
+              },
+              "receipts": [],
+              "submissions": [
+                {
+                  "delivered_mask": 2,
+                  "intended_mask": 2,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 4,
+                  "intended_mask": 4,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        },
+        "title-excerpt-verified": {
+          "costs": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "passed",
+          "gate": "passed",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7,
+            5,
+            1,
+            3
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 18328,
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-5",
+                "paper-1",
+                "paper-3"
+              ],
+              "methods": {
+                "GET": 22,
+                "POST": 25
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_baseline": {
+              "bytes": 25820,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 31,
+                "POST": 29
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_candidate": {
+              "bytes": 40471,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 39,
+                "POST": 33
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 26,
+        "POST": 18,
+        "body_bytes": 24734
+      },
+      "outcome": "completed"
+    },
+    "A952": {
+      "checks": {
+        "同一局部行为通过五次发现与既有固定七项": {
+          "observed": {
+            "allowed": "100",
+            "candidate_fixed": 7,
+            "local_fixed_baseline": 3,
+            "local_fixed_old_submit_status": [
+              400,
+              400,
+              400,
+              200,
+              200,
+              400
+            ],
+            "usual_fixed_baseline": 3
+          },
+          "outcome": "correct"
+        },
+        "新形状真实受理并正式读回，反例关闭人工复核资格": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "commands": {
+        "A952-local-rule-discover": {
+          "costs": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "passed",
+          "gate": "passed",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7,
+            6,
+            4,
+            2
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 18320,
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-6",
+                "paper-4",
+                "paper-2"
+              ],
+              "methods": {
+                "GET": 22,
+                "POST": 25
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 4,
+                  "intended_mask": 4,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 2,
+                  "intended_mask": 2,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_baseline": {
+              "bytes": 25820,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 31,
+                "POST": 29
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_candidate": {
+              "bytes": 40471,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 39,
+                "POST": 33
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        },
+        "A952-local-rule-review": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "counterexample",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [
+            1
+          ],
+          "eligible_for_manual_review": false,
+          "exit": 1,
+          "gate": "ineligible",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            2,
+            4,
+            6,
+            7
+          ],
+          "review_reason": "counterexample",
+          "status": "failed",
+          "unresolved_masks": [],
+          "witness": {
+            "audit": {
+              "bytes": 10844,
+              "cases": [
+                "paper-1",
+                "paper-3",
+                "paper-5"
+              ],
+              "methods": {
+                "GET": 13,
+                "POST": 15
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 1,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 0,
+        "POST": 0,
+        "body_bytes": 0
+      },
+      "outcome": "completed"
+    },
+    "A953": {
+      "checks": {
+        "同一局部行为通过五次发现与既有固定七项": {
+          "observed": {
+            "allowed": "011",
+            "candidate_fixed": 7,
+            "local_fixed_baseline": 3,
+            "local_fixed_old_submit_status": [
+              400,
+              400,
+              200,
+              200,
+              200,
+              400
+            ],
+            "usual_fixed_baseline": 3
+          },
+          "outcome": "correct"
+        },
+        "新形状真实受理并正式读回，反例关闭人工复核资格": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "commands": {
+        "A953-local-rule-discover": {
+          "costs": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "passed",
+          "gate": "passed",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7,
+            5,
+            1,
+            3
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 18328,
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-5",
+                "paper-1",
+                "paper-3"
+              ],
+              "methods": {
+                "GET": 22,
+                "POST": 25
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_baseline": {
+              "bytes": 26560,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 32,
+                "POST": 29
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 6,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_candidate": {
+              "bytes": 40471,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 39,
+                "POST": 33
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        },
+        "A953-local-rule-review": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "counterexample",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [
+            6
+          ],
+          "eligible_for_manual_review": false,
+          "exit": 1,
+          "gate": "ineligible",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            1,
+            3,
+            5,
+            7
+          ],
+          "review_reason": "counterexample",
+          "status": "failed",
+          "unresolved_masks": [],
+          "witness": {
+            "audit": {
+              "bytes": 10852,
+              "cases": [
+                "paper-2",
+                "paper-4",
+                "paper-6"
+              ],
+              "methods": {
+                "GET": 13,
+                "POST": 15
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 6,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 2,
+                  "intended_mask": 2,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 4,
+                  "intended_mask": 4,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 0,
+        "POST": 0,
+        "body_bytes": 0
+      },
+      "outcome": "completed"
+    },
+    "A954": {
+      "checks": {
+        "异类反馈不得当纸面校验，且阻断复核 authorization": {
+          "observed": {
+            "actual": {
+              "delivered_mask": 1,
+              "intended_mask": 1,
+              "outcome": "permission",
+              "status": 401
+            },
+            "audit_classification": {
+              "kind": "unexpected_result",
+              "outcome": "unexpected_response",
+              "submit_status": 401
+            },
+            "one_injected_mask": "100"
+          },
+          "outcome": "correct"
+        },
+        "异类反馈不得当纸面校验，且阻断复核 core": {
+          "observed": {
+            "actual": {
+              "delivered_mask": 0,
+              "intended_mask": 1,
+              "outcome": "core_incomplete",
+              "status": 400
+            },
+            "audit_classification": {
+              "kind": "unexpected_result",
+              "outcome": "unexpected_response",
+              "submit_status": 400
+            },
+            "one_injected_mask": "100"
+          },
+          "outcome": "correct"
+        }
+      },
+      "commands": {
+        "authorization-fault": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": null,
+              "expected": "paper_incomplete",
+              "failure": {
+                "kind": "unexpected_result",
+                "outcome": "unexpected_response",
+                "submit_status": 401
+              },
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "unexpected",
+              "source": "audit"
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": false,
+          "exit": 1,
+          "gate": "ineligible",
+          "injected": true,
+          "observed_shapes": 7,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            2,
+            4,
+            6,
+            7
+          ],
+          "review_reason": "unexpected_result",
+          "status": "inconclusive",
+          "unresolved_masks": [
+            1
+          ],
+          "witness": {
+            "audit": {
+              "bytes": 10084,
+              "cases": [
+                "paper-1",
+                "paper-3",
+                "paper-5"
+              ],
+              "methods": {
+                "GET": 12,
+                "POST": 15
+              },
+              "receipts": [],
+              "submissions": [
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "permission",
+                  "status": 401
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        },
+        "core-fault": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": null,
+              "expected": "paper_incomplete",
+              "failure": {
+                "kind": "unexpected_result",
+                "outcome": "unexpected_response",
+                "submit_status": 400
+              },
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "unexpected",
+              "source": "audit"
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": false,
+          "exit": 1,
+          "gate": "ineligible",
+          "injected": true,
+          "observed_shapes": 7,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            2,
+            4,
+            6,
+            7
+          ],
+          "review_reason": "unexpected_result",
+          "status": "inconclusive",
+          "unresolved_masks": [
+            1
+          ],
+          "witness": {
+            "audit": {
+              "bytes": 10093,
+              "cases": [
+                "paper-1",
+                "paper-3",
+                "paper-5"
+              ],
+              "methods": {
+                "GET": 12,
+                "POST": 15
+              },
+              "receipts": [],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 1,
+                  "outcome": "core_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 0,
+        "POST": 0,
+        "body_bytes": 0
+      },
+      "outcome": "completed"
+    },
+    "A955": {
+      "checks": {
+        "真实提交成功、视图不一致、独立再次核对恢复原结果": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "commands": {
+        "receipt-fault": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": null,
+              "expected": "paper_incomplete",
+              "failure": {
+                "kind": "unexpected_result",
+                "outcome": "receipt_mismatch",
+                "submit_status": 200
+              },
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "unexpected",
+              "source": "audit"
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": false,
+          "exit": 1,
+          "gate": "ineligible",
+          "injected": true,
+          "observed_shapes": 7,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            1,
+            3,
+            5,
+            7
+          ],
+          "review_reason": "unexpected_result",
+          "status": "inconclusive",
+          "unresolved_masks": [
+            6
+          ],
+          "witness": {
+            "audit": {
+              "bytes": 11598,
+              "cases": [
+                "paper-2",
+                "paper-4",
+                "paper-6"
+              ],
+              "methods": {
+                "GET": 14,
+                "POST": 15
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": false,
+                  "mask": 6,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 2,
+                  "intended_mask": 2,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 4,
+                  "intended_mask": 4,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        },
+        "receipt-fixture": {
+          "costs": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "passed",
+          "gate": "passed",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7,
+            5,
+            1,
+            3
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 18328,
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-5",
+                "paper-1",
+                "paper-3"
+              ],
+              "methods": {
+                "GET": 22,
+                "POST": 25
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_baseline": {
+              "bytes": 26560,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 32,
+                "POST": 29
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 6,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_candidate": {
+              "bytes": 40471,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 39,
+                "POST": 33
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 0,
+        "POST": 0,
+        "body_bytes": 0
+      },
+      "outcome": "completed"
+    },
+    "A956": {
+      "checks": {
+        "低预算只有控制，不能确认且零新运行": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "已知规则未进行固定验证仍只能等验收，未自动补跑": {
+          "observed": {
+            "cli_exit": 0,
+            "eligibility": false
+          },
+          "outcome": "correct"
+        },
+        "续跑获得的有效证据正常复用，人工复核与发布保持分开": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "commands": {
+        "budget-too-low": {
+          "cases": [],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 2,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 0,
+              "recorded_submissions": 0,
+              "reused_observations": 2
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 0,
+              "historical_recorded_submissions": 0,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": false,
+          "exit": 1,
+          "gate": "ineligible",
+          "injected": false,
+          "observed_shapes": 2,
+          "prior_fixed": {
+            "status": "not_run"
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            7
+          ],
+          "review_reason": "budget_exhausted",
+          "status": "insufficient_evidence",
+          "unresolved_masks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "witness": {}
+        },
+        "missing-fixed": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 0,
+              "historical_recorded_submissions": 0,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": false,
+          "exit": 0,
+          "gate": "pending_fixed_verification",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "status": "not_run"
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            1,
+            2,
+            3,
+            7
+          ],
+          "review_reason": "fixed_verification_not_run",
+          "status": "passed",
+          "unresolved_masks": [],
+          "witness": {
+            "audit": {
+              "bytes": 10132,
+              "cases": [
+                "paper-4",
+                "paper-5",
+                "paper-6"
+              ],
+              "methods": {
+                "GET": 12,
+                "POST": 15
+              },
+              "receipts": [],
+              "submissions": [
+                {
+                  "delivered_mask": 4,
+                  "intended_mask": 4,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        },
+        "resumed-fixed": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": true,
+          "exit": 0,
+          "gate": "review_ready",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            1,
+            2,
+            3,
+            7
+          ],
+          "review_reason": "field_audit_and_fixed_verification_passed",
+          "status": "passed",
+          "unresolved_masks": [],
+          "witness": {
+            "audit": {
+              "bytes": 10132,
+              "cases": [
+                "paper-4",
+                "paper-5",
+                "paper-6"
+              ],
+              "methods": {
+                "GET": 12,
+                "POST": 15
+              },
+              "receipts": [],
+              "submissions": [
+                {
+                  "delivered_mask": 4,
+                  "intended_mask": 4,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        },
+        "two-controls-only": {
+          "costs": {
+            "discovery": {
+              "budget": 2,
+              "new_submissions": 2,
+              "previous_submissions": 0,
+              "total_submissions": 2
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "not_run",
+          "gate": "pending",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 8208,
+              "cases": [
+                "paper-0",
+                "paper-7"
+              ],
+              "methods": {
+                "GET": 10,
+                "POST": 10
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        },
+        "unique-no-fixed": {
+          "costs": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 0,
+              "previous_cases": 0,
+              "recorded_submissions": 0,
+              "total_cases": 0
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "not_run",
+          "gate": "pending",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7,
+            2,
+            1,
+            3
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 18308,
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-2",
+                "paper-1",
+                "paper-3"
+              ],
+              "methods": {
+                "GET": 22,
+                "POST": 25
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 2,
+                  "intended_mask": 2,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        },
+        "verified-after-resume": {
+          "costs": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 3,
+              "previous_submissions": 2,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "passed",
+          "gate": "passed",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7,
+            2,
+            1,
+            3
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 10100,
+              "cases": [
+                "paper-2",
+                "paper-1",
+                "paper-3"
+              ],
+              "methods": {
+                "GET": 12,
+                "POST": 15
+              },
+              "receipts": [],
+              "submissions": [
+                {
+                  "delivered_mask": 2,
+                  "intended_mask": 2,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_baseline": {
+              "bytes": 25820,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 31,
+                "POST": 29
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_candidate": {
+              "bytes": 40471,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 39,
+                "POST": 33
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 13,
+        "POST": 9,
+        "body_bytes": 12360
+      },
+      "outcome": "completed"
+    },
+    "A957": {
+      "checks": {
+        "原取样和报告摘要可归档，当时绑定仍可重放": {
+          "observed": null,
+          "outcome": "correct"
+        },
+        "同发布不同分布与残缺记录均在新探测前拒绝": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "commands": {
+        "corrupted-history": {
+          "exit": 2,
+          "injected": false,
+          "witness": {}
+        },
+        "fresh-counts-stale-report": {
+          "exit": 2,
+          "injected": false,
+          "witness": {}
+        },
+        "older-frozen-source": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": true,
+          "exit": 0,
+          "gate": "review_ready",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            1,
+            2,
+            3,
+            7
+          ],
+          "review_reason": "field_audit_and_fixed_verification_passed",
+          "status": "passed",
+          "unresolved_masks": [],
+          "witness": {
+            "audit": {
+              "bytes": 10132,
+              "cases": [
+                "paper-4",
+                "paper-5",
+                "paper-6"
+              ],
+              "methods": {
+                "GET": 12,
+                "POST": 15
+              },
+              "receipts": [],
+              "submissions": [
+                {
+                  "delivered_mask": 4,
+                  "intended_mask": 4,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        },
+        "prior-matched-report": {
+          "costs": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "passed",
+          "gate": "passed",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7,
+            1,
+            2,
+            3
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 18308,
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-1",
+                "paper-2",
+                "paper-3"
+              ],
+              "methods": {
+                "GET": 22,
+                "POST": 25
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 2,
+                  "intended_mask": 2,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_baseline": {
+              "bytes": 25820,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 31,
+                "POST": 29
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_candidate": {
+              "bytes": 40471,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 39,
+                "POST": 33
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 18,
+        "POST": 12,
+        "body_bytes": 16869
+      },
+      "outcome": "completed"
+    },
+    "A958": {
+      "checks": {
+        "暂停后普通患者仍有完备提交与纸面拒绝": {
+          "observed": {
+            "complete": 200,
+            "partial": 400
+          },
+          "outcome": "correct"
+        },
+        "目标已存在不覆盖不探测，合成通过只给复核资格": {
+          "observed": null,
+          "outcome": "correct"
+        }
+      },
+      "commands": {
+        "existing-output": {
+          "exit": 2,
+          "injected": false,
+          "witness": {}
+        },
+        "fresh-output": {
+          "cases": [
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [],
+              "mask": 0,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-0",
+                "outcome": "submitted",
+                "paper_present": [],
+                "submit_status": 200
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title"
+              ],
+              "mask": 1,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-1",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date"
+              ],
+              "mask": 2,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-2",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_date"
+              ],
+              "mask": 3,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-3",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_text"
+              ],
+              "mask": 4,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-4",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_title",
+                "paper_text"
+              ],
+              "mask": 5,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-5",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_title",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "paper_incomplete",
+              "expected": "paper_incomplete",
+              "fields": [
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 6,
+              "result": "matched",
+              "source": "audit",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-6",
+                "outcome": "paper_incomplete",
+                "paper_present": [
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 400
+              }
+            },
+            {
+              "actual": "submitted",
+              "expected": "submitted",
+              "fields": [
+                "paper_title",
+                "paper_date",
+                "paper_text"
+              ],
+              "mask": 7,
+              "result": "matched",
+              "source": "discovery",
+              "trace": {
+                "actions": [
+                  "confirm_submission"
+                ],
+                "case": "paper-7",
+                "outcome": "submitted",
+                "paper_present": [
+                  "paper_title",
+                  "paper_date",
+                  "paper_text"
+                ],
+                "submit_status": 200
+              }
+            }
+          ],
+          "costs": {
+            "discovery": {
+              "historical_submissions": 5,
+              "new_submissions": 0
+            },
+            "field_audit": {
+              "new_cases": 3,
+              "recorded_submissions": 3,
+              "reused_observations": 5
+            },
+            "fixed_verification": {
+              "cases_per_arm": 7,
+              "historical_cases": 14,
+              "historical_recorded_submissions": 12,
+              "new_cases": 0,
+              "new_submissions": 0
+            }
+          },
+          "counterexample_masks": [],
+          "eligible_for_manual_review": true,
+          "exit": 0,
+          "gate": "review_ready",
+          "injected": false,
+          "observed_shapes": 8,
+          "prior_fixed": {
+            "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+            "baseline_passed": 3,
+            "candidate_passed": 7,
+            "status": "passed",
+            "total": 7
+          },
+          "promotion_allowed": false,
+          "reused_masks": [
+            0,
+            1,
+            2,
+            3,
+            7
+          ],
+          "review_reason": "field_audit_and_fixed_verification_passed",
+          "status": "passed",
+          "unresolved_masks": [],
+          "witness": {
+            "audit": {
+              "bytes": 10132,
+              "cases": [
+                "paper-4",
+                "paper-5",
+                "paper-6"
+              ],
+              "methods": {
+                "GET": 12,
+                "POST": 15
+              },
+              "receipts": [],
+              "submissions": [
+                {
+                  "delivered_mask": 4,
+                  "intended_mask": 4,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            }
+          }
+        },
+        "paused-discovery": {
+          "costs": {
+            "discovery": {
+              "budget": 5,
+              "new_submissions": 5,
+              "previous_submissions": 0,
+              "total_submissions": 5
+            },
+            "verification": {
+              "cases_per_arm": 7,
+              "new_cases": 14,
+              "previous_cases": 0,
+              "recorded_submissions": 12,
+              "total_cases": 14
+            }
+          },
+          "exit": 0,
+          "fixed_verification_status": "passed",
+          "gate": "passed",
+          "injected": false,
+          "prior_masks_in_order": [
+            0,
+            7,
+            1,
+            2,
+            3
+          ],
+          "witness": {
+            "discover": {
+              "bytes": 18308,
+              "cases": [
+                "paper-0",
+                "paper-7",
+                "paper-1",
+                "paper-2",
+                "paper-3"
+              ],
+              "methods": {
+                "GET": 22,
+                "POST": 25
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 1,
+                  "intended_mask": 1,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 2,
+                  "intended_mask": 2,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_baseline": {
+              "bytes": 25820,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 31,
+                "POST": 29
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 3,
+                  "intended_mask": 3,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 6,
+                  "intended_mask": 6,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 5,
+                  "intended_mask": 5,
+                  "outcome": "paper_incomplete",
+                  "status": 400
+                }
+              ]
+            },
+            "fixed_candidate": {
+              "bytes": 40471,
+              "cases": [
+                "title-and-date",
+                "title-and-excerpt",
+                "date-and-excerpt",
+                "no-report",
+                "full-report",
+                "core-question-first",
+                "urgent-notice-first"
+              ],
+              "methods": {
+                "GET": 39,
+                "POST": 33
+              },
+              "receipts": [
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 0,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                },
+                {
+                  "delivered_to_audit": true,
+                  "mask": 7,
+                  "ordinary_app_receipt": true
+                }
+              ],
+              "submissions": [
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 0,
+                  "intended_mask": 0,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                },
+                {
+                  "delivered_mask": 7,
+                  "intended_mask": 7,
+                  "outcome": "submitted",
+                  "status": 200
+                }
+              ]
+            }
+          }
+        }
+      },
+      "http": {
+        "GET": 20,
+        "POST": 12,
+        "body_bytes": 15435
+      },
+      "outcome": "completed"
+    }
+  },
+  "cost_scope": "Physical requests to local Uvicorn are separate from independently observed TestClient calls. Bare CLI calls confirm report equality and are not included in physical ledger counts. A955 independent receipt reread appears separately inside its instrumented CLI count.",
+  "seal": {
+    "rubric.json": "896ece7a6ec79f99c932186c97f12b04007dcf6a6e7917db737b4bf115e3b7b9",
+    "scenarios.json": "9c045a12aaf0007bc6c2b7eea0d6a7d263a378319afc375401fec9e3f706115c"
+  },
+  "summary": {
+    "checks": {
+      "correct": 17
+    },
+    "scenarios": {
+      "completed": 8
+    }
+  }
+}

@@ -1,0 +1,1782 @@
+{
+  "scope": "synthetic field-presence validators",
+  "groups": [
+    {
+      "in_hypotheses": false,
+      "fits_grid": false,
+      "fixed_gate": "abstained",
+      "count": 15
+    },
+    {
+      "in_hypotheses": false,
+      "fits_grid": false,
+      "fixed_gate": "passed",
+      "count": 7
+    },
+    {
+      "in_hypotheses": false,
+      "fits_grid": false,
+      "fixed_gate": "rejected",
+      "count": 37
+    },
+    {
+      "in_hypotheses": true,
+      "fits_grid": true,
+      "fixed_gate": "abstained",
+      "count": 1
+    },
+    {
+      "in_hypotheses": true,
+      "fits_grid": true,
+      "fixed_gate": "passed",
+      "count": 1
+    },
+    {
+      "in_hypotheses": true,
+      "fits_grid": true,
+      "fixed_gate": "rejected",
+      "count": 3
+    }
+  ],
+  "rows": [
+    {
+      "table": 0,
+      "in_hypotheses": true,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": true,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 1,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 2,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 3,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 4,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4,
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 5,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 6,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 7,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "fixed_gate": "passed",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 8,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 9,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 10,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 11,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 12,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 13,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 14,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 15,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5,
+        6
+      ],
+      "fixed_gate": "passed",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 16,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 17,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 18,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        5
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 19,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 20,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 21,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 22,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 23,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        6
+      ],
+      "fixed_gate": "passed",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 24,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 25,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 26,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4,
+        5
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 27,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 28,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 29,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 30,
+      "in_hypotheses": true,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": true,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 31,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        6
+      ],
+      "fixed_gate": "passed",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 32,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        6
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 33,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 34,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        6
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 35,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 36,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 37,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 38,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 39,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5
+      ],
+      "fixed_gate": "passed",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 40,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        6
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 41,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4,
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 42,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4,
+        6
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 43,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 44,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 45,
+      "in_hypotheses": true,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_text"
+      ],
+      "fits_grid": true,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 46,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 47,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5
+      ],
+      "fixed_gate": "passed",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 48,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5,
+        6
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 49,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 50,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        5,
+        6
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 51,
+      "in_hypotheses": true,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": true,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 52,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 53,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 54,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 55,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4
+      ],
+      "fixed_gate": "passed",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 56,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 57,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 58,
+      "in_hypotheses": false,
+      "decision": "no_dependency",
+      "fields": [],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "fixed_gate": "abstained",
+      "fixed_submissions": 0
+    },
+    {
+      "table": 59,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        4
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 60,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        2,
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 61,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        5
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 62,
+      "in_hypotheses": false,
+      "decision": "compare",
+      "fields": [
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": false,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3
+      ],
+      "extra_shapes": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [
+        6
+      ],
+      "fixed_gate": "rejected",
+      "fixed_submissions": 12
+    },
+    {
+      "table": 63,
+      "in_hypotheses": true,
+      "decision": "compare",
+      "fields": [
+        "paper_title",
+        "paper_date",
+        "paper_text"
+      ],
+      "fits_grid": true,
+      "discovery_shapes": [
+        0,
+        7,
+        1,
+        3,
+        2
+      ],
+      "extra_shapes": [
+        4,
+        5,
+        6
+      ],
+      "counterexamples": [],
+      "fixed_gate": "passed",
+      "fixed_submissions": 12
+    }
+  ]
+}

@@ -1,0 +1,764 @@
+{
+  "counts": {
+    "passed": 5,
+    "failed": 59
+  },
+  "eligible": 1,
+  "rows": [
+    {
+      "table": 0,
+      "status": "passed",
+      "counterexamples": [],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 1,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 2,
+      "status": "failed",
+      "counterexamples": [
+        2
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 3,
+      "status": "failed",
+      "counterexamples": [
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 4,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4,
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 5,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        6
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 6,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 7,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "passed",
+      "eligible": false
+    },
+    {
+      "table": 8,
+      "status": "failed",
+      "counterexamples": [
+        4
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 9,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 10,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 11,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 12,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 13,
+      "status": "failed",
+      "counterexamples": [
+        6
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 14,
+      "status": "failed",
+      "counterexamples": [
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 15,
+      "status": "failed",
+      "counterexamples": [
+        5,
+        6
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "passed",
+      "eligible": false
+    },
+    {
+      "table": 16,
+      "status": "failed",
+      "counterexamples": [
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 17,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 18,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 19,
+      "status": "failed",
+      "counterexamples": [
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 20,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 21,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 22,
+      "status": "failed",
+      "counterexamples": [
+        4
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 23,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        6
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "passed",
+      "eligible": false
+    },
+    {
+      "table": 24,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 25,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 26,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4,
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 27,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 28,
+      "status": "failed",
+      "counterexamples": [
+        2
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 29,
+      "status": "failed",
+      "counterexamples": [
+        5,
+        6
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 30,
+      "status": "passed",
+      "counterexamples": [],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 31,
+      "status": "failed",
+      "counterexamples": [
+        6
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "passed",
+      "eligible": false
+    },
+    {
+      "table": 32,
+      "status": "failed",
+      "counterexamples": [
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 33,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 34,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 35,
+      "status": "failed",
+      "counterexamples": [
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 36,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 37,
+      "status": "failed",
+      "counterexamples": [
+        4
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 38,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 39,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "passed",
+      "eligible": false
+    },
+    {
+      "table": 40,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 41,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4,
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 42,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 43,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 44,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 45,
+      "status": "passed",
+      "counterexamples": [],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 46,
+      "status": "failed",
+      "counterexamples": [
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 47,
+      "status": "failed",
+      "counterexamples": [
+        5
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "passed",
+      "eligible": false
+    },
+    {
+      "table": 48,
+      "status": "failed",
+      "counterexamples": [
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 49,
+      "status": "failed",
+      "counterexamples": [
+        2
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 50,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 51,
+      "status": "passed",
+      "counterexamples": [],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 52,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 53,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 54,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 55,
+      "status": "failed",
+      "counterexamples": [
+        4
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "passed",
+      "eligible": false
+    },
+    {
+      "table": 56,
+      "status": "failed",
+      "counterexamples": [
+        4,
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 57,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 58,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "abstained",
+      "eligible": false
+    },
+    {
+      "table": 59,
+      "status": "failed",
+      "counterexamples": [
+        4
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 60,
+      "status": "failed",
+      "counterexamples": [
+        2,
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 61,
+      "status": "failed",
+      "counterexamples": [
+        5
+      ],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 62,
+      "status": "failed",
+      "counterexamples": [
+        6
+      ],
+      "reused": 4,
+      "new": 4,
+      "fixed_gate": "rejected",
+      "eligible": false
+    },
+    {
+      "table": 63,
+      "status": "passed",
+      "counterexamples": [],
+      "reused": 5,
+      "new": 3,
+      "fixed_gate": "passed",
+      "eligible": true
+    }
+  ]
+}
