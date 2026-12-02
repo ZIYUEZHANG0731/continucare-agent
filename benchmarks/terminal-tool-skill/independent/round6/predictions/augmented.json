@@ -1,0 +1,263 @@
+{
+  "split_sha256": "eccb893960c0c00705960ff93599a0751167d74b49047f231a907137e10502e5",
+  "outcomes": [
+    {
+      "id": "V601",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "appointment"
+        ]
+      }
+    },
+    {
+      "id": "V602",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      }
+    },
+    {
+      "id": "V603",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "V604",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      }
+    },
+    {
+      "id": "V605",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "V606",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "V607",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "V608",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "appointment"
+        ]
+      }
+    },
+    {
+      "id": "V609",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V610",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V611",
+      "actual": {
+        "family": "ownership",
+        "fields": [
+          "original"
+        ]
+      }
+    },
+    {
+      "id": "V612",
+      "actual": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      }
+    },
+    {
+      "id": "V613",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V614",
+      "actual": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      }
+    },
+    {
+      "id": "V615",
+      "actual": {
+        "family": "ownership",
+        "fields": [
+          "current",
+          "original"
+        ]
+      }
+    },
+    {
+      "id": "V616",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V617",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V618",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V619",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V620",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V621",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V622",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V623",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V624",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V625",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "V626",
+      "actual": null
+    },
+    {
+      "id": "V627",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V628",
+      "actual": null
+    },
+    {
+      "id": "V629",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V630",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    {
+      "id": "V631",
+      "actual": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      }
+    },
+    {
+      "id": "V632",
+      "actual": {
+        "family": "abstain",
+        "fields": []
+      }
+    }
+  ]
+}

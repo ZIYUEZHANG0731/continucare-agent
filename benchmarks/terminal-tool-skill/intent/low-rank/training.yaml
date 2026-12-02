@@ -1,0 +1,18 @@
+fine_tune_type: lora
+optimizer: adam
+num_layers: 8
+batch_size: 1
+iters: 120
+val_batches: 4
+learning_rate: 0.0001
+steps_per_report: 10
+steps_per_eval: 120
+grad_accumulation_steps: 1
+save_every: 120
+max_seq_length: 384
+seed: 20261203
+lora_parameters:
+  rank: 8
+  dropout: 0.0
+  scale: 16.0
+  keys: [self_attn.q_proj, self_attn.v_proj]

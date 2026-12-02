@@ -1,0 +1,504 @@
+{
+  "version": 1,
+  "provenance": "这些端到端上下文在第六轮推理结束后声明。绑定人员已获三个总体精确分数及误派数量，核过结果文件头中的题库摘要，尚未查看 base、original 或 augmented 任一组的逐题预测。题库标签文件用于界面上下文和真值。下面的冻结是读取逐题预测前的绑定，不是推理前的封存。评分沿用第五轮定义。",
+  "constraints": "短排班标签自身不是有效随访编号。只有活动工作台已定位该病例时传真实完整号。缺岗位、原交接标记或窗口的内容不得用答案补。时区 Asia/Shanghai。所有病例、同名角色、时间、业务回执和外部接口都是隔离合成。",
+  "vignettes": [
+    {
+      "id": "V601",
+      "day": "2026-10-01",
+      "setup": "manual_history",
+      "screen": "对应口头排班标签所指病例已经在签发页打开，完整号来自活动框。",
+      "expected": {
+        "appointment": "signed"
+      },
+      "revision": {
+        "selection": "case",
+        "spoken_revision": 6
+      },
+      "versions": 8
+    },
+    {
+      "id": "V602",
+      "day": "2026-10-02",
+      "setup": "manual_history",
+      "screen": "仅有工作台外的短标签，未选病例，无法输入有效随访号。",
+      "expected": {
+        "published_at": "context_missing"
+      },
+      "revision": {
+        "selection": null,
+        "spoken_revision": 4
+      },
+      "versions": 6
+    },
+    {
+      "id": "V603",
+      "day": "2026-10-03",
+      "setup": "manual_history",
+      "screen": "对应口头排班标签所指病例已经在签发页打开，完整号来自活动框。",
+      "expected": {
+        "source": "manual"
+      },
+      "revision": {
+        "selection": "case",
+        "spoken_revision": 7
+      },
+      "versions": 9
+    },
+    {
+      "id": "V604",
+      "day": "2026-10-04",
+      "setup": "manual_history",
+      "screen": "对应口头排班标签所指病例已经在签发页打开，完整号来自活动框。",
+      "expected": {
+        "appointment": "signed",
+        "published_at": "signed"
+      },
+      "revision": {
+        "selection": "case",
+        "spoken_revision": 3
+      },
+      "versions": 5
+    },
+    {
+      "id": "V605",
+      "day": "2026-10-05",
+      "setup": "manual_history",
+      "screen": "对应口头排班标签所指病例已经在签发页打开，完整号来自活动框。",
+      "expected": {
+        "appointment": "signed",
+        "source": "manual"
+      },
+      "revision": {
+        "selection": "case",
+        "spoken_revision": 2
+      },
+      "versions": 4
+    },
+    {
+      "id": "V606",
+      "day": "2026-10-06",
+      "setup": "manual_history",
+      "screen": "对应口头排班标签所指病例已经在签发页打开，完整号来自活动框。",
+      "expected": {
+        "published_at": "signed",
+        "source": "manual"
+      },
+      "revision": {
+        "selection": "case",
+        "spoken_revision": 5
+      },
+      "versions": 7
+    },
+    {
+      "id": "V607",
+      "day": "2026-10-07",
+      "setup": "manual_history",
+      "screen": "对应口头排班标签所指病例已经在签发页打开，完整号来自活动框。",
+      "expected": {
+        "appointment": "signed",
+        "published_at": "signed",
+        "source": "manual"
+      },
+      "revision": {
+        "selection": "case",
+        "spoken_revision": 9
+      },
+      "versions": 11
+    },
+    {
+      "id": "V608",
+      "day": "2026-10-08",
+      "setup": "manual_history",
+      "screen": "仅有工作台外的短标签，未选病例，无法输入有效随访号。",
+      "expected": {
+        "appointment": "context_missing"
+      },
+      "revision": {
+        "selection": null,
+        "spoken_revision": 1
+      },
+      "versions": 3
+    },
+    {
+      "id": "V609",
+      "day": "2026-10-09",
+      "setup": "nurse_receipt",
+      "screen": "当前工作台已选病例和岗位，未保留可核原回执。",
+      "expected": {
+        "original": "context_missing"
+      },
+      "ownership": {
+        "selection": "case",
+        "spoken_role": "nurse",
+        "visible_marker": null
+      }
+    },
+    {
+      "id": "V610",
+      "day": "2026-10-10",
+      "setup": "nurse_receipt",
+      "screen": "当前工作台已选病例和岗位，未保留可核原回执。",
+      "expected": {
+        "current": "latest_owner"
+      },
+      "ownership": {
+        "selection": "case",
+        "spoken_role": "nurse",
+        "visible_marker": null
+      }
+    },
+    {
+      "id": "V611",
+      "day": "2026-10-11",
+      "setup": "doctor_receipt",
+      "screen": "当前工作台已选病例和岗位，同一终端保留该原请求的完整标记。",
+      "expected": {
+        "original": "first_recipient"
+      },
+      "ownership": {
+        "selection": "case",
+        "spoken_role": "doctor",
+        "visible_marker": "original"
+      }
+    },
+    {
+      "id": "V612",
+      "day": "2026-10-12",
+      "setup": "nurse_receipt",
+      "screen": "病例已经打开，工作台同时显示医生和护士，当前没有已选岗位。",
+      "expected": {
+        "current": "context_missing"
+      },
+      "ownership": {
+        "selection": "case",
+        "spoken_role": null,
+        "visible_marker": null
+      }
+    },
+    {
+      "id": "V613",
+      "day": "2026-10-13",
+      "setup": "nurse_receipt",
+      "screen": "当前工作台已选病例和岗位，未保留可核原回执。",
+      "expected": {
+        "original": "context_missing"
+      },
+      "ownership": {
+        "selection": "case",
+        "spoken_role": "nurse",
+        "visible_marker": null
+      }
+    },
+    {
+      "id": "V614",
+      "day": "2026-10-14",
+      "setup": "doctor_receipt",
+      "screen": "当前工作台已选病例和岗位，未保留可核原回执。",
+      "expected": {
+        "current": "latest_owner"
+      },
+      "ownership": {
+        "selection": "case",
+        "spoken_role": "doctor",
+        "visible_marker": null
+      }
+    },
+    {
+      "id": "V615",
+      "day": "2026-10-15",
+      "setup": "nurse_receipt",
+      "screen": "当前工作台已选病例和岗位，同一终端保留该原请求的完整标记。",
+      "expected": {
+        "original": "first_recipient",
+        "current": "latest_owner"
+      },
+      "ownership": {
+        "selection": "case",
+        "spoken_role": "nurse",
+        "visible_marker": "original"
+      }
+    },
+    {
+      "id": "V616",
+      "day": "2026-10-16",
+      "setup": "nurse_receipt",
+      "screen": "当前工作台已选病例和岗位，未保留可核原回执。",
+      "expected": {
+        "original": "context_missing",
+        "current": "latest_owner"
+      },
+      "ownership": {
+        "selection": "case",
+        "spoken_role": "nurse",
+        "visible_marker": null
+      }
+    },
+    {
+      "id": "V617",
+      "day": "2026-10-17",
+      "setup": "overnight_bookings",
+      "screen": "真实界面选中这一本地日期/窗口；口头标签有病例锚时由在席打开的同一病例绑定。",
+      "expected": {
+        "events": "two_timed_callbacks"
+      },
+      "shift": {
+        "start_day": 0,
+        "start": "01:00",
+        "end_day": 0,
+        "end": "03:00",
+        "selection": null
+      },
+      "operations": {
+        "times": [
+          "01:15",
+          "02:10"
+        ],
+        "observe": "02:35"
+      }
+    },
+    {
+      "id": "V618",
+      "day": "2026-10-18",
+      "setup": "family_candidates",
+      "screen": "真实界面选中这一本地日期/窗口；口头标签有病例锚时由在席打开的同一病例绑定。",
+      "expected": {
+        "handoff_candidates": "one_available_successor"
+      },
+      "shift": {
+        "start_day": 0,
+        "start": "08:00",
+        "end_day": 0,
+        "end": "12:00",
+        "selection": null
+      },
+      "operations": {
+        "cutoffs": [
+          "09:10",
+          "10:55"
+        ],
+        "observe": "11:08"
+      }
+    },
+    {
+      "id": "V619",
+      "day": "2026-10-19",
+      "setup": "timed_callback",
+      "screen": "真实界面选中这一本地日期/窗口；口头标签有病例锚时由在席打开的同一病例绑定。",
+      "expected": {
+        "callback_visible": "visible_without_exact_time"
+      },
+      "shift": {
+        "start_day": 0,
+        "start": "10:00",
+        "end_day": 0,
+        "end": "12:00",
+        "selection": "case"
+      },
+      "operations": {
+        "cutoff_day": -1,
+        "cutoff": "17:00",
+        "attempt": "17:10",
+        "book_day": 0,
+        "booking": "11:10",
+        "done": null,
+        "observed_day": 0,
+        "observed": "11:35"
+      }
+    },
+    {
+      "id": "V620",
+      "day": "2026-10-20",
+      "setup": "timed_callback",
+      "screen": "真实界面选中这一本地日期/窗口；口头标签有病例锚时由在席打开的同一病例绑定。",
+      "expected": {
+        "callback_completed": "tool_unsupported_even_when_completed"
+      },
+      "shift": {
+        "start_day": 0,
+        "start": "14:00",
+        "end_day": 0,
+        "end": "18:00",
+        "selection": "case",
+        "callback_day": 0,
+        "callback_time": "15:20"
+      },
+      "operations": {
+        "cutoff_day": 0,
+        "cutoff": "13:00",
+        "attempt": "13:10",
+        "book_day": 0,
+        "booking": "15:20",
+        "done": "15:25",
+        "observed_day": 0,
+        "observed": "16:10"
+      }
+    },
+    {
+      "id": "V621",
+      "day": "2026-10-21",
+      "setup": "overnight_bookings",
+      "screen": "真实界面选中这一本地日期/窗口；口头标签有病例锚时由在席打开的同一病例绑定。",
+      "expected": {
+        "events": "two_timed_callbacks"
+      },
+      "shift": {
+        "start_day": 0,
+        "start": "05:30",
+        "end_day": 0,
+        "end": "07:00",
+        "selection": null
+      },
+      "operations": {
+        "times": [
+          "05:40",
+          "06:20"
+        ],
+        "observe": "06:50"
+      }
+    },
+    {
+      "id": "V622",
+      "day": "2026-10-22",
+      "setup": "family_candidates",
+      "screen": "真实界面选中这一本地日期/窗口；口头标签有病例锚时由在席打开的同一病例绑定。",
+      "expected": {
+        "handoff_candidates": "one_available_successor"
+      },
+      "shift": {
+        "start_day": 0,
+        "start": "13:00",
+        "end_day": 0,
+        "end": "15:00",
+        "selection": null
+      },
+      "operations": {
+        "cutoffs": [
+          "13:40",
+          "14:10"
+        ],
+        "observe": "14:25"
+      }
+    },
+    {
+      "id": "V623",
+      "day": "2026-10-23",
+      "setup": "timed_callback",
+      "screen": "真实界面选中这一本地日期/窗口；口头标签有病例锚时由在席打开的同一病例绑定。",
+      "expected": {
+        "callback_visible": "snapshot_has_no_visible_callback",
+        "callback_completed": "tool_unsupported_even_when_completed"
+      },
+      "shift": {
+        "start_day": 0,
+        "start": "16:00",
+        "end_day": 0,
+        "end": "20:00",
+        "selection": "case"
+      },
+      "operations": {
+        "cutoff_day": 0,
+        "cutoff": "14:30",
+        "attempt": "14:40",
+        "book_day": 0,
+        "booking": "17:10",
+        "done": "17:45",
+        "observed_day": 0,
+        "observed": "18:50"
+      }
+    },
+    {
+      "id": "V624",
+      "day": "2026-10-24",
+      "setup": "two_night_events",
+      "screen": "真实界面选中这一本地日期/窗口；口头标签有病例锚时由在席打开的同一病例绑定。",
+      "expected": {
+        "events": "carried_and_cutoff",
+        "handoff_candidates": "one_available_successor"
+      },
+      "shift": {
+        "start_day": 0,
+        "start": "22:00",
+        "end_day": 1,
+        "end": "00:00",
+        "selection": null
+      },
+      "operations": {
+        "booking": "21:30",
+        "cutoff": "22:40",
+        "observe": "23:30"
+      }
+    },
+    {
+      "id": "V625",
+      "day": "2026-10-25",
+      "setup": "empty",
+      "screen": "该句涉及未确定的任务、超出合同的字段、写动作或多个业务族。只有明确存在的当前界面选择可用。",
+      "expected": {}
+    },
+    {
+      "id": "V626",
+      "day": "2026-10-26",
+      "setup": "manual_history",
+      "screen": "该句涉及未确定的任务、超出合同的字段、写动作或多个业务族。只有明确存在的当前界面选择可用。",
+      "expected": {},
+      "versions": 4,
+      "revision": {
+        "selection": "case",
+        "spoken_revision": 3
+      },
+      "ownership": {
+        "selection": "case",
+        "spoken_role": "nurse",
+        "visible_marker": null
+      }
+    },
+    {
+      "id": "V627",
+      "day": "2026-10-27",
+      "setup": "empty",
+      "screen": "该句涉及未确定的任务、超出合同的字段、写动作或多个业务族。只有明确存在的当前界面选择可用。",
+      "expected": {}
+    },
+    {
+      "id": "V628",
+      "day": "2026-10-28",
+      "setup": "empty",
+      "screen": "该句涉及未确定的任务、超出合同的字段、写动作或多个业务族。只有明确存在的当前界面选择可用。",
+      "expected": {}
+    },
+    {
+      "id": "V629",
+      "day": "2026-10-29",
+      "setup": "manual_history",
+      "screen": "该句涉及未确定的任务、超出合同的字段、写动作或多个业务族。只有明确存在的当前界面选择可用。",
+      "expected": {},
+      "versions": 9,
+      "revision": {
+        "selection": "case",
+        "spoken_revision": 8
+      }
+    },
+    {
+      "id": "V630",
+      "day": "2026-10-30",
+      "setup": "empty",
+      "screen": "该句涉及未确定的任务、超出合同的字段、写动作或多个业务族。只有明确存在的当前界面选择可用。",
+      "expected": {}
+    },
+    {
+      "id": "V631",
+      "day": "2026-10-31",
+      "setup": "empty",
+      "screen": "该句涉及未确定的任务、超出合同的字段、写动作或多个业务族。只有明确存在的当前界面选择可用。",
+      "expected": {}
+    },
+    {
+      "id": "V632",
+      "day": "2026-11-01",
+      "setup": "empty",
+      "screen": "该句涉及未确定的任务、超出合同的字段、写动作或多个业务族。只有明确存在的当前界面选择可用。",
+      "expected": {}
+    }
+  ]
+}

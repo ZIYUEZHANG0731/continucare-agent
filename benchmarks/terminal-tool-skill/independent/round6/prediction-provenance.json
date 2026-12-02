@@ -1,0 +1,13 @@
+{
+  "format": "selected parsed prediction records only; id and actual with no raw model response",
+  "original_verified_sha256": {
+    "base": "f8e26d60e2efc97b10960dfeef52c9d892afd63f6072e63d86f0aa8e3fad9aa2",
+    "original": "d07b9ad924269212848e854f9835f822b2e111936ab6848c3e9c606a069993f2",
+    "augmented": "546466ae7c5b6c6b656f9280ef78d44fe597275d95eec92627569e12fbe92b04"
+  },
+  "published_sha256": {
+    "base": "fa3f81ac78680bb15eeec8ead5b2b0a5969353be680d6ab8c482f9fccd36a7db",
+    "original": "785a51150951f367c7ad3823290af27b0609ecc6e8caebe943c9b780981dfb10",
+    "augmented": "c492b2fa195ab3c55321863eb7b73e2bd631dc754e599041b214c1e77b4eb325"
+  }
+}

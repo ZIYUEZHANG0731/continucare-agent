@@ -1,0 +1,8 @@
+mlx==0.32.5
+mlx-lm[train]==0.32.2
+mlx-metal==0.32.5
+transformers==5.25.1
+tokenizers==0.23.3
+huggingface-hub==2.5.0
+numpy==2.5.5
+PyYAML==6.0.4

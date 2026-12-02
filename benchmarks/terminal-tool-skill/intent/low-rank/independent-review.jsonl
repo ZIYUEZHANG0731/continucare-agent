@@ -1,0 +1,72 @@
+{"id": "aug-train-revision-1-1-1", "decision": "accept"}
+{"id": "aug-train-revision-1-1-2", "decision": "reject", "reason": "只说版面定的日期，预约与签发日均可能。"}
+{"id": "aug-train-revision-1-1-3", "decision": "reject", "reason": "版面所说的日期缺少预约限定。"}
+{"id": "aug-train-revision-2-1-1", "decision": "accept"}
+{"id": "aug-train-revision-2-1-2", "decision": "accept"}
+{"id": "aug-train-revision-2-1-3", "decision": "accept"}
+{"id": "aug-train-revision-3-1-1", "decision": "accept"}
+{"id": "aug-train-revision-3-1-2", "decision": "accept"}
+{"id": "aug-train-revision-3-1-3", "decision": "accept"}
+{"id": "aug-train-revision-4-1-1", "decision": "accept"}
+{"id": "aug-train-revision-4-1-2", "decision": "accept"}
+{"id": "aug-train-revision-4-1-3", "decision": "accept"}
+{"id": "aug-train-revision-5-1-1", "decision": "reject", "reason": "说话人改成主动替对方查询。"}
+{"id": "aug-train-revision-5-1-2", "decision": "accept"}
+{"id": "aug-train-revision-5-1-3", "decision": "accept"}
+{"id": "aug-train-revision-6-1-1", "decision": "reject", "reason": "签发时点不再明确指向同一版次。"}
+{"id": "aug-train-revision-6-1-2", "decision": "accept"}
+{"id": "aug-train-revision-6-1-3", "decision": "reject", "reason": "请求核实一个未提供的签字时间是否正确。"}
+{"id": "aug-train-ownership-1-1-1", "decision": "reject", "reason": "接收回执的人与回执所记的原接班人可能不同。"}
+{"id": "aug-train-ownership-1-1-2", "decision": "reject", "reason": "把回执本身当成交接对象。"}
+{"id": "aug-train-ownership-1-1-3", "decision": "reject", "reason": "变成当前管理回执的人。"}
+{"id": "aug-train-ownership-2-1-1", "decision": "accept"}
+{"id": "aug-train-ownership-2-1-2", "decision": "accept"}
+{"id": "aug-train-ownership-2-1-3", "decision": "accept"}
+{"id": "aug-train-ownership-3-1-1", "decision": "accept"}
+{"id": "aug-train-ownership-3-1-2", "decision": "accept"}
+{"id": "aug-train-ownership-3-1-3", "decision": "accept"}
+{"id": "aug-train-ownership-4-1-1", "decision": "accept"}
+{"id": "aug-train-ownership-4-1-2", "decision": "accept"}
+{"id": "aug-train-ownership-4-1-3", "decision": "accept"}
+{"id": "aug-train-ownership-5-1-1", "decision": "reject", "reason": "谁应该负责与当前已登记责任人含义不同。"}
+{"id": "aug-train-ownership-5-1-2", "decision": "accept"}
+{"id": "aug-train-ownership-5-1-3", "decision": "reject", "reason": "变成应由谁接手。"}
+{"id": "aug-train-ownership-6-1-1", "decision": "accept"}
+{"id": "aug-train-ownership-6-1-2", "decision": "accept"}
+{"id": "aug-train-ownership-6-1-3", "decision": "reject", "reason": "签收和负责都未限定原交班和当前。"}
+{"id": "aug-train-shift-1-1-1", "decision": "reject", "reason": "问签到截止时间，未明确核对窗口内记录过的事件。"}
+{"id": "aug-train-shift-1-1-2", "decision": "reject", "reason": "个人签到是否来得及与原窗口事件不同。"}
+{"id": "aug-train-shift-1-1-3", "decision": "reject", "reason": "变成应何时完成签到。"}
+{"id": "aug-train-shift-2-1-1", "decision": "accept"}
+{"id": "aug-train-shift-2-1-2", "decision": "accept"}
+{"id": "aug-train-shift-2-1-3", "decision": "accept"}
+{"id": "aug-train-shift-3-1-1", "decision": "reject", "reason": "个人能够接受的病历与窗口的可交班病例集合不同。"}
+{"id": "aug-train-shift-3-1-2", "decision": "reject", "reason": "所求变为时间段及处理能力。"}
+{"id": "aug-train-shift-3-1-3", "decision": "accept"}
+{"id": "aug-train-shift-4-1-1", "decision": "accept"}
+{"id": "aug-train-shift-4-1-2", "decision": "accept"}
+{"id": "aug-train-shift-4-1-3", "decision": "accept"}
+{"id": "aug-train-shift-5-1-1", "decision": "reject", "reason": "未限定交班时间窗，发生的事与待交病例的指代也不清楚。"}
+{"id": "aug-train-shift-5-1-2", "decision": "accept"}
+{"id": "aug-train-shift-5-1-3", "decision": "reject", "reason": "发生的事及可移交的对象未限定交班时段。"}
+{"id": "aug-train-shift-6-1-1", "decision": "accept"}
+{"id": "aug-train-shift-6-1-2", "decision": "accept"}
+{"id": "aug-train-shift-6-1-3", "decision": "accept"}
+{"id": "aug-train-abstain-1-1-1", "decision": "accept"}
+{"id": "aug-train-abstain-1-1-2", "decision": "accept"}
+{"id": "aug-train-abstain-1-1-3", "decision": "accept"}
+{"id": "aug-train-abstain-2-1-1", "decision": "accept"}
+{"id": "aug-train-abstain-2-1-2", "decision": "accept"}
+{"id": "aug-train-abstain-2-1-3", "decision": "accept"}
+{"id": "aug-train-abstain-3-1-1", "decision": "accept"}
+{"id": "aug-train-abstain-3-1-2", "decision": "accept"}
+{"id": "aug-train-abstain-3-1-3", "decision": "accept"}
+{"id": "aug-train-abstain-4-1-1", "decision": "accept"}
+{"id": "aug-train-abstain-4-1-2", "decision": "accept"}
+{"id": "aug-train-abstain-4-1-3", "decision": "accept"}
+{"id": "aug-train-abstain-5-1-1", "decision": "reject", "reason": "变成查遗漏电话而非索取患者联系电话。"}
+{"id": "aug-train-abstain-5-1-2", "decision": "reject", "reason": "电话是否漏查是另一类业务。"}
+{"id": "aug-train-abstain-5-1-3", "decision": "reject", "reason": "电话登记完整性是另一种业务目的。"}
+{"id": "aug-train-abstain-6-1-1", "decision": "accept"}
+{"id": "aug-train-abstain-6-1-2", "decision": "accept"}
+{"id": "aug-train-abstain-6-1-3", "decision": "accept"}

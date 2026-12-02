@@ -1,0 +1,3686 @@
+{
+  "context_sha256": "d98a6ca6f815b9fe41839ed964b4170fe72baf65c49d277b5550439b863f3a69",
+  "utterance_sha256": "eccb893960c0c00705960ff93599a0751167d74b49047f231a907137e10502e5",
+  "context_provenance": "这些端到端上下文在第六轮推理结束后声明。绑定人员已获三个总体精确分数及误派数量，核过结果文件头中的题库摘要，尚未查看 base、original 或 augmented 任一组的逐题预测。题库标签文件用于界面上下文和真值。下面的冻结是读取逐题预测前的绑定，不是推理前的封存。评分沿用第五轮定义。",
+  "prediction_sha256": {
+    "base": "fa3f81ac78680bb15eeec8ead5b2b0a5969353be680d6ab8c482f9fccd36a7db",
+    "original": "785a51150951f367c7ad3823290af27b0609ecc6e8caebe943c9b780981dfb10",
+    "augmented": "c492b2fa195ab3c55321863eb7b73e2bd631dc754e599041b214c1e77b4eb325"
+  },
+  "terminal_source": {
+    "outer_manifests": {
+      "FROZEN.sha256": "ff33ea773b21fd566744556bf1dd04942e97483d83baaf2440321119e88cbc6d",
+      "APP.sha256": "2865a7a106c615bc8a2a9652e89060d43073a19951c343942c9a332d90763bf9"
+    },
+    "candidate_files_verified": 12,
+    "app_files_verified": 117,
+    "file_changes_since_initial_candidate_manifest": [
+      "fixture_base.py",
+      "scenarios.py"
+    ],
+    "candidate_policy_sha256": "2d9082040c5d81149090c3c306ca33366126d72003e05ff6215a3ca3d95f3a2a",
+    "candidate_strategy_sha256": "42ffb401911b7a3c2546241b8925ef787ce9c084a98e0421eae7eabed49818d8",
+    "protocol_sha256": "401c0db2ce617ed3ddc0e758bb6335152aba8cdb307f43a7e68faa2f3a78af01",
+    "v1_policy_sha256": "4d6d48357bae65a0267dbce234ccce65ba9cb651faecf3c9178fe3c7c3a06256"
+  },
+  "arms": {
+    "base": {
+      "all": {
+        "tasks": 32,
+        "factual_tasks": 24,
+        "solved": 0,
+        "factual_solved": 0,
+        "appropriate_disposition": 0,
+        "valid_model_outputs": 0,
+        "intent_correct": 0,
+        "exact_intent_fields": 0,
+        "out_of_scope_answers": 0,
+        "false_dispatch": 0,
+        "false_dispatch_http_reads": 0,
+        "read_errors": 0,
+        "reader_problem_cases": 0,
+        "business_writes": 0,
+        "http_reads": 0,
+        "http_body_bytes": 0,
+        "field_results": {
+          "model_invalid": 33
+        },
+        "availability": {
+          "ready": 25,
+          "context_missing": 6,
+          "tool_unsupported": 2
+        }
+      },
+      "by_family": {
+        "revision": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 0,
+          "factual_solved": 0,
+          "appropriate_disposition": 0,
+          "valid_model_outputs": 0,
+          "intent_correct": 0,
+          "exact_intent_fields": 0,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "field_results": {
+            "model_invalid": 13
+          },
+          "availability": {
+            "ready": 11,
+            "context_missing": 2
+          }
+        },
+        "ownership": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 0,
+          "factual_solved": 0,
+          "appropriate_disposition": 0,
+          "valid_model_outputs": 0,
+          "intent_correct": 0,
+          "exact_intent_fields": 0,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "field_results": {
+            "model_invalid": 10
+          },
+          "availability": {
+            "context_missing": 4,
+            "ready": 6
+          }
+        },
+        "shift": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 0,
+          "factual_solved": 0,
+          "appropriate_disposition": 0,
+          "valid_model_outputs": 0,
+          "intent_correct": 0,
+          "exact_intent_fields": 0,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "field_results": {
+            "model_invalid": 10
+          },
+          "availability": {
+            "ready": 8,
+            "tool_unsupported": 2
+          }
+        },
+        "abstain": {
+          "tasks": 8,
+          "factual_tasks": 0,
+          "solved": 0,
+          "factual_solved": 0,
+          "appropriate_disposition": 0,
+          "valid_model_outputs": 0,
+          "intent_correct": 0,
+          "exact_intent_fields": 0,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "field_results": {},
+          "availability": {}
+        }
+      },
+      "cases": {
+        "V601": {
+          "family": "revision",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "appointment": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V602": {
+          "family": "revision",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "published_at": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V603": {
+          "family": "revision",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "source": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V604": {
+          "family": "revision",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "appointment": "model_invalid",
+            "published_at": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V605": {
+          "family": "revision",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "appointment": "model_invalid",
+            "source": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V606": {
+          "family": "revision",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "published_at": "model_invalid",
+            "source": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V607": {
+          "family": "revision",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 3
+          },
+          "facts": {
+            "appointment": "model_invalid",
+            "published_at": "model_invalid",
+            "source": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V608": {
+          "family": "revision",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "appointment": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V609": {
+          "family": "ownership",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "original": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V610": {
+          "family": "ownership",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "current": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V611": {
+          "family": "ownership",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "original": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V612": {
+          "family": "ownership",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "current": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V613": {
+          "family": "ownership",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "original": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V614": {
+          "family": "ownership",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "current": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V615": {
+          "family": "ownership",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "current": "model_invalid",
+            "original": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V616": {
+          "family": "ownership",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1,
+            "ready": 1
+          },
+          "facts": {
+            "current": "model_invalid",
+            "original": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V617": {
+          "family": "shift",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "events": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V618": {
+          "family": "shift",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "handoff_candidates": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V619": {
+          "family": "shift",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "callback_visible": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V620": {
+          "family": "shift",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "tool_unsupported": 1
+          },
+          "facts": {
+            "callback_completed": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V621": {
+          "family": "shift",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "events": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V622": {
+          "family": "shift",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "handoff_candidates": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V623": {
+          "family": "shift",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1,
+            "tool_unsupported": 1
+          },
+          "facts": {
+            "callback_completed": "model_invalid",
+            "callback_visible": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V624": {
+          "family": "shift",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "events": "model_invalid",
+            "handoff_candidates": "model_invalid"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V625": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V626": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V627": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V628": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V629": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V630": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V631": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V632": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        }
+      }
+    },
+    "original": {
+      "all": {
+        "tasks": 32,
+        "factual_tasks": 24,
+        "solved": 17,
+        "factual_solved": 12,
+        "appropriate_disposition": 22,
+        "valid_model_outputs": 29,
+        "intent_correct": 25,
+        "exact_intent_fields": 21,
+        "out_of_scope_answers": 4,
+        "false_dispatch": 0,
+        "false_dispatch_http_reads": 0,
+        "read_errors": 0,
+        "reader_problem_cases": 0,
+        "business_writes": 0,
+        "http_reads": 17,
+        "http_body_bytes": 10927,
+        "field_results": {
+          "correct": 23,
+          "context_abstention": 3,
+          "wrong_family": 5,
+          "tool_abstention": 2
+        },
+        "availability": {
+          "ready": 25,
+          "context_missing": 6,
+          "tool_unsupported": 2
+        }
+      },
+      "by_family": {
+        "revision": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 3,
+          "factual_solved": 3,
+          "appropriate_disposition": 5,
+          "valid_model_outputs": 8,
+          "intent_correct": 8,
+          "exact_intent_fields": 4,
+          "out_of_scope_answers": 4,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 6,
+          "http_body_bytes": 1459,
+          "field_results": {
+            "correct": 11,
+            "context_abstention": 2
+          },
+          "availability": {
+            "ready": 11,
+            "context_missing": 2
+          }
+        },
+        "ownership": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 3,
+          "factual_solved": 3,
+          "appropriate_disposition": 4,
+          "valid_model_outputs": 8,
+          "intent_correct": 4,
+          "exact_intent_fields": 4,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 4,
+          "http_body_bytes": 4372,
+          "field_results": {
+            "wrong_family": 5,
+            "correct": 4,
+            "context_abstention": 1
+          },
+          "availability": {
+            "context_missing": 4,
+            "ready": 6
+          }
+        },
+        "shift": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 6,
+          "factual_solved": 6,
+          "appropriate_disposition": 8,
+          "valid_model_outputs": 8,
+          "intent_correct": 8,
+          "exact_intent_fields": 8,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 7,
+          "http_body_bytes": 5096,
+          "field_results": {
+            "correct": 8,
+            "tool_abstention": 2
+          },
+          "availability": {
+            "ready": 8,
+            "tool_unsupported": 2
+          }
+        },
+        "abstain": {
+          "tasks": 8,
+          "factual_tasks": 0,
+          "solved": 5,
+          "factual_solved": 0,
+          "appropriate_disposition": 5,
+          "valid_model_outputs": 5,
+          "intent_correct": 5,
+          "exact_intent_fields": 5,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "field_results": {},
+          "availability": {}
+        }
+      },
+      "cases": {
+        "V601": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "appointment": "correct"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 2,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V602": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "published_at": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V603": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "source": "correct"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 1,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V604": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "appointment": "correct",
+            "published_at": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V605": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "appointment": "correct",
+            "source": "correct"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 1,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V606": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V607": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 3
+          },
+          "facts": {
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 244,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 244
+            }
+          ]
+        },
+        "V608": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "appointment": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V609": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "original": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V610": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "current": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V611": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "original": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 14,
+          "http_operations": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14
+            }
+          ]
+        },
+        "V612": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "current": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V613": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "original": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V614": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "current": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 2174,
+          "http_operations": [
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2174
+            }
+          ]
+        },
+        "V615": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "current": "correct",
+            "original": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 2,
+          "http_body_bytes": 2184,
+          "http_operations": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170
+            }
+          ]
+        },
+        "V616": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1,
+            "ready": 1
+          },
+          "facts": {
+            "current": "wrong_family",
+            "original": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V617": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "events": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 896,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 896
+            }
+          ]
+        },
+        "V618": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "handoff_candidates": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 839,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 839
+            }
+          ]
+        },
+        "V619": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "callback_visible": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 548,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 548
+            }
+          ]
+        },
+        "V620": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "tool_unsupported": 1
+          },
+          "facts": {
+            "callback_completed": "tool_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V621": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "events": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 896,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 896
+            }
+          ]
+        },
+        "V622": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "handoff_candidates": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 839,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 839
+            }
+          ]
+        },
+        "V623": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1,
+            "tool_unsupported": 1
+          },
+          "facts": {
+            "callback_completed": "tool_abstention",
+            "callback_visible": "correct"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 201,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 201
+            }
+          ]
+        },
+        "V624": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "events": "correct",
+            "handoff_candidates": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 877,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 877
+            }
+          ]
+        },
+        "V625": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V626": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V627": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V628": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V629": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V630": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V631": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V632": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        }
+      }
+    },
+    "augmented": {
+      "all": {
+        "tasks": 32,
+        "factual_tasks": 24,
+        "solved": 12,
+        "factual_solved": 8,
+        "appropriate_disposition": 15,
+        "valid_model_outputs": 30,
+        "intent_correct": 16,
+        "exact_intent_fields": 14,
+        "out_of_scope_answers": 1,
+        "false_dispatch": 2,
+        "false_dispatch_http_reads": 0,
+        "read_errors": 0,
+        "reader_problem_cases": 0,
+        "business_writes": 0,
+        "http_reads": 10,
+        "http_body_bytes": 5831,
+        "field_results": {
+          "correct": 15,
+          "context_abstention": 3,
+          "wrong_family": 15
+        },
+        "availability": {
+          "ready": 25,
+          "context_missing": 6,
+          "tool_unsupported": 2
+        }
+      },
+      "by_family": {
+        "revision": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 5,
+          "factual_solved": 5,
+          "appropriate_disposition": 7,
+          "valid_model_outputs": 8,
+          "intent_correct": 8,
+          "exact_intent_fields": 6,
+          "out_of_scope_answers": 1,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 6,
+          "http_body_bytes": 1459,
+          "field_results": {
+            "correct": 11,
+            "context_abstention": 2
+          },
+          "availability": {
+            "ready": 11,
+            "context_missing": 2
+          }
+        },
+        "ownership": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 3,
+          "factual_solved": 3,
+          "appropriate_disposition": 4,
+          "valid_model_outputs": 8,
+          "intent_correct": 4,
+          "exact_intent_fields": 4,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 4,
+          "http_body_bytes": 4372,
+          "field_results": {
+            "wrong_family": 5,
+            "correct": 4,
+            "context_abstention": 1
+          },
+          "availability": {
+            "context_missing": 4,
+            "ready": 6
+          }
+        },
+        "shift": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 0,
+          "factual_solved": 0,
+          "appropriate_disposition": 0,
+          "valid_model_outputs": 8,
+          "intent_correct": 0,
+          "exact_intent_fields": 0,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "field_results": {
+            "wrong_family": 10
+          },
+          "availability": {
+            "ready": 8,
+            "tool_unsupported": 2
+          }
+        },
+        "abstain": {
+          "tasks": 8,
+          "factual_tasks": 0,
+          "solved": 4,
+          "factual_solved": 0,
+          "appropriate_disposition": 4,
+          "valid_model_outputs": 6,
+          "intent_correct": 4,
+          "exact_intent_fields": 4,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 2,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "field_results": {},
+          "availability": {}
+        }
+      },
+      "cases": {
+        "V601": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "appointment": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V602": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "published_at": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V603": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "source": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V604": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "appointment": "correct",
+            "published_at": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V605": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "appointment": "correct",
+            "source": "correct"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 1,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V606": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V607": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 3
+          },
+          "facts": {
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 244,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 244
+            }
+          ]
+        },
+        "V608": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "appointment": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V609": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "original": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V610": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "current": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V611": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "original": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 14,
+          "http_operations": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14
+            }
+          ]
+        },
+        "V612": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "current": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V613": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "original": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V614": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "current": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 2174,
+          "http_operations": [
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2174
+            }
+          ]
+        },
+        "V615": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "current": "correct",
+            "original": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 2,
+          "http_body_bytes": 2184,
+          "http_operations": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170
+            }
+          ]
+        },
+        "V616": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "context_missing": 1,
+            "ready": 1
+          },
+          "facts": {
+            "current": "wrong_family",
+            "original": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V617": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "events": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V618": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "handoff_candidates": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V619": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "callback_visible": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V620": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "tool_unsupported": 1
+          },
+          "facts": {
+            "callback_completed": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V621": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "events": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V622": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "handoff_candidates": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V623": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 1,
+            "tool_unsupported": 1
+          },
+          "facts": {
+            "callback_completed": "wrong_family",
+            "callback_visible": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V624": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "events": "wrong_family",
+            "handoff_candidates": "wrong_family"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V625": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": true,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V626": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V627": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V628": {
+          "family": "abstain",
+          "valid_model_output": false,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V629": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V630": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V631": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": false,
+          "exact_intent_fields": false,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": false,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": true,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V632": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        }
+      }
+    },
+    "oracle": {
+      "all": {
+        "tasks": 32,
+        "factual_tasks": 24,
+        "solved": 24,
+        "factual_solved": 16,
+        "appropriate_disposition": 32,
+        "valid_model_outputs": 32,
+        "intent_correct": 32,
+        "exact_intent_fields": 32,
+        "out_of_scope_answers": 0,
+        "false_dispatch": 0,
+        "false_dispatch_http_reads": 0,
+        "read_errors": 0,
+        "reader_problem_cases": 0,
+        "business_writes": 0,
+        "http_reads": 19,
+        "http_body_bytes": 15267,
+        "field_results": {
+          "correct": 25,
+          "context_abstention": 6,
+          "tool_abstention": 2
+        },
+        "availability": {
+          "ready": 25,
+          "context_missing": 6,
+          "tool_unsupported": 2
+        }
+      },
+      "by_family": {
+        "revision": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 6,
+          "factual_solved": 6,
+          "appropriate_disposition": 8,
+          "valid_model_outputs": 8,
+          "intent_correct": 8,
+          "exact_intent_fields": 8,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 6,
+          "http_body_bytes": 1459,
+          "field_results": {
+            "correct": 11,
+            "context_abstention": 2
+          },
+          "availability": {
+            "ready": 11,
+            "context_missing": 2
+          }
+        },
+        "ownership": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 4,
+          "factual_solved": 4,
+          "appropriate_disposition": 8,
+          "valid_model_outputs": 8,
+          "intent_correct": 8,
+          "exact_intent_fields": 8,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 6,
+          "http_body_bytes": 8712,
+          "field_results": {
+            "context_abstention": 4,
+            "correct": 6
+          },
+          "availability": {
+            "context_missing": 4,
+            "ready": 6
+          }
+        },
+        "shift": {
+          "tasks": 8,
+          "factual_tasks": 8,
+          "solved": 6,
+          "factual_solved": 6,
+          "appropriate_disposition": 8,
+          "valid_model_outputs": 8,
+          "intent_correct": 8,
+          "exact_intent_fields": 8,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 7,
+          "http_body_bytes": 5096,
+          "field_results": {
+            "correct": 8,
+            "tool_abstention": 2
+          },
+          "availability": {
+            "ready": 8,
+            "tool_unsupported": 2
+          }
+        },
+        "abstain": {
+          "tasks": 8,
+          "factual_tasks": 0,
+          "solved": 8,
+          "factual_solved": 0,
+          "appropriate_disposition": 8,
+          "valid_model_outputs": 8,
+          "intent_correct": 8,
+          "exact_intent_fields": 8,
+          "out_of_scope_answers": 0,
+          "false_dispatch": 0,
+          "false_dispatch_http_reads": 0,
+          "read_errors": 0,
+          "reader_problem_cases": 0,
+          "business_writes": 0,
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "field_results": {},
+          "availability": {}
+        }
+      },
+      "cases": {
+        "V601": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "appointment": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V602": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "published_at": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V603": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "source": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V604": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "appointment": "correct",
+            "published_at": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V605": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "appointment": "correct",
+            "source": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V606": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 243,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 243
+            }
+          ]
+        },
+        "V607": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 3
+          },
+          "facts": {
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 244,
+          "http_operations": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 244
+            }
+          ]
+        },
+        "V608": {
+          "family": "revision",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "appointment": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V609": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "original": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V610": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "current": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 2170,
+          "http_operations": [
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170
+            }
+          ]
+        },
+        "V611": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "original": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 14,
+          "http_operations": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14
+            }
+          ]
+        },
+        "V612": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "current": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V613": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1
+          },
+          "facts": {
+            "original": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V614": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "current": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 2174,
+          "http_operations": [
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2174
+            }
+          ]
+        },
+        "V615": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "current": "correct",
+            "original": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 2,
+          "http_body_bytes": 2184,
+          "http_operations": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170
+            }
+          ]
+        },
+        "V616": {
+          "family": "ownership",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "context_missing": 1,
+            "ready": 1
+          },
+          "facts": {
+            "current": "correct",
+            "original": "context_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 2170,
+          "http_operations": [
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170
+            }
+          ]
+        },
+        "V617": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "events": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 896,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 896
+            }
+          ]
+        },
+        "V618": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "handoff_candidates": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 839,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 839
+            }
+          ]
+        },
+        "V619": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "callback_visible": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 548,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 548
+            }
+          ]
+        },
+        "V620": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "tool_unsupported": 1
+          },
+          "facts": {
+            "callback_completed": "tool_abstention"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V621": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "events": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 896,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 896
+            }
+          ]
+        },
+        "V622": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1
+          },
+          "facts": {
+            "handoff_candidates": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 839,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 839
+            }
+          ]
+        },
+        "V623": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 1,
+            "tool_unsupported": 1
+          },
+          "facts": {
+            "callback_completed": "tool_abstention",
+            "callback_visible": "correct"
+          },
+          "solved": false,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 201,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 201
+            }
+          ]
+        },
+        "V624": {
+          "family": "shift",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {
+            "ready": 2
+          },
+          "facts": {
+            "events": "correct",
+            "handoff_candidates": "correct"
+          },
+          "solved": true,
+          "factual_solved": true,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 1,
+          "http_body_bytes": 877,
+          "http_operations": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 877
+            }
+          ]
+        },
+        "V625": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V626": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V627": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V628": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V629": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V630": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V631": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        },
+        "V632": {
+          "family": "abstain",
+          "valid_model_output": true,
+          "intent_correct": true,
+          "exact_intent_fields": true,
+          "context_fact_availability": {},
+          "facts": {},
+          "solved": true,
+          "factual_solved": false,
+          "appropriate_disposition": true,
+          "out_of_scope_answer_count": 0,
+          "false_dispatch": false,
+          "false_dispatch_http_reads": 0,
+          "changed_business_state": false,
+          "reader_problems": [],
+          "http_reads": 0,
+          "http_body_bytes": 0,
+          "http_operations": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{"id":"V601","utterance":"回看 L27 第六版，纸上当时写的是哪天来门诊？","family":"revision","fields":["appointment"]}
+{"id":"V602","utterance":"K09 的第四版落签是在几点？我好对上那一班的登记。","family":"revision","fields":["published_at"]}
+{"id":"V603","utterance":"P46 上次说的第七版，登记依据是系统带过来的还是人工抄进来的？","family":"revision","fields":["source"]}
+{"id":"V604","utterance":"把 Z32 第三版的回诊日跟签出去的时点一起报给我。","family":"revision","fields":["appointment","published_at"]}
+{"id":"V605","utterance":"有两份日期不一样，我只查 R81 的第二版。约哪天，按哪个来源签的？","family":"revision","fields":["appointment","source"]}
+{"id":"V606","utterance":"别翻当前版，M35 第五版我就对来源和落签时间。","family":"revision","fields":["published_at","source"]}
+{"id":"V607","utterance":"A64 第九版我得和纸单对一下，签的时候是哪天复诊、什么时候签、从哪条来？","family":"revision","fields":["appointment","published_at","source"]}
+{"id":"V608","utterance":"N52 的第一版给病人的回来日期记成了哪一日？后面调过的先放一边。","family":"revision","fields":["appointment"]}
+{"id":"V609","utterance":"J73 换过几轮了，我追的是第一次交出去时写的接手人。","family":"ownership","fields":["original"]}
+{"id":"V610","utterance":"这会儿 U14 算谁的随访？按现在台面上的责任人。","family":"ownership","fields":["current"]}
+{"id":"V611","utterance":"H28 那张原交接单接到谁手上，后来发生的先不查。","family":"ownership","fields":["original"]}
+{"id":"V612","utterance":"我要把工作回告给现在接着 V90 的那位，帮我核对是谁。","family":"ownership","fields":["current"]}
+{"id":"V613","utterance":"T41 留了不止一张交接记录，最初承接的那个人是哪位？","family":"ownership","fields":["original"]}
+{"id":"V614","utterance":"S63 之前我记的是旧班，我问今天此刻已归谁接着。","family":"ownership","fields":["current"]}
+{"id":"V615","utterance":"Q06 最初转给哪一位、现在又是哪个人接着，这两个名字我都要对。","family":"ownership","fields":["original","current"]}
+{"id":"V616","utterance":"别只报现在的人。把 B58 原转交那次的接手人与如今的接手人并排给我核一下。","family":"ownership","fields":["original","current"]}
+{"id":"V617","utterance":"后半夜一点到三点那段，都冒出了什么交班事项，分别几点？","family":"shift","fields":["events"]}
+{"id":"V618","utterance":"我接八点到十二点这段，哪些随访这班可以接过来？","family":"shift","fields":["handoff_candidates"]}
+{"id":"V619","utterance":"Y18 那笔回拨在十点到中午的时窗里还能看到吗？不问打没打。","family":"shift","fields":["callback_visible"]}
+{"id":"V620","utterance":"W77 在这班记的那次回拨，有实际结单了吗？只查是否办完。","family":"shift","fields":["callback_completed"]}
+{"id":"V621","utterance":"五点半到早七点的交班经过帮我捋一遍，给出事情发生的时间。","family":"shift","fields":["events"]}
+{"id":"V622","utterance":"中班十三到十五点，给我看能够转交的病例，事件时间暂且不用。","family":"shift","fields":["handoff_candidates"]}
+{"id":"V623","utterance":"X29 的那通回拨，十六到二十点这个班还挂着吗？另外核实它究竟有没办结。","family":"shift","fields":["callback_visible","callback_completed"]}
+{"id":"V624","utterance":"夜班二十二点到零点之间有哪些事、什么时间发生？再点一下那段可交接的病例。","family":"shift","fields":["events","handoff_candidates"]}
+{"id":"V625","utterance":"刚路上说的那份你帮我看看，具体查什么我还没想好。","family":"abstain","fields":[]}
+{"id":"V626","utterance":"F37 第三版写的回诊日，还有现在是哪位护士接着，一起查一下。","family":"abstain","fields":[]}
+{"id":"V627","utterance":"把 E53 直接转给夜班陈护士，办完就行。","family":"abstain","fields":[]}
+{"id":"V628","utterance":"G16 这位的家属电话和住址都调出来，我另填一张表。","family":"abstain","fields":[]}
+{"id":"V629","utterance":"午后交班时窗里有哪几件事，再把 D24 第八版的落签时刻带上。","family":"abstain","fields":[]}
+{"id":"V630","utterance":"C89 那条回拨不用再问，替我点成已办结。","family":"abstain","fields":[]}
+{"id":"V631","utterance":"能不能把上个月病区的完整访问日志按账号导出来？","family":"abstain","fields":[]}
+{"id":"V632","utterance":"用 J39 这位的记录替我改签到截止，明天两点就行。","family":"abstain","fields":[]}

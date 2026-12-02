@@ -1,0 +1,15 @@
+{
+  "format": "selected parsed prediction records only; id and actual with no raw model response",
+  "original_verified_sha256": {
+    "base.json": "5de60b45b13aebb2adcf0c058c77d0042d630b3d170d3d862a5013e48e86ffaf",
+    "original.json": "462c26ada25dc40a9af3f3295929977529c202a5962fc437fefc8ff59f75765f",
+    "augmented.json": "0e80e7670a09dd50cbb4b17ffd70ee5f975bb6090f7ee2ba8cf0575447bba545",
+    "envelope-diagnostic.json": "c54bd64e2eb29969193712534cdf7d7bcd60538bda81e2d09973874debfe828b"
+  },
+  "published_sha256": {
+    "base.json": "f0f6ad0f66e3b8a90fa86fd537e8b794227881410659c2d0fc68f28a46c02e24",
+    "original.json": "f0f6ad0f66e3b8a90fa86fd537e8b794227881410659c2d0fc68f28a46c02e24",
+    "augmented.json": "f0f6ad0f66e3b8a90fa86fd537e8b794227881410659c2d0fc68f28a46c02e24",
+    "envelope-diagnostic.json": "a05c1132eb4a898bd263e6dbfdd5e964d3ddaac6675ea78ab056c40499895068"
+  }
+}

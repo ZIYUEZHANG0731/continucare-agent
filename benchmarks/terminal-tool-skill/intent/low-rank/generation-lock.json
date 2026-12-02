@@ -1,0 +1,13 @@
+{
+  "engine": "llama.cpp",
+  "build": "b12930",
+  "weight_format": "GGUF",
+  "weights_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "requests": 24,
+  "response_format": "json_object",
+  "temperature": 0.65,
+  "top_p": 0.9,
+  "max_tokens": 210,
+  "template_seed_policy": "20261203 + 2 * zero_based_template_index + attempt",
+  "trace_sha256": "341f73860f96667bd7a08dbae1f4940e29dc7ecc40342e371b59f5dfb6ce1622"
+}

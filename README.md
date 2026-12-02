@@ -212,6 +212,8 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py -k respects_current
 
 病区核对实验把签发、责任人和交班时段拆成可以查原件的字段。两代工具步骤在真实 HTTP 上训练并复测，第二轮独立可运行原问题由 2/13 提高到 11/13。口语提示仍会错派需澄清的请求。[病区工具学习](benchmarks/terminal-tool-skill/README.md) · [口语识别与冻结验收](benchmarks/terminal-tool-skill/intent/README.md)
 
+本地模型训练也用同一业务入口验收。两批各 32 条独立合成口语揭示了训练模板的格式缺陷，以及扩充样本后交班时段识别退化的问题。修正模板后，原始与扩充训练分别完整解决 17 和 12 条。应用继续采用已验证的读取流程。[训练协议与结果](benchmarks/terminal-tool-skill/intent/low-rank/README.md) · [真实终端回放](benchmarks/terminal-tool-skill/independent/postlora-replay.md)
+
 窄带终端可通过启动参数启用标准 gzip。模拟 5 Mbps、80 ms 的链路下，两种浏览器的完整交班任务从约 11.6 秒降到 2.3 秒。默认关闭，高并发容量结果单独记录。[设置与复跑](benchmarks/hospital/terminal-gzip/README.md)
 
 医院换班峰值在 20 和 60 个活跃角色下达到本机读写延迟目标。120 角色档完成全部业务，但读写 p95 均超过 3 秒。逐案数据库核对和两种名单传输的反向对照可复跑。[容量和传输测量](benchmarks/hospital/shift-peak/README.md)

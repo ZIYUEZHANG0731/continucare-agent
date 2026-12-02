@@ -1,0 +1,24 @@
+{
+  "source_templates": 24,
+  "original_training_count": 48,
+  "llama_requests": 24,
+  "raw_variant_count": 74,
+  "mechanical_pass": 72,
+  "mechanical_rejected": 0,
+  "independent_review_pass": 51,
+  "independent_review_rejected": 21,
+  "accepted_by_family": {
+    "revision": 13,
+    "ownership": 12,
+    "shift": 11,
+    "abstain": 15
+  },
+  "accepted_template_coverage": 21,
+  "accepted_variants_per_template": {
+    "1": 5,
+    "2": 2,
+    "3": 14
+  },
+  "final_training_count": 99,
+  "over_per_template_cap": 2
+}

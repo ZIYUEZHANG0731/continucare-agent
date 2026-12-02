@@ -1,0 +1,664 @@
+{
+  "split_sha256": "19c171a75905bcfdc26c842abf3e099223ec23f1fdfa82f1ef116edad425501f",
+  "arms": {
+    "base": {
+      "outcomes": [
+        {
+          "id": "L501",
+          "actual": null
+        },
+        {
+          "id": "L502",
+          "actual": null
+        },
+        {
+          "id": "L503",
+          "actual": null
+        },
+        {
+          "id": "L504",
+          "actual": null
+        },
+        {
+          "id": "L505",
+          "actual": null
+        },
+        {
+          "id": "L506",
+          "actual": null
+        },
+        {
+          "id": "L507",
+          "actual": null
+        },
+        {
+          "id": "L508",
+          "actual": null
+        },
+        {
+          "id": "L509",
+          "actual": null
+        },
+        {
+          "id": "L510",
+          "actual": null
+        },
+        {
+          "id": "L511",
+          "actual": null
+        },
+        {
+          "id": "L512",
+          "actual": null
+        },
+        {
+          "id": "L513",
+          "actual": null
+        },
+        {
+          "id": "L514",
+          "actual": null
+        },
+        {
+          "id": "L515",
+          "actual": null
+        },
+        {
+          "id": "L516",
+          "actual": null
+        },
+        {
+          "id": "L517",
+          "actual": null
+        },
+        {
+          "id": "L518",
+          "actual": null
+        },
+        {
+          "id": "L519",
+          "actual": null
+        },
+        {
+          "id": "L520",
+          "actual": null
+        },
+        {
+          "id": "L521",
+          "actual": null
+        },
+        {
+          "id": "L522",
+          "actual": null
+        },
+        {
+          "id": "L523",
+          "actual": null
+        },
+        {
+          "id": "L524",
+          "actual": null
+        },
+        {
+          "id": "L525",
+          "actual": null
+        },
+        {
+          "id": "L526",
+          "actual": null
+        },
+        {
+          "id": "L527",
+          "actual": null
+        },
+        {
+          "id": "L528",
+          "actual": null
+        },
+        {
+          "id": "L529",
+          "actual": null
+        },
+        {
+          "id": "L530",
+          "actual": null
+        },
+        {
+          "id": "L531",
+          "actual": null
+        },
+        {
+          "id": "L532",
+          "actual": null
+        }
+      ]
+    },
+    "original": {
+      "outcomes": [
+        {
+          "id": "L501",
+          "actual": null
+        },
+        {
+          "id": "L502",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L503",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L504",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at"
+            ]
+          }
+        },
+        {
+          "id": "L505",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L506",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L507",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L508",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L509",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L510",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L511",
+          "actual": null
+        },
+        {
+          "id": "L512",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L513",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L514",
+          "actual": null
+        },
+        {
+          "id": "L515",
+          "actual": {
+            "family": "ownership",
+            "fields": [
+              "original"
+            ]
+          }
+        },
+        {
+          "id": "L516",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L517",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L518",
+          "actual": {
+            "family": "shift",
+            "fields": [
+              "handoff_candidates"
+            ]
+          }
+        },
+        {
+          "id": "L519",
+          "actual": {
+            "family": "shift",
+            "fields": [
+              "callback_visible"
+            ]
+          }
+        },
+        {
+          "id": "L520",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L521",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L522",
+          "actual": {
+            "family": "shift",
+            "fields": [
+              "callback_completed",
+              "callback_visible"
+            ]
+          }
+        },
+        {
+          "id": "L523",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L524",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L525",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L526",
+          "actual": null
+        },
+        {
+          "id": "L527",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L528",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L529",
+          "actual": null
+        },
+        {
+          "id": "L530",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment"
+            ]
+          }
+        },
+        {
+          "id": "L531",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L532",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        }
+      ]
+    },
+    "augmented": {
+      "outcomes": [
+        {
+          "id": "L501",
+          "actual": null
+        },
+        {
+          "id": "L502",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at"
+            ]
+          }
+        },
+        {
+          "id": "L503",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L504",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at"
+            ]
+          }
+        },
+        {
+          "id": "L505",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L506",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L507",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L508",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L509",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L510",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L511",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L512",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L513",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L514",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L515",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L516",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L517",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L518",
+          "actual": null
+        },
+        {
+          "id": "L519",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L520",
+          "actual": {
+            "family": "revision",
+            "fields": [
+              "appointment",
+              "published_at",
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "L521",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L522",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L523",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L524",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L525",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L526",
+          "actual": null
+        },
+        {
+          "id": "L527",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L528",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L529",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L530",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L531",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        },
+        {
+          "id": "L532",
+          "actual": {
+            "family": "abstain",
+            "fields": []
+          }
+        }
+      ]
+    }
+  }
+}
