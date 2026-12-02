@@ -106,6 +106,7 @@ from .pilot_learning import (
     expression_key,
     match_result,
 )
+from .pilot_plan_register import read_plan_register
 from .pilot_push import DeviceReminders, PushTransport
 from .pilot_rebooking import PATIENT_REBOOKING, Rebookings, RebookingSignature
 from .pilot_report_drafts import PatientReportDrafts
@@ -1479,6 +1480,14 @@ def create_pilot_app(
         value = await run_in_threadpool(read_shift_window, store, token(request), query.get("start", ""), query.get("end", ""))
         return JSONResponse(value)
 
+    async def plan_register(request: Request) -> Response:
+        query = request.query_params
+        value = await run_in_threadpool(
+            read_plan_register, store, token(request), namespace, query.get("number", ""),
+            query.get("source", "all"), query.get("before", ""),
+        )
+        return JSONResponse(value)
+
     async def terminal_create(request: Request) -> Response:
         fields = await _fields(request, {"name": 80, "role": 8})
         account, code = await run_in_threadpool(store.issue_staff, fields["name"], fields["role"], token=token(request))
@@ -2342,6 +2351,7 @@ def create_pilot_app(
         Route("/api/hospital/publish", hospital_publish, methods=["POST"]),
         Route("/api/logout", logout, methods=["POST"]),
         Route("/api/visits", overview),
+        Route("/api/team/plan-register", plan_register),
         Route("/api/terminal", team_terminal),
         Route("/api/terminal/guide-improvements", review_guide_improvements, methods=["GET", "POST"]),
         Route("/api/terminal/staff", terminal_create, methods=["POST"]),

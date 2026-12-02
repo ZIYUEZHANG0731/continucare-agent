@@ -257,7 +257,8 @@ async function request(path, fields, headers = {}, timeoutMs) {
   const clinical = ["coordinator", "doctor", "nurse"].includes(principal?.role) && path.startsWith("/api/hospital/");
   const operational = principal?.role === "terminal" && (path === "/api/terminal" || path.startsWith("/api/terminal/"));
   const passkeySettings = principal && path.startsWith("/api/passkeys/") && !path.startsWith("/api/passkeys/enter/");
-  const bound = caseScoped || clinical || operational || passkeySettings || (principal && path === "/api/logout");
+  const planRegister = principal && path.startsWith("/api/team/plan-register?");
+  const bound = caseScoped || clinical || operational || passkeySettings || planRegister || (principal && path === "/api/logout");
   if (bound) headers = { "X-Continu-Actor": principal.id, ...headers };
   const controller = timeoutMs ? new AbortController() : undefined;
   const timer = controller && window.setTimeout(() => controller.abort(), timeoutMs);
@@ -1560,6 +1561,7 @@ function teamOverview() {
   const reload = button("立即更新", "subtle", control => run(control, refreshDesk));
   return h("div", {}, title("随访工作台", isNurse ? "今日随访" : "复诊与转交", null, reload),
   deskSearchForm(),
+  planRegisterPanel(),
   isNurse && h("div", { class: "nurse-queue-filters", role: "group", "aria-label": "患者队列筛选" },
     !deskSearchQuery && [
       callbackFilter(due.length, "查看全部患者", () => { onlyUnopenedInvitations = onlyAppointmentNotices = onlyCallbackSuggestions = false; }),
@@ -11395,6 +11397,57 @@ async function resumeTerminalWindow(view) {
   workspace.querySelector("#" + target)?.focus();
 }
 
+function planRegisterPanel() {
+  const output = h("div", { "aria-live": "polite" });
+  const originNames = { hospital: "院内预约核对", manual: "本地录入" };
+  let generation = 0;
+  let lastScopeUpdate;
+  function clear() {
+    generation += 1;
+    delete panel.dataset.planRegisterVisit;
+    output.replaceChildren();
+  }
+  async function read(number, source, before) {
+    clear();
+    const pending = generation;
+    panel.dataset.planRegisterVisit = number.trim().toLowerCase();
+    const params = new URLSearchParams({ number, source });
+    if (before) params.set("before", String(before));
+    const result = await request("/api/team/plan-register?" + params, undefined, {}, followupRequestTimeoutMs);
+    if (pending !== generation || !panel.isConnected || !panel.open) return;
+    panel.dataset.planRegisterVisit = result.visit;
+    const heading = h("h3", { tabindex: "-1" }, "随访 " + caseRef(result.visit) + " 的签发记录");
+    output.replaceChildren(heading, h("p", {}, "最新签发为第 " + result.latest_revision + " 版"
+      + (result.backup_stopped ? " · 备份恢复后已停止" : result.withdrawn ? " · 计划已撤下" : "")),
+      result.entries.length ? h("ol", { class: "checkin-list" }, result.entries.map(row =>
+        h("li", { class: "care-message" }, h("strong", {}, "第 " + row.revision + " 版 · " + originNames[row.source]),
+          h("p", {}, "签发于 ", h("time", { datetime: row.published_at }, when.format(new Date(row.published_at)))),
+          h("p", {}, "该版复诊日期 ", h("time", { datetime: row.appointment }, row.appointment)))))
+        : h("p", {}, "所选来源没有可查看的签发记录。"));
+    if (result.next_before) {
+      output.append(button("查看更早的签发记录", "secondary",
+        control => run(control, () => read(result.visit, source, result.next_before))));
+    }
+    heading.focus();
+  }
+  const form = formNode([
+    field("number", "随访编号（12 位或完整编号）", "", { id: "plan-register-number", maxlength: "32" }),
+    h("label", { class: "pilot-field" }, "签发来源", h("select", { name: "source" },
+      h("option", { value: "all" }, "全部来源"), h("option", { value: "hospital" }, originNames.hospital),
+      h("option", { value: "manual" }, originNames.manual))),
+  ], "查询签发记录", values => read(values.number, values.source));
+  form.addEventListener("input", clear);
+  const panel = h("details", { class: "panel care-detail" }, h("summary", {}, "计划签发登记"), form, output);
+  panel.addEventListener("toggle", () => { if (!panel.open) clear(); });
+  panel.addEventListener("register-scope-changed", event => {
+    if (event.detail && event.detail === lastScopeUpdate) return;
+    lastScopeUpdate = event.detail;
+    clear();
+    output.textContent = "随访归属或院内名册有更新，请重新查询。";
+  });
+  return panel;
+}
+
 function terminalWindowPanel() {
   const view = terminalWindow;
   function eventText(event) {
@@ -11757,6 +11810,7 @@ function terminalPage() {
   h("p", { id: "terminal-appointment-read", class: "terminal-appointment-read", role: "status" },
     terminalAppointmentText(terminal)),
   deskSearchForm(true),
+  planRegisterPanel(),
   !deskSearchQuery && terminalWindowPanel(),
   !deskSearchQuery && h("div", { class: "terminal-work-filters" },
     callbackFilter(due.length, "查看全部随访", () => {
@@ -12075,6 +12129,15 @@ async function pollDesk() {
       : [data.visits, data.nurses, data.patients, data.hospital];
     const previous = isTerminal ? previousTerminal : overview;
     const changed = previous !== desk && JSON.stringify(projection(previous)) !== JSON.stringify(projection(desk));
+    const register = !isTerminal && before !== desk && workspace.querySelector("details[data-plan-register-visit]");
+    if (register) {
+      const number = register.dataset.planRegisterVisit;
+      const moved = number && before.visits.some(row => row.id.startsWith(number))
+        && !desk.visits.some(row => row.id.startsWith(number));
+      if (moved || JSON.stringify(before.patients) !== JSON.stringify(desk.patients)) {
+        register.dispatchEvent(new CustomEvent("register-scope-changed", { detail: deskValidators.get(desk) }));
+      }
+    }
     if (isTerminal) {
       const signal = workspace.querySelector("#terminal-appointment-read");
       const status = terminalAppointmentText(desk);
