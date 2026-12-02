@@ -139,6 +139,8 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 
 ### Agent 能力评测
 
+[Harbor 随访资料版本任务](benchmarks/harbor/guide-citation-version/README.md)从固定代码版本启动真实患者 HTTP 入口。空操作通过 10/22 项，参考修复通过 22/22 项；在隔离 Linux 容器中分别获 0 和 1 分。另有两个宿主机负对照，检验统一套用版本号、打开旧记录时误取新版这两种错误实现。
+
 | 指标 | 结果 | 口径 |
 |---|---:|---|
 | 实时模型工具选择 | 17/18 正确，5/6 三次全对 | 6 个补查场景各运行三次。18 次均符合调用格式，并遵守最多一次补查的预算。补查路径 P50 413 ms、P95 715 ms，含模型响应和受控工具。 |
