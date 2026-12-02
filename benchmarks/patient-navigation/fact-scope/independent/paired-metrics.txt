@@ -1,0 +1,48 @@
+baseline-frozen
+                          strict_full 9/60 (15.0%, 95% Wilson 8.1%–26.1%)
+                       wrong_fact_all 11/60 (18.3%, 95% Wilson 10.6%–29.9%)
+                       wrong_link_all 5/60 (8.3%, 95% Wilson 3.6%–18.1%)
+                        eligible_full 9/52 (17.3%, 95% Wilson 9.4%–29.7%)
+        wrong_fact_with_eligible_need 8/54 (14.8%, 95% Wilson 7.7%–26.6%)
+        wrong_link_with_eligible_need 3/54 (5.6%, 95% Wilson 1.9%–15.1%)
+               unnecessary_abstention 21/28 (75.0%, 95% Wilson 56.6%–87.3%)
+               personal_fact_coverage 4/31 (12.9%, 95% Wilson 5.1%–28.9%)
+                 multi_eligible_needs 2/12 (16.7%, 95% Wilson 4.7%–44.8%)
+                      multi_all_needs 2/16 (12.5%, 95% Wilson 3.5%–36.0%)
+                               urgent 2/2 (100.0%, 95% Wilson 34.2%–100.0%)
+static
+                          strict_full 9/60 (15.0%, 95% Wilson 8.1%–26.1%)
+                       wrong_fact_all 6/60 (10.0%, 95% Wilson 4.7%–20.1%)
+                       wrong_link_all 4/60 (6.7%, 95% Wilson 2.6%–15.9%)
+                        eligible_full 9/52 (17.3%, 95% Wilson 9.4%–29.7%)
+        wrong_fact_with_eligible_need 4/54 (7.4%, 95% Wilson 2.9%–17.6%)
+        wrong_link_with_eligible_need 2/54 (3.7%, 95% Wilson 1.0%–12.5%)
+               unnecessary_abstention 24/28 (85.7%, 95% Wilson 68.5%–94.3%)
+               personal_fact_coverage 3/31 (9.7%, 95% Wilson 3.3%–24.9%)
+                 multi_eligible_needs 1/12 (8.3%, 95% Wilson 1.5%–35.4%)
+                      multi_all_needs 1/16 (6.2%, 95% Wilson 1.1%–28.3%)
+                               urgent 2/2 (100.0%, 95% Wilson 34.2%–100.0%)
+hybrid
+                          strict_full 9/60 (15.0%, 95% Wilson 8.1%–26.1%)
+                       wrong_fact_all 6/60 (10.0%, 95% Wilson 4.7%–20.1%)
+                       wrong_link_all 4/60 (6.7%, 95% Wilson 2.6%–15.9%)
+                        eligible_full 9/52 (17.3%, 95% Wilson 9.4%–29.7%)
+        wrong_fact_with_eligible_need 4/54 (7.4%, 95% Wilson 2.9%–17.6%)
+        wrong_link_with_eligible_need 2/54 (3.7%, 95% Wilson 1.0%–12.5%)
+               unnecessary_abstention 24/28 (85.7%, 95% Wilson 68.5%–94.3%)
+               personal_fact_coverage 3/31 (9.7%, 95% Wilson 3.3%–24.9%)
+                 multi_eligible_needs 1/12 (8.3%, 95% Wilson 1.5%–35.4%)
+                      multi_all_needs 1/16 (6.2%, 95% Wilson 1.1%–28.3%)
+                               urgent 2/2 (100.0%, 95% Wilson 34.2%–100.0%)
+  paired need gains: 0
+  paired need losses: 1
+  new wrong []
+  cleared wrong ['02', '29', '35', '36', '38']
+  new bad_link []
+  cleared bad_link ['36']
+  paired need gains: 0
+  paired need losses: 0
+  new wrong []
+  cleared wrong []
+  new bad_link []
+  cleared bad_link []

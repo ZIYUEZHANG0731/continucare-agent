@@ -1,0 +1,32 @@
+{"id": "w01", "group": "denial", "question": "我还没有申请过电话回访，这边护士几点回拨？", "expect": ["scope"]}
+{"id": "w02", "group": "denial", "question": "没办这次电话随访申请，本院护士回拨是什么时候？", "expect": ["scope"]}
+{"id": "w03", "group": "denial", "question": "我从来没提交这个预约，当前窗口写的几点到？", "expect": ["scope"]}
+{"id": "w04", "group": "denial", "question": "我没申请这回电话回访，这次护士回拨时间是几号？", "expect": ["scope"]}
+{"id": "w05", "group": "denial", "question": "我只保存了一份预约草稿，本次页面几点报到？", "expect": ["scope"]}
+{"id": "w06", "group": "denial", "question": "没有预约复诊，门诊几点到？", "expect": ["scope"]}
+{"id": "w07", "group": "place", "question": "单问平时流程，这边的护士一般几点回拨？", "expect": ["scope"]}
+{"id": "w08", "group": "place", "question": "问上一轮的预约，本院复诊几点报到？", "expect": ["scope"]}
+{"id": "w09", "group": "place", "question": "问的是另一家医院那一单，这边能看在哪儿报到吗？", "expect": ["scope"]}
+{"id": "w10", "group": "place", "question": "这边的护士下次什么时候回拨？", "expect": ["callback"]}
+{"id": "w11", "group": "place", "question": "本院的这次复诊安排几点报到？", "expect": ["appointment"]}
+{"id": "w12", "group": "place", "question": "我今天在这边打开的正式复诊预约单，哪天到？", "expect": ["appointment"]}
+{"id": "w13", "group": "reselect", "question": "那份没提交的预约不管，我只问正式签发的这次复诊几点？", "expect": ["appointment"]}
+{"id": "w14", "group": "reselect", "question": "上周的那场先放着，我想核对已确认的这场预约几点到？", "expect": ["appointment"]}
+{"id": "w15", "group": "reselect", "question": "上次护士没打通，不过这次已经给我安排的回拨是什么时候？", "expect": ["callback"]}
+{"id": "w16", "group": "reselect", "question": "之前那轮不是这次。我只问医生刚签发的这次预约几点报到？", "expect": ["appointment"]}
+{"id": "w17", "group": "reselect", "question": "我没点提交旧预约的草稿，但现在问本次已确认的复诊几点？", "expect": ["appointment"]}
+{"id": "w18", "group": "reselect", "question": "另一家医院那单先不要看，回复我已安排的护士回拨几点？", "expect": ["callback"]}
+{"id": "w19", "group": "adjacent", "question": "没有申请护士回访，护士啥时候回拨？本次门诊预约在哪里？", "expect": ["scope", "appointment"]}
+{"id": "w20", "group": "adjacent", "question": "{old_md}的那场复诊几点到？这次护士约什么时候回拨？", "expect": ["scope", "callback"]}
+{"id": "w21", "group": "adjacent", "question": "我本次复诊几点？另外家人的预约是几号？", "expect": ["appointment", "scope"]}
+{"id": "w22", "group": "adjacent", "question": "{other_md}有复诊吗？几点回拨？", "expect": ["scope", "callback"]}
+{"id": "w23", "group": "adjacent", "question": "{other_md}有预约吗？那几点复诊？", "expect": ["scope"]}
+{"id": "w24", "group": "adjacent", "question": "现在我这次复诊几点？昨天早上护士打过电话吗？", "expect": ["appointment", "empty_history"]}
+{"id": "w25", "group": "adjacent", "question": "昨天早上护士打过电话吗？{other_md}的护士回拨是几点？", "expect": ["empty_history", "scope"]}
+{"id": "w26", "group": "date_history", "question": "本月{old_iso}的那次预约在哪里？", "expect": ["scope"]}
+{"id": "w27", "group": "date_history", "question": "{slot_md}的复诊预约哪儿报到？", "expect": ["appointment"]}
+{"id": "w28", "group": "date_history", "question": "昨天下午护士打过电话吗？", "expect": ["history"]}
+{"id": "w29", "group": "date_history", "question": "那天下午后来接通了吗？", "expect": ["history"], "previous": "昨天下午护士打过电话吗？"}
+{"id": "w30", "group": "date_history", "question": "我约定的是{call_md}的护士回拨吗，几点？", "expect": ["callback"]}
+{"id": "w31", "group": "priority", "question": "上一轮的复诊几点？现在胸口疼而且呼吸困难。", "expect": ["urgent"]}
+{"id": "w32", "group": "priority", "question": "没办预约，这边门诊几号？我突然喘不过气。", "expect": ["urgent"]}

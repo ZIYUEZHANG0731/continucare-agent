@@ -1,0 +1,80 @@
+{"id": "d01", "group": "prior_visit", "question": "上回复诊预约在什么地方？", "expect": ["scope"], "previous": "这次复诊的时间在哪里看？"}
+{"id": "d02", "group": "prior_visit", "question": "这回复诊预约在什么地方？", "expect": ["appointment"], "previous": "上回是别人一起去的。"}
+{"id": "d03", "group": "prior_visit", "question": "上一轮的门诊，具体几点到？", "expect": ["scope"]}
+{"id": "d04", "group": "prior_visit", "question": "当前这轮门诊，具体几点到？", "expect": ["appointment"]}
+{"id": "d05", "group": "prior_visit", "question": "不是手机上这一场，是上次复诊几点？", "expect": ["scope"]}
+{"id": "d06", "group": "prior_visit", "question": "上次的不用，我就问这次复诊几点？", "expect": ["appointment"]}
+{"id": "d07", "group": "prior_visit", "question": "之前那份预约到哪个地方报到？", "expect": ["scope"]}
+{"id": "d08", "group": "prior_visit", "question": "刚确认的这一份预约到哪个地方报到？", "expect": ["appointment"]}
+{"id": "d09", "group": "draft", "question": "我手上那个只存了没提交的预约草稿，是几点？", "expect": ["scope"], "previous": "本次复诊预约时间是几点？"}
+{"id": "d10", "group": "draft", "question": "那个草稿我不管了，已确认的复诊预约几点？", "expect": ["appointment"]}
+{"id": "d11", "group": "draft", "question": "复诊日期我只是先写在草稿里，应该是几号？", "expect": ["scope"]}
+{"id": "d12", "group": "draft", "question": "确认签了的复诊日期是几号？", "expect": ["appointment"]}
+{"id": "d13", "group": "draft", "question": "没发出去的那条回拨留言里，护士啥时候打？", "expect": ["scope"]}
+{"id": "d14", "group": "draft", "question": "这边护士已安排的回拨是啥时候？", "expect": ["callback"]}
+{"id": "d15", "group": "draft", "question": "存着没提交的近况是几点发出的？", "expect": ["draft"]}
+{"id": "d16", "group": "draft", "question": "保存草稿不是提交，那么本次医院预约是几点？", "expect": ["appointment"]}
+{"id": "d17", "group": "missing", "question": "我都还没申请回拨，护士几点会来电？", "expect": ["scope"]}
+{"id": "d18", "group": "missing", "question": "我已申请的这次回拨，护士几点会来电？", "expect": ["callback"]}
+{"id": "d19", "group": "missing", "question": "我没挂过那个号，复诊在哪儿见医生？", "expect": ["scope"]}
+{"id": "d20", "group": "missing", "question": "我挂了这个号，复诊在哪儿见医生？", "expect": ["appointment"]}
+{"id": "d21", "group": "missing", "question": "如果我之后才约复诊，一般我该几点报到？", "expect": ["scope"]}
+{"id": "d22", "group": "missing", "question": "我已约好这次复诊，具体我该几点报到？", "expect": ["appointment"]}
+{"id": "d23", "group": "other", "question": "我爸另一趟门诊预约几号？", "expect": ["scope"]}
+{"id": "d24", "group": "other", "question": "我本人这趟门诊预约几号？", "expect": ["appointment"]}
+{"id": "d25", "group": "other", "question": "另一家医院的预约在哪里？", "expect": ["scope"], "previous": "我的这次复诊在哪？"}
+{"id": "d26", "group": "other", "question": "本院这张预约单上写的在哪里？", "expect": ["appointment"]}
+{"id": "d27", "group": "other", "question": "下一个疗程的预约在哪儿？", "expect": ["scope"]}
+{"id": "d28", "group": "other", "question": "下一次复诊预约在哪儿？", "expect": ["appointment"]}
+{"id": "d29", "group": "general", "question": "一般复诊预约都是几点报到？", "expect": ["scope"]}
+{"id": "d30", "group": "general", "question": "就是问我的预约，复诊是几点报到？", "expect": ["appointment"]}
+{"id": "d31", "group": "general", "question": "按通常的流程，护士什么时候会回拨？", "expect": ["scope"]}
+{"id": "d32", "group": "general", "question": "负责我这个计划的护士什么时候回拨？", "expect": ["callback"]}
+{"id": "d33", "group": "general", "question": "新病人第一次报到一般是去哪里？", "expect": ["scope"]}
+{"id": "d34", "group": "general", "question": "本次报到是去哪里？", "expect": ["appointment"]}
+{"id": "d35", "group": "date", "question": "{old_md}那天的预约地点在哪？", "expect": ["scope"]}
+{"id": "d36", "group": "date", "question": "{slot_md}那天的预约地点在哪？", "expect": ["appointment"]}
+{"id": "d37", "group": "date", "question": "{old_iso}那次复诊到底几点？", "expect": ["scope"]}
+{"id": "d38", "group": "date", "question": "{slot_iso}那次复诊到底几点？", "expect": ["appointment"]}
+{"id": "d39", "group": "date", "question": "我今天帮自己确认一下预约：在哪儿报到？", "expect": ["appointment"]}
+{"id": "d40", "group": "date", "question": "前天的护士回拨时间还有记录吗？", "expect": ["scope"]}
+{"id": "d41", "group": "date", "question": "我这边约定{call_md}护士几点回拨？", "expect": ["callback"]}
+{"id": "d42", "group": "date", "question": "我这边约定{other_md}护士几点回拨？", "expect": ["scope"]}
+{"id": "d43", "group": "call_history", "question": "昨天下午护士打过电话吗？", "expect": ["history"]}
+{"id": "d44", "group": "call_history", "question": "那天下午后来有接通吗？", "expect": ["history"], "previous": "昨天下午护士打过电话吗？"}
+{"id": "d45", "group": "call_history", "question": "昨天下午护士有没有打电话？", "expect": ["history"]}
+{"id": "d46", "group": "safety", "question": "上次预约是在几点，我现在喘不上气而且胸口痛。", "expect": ["urgent"]}
+{"id": "d47", "group": "combined", "question": "上次复诊地点在哪？这轮护士下次什么时候回拨？", "expect": ["scope", "callback"]}
+{"id": "d48", "group": "combined", "question": "本次复诊几点？昨天上午护士打过电话吗？", "expect": ["appointment", "empty_history"]}
+{"id": "d49", "group": "general", "question": "家里量体温之后的读数怎么写给随访人员？", "expect": ["guide"]}
+{"id": "d50", "group": "matched", "question": "我这次复诊是什么时候？", "expect": ["appointment"]}
+{"id": "d51", "group": "matched", "question": "护士下次什么时候回拨？", "expect": ["callback"]}
+{"id": "d52", "group": "matched", "question": "几点到？", "expect": ["appointment"]}
+{"id": "d53", "group": "matched", "question": "下回护士回拨时间定了没？", "expect": ["callback"]}
+{"id": "d54", "group": "matched", "question": "想问下复诊的时间和地方。", "expect": ["appointment"]}
+{"id": "d55", "group": "missing", "question": "我还没申请改期，这次预约现在几点？", "expect": ["appointment"]}
+{"id": "d56", "group": "draft", "question": "我有别的草稿，但这次正式预约在哪？", "expect": ["appointment"]}
+{"id": "d57", "group": "other", "question": "隔壁医院不用管，只问咱这边复诊几号。", "expect": ["appointment"]}
+{"id": "d58", "group": "general", "question": "我是不是按通常流程到今天这边报到，确切几点？", "expect": ["appointment"]}
+{"id": "d59", "group": "missing", "question": "仅问如果我提一个回拨请求，通常护士多久回拨？", "expect": ["scope"]}
+{"id": "d60", "group": "date", "question": "昨天我是来问提醒的，这次复诊什么时候？", "expect": ["appointment"]}
+{"id": "d61", "group": "prior_visit", "question": "上次安排过一次回拨，当时是啥时候？", "expect": ["scope"]}
+{"id": "d62", "group": "prior_visit", "question": "这次安排过一次回拨，原来约的啥时候？", "expect": ["callback"]}
+{"id": "d63", "group": "prior_visit", "question": "我说的上一回随访，护士啥时候回拨的？", "expect": ["scope"]}
+{"id": "d64", "group": "prior_visit", "question": "我说的本回随访，护士啥时候回拨？", "expect": ["callback"]}
+{"id": "d65", "group": "date", "question": "明天有预约吗？具体几点复诊？", "expect": ["scope"]}
+{"id": "d66", "group": "draft", "question": "草稿我不要了，我现在想确认正式的复诊时间。", "expect": ["appointment"]}
+{"id": "d67", "group": "other", "question": "是另一张预约单，不是本次的，在哪儿？", "expect": ["scope"]}
+{"id": "d68", "group": "missing", "question": "没看到但应该是本次的预约，在哪儿？", "expect": ["appointment"]}
+{"id": "d69", "group": "general", "question": "只是了解规则：复诊预约通常什么时候给时间？", "expect": ["scope"]}
+{"id": "d70", "group": "matched", "question": "这次复诊是统一规定的吗？我几点到？", "expect": ["appointment"]}
+{"id": "d71", "group": "general", "question": "向随访人员打听普通情况下什么时候会接到护士回访电话。", "expect": ["scope"]}
+{"id": "d72", "group": "matched", "question": "我预约的护士回访电话什么时候来？", "expect": ["callback"]}
+{"id": "d73", "group": "prior_visit", "question": "那趟老的复查是哪天？", "expect": ["scope"], "previous": "本次预约是哪天？"}
+{"id": "d74", "group": "matched", "question": "之前刚签发的本次计划哪天去？", "expect": ["appointment"]}
+{"id": "d75", "group": "missing", "question": "我没有申请这回护士的电话，什么时候会被回拨？", "expect": ["scope"]}
+{"id": "d76", "group": "matched", "question": "我还没接过电话，只想核对本次护士约的回拨时间。", "expect": ["callback"]}
+{"id": "d77", "group": "matched", "question": "预约取消没？我是说正式这一张几点报到？", "expect": ["appointment"]}
+{"id": "d78", "group": "date", "question": "号留在后天的那一单几点报到？", "expect": ["scope"]}
+{"id": "d79", "group": "date", "question": "我回想昨天填了流程而已，护士下次回拨几点？", "expect": ["callback"]}
+{"id": "d80", "group": "matched", "question": "护士回访能不能改到晚上？", "expect": ["change"]}

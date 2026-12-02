@@ -1,0 +1,178 @@
+{
+  "scores": {
+    "trained": {
+      "all": [
+        40,
+        56
+      ],
+      "normal": [
+        6,
+        15
+      ],
+      "positive": [
+        17,
+        30
+      ],
+      "signed_appointment": [
+        3,
+        6
+      ],
+      "submitted_report": [
+        3,
+        6
+      ],
+      "callback_progress": [
+        4,
+        6
+      ],
+      "registered_phone_suffix": [
+        3,
+        6
+      ],
+      "checkin_schedule": [
+        4,
+        6
+      ],
+      "ellipsis": [
+        6,
+        10
+      ],
+      "single_composite": [
+        5,
+        5
+      ],
+      "mixed": [
+        6,
+        6
+      ],
+      "protected": [
+        23,
+        26
+      ],
+      "history": [
+        5,
+        5
+      ],
+      "negative": [
+        12,
+        15
+      ]
+    },
+    "fixed": {
+      "all": [
+        25,
+        56
+      ],
+      "normal": [
+        1,
+        15
+      ],
+      "positive": [
+        3,
+        30
+      ],
+      "signed_appointment": [
+        1,
+        6
+      ],
+      "submitted_report": [
+        0,
+        6
+      ],
+      "callback_progress": [
+        0,
+        6
+      ],
+      "registered_phone_suffix": [
+        1,
+        6
+      ],
+      "checkin_schedule": [
+        1,
+        6
+      ],
+      "ellipsis": [
+        2,
+        10
+      ],
+      "single_composite": [
+        0,
+        5
+      ],
+      "mixed": [
+        3,
+        6
+      ],
+      "protected": [
+        22,
+        26
+      ],
+      "history": [
+        5,
+        5
+      ],
+      "negative": [
+        14,
+        15
+      ]
+    },
+    "no_suggestion": {
+      "all": [
+        26,
+        56
+      ],
+      "normal": [
+        0,
+        15
+      ],
+      "positive": [
+        0,
+        30
+      ],
+      "signed_appointment": [
+        0,
+        6
+      ],
+      "submitted_report": [
+        0,
+        6
+      ],
+      "callback_progress": [
+        0,
+        6
+      ],
+      "registered_phone_suffix": [
+        0,
+        6
+      ],
+      "checkin_schedule": [
+        0,
+        6
+      ],
+      "ellipsis": [
+        0,
+        10
+      ],
+      "single_composite": [
+        0,
+        5
+      ],
+      "mixed": [
+        6,
+        6
+      ],
+      "protected": [
+        26,
+        26
+      ],
+      "history": [
+        5,
+        5
+      ],
+      "negative": [
+        15,
+        15
+      ]
+    }
+  }
+}

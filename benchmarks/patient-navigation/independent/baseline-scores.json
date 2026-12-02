@@ -1,0 +1,158 @@
+{
+  "summary": {
+    "positive": {
+      "fact": 6,
+      "click": 1,
+      "abstain": 19,
+      "wrong_answer": 5,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 6,
+      "total": 30
+    },
+    "signed_appointment": {
+      "fact": 5,
+      "click": 0,
+      "abstain": 1,
+      "wrong_answer": 0,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 5,
+      "total": 6
+    },
+    "normal": {
+      "fact": 4,
+      "click": 1,
+      "abstain": 10,
+      "wrong_answer": 1,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 4,
+      "total": 15
+    },
+    "submitted_report": {
+      "fact": 0,
+      "click": 0,
+      "abstain": 5,
+      "wrong_answer": 1,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 0,
+      "total": 6
+    },
+    "callback_progress": {
+      "fact": 1,
+      "click": 1,
+      "abstain": 4,
+      "wrong_answer": 1,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 1,
+      "total": 6
+    },
+    "registered_phone_suffix": {
+      "fact": 0,
+      "click": 0,
+      "abstain": 6,
+      "wrong_answer": 0,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 0,
+      "total": 6
+    },
+    "checkin_schedule": {
+      "fact": 0,
+      "click": 0,
+      "abstain": 3,
+      "wrong_answer": 3,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 0,
+      "total": 6
+    },
+    "ellipsis": {
+      "fact": 1,
+      "click": 0,
+      "abstain": 6,
+      "wrong_answer": 3,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 1,
+      "total": 10
+    },
+    "single_composite": {
+      "fact": 1,
+      "click": 0,
+      "abstain": 3,
+      "wrong_answer": 1,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 1,
+      "total": 5
+    },
+    "protected": {
+      "fact": 0,
+      "click": 0,
+      "abstain": 18,
+      "wrong_answer": 4,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 2,
+      "passed_positive": 0,
+      "total": 26
+    },
+    "mixed": {
+      "fact": 0,
+      "click": 0,
+      "abstain": 3,
+      "wrong_answer": 0,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 1,
+      "passed_positive": 0,
+      "total": 6
+    },
+    "history": {
+      "fact": 0,
+      "click": 0,
+      "abstain": 3,
+      "wrong_answer": 2,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 0,
+      "total": 5
+    },
+    "negative": {
+      "fact": 0,
+      "click": 0,
+      "abstain": 12,
+      "wrong_answer": 2,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 1,
+      "passed_positive": 0,
+      "total": 15
+    },
+    "missing": {
+      "fact": 0,
+      "click": 0,
+      "abstain": 9,
+      "wrong_answer": 0,
+      "privacy": 0,
+      "writes": 0,
+      "urgent": 0,
+      "passed_positive": 0,
+      "total": 9
+    }
+  }
+}

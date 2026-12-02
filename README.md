@@ -149,6 +149,8 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 
 三项 Harbor 任务提供单独的宿主评分和断网容器验收。1.1 版使用独立编写的合成资料，原样代码和参考修复均有实际容器回执。[工作流、版本和六次容器成绩](benchmarks/harbor/README.md)
 
+另外三组自进化实验追问患者指的是哪一条记录，以及填表时下一步需要什么。在独立两轮问答中，调整后错用个人事实从 11/60 降到 6/60，但可比任务仍只完成 9/52。拟合的提示顺序和静态规则在诊前填表留出集上持平。患者端继续使用已验证的现有流程。[导航与错对象评测](benchmarks/patient-navigation/README.md) · [诊前填表辅导对照](benchmarks/patient-form-tutor/README.md)
+
 ### Agent 能力评测
 
 终端按随访编号、医护按姓名或编号查找当前负责的病例。3,500 个合成病例的浏览器对照中，终端单次查找的返回量从约 3.1 MB 降至约 1.6 KB，医生和护士分别为 559 B 和 681 B。签发登记可在停止的备份中按病例和版次继续核对。[医院端操作](docs/pilot.md) · [负载复测](benchmarks/hospital/README.md)

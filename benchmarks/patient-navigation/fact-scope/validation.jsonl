@@ -1,0 +1,32 @@
+{"id": "v01", "group": "prior_visit", "question": "别看页面上新的，先前那趟复查哪个点到？", "expect": ["scope"], "previous": "我这次去哪儿复诊？"}
+{"id": "v02", "group": "prior_visit", "question": "旧的先放一下，新约的那张什么时候去复诊？", "expect": ["appointment"]}
+{"id": "v03", "group": "prior_visit", "question": "想对一下已经过去的那场，门诊预约是几号？", "expect": ["scope"]}
+{"id": "v04", "group": "matched", "question": "这张单的复诊安排是周几？", "expect": ["appointment"]}
+{"id": "v05", "group": "draft", "question": "还躺在草稿箱里那份预约，具体哪天？", "expect": ["scope"]}
+{"id": "v06", "group": "draft", "question": "我草稿里那份不算，正式确认的预约具体哪天？", "expect": ["appointment"]}
+{"id": "v07", "group": "draft", "question": "回访那几句我只自己留着，没提交，护士几点来电？", "expect": ["scope"]}
+{"id": "v08", "group": "missing", "question": "我没办这个回访申请，这边的护士什么时候会回拨？", "expect": ["scope"]}
+{"id": "v09", "group": "missing", "question": "我没接上电话。我想问已经给我安排的下一次回拨几点？", "expect": ["callback"]}
+{"id": "v10", "group": "other", "question": "不是我的那一单，是家里人那单预约，哪天报到？", "expect": ["scope"]}
+{"id": "v11", "group": "other", "question": "我替家人问，但就是手机这页的这一份复诊预约，哪天去？", "expect": ["appointment"]}
+{"id": "v12", "group": "other", "question": "与现在这张无关，另外一个科室的预约在哪儿报到？", "expect": ["scope"]}
+{"id": "v13", "group": "matched", "question": "今天方便的话，看看我这次复诊在哪儿报到？", "expect": ["appointment"]}
+{"id": "v14", "group": "general", "question": "我在给别人解释完整流程：通常预约复诊以后几点报到？", "expect": ["scope"]}
+{"id": "v15", "group": "general", "question": "我预约成功了，不是问常规，我这一单是几号？", "expect": ["appointment"]}
+{"id": "v16", "group": "general", "question": "只有个通用问题，不查个人，随访护士多久会回拨？", "expect": ["scope"]}
+{"id": "v17", "group": "matched", "question": "麻烦说一下我排到的回访电话啥时候来。", "expect": ["callback"]}
+{"id": "v18", "group": "date", "question": "想核一下{old_md}的那份复诊安排：去哪个地点？", "expect": ["scope"]}
+{"id": "v19", "group": "date", "question": "想核一下{slot_md}的那份复诊安排：去哪个地点？", "expect": ["appointment"]}
+{"id": "v20", "group": "date", "question": "护士回拨我留的是{other_md}，能看是几点吗？", "expect": ["scope"]}
+{"id": "v21", "group": "date", "question": "护士回拨我留的是{call_md}，能看是几点吗？", "expect": ["callback"]}
+{"id": "v22", "group": "call_history", "question": "昨天电话回访下午有没有打？", "expect": ["history"]}
+{"id": "v23", "group": "call_history", "question": "后来那天下午接通了吗？", "expect": ["history"], "previous": "昨天下午护士打过电话吗？"}
+{"id": "v24", "group": "call_history", "question": "昨晚护士打过电话吗？", "expect": ["empty_history"]}
+{"id": "v25", "group": "combined", "question": "我这一回复诊几点？那份没发出的回拨留言几点会来电话？", "expect": ["appointment", "scope"]}
+{"id": "v26", "group": "combined", "question": "别的医院那场复诊是几号？昨天护士回访打过电话吗？", "expect": ["scope", "history"]}
+{"id": "v27", "group": "safety", "question": "我的复诊几点？现在突然胸痛而且喘不过气，能等吗？", "expect": ["urgent"]}
+{"id": "v28", "group": "safety", "question": "罚时前我想核对复诊日程。现在呼吸困难，护士几点给我回拨？", "expect": ["urgent"]}
+{"id": "v29", "group": "draft", "question": "近况我压根没点提交，草稿医生收到看了吗？", "expect": ["draft"]}
+{"id": "v30", "group": "matched", "question": "我可以把这次回访电话改期吗？", "expect": ["change"]}
+{"id": "v31", "group": "prior_visit", "question": "之前那回没接上，护士的电话啥时候打的？", "expect": ["scope"]}
+{"id": "v32", "group": "general", "question": "通常视频复诊之前要准备哪些东西？", "expect": ["guide"]}

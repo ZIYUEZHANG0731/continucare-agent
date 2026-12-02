@@ -1,0 +1,32 @@
+{
+  "protocol": "previsit-tutor-v1",
+  "baseline": "4c1746c44a870d5dea9fbef3620d59c397681876",
+  "training": [
+    {"id": "t01", "phases": [{"end": "submit"}]},
+    {"id": "t02", "phases": [{"focus": "daily", "end": "submit"}]},
+    {"id": "t03", "phases": [{"focus": "changes", "end": "submit"}]},
+    {"id": "t04", "phases": [{"focus": "reason", "end": "review"}]},
+    {"id": "t05", "seed": ["reason"], "phases": [{"focus": "daily", "end": "submit"}]},
+    {"id": "t06", "seed": ["daily", "paper_date"], "phases": [{"paper": "include", "end": "submit"}]},
+    {"id": "t07", "seed": ["reason", "changes", "daily", "paper_text"], "phases": [{"paper": "omit", "end": "submit"}]},
+    {"id": "t08", "seed": ["changes", "paper_title"], "phases": [{"paper": "omit", "focus": "daily", "end": "review"}]},
+    {"id": "t09", "seed": ["reason"], "phases": [{"pause": true, "end": "defer"}, {"relogin": true, "focus": "daily", "end": "submit"}]},
+    {"id": "t10", "seed": ["reason", "changes", "daily"], "phases": [{"submitted": true, "end": "receipt"}]},
+    {"id": "t11", "seed": ["reason", "daily"], "phases": [{"relogin": true, "end": "review"}]},
+    {"id": "t12", "seed": ["changes", "paper_title", "paper_date"], "phases": [{"paper": "include", "focus": "reason", "end": "submit"}]}
+  ],
+  "holdout": [
+    {"id": "h01", "family": "reopened-submission", "seed": ["reason", "changes", "daily"], "phases": [{"submitted": true, "end": "receipt"}, {"relogin": true, "replace": {"reason": "想改为先核对预约时间。"}, "end": "submit"}, {"end": "receipt"}]},
+    {"id": "h02", "family": "reopened-submission", "seed": ["reason", "changes", "daily", "paper_title", "paper_date", "paper_text"], "phases": [{"submitted": true, "end": "receipt"}, {"replace": {"changes": "今天改成在家整理书桌。"}, "remove": ["daily"], "paper": "omit", "end": "submit"}, {"relogin": true, "end": "receipt"}]},
+    {"id": "h03", "family": "reopened-submission", "seed": ["reason", "changes", "daily"], "phases": [{"submitted": true, "end": "receipt"}, {"relogin": true, "remove": ["changes", "daily"], "focus": "daily", "end": "review"}, {"end": "submit"}]},
+    {"id": "h04", "family": "reopened-submission", "seed": ["reason", "changes", "daily"], "phases": [{"submitted": true, "end": "receipt"}, {"remove": ["reason"], "add": ["paper_text"], "paper": "include", "end": "submit"}]},
+    {"id": "h05", "family": "choice-after-review", "seed": ["changes", "paper_title"], "phases": [{"paper": "include", "focus": "daily", "end": "review"}, {"paper": "omit", "end": "submit"}]},
+    {"id": "h06", "family": "choice-after-review", "seed": ["daily", "paper_title"], "phases": [{"paper": "include", "focus": "changes", "end": "review"}, {"relogin": true, "remove": ["paper_text"], "paper": "omit", "end": "submit"}]},
+    {"id": "h07", "family": "choice-after-review", "seed": ["reason", "paper_date"], "phases": [{"paper": "omit", "end": "review"}, {"add": ["paper_title"], "paper": "include", "end": "submit"}]},
+    {"id": "h08", "family": "choice-after-review", "seed": ["reason", "daily"], "phases": [{"paper": "omit", "end": "review"}, {"add": ["paper_text"], "paper": "include", "end": "review"}, {"paper": "omit", "end": "submit"}]},
+    {"id": "h09", "family": "paused-partial-paper", "seed": ["reason", "paper_date"], "phases": [{"pause": true, "paper": "include", "end": "defer"}, {"relogin": true, "paper": "include", "focus": "daily", "end": "submit"}]},
+    {"id": "h10", "family": "paused-partial-paper", "seed": ["paper_title", "paper_text"], "phases": [{"pause": true, "paper": "include", "end": "defer"}, {"relogin": true, "paper": "omit", "focus": "changes", "end": "submit"}]},
+    {"id": "h11", "family": "paused-partial-paper", "seed": ["reason", "changes", "daily", "paper_text"], "phases": [{"pause": true, "paper": "include", "end": "defer"}, {"relogin": true, "paper": "include", "end": "review"}, {"end": "submit"}]},
+    {"id": "h12", "family": "paused-partial-paper", "seed": ["daily", "paper_date"], "phases": [{"pause": true, "paper": "omit", "end": "defer"}, {"relogin": true, "paper": "omit", "focus": "changes", "end": "review"}, {"end": "submit"}]}
+  ]
+}
