@@ -1,6 +1,7 @@
 """Replay the eight predeclared R8 utterances with the frozen terminal reader."""
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -12,6 +13,23 @@ RUBRIC = "cd390d7ce6612d03b04b8ea5bfc256926988aac28824d359297510096be1b9d0"
 ORIGINAL_PREDICTIONS = (
     "0bb3d2b288f9e363ef1871c515070396cb21d49231a5b5d0016f68048dd82a00"
 )
+
+
+def verify_prediction_handoff(arms, records):
+    full = json.loads((HERE.parent / "results.json").read_text())["predictions"]
+    # Preserve the arm order and JSON encoding used for the original blinded handoff.
+    handed_off = {
+        arm: [{"id": row["id"], "prediction": row["arms"][arm]} for row in full]
+        for arm in ("repeated", "augmented", "original", "base")
+    }
+    data = (json.dumps(handed_off, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if hashlib.sha256(data).hexdigest() != ORIGINAL_PREDICTIONS:
+        raise ValueError("The public predictions do not reproduce the original handoff.")
+    if arms != {
+        arm: {row["id"]: row["prediction"] for row in rows if row["id"] in records}
+        for arm, rows in handed_off.items()
+    }:
+        raise ValueError("HTTP replay inputs differ from the sealed model predictions.")
 
 
 def fixture(ward, key, stamp):
@@ -179,6 +197,7 @@ def main():
         for name, rows in json.loads((HERE / "predictions.json").read_text()).items()
     }
     assert all(set(rows) == set(records) for rows in arms.values())
+    verify_prediction_handoff(arms, records)
     arms["oracle"] = {
         idx: {"family": row["family"], "fields": row["fields"]}
         for idx, row in records.items()

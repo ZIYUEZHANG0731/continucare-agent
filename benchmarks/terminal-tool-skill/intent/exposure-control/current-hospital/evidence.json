@@ -1,0 +1,48 @@
+{
+  "release": "28de4a01c1c22874e37ab39110856cbc01a12b07",
+  "transport": "real loopback HTTP",
+  "reader": "ordinary hospital terminal",
+  "window_handoff_time": {
+    "shift_window_status": 200,
+    "case_count": 1,
+    "event_kinds": [
+      "open_contact"
+    ],
+    "event_at_is_cutoff": true,
+    "event_at_is_original_handoff": false,
+    "current_workbench_assign_time_is_second_handoff": true,
+    "exact_case_search_assign_time_is_second_handoff": true,
+    "exact_original_request_receipt_status": 200,
+    "exact_receipt_fields": [
+      "saved"
+    ],
+    "can_verify_original_request_saved": true,
+    "can_recover_original_handoff_time_after_later_handoff": false
+  },
+  "original_booking_completion": {
+    "callback_register_status": 200,
+    "number_of_same_day_bookings": 2,
+    "exact_original_booking_matched": true,
+    "unique_original_time_matches_booking": true,
+    "plan_revision": 1,
+    "contact_submission_saved": true,
+    "completion_at_matches_action_clock": true,
+    "completion_actor_matches_closing_nurse": true,
+    "linked_attempt_count": 1,
+    "replaced_booking_has_separate_chain_and_no_completion": true,
+    "different_day_empty": true,
+    "unlinked_completion_control": {
+      "callback_register_status": 200,
+      "number_of_same_day_bookings": 2,
+      "exact_original_booking_matched": true,
+      "unique_original_time_matches_booking": true,
+      "plan_revision": 1,
+      "contact_submission_saved": true,
+      "completion_at_matches_action_clock": false,
+      "completion_actor_matches_closing_nurse": false,
+      "linked_attempt_count": 0,
+      "replaced_booking_has_separate_chain_and_no_completion": true,
+      "different_day_empty": true
+    }
+  }
+}
