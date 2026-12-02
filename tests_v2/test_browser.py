@@ -3691,15 +3691,37 @@ def test_staff_answer_receipt_recovers_reads_and_separates_same_text_submissions
 
         third_question = "这是新计划收到的合成问单。"
         third_answer = "这是回执被截断的合成答复。"
+        clinician.evaluate("""(question) => {
+          const originalFetch = window.fetch;
+          window.fetch = async (url, options) => {
+            const response = await originalFetch(url, options);
+            if (!url.endsWith("/cadence") || !response.ok || window.releaseQuestionRead) return response;
+            const payload = await response.clone().json();
+            if (!payload.inbox?.escalated || !payload.inbox.task?.events.some(event => event.detail === question)) return response;
+            window.fetch = originalFetch;
+            document.documentElement.dataset.questionReadPending = "true";
+            await new Promise(resolve => { window.releaseQuestionRead = resolve; });
+            return response;
+          };
+        }""", third_question)
+        another_patient.bring_to_front()
         another_patient.get_by_role("button", name="更新计划", exact=True).click()
         with another_patient.expect_response("**/action") as sent:
             ask(another_patient, third_question)
         assert sent.value.ok
         store.escalate(nurse, visit, 2, 1)
         clinician.bring_to_front()
-        expect(clinician.get_by_label("发给患者的回复")).to_be_visible(timeout=8500)
+        expect(clinician.locator("html")).to_have_attribute("data-question-read-pending", "true", timeout=8500)
         expect(folded).to_be_focused()
-        folded.press("Enter")
+        folded.evaluate("""summary => {
+          summary.addEventListener("blur", () => { document.documentElement.dataset.receiptBlurred = "true"; });
+        }""")
+        clinician.keyboard.down("Space")
+        clinician.evaluate("window.releaseQuestionRead()")
+        expect(clinician.get_by_label("发给患者的回复")).to_be_visible()
+        expect(folded).to_be_focused()
+        assert clinician.locator("html").get_attribute("data-receipt-blurred") is None
+        clinician.keyboard.up("Space")
         old_receipt = receipt.filter(has_text=second_question)
         expect(old_receipt.get_by_text(same_answer, exact=True)).to_be_visible()
         interrupt_report(clinician, "/action", lose_receipt=True)

@@ -214,7 +214,26 @@ def test_nurse_finds_the_same_paper_task_after_leaving_the_patient_page(browser,
             assert db.execute("SELECT count(*) FROM followup_appointment_notice_events WHERE action='unreached'").fetchone()[0] == 1
         case["hospital"]["status"] = 200
         guide.get_by_role("button", name="核对最新安排", exact=True).click()
+        nurse.evaluate("""casePath => {
+          const originalFetch = window.fetch;
+          let saved = false;
+          window.fetch = async (url, options) => {
+            if (saved && url === casePath && !options?.method) {
+              window.fetch = originalFetch;
+              document.documentElement.dataset.paperReadPending = "true";
+              await new Promise(resolve => { window.releasePaperRead = resolve; });
+            }
+            const response = await originalFetch(url, options);
+            if (url === casePath + "/appointment-notice" && response.ok) saved = true;
+            return response;
+          };
+        }""", "/api/visits/" + case["visit"])
         guide.get_by_role("button", name="确认已向患者补告知", exact=True).click()
+        expect(nurse.locator("html")).to_have_attribute("data-paper-read-pending", "true")
         expect(guide.get_by_role("status")).to_contain_text("已登记补告知")
-        nurse.get_by_role("button", name="返回计划列表", exact=True).click()
+        back = nurse.get_by_role("button", name="返回计划列表", exact=True)
+        expect(back).to_be_disabled()
+        nurse.evaluate("window.releasePaperRead()")
+        back.click()
+        expect(nurse).to_have_url(origin + "/preparation")
         expect(nurse.get_by_role("button", name="复诊待补告知 · 0", exact=True)).to_be_visible()

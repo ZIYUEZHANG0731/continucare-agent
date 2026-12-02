@@ -306,6 +306,8 @@ function withAccountWrite(operation) {
 async function run(control, operation) {
   if (busy) return;
   busy = true;
+  const staffBack = workspace.querySelector("#staff-visit-back");
+  if (staffBack) staffBack.disabled = true;
   const reportReplyControl = workspace.querySelector("#patient-open-report-reply");
   if (reportReplyControl && reportReplyControl !== control) reportReplyControl.disabled = true;
   const medicationDraftButtons = workspace.querySelectorAll("[data-medication-draft]:enabled");
@@ -337,6 +339,8 @@ async function run(control, operation) {
     if (isButton) control.textContent = label;
     if (sequence === actionSequence) {
       busy = false;
+      const staffBack = workspace.querySelector("#staff-visit-back");
+      if (staffBack) staffBack.disabled = false;
       const reportReply = workspace.querySelector("#patient-open-report-reply");
       if (reportReply) reportReply.disabled = false;
     }
@@ -3296,9 +3300,13 @@ function refreshStaffAnswerReceipts(submission) {
   const active = document.activeElement;
   const focused = root.contains(active);
   const fallback = focused && active.closest("section")?.id;
-  const opened = [...root.querySelectorAll("details[open]")].map(detail => detail.id);
-  root.replaceWith(staffAnswerReceipts());
-  for (const id of opened) document.getElementById(id)?.setAttribute("open", "");
+  const next = staffAnswerReceipts();
+  for (const detail of root.querySelectorAll("details[open][id]")) {
+    next.querySelector("#" + detail.id)?.setAttribute("open", "");
+  }
+  // Keep the focused control mounted when a new question leaves these receipts unchanged.
+  if (!submission && root.isEqualNode(next)) return;
+  root.replaceWith(next);
   if (submission) document.getElementById(answerReceiptId(submission) + (submission.folded ? "-fold-focus" : ""))?.focus();
   else if (focused) (document.getElementById(active.id) || (fallback && document.getElementById(fallback)))
     ?.focus({ preventScroll: true });
@@ -11208,7 +11216,7 @@ function visitPage() {
         deskSearchResults = { ...search, result };
       } else await reloadOverview(undefined, overview);
       await loadVisit(null, { change: true });
-    })),
+    }), { id: "staff-visit-back", disabled: busy }),
     title(isPatient ? "我的随访" : "复诊安排", visit.label,
       isPatient ? null : (visit.appointment ? "复诊日期 " + visit.appointment : "需要核对当前安排。"), reload),
     !isPatient && visit.recovery && h("p", { class: "care-outcome", role: "status" },
