@@ -1479,8 +1479,12 @@ function deskSearchForm(terminalOnly = false) {
   return form;
 }
 
+function deskSearchReference() {
+  return deskSearchQuery.replace(/^随访编号/, "").replace(/[\s-]/g, "");
+}
+
 function matchingDeskVisits(visits, terminalOnly = false) {
-  const reference = deskSearchQuery.replace(/^随访编号/, "").replace(/[\s-]/g, "");
+  const reference = deskSearchReference();
   const canMatchReference = /^[A-F0-9]{1,32}$/.test(reference);
   return visits.filter(item =>
     (canMatchReference && item.id.toUpperCase().startsWith(reference))
@@ -11387,6 +11391,7 @@ function visitPage() {
     }), { id: "staff-visit-back", disabled: busy }),
     title(isPatient ? "我的随访" : "复诊安排", visit.label,
       isPatient ? null : (visit.appointment ? "复诊日期 " + visit.appointment : "需要核对当前安排。"), reload),
+    teamRole() && callbackRegisterPanel(visit.id, { caseEntry: true }),
     !isPatient && visit.recovery && h("p", { class: "care-outcome", role: "status" },
       "以下记录截至 " + when.format(new Date(visit.recovery.captured_at)) + " 的备份。"
       + (visit.recovery.decision === "keep_stopped" ? "医院终端已核对，这份计划保持停止。"
@@ -11825,7 +11830,7 @@ async function resumeTerminalWindow(view) {
   workspace.querySelector("#" + target)?.focus();
 }
 
-function callbackRegisterPanel(visitId) {
+function callbackRegisterPanel(visitId, { caseEntry = false } = {}) {
   const results = h("div", { "aria-live": "polite" });
   let generation = 0;
   function clear() {
@@ -11838,10 +11843,28 @@ function callbackRegisterPanel(visitId) {
   async function lookup(day, before) {
     clear();
     const pending = generation;
+    const action = actionSequence;
+    const focused = document.activeElement;
+    const current = () => generation === pending && panel.isConnected && !panel.closest("details:not([open])");
+    results.textContent = "正在读取原预约回拨…";
     const params = new URLSearchParams({ visit: visitId, day });
     if (before) params.set("before", before);
-    const result = await request("/api/team/callback-register?" + params, undefined, {}, followupRequestTimeoutMs);
-    if (generation !== pending || !panel.isConnected || !panel.open) return;
+    let result;
+    try {
+      result = await request("/api/team/callback-register?" + params, undefined, {}, followupRequestTimeoutMs);
+      if (result?.visit !== visitId || result.day !== day || !Array.isArray(result.entries)) throw errorMessage(0);
+    } catch (problem) {
+      if (!current()) return;
+      if (problem.status === 401
+          || (problem.status === 404 && caseEntry && visit?.id === visitId && action === actionSequence)) {
+        await handleConflict(problem);
+        if (!current()) return;
+      }
+      results.replaceChildren(h("p", { class: "error-text" },
+        problem.status === 404 ? "找不到可核对的回拨登记。" : problem.message));
+      return;
+    }
+    if (!current()) return;
     const title = h("h4", { tabindex: "-1" }, day + " 的原预约回拨");
     results.replaceChildren(title);
     if (result.backup_stopped) results.append(h("p", { class: "helper" }, "随访已在恢复备份时停止。以下是备份保存时的回拨登记。"));
@@ -11866,14 +11889,21 @@ function callbackRegisterPanel(visitId) {
             row.completed_by_id && h("p", {}, "完成登记人 ", row.completed_by, " · ", row.completed_by_id))))));
     } else results.append(h("p", {}, "当天没有可核对原归属的预约回拨。"));
     if (result.next_before) results.append(button("查看当天更早登记的回拨", "secondary",
-      control => run(control, () => lookup(day, result.next_before))));
-    title.focus();
+      () => void lookup(day, result.next_before)));
+    if (action === actionSequence && (panel.contains(document.activeElement) || document.activeElement === focused)) {
+      title.focus();
+    }
   }
-  const form = formNode([
+  const form = h("form", { class: "care-form pilot-form" },
     field("day", "原预约日期（北京时间）", new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" }),
-      { type: "date" }),
-  ], "核对原预约回拨", values => lookup(values.day));
-  const panel = h("details", { class: "pilot-later" }, h("summary", {}, "查看本例的回拨登记"), form, results);
+      { type: "date", id: caseEntry ? "case-callback-register-day" : "callback-register-day" }),
+    h("div", { class: "care-actions" }, h("button", { type: "submit", class: "primary" }, "核对原预约回拨")));
+  const panel = h("details", { class: caseEntry ? "panel pilot-later case-callback-register" : "pilot-later" },
+    h("summary", {}, "查看本例的回拨登记"), form, results);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    void lookup(form.elements.day.value);
+  });
   form.addEventListener("input", clear);
   panel.addEventListener("toggle", () => { if (!panel.open) clear(); });
   return panel;
@@ -12390,6 +12420,9 @@ function terminalPage() {
   const view = deskSearchQuery ? "search/" + deskSearchQuery : (shiftOwner ? "shift/" + shiftOwner.id : onlyDueCallbacks ? "callbacks"
     : onlyPendingHandoffs ? "handoffs" : (doctorOwner?.id || "site") + "/" + deskLane);
   const { visible, navigation } = deskSearchPage(rows, "terminal/" + view);
+  const onlyMatch = search?.result.total === 1 && visible[0];
+  const selected = onlyMatch && [caseRef(onlyMatch.id), onlyMatch.id.toUpperCase()].includes(deskSearchReference())
+    ? onlyMatch.id : undefined;
   const listed = new Set(visible.map(item => item.id));
   const otherReceipts = [...terminalHandoffDrafts].filter(([key, draft]) =>
     draft.uncertain && draft.requestId && (!listed.has(draft.visit) || (shiftOwner && key.startsWith("doctor-"))));
@@ -12489,6 +12522,7 @@ function terminalPage() {
               !item.recovery && item.ortho_pending && statusTag("open", "骨科待接诊"),
               !item.stopped && statusTag("open", item.patient_opened_at ? "已收到患者端打开请求" : item.invitation_at ? "已生成邀请" : "待生成邀请")),
             item.appointment_notice && h("p", { class: "helper" }, appointmentNoticeText(item.appointment_notice)),
+            item.id === selected && callbackRegisterPanel(item.id, { caseEntry: true }),
             terminalHandoff(item, "nurse", nurses.filter(([id]) => item.eligible_owner_ids.includes(id))),
             !shiftOwner && terminalHandoff(item, "doctor", doctors.filter(([id]) => item.eligible_owner_ids.includes(id))),
             item.recovery && terminalRecoveryCase(item))))
@@ -12714,10 +12748,13 @@ async function pollDeskSearch(active) {
       return;
     }
     const focus = document.activeElement;
-    const editing = workspace.querySelector("details[data-desk-visit][open]") || focus?.closest("#desk-search-query");
+    const callbackRegister = workspace.querySelector(".case-callback-register[open]");
+    const editing = callbackRegister
+      || workspace.querySelector("details[data-desk-visit][open], details[data-plan-register-visit][open]")
+      || focus?.closest("#desk-search-query");
     const visible = new Set(result.visits.map(row => row.id));
     const lost = active.result.visits.some(row => !visible.has(row.id));
-    if (editing && (!lost || overview.actor.role === "terminal")) {
+    if (editing && (!lost || (overview.actor.role === "terminal" && !callbackRegister))) {
       updateDeskNotice("changed");
       return;
     }
@@ -12734,7 +12771,7 @@ async function pollDeskSearch(active) {
       }
     }
     render();
-    if (focus?.closest("#desk-team-search-results") || focus?.id === "desk-queue-title") {
+    if (focus?.closest("#desk-team-search-results, .case-callback-register") || focus?.id === "desk-queue-title") {
       workspace.querySelector("#desk-queue-title")?.focus({ preventScroll: true });
     }
   } catch (problem) {

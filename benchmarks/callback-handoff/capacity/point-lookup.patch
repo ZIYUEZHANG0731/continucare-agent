@@ -1,0 +1,28 @@
+diff --git a/continucare_v2/pilot_callback_register.py b/continucare_v2/pilot_callback_register.py
+--- a/continucare_v2/pilot_callback_register.py
++++ b/continucare_v2/pilot_callback_register.py
+@@ -55,6 +55,8 @@
+         except (ValueError, OverflowError):
+             raise WorkflowError(400, "请输入有效的原预约日期（北京时间）。") from None
+         params = {"visit": visit, "start": start, "end": end, "before": before, "limit": PAGE_SIZE + 1}
++        # Resolve neighbors by key in the same case and subject scope after selecting the page.
++        # Joining scoped directly here can materialize the entire booking history.
+         rows = db.execute(
+             f"""WITH scoped AS (
+                     SELECT b.rowid AS sequence,b.id,b.task_id,b.next_at,b.at,b.nurse_id,p.revision
+@@ -90,9 +92,13 @@
+                 LEFT JOIN followup_cadence_actions attempt ON attempt.id=last.action_id
+                 LEFT JOIN accounts caller ON caller.id=attempt.actor_id
+                 LEFT JOIN followup_callback_booking_replacements later ON later.original_id=b.id
+-                LEFT JOIN scoped replacement ON replacement.id=later.replacement_id AND replacement.task_id=b.task_id
++                LEFT JOIN followup_cadence_callbacks replacement ON replacement.rowid=(
++                    SELECT sequence FROM scoped WHERE id=later.replacement_id AND task_id=b.task_id
++                )
+                 LEFT JOIN followup_callback_booking_replacements earlier ON earlier.replacement_id=b.id
+-                LEFT JOIN scoped previous ON previous.id=earlier.original_id AND previous.task_id=b.task_id
++                LEFT JOIN followup_cadence_callbacks previous ON previous.rowid=(
++                    SELECT sequence FROM scoped WHERE id=earlier.original_id AND task_id=b.task_id
++                )
+                 ORDER BY b.sequence DESC""", params,
+         ).fetchall()
+         entries = [dict(row) for row in rows[:PAGE_SIZE]]

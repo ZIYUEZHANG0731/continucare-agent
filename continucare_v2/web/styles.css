@@ -695,6 +695,8 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
   padding-block: 5px; font-weight: 660; color: var(--pine); cursor: pointer;
 }
 .pilot-later > :is(p,div,button,input) { margin-top: 6px; }
+.case-callback-register { margin-block: 0 12px; padding: 6px 13px; }
+.case-callback-register > summary { min-height: 44px; align-content: center; }
 .pilot-contact { border-top: 1px solid var(--line); margin-top: 23px; padding-top: 13px; overflow-wrap: anywhere; }
 .callback-contact-settings > summary, .callback-number > summary, .callback-number button {
   min-height: 44px;
