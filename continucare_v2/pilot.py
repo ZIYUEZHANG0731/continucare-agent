@@ -126,6 +126,7 @@ from .pilot_store import (
 )
 from .pilot_summary import HandoffSummaries
 from .pilot_summary_archive import HospitalSummaryArchive, SummaryArchives
+from .previsit_skill import RELEASED_SKILL, load_previsit_skill
 from .reply_draft import (
     QuestionAssignmentChanged,
     ReplyDraftChanged,
@@ -421,7 +422,7 @@ def create_pilot_app(
     enable_guide_improvements: bool = False, evidence_planning: EvidencePlanning | None = None,
     enable_routine_checkins: bool = False,
     summary_archive: HospitalSummaryArchive | None = None,
-    previsit_planner: IntakePlanner | None = None,
+    previsit_planner: IntakePlanner | None = None, previsit_skill: tuple[str, ...] | None = None,
 ) -> Starlette:
     host, secure = _origin(origin)
     local_ocr = ocr if not secure else None
@@ -442,7 +443,8 @@ def create_pilot_app(
         passkeys = PilotPasskeys(store, origin)
     passkey_cookie = "__Host-continucare-verify"
     cadence = FollowupCadence(store)
-    orthopedic = OrthoPrevisit(store, hospital, previsit_planner)
+    paper_fields = load_previsit_skill(RELEASED_SKILL) if previsit_skill is None else previsit_skill
+    orthopedic = OrthoPrevisit(store, hospital, previsit_planner, paper_fields=paper_fields)
     callback_contacts = CallbackContacts(store)
     report_drafts = PatientReportDrafts(store)
     summaries = HandoffSummaries(store)

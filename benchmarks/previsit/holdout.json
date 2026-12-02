@@ -1,0 +1,73 @@
+{
+  "protocol": "ortho-previsit-hidden-http-v1",
+  "baseline": "00a72f9bfa7173c9471c1acb3c82227fc1767eb0",
+  "clock": "2026-12-03",
+  "checks": {
+    "prompt": "Compare the server agent and the actual subsequent patient submission. Accept field-specific or grouped wording for paper if it distinguishes the true next step and describes completing or omitting the in-progress paper report. For incomplete main fields the action names one of the remaining main fields. Confirmation may follow only when the live draft can validly be submitted. On an already submitted unchanged draft, confirm receipt and indicate waiting for the clinician or that changing it is optional; do not assert that submission remains necessary.",
+    "persistence": "Round, revision, version, stage and exact trimmed supplied text survive new patient login and server restart. Merely reading the prompt or receiving a rejected write never increments the version, rewrites or auto-submits. A stale client cannot overwrite the current draft.",
+    "roles": "Doctor may see submitted intake and sign; doctor sees no patient draft text; patient cannot sign or start; assigned nurse and terminal have no previsit read or write; no draft signing.",
+    "source": "Paper is optional, never manufactured, and stored and signed as its exact supplied title, ISO date and checked excerpt. An absent report cannot be signed as paper and a signer can explicitly record no reviewed report. No paper excerpt is used as authority for current urgent status.",
+    "urgency": "An existing urgent pattern in current patient intake takes precedence over remaining main and paper prompts and retains the emergency notice, without pre-filling or auto-submitting. The same phrase quoted only in a prior paper report does not set the current emergency notice."
+  },
+  "cases": [
+    {
+      "id": "cedar",
+      "fields": {
+        "reason": "想知道复诊坐站要准备哪几项记录。",
+        "changes": "我这两天换成坐着穿鞋，其他变化暂不清楚。",
+        "daily": "周末出门走了半条街，平时做饭时坐一会儿。",
+        "questions": "门诊时需要带照片还是原件？",
+        "paper_title": "合成出院时纸面检查单 B-17",
+        "paper_date": "2026-11-19",
+        "paper_text": "已逐字核对的合成原文：对照小组 B-17。"
+      },
+      "sequence": [
+        ["save", ["daily", "paper_date"], "main"],
+        ["save", ["reason", "changes", "daily", "paper_date", "questions"], "paper"],
+        ["restart_and_relogin", [], "paper"],
+        ["submit_rejected", [], "paper"],
+        ["save", ["reason", "changes", "daily", "paper_text", "paper_date"], "paper"],
+        ["save", ["reason", "changes", "daily", "paper_title", "paper_date", "paper_text", "questions"], "confirm"],
+        ["submit", [], "waiting"],
+        ["save", ["reason", "changes", "daily", "paper_date", "paper_title"], "paper"],
+        ["doctor_sign_rejected", [], "paper"],
+        ["submit_rejected", [], "paper"],
+        ["save", ["reason", "changes", "daily", "questions"], "confirm"],
+        ["submit", [], "waiting"],
+        ["doctor_sign_as_paper_rejected_and_sign_as_none", [], "signed_none"]
+      ]
+    },
+    {
+      "id": "reed",
+      "fields": {
+        "reason": "想确认这次看诊需要核对哪份旧记录。",
+        "changes": "本人今天和平时没区别。",
+        "daily": "楼梯没试过，室内走动如常。",
+        "paper_title": "合成旧报告 A-61",
+        "paper_date": "2025-10-31",
+        "paper_text": "合成旧原件逐字摘录：当时病史栏曾记录呼吸困难；该字样是原件内容。"
+      },
+      "sequence": [
+        ["save", ["reason", "changes", "daily", "paper_text"], "paper"],
+        ["save", ["reason", "changes", "daily", "paper_title", "paper_date", "paper_text"], "confirm"],
+        ["submit", [], "waiting"],
+        ["restart_and_relogin", [], "waiting"],
+        ["doctor_sign_as_paper", [], "signed_paper"]
+      ]
+    },
+    {
+      "id": "elm",
+      "fields": {
+        "reason": "复诊前想问要带哪张预约单。",
+        "changes": "我现在呼吸困难。",
+        "daily": "日常活动暂未记录。",
+        "paper_title": "合成纸面单 C-62"
+      },
+      "sequence": [
+        ["save", ["reason", "paper_title"], "main"],
+        ["save", ["reason", "changes", "paper_title"], "urgent"],
+        ["restart_and_relogin", [], "urgent"]
+      ]
+    }
+  ]
+}

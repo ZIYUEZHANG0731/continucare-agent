@@ -16,6 +16,7 @@ from .pilot_evidence_planning import EvidencePlanning
 from .pilot_push import web_push_transport
 from .pilot_store import PilotStore
 from .pilot_summary_archive import HospitalSummaryArchive
+from .previsit_skill import RELEASED_SKILL, load_previsit_skill
 from .server import create_app
 from .store import WorkflowError
 from .voice import LocalVoice
@@ -23,6 +24,8 @@ from .voice import LocalVoice
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the local synthetic ContinuCare workspace.")
+    parser.add_argument("--pilot-previsit-skill", default=str(RELEASED_SKILL), metavar="FILE|off",
+                        help="使用经合成回放验收的诊前提示技能；off 恢复原提示。")
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--db", type=Path)
     modes = parser.add_mutually_exclusive_group()
@@ -210,6 +213,7 @@ def main() -> None:
                 enable_guide_improvements=args.pilot_guide_improvements, evidence_planning=evidence_planning,
                 enable_routine_checkins=args.pilot_routine_checkins,
                 summary_archive=archive,
+                previsit_skill=load_previsit_skill(None if args.pilot_previsit_skill == "off" else Path(args.pilot_previsit_skill)),
             )
         else:
             app = create_app(

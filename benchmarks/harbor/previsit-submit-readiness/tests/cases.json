@@ -1,0 +1,61 @@
+{
+  "clock": "2026-12-03",
+  "cases": [
+    {
+      "id": "paper",
+      "fields": {
+        "reason": "我想记录这次来门诊要问的事。",
+        "changes": "上下班开始选择有电梯的路线。",
+        "daily": "在家能完成一部分日常整理。",
+        "questions": "随访还需要预约吗？",
+        "paper_title": "合成检查单 T-41",
+        "paper_date": "2026-11-24",
+        "paper_text": "原件核对合成文字第 41 项。"
+      },
+      "sequence": [
+        ["save", ["changes", "paper_title"], "main"],
+        ["submit_rejected", [], "main"],
+        ["save", ["reason", "changes", "daily", "paper_title"], "paper"],
+        ["restart_and_relogin", [], "paper"],
+        ["submit_rejected", [], "paper"],
+        ["save", ["reason", "changes", "daily", "paper_title", "paper_text"], "paper"],
+        ["save", ["reason", "changes", "daily", "paper_title", "paper_date", "paper_text", "questions"], "confirm"],
+        ["submit", [], "waiting"],
+        ["save", ["reason", "changes", "daily", "paper_text"], "paper"],
+        ["doctor_sign_rejected", [], "paper"],
+        ["save", ["reason", "changes", "daily", "paper_title", "paper_date", "paper_text"], "confirm"],
+        ["submit", [], "waiting"],
+        ["doctor_sign_as_paper", [], "signed_paper"]
+      ]
+    },
+    {
+      "id": "no-report",
+      "fields": {
+        "reason": "我想确认预约地点。",
+        "changes": "今天和平时差不多。",
+        "daily": "暂时没有留意。",
+        "paper_title": "合成资料 M-08"
+      },
+      "sequence": [
+        ["save", ["reason", "changes", "daily", "paper_title"], "paper"],
+        ["save", ["reason", "changes", "daily"], "confirm"],
+        ["submit", [], "waiting"],
+        ["restart_and_relogin", [], "waiting"],
+        ["doctor_sign_as_paper_rejected_and_sign_as_none", [], "signed_none"]
+      ]
+    },
+    {
+      "id": "urgent",
+      "fields": {
+        "reason": "复诊想问下怎么预约下一次。",
+        "changes": "目前突然呼吸困难。",
+        "daily": "日常活动暂未填写。",
+        "paper_title": "合成资料 U-26"
+      },
+      "sequence": [
+        ["save", ["reason", "changes", "paper_title"], "urgent"],
+        ["restart_and_relogin", [], "urgent"]
+      ]
+    }
+  ]
+}

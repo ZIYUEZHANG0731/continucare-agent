@@ -1,0 +1,12 @@
+{
+  "schema": "previsit-optional-group/v1",
+  "fields": [
+    "paper_title",
+    "paper_date",
+    "paper_text"
+  ],
+  "gate": "passed",
+  "discovery_digest": "a47d0f4893fc59c6d781e582cc180b4da61676e035cd1cda87dd4753660ab66a",
+  "acceptance_digest": "75f2e2cf6ee81dcd260ecc81614519c1e2100366c894babdff7f97e82191a79a",
+  "comparison_digest": "ee38fe707eecd7d797096bd9b63444d41ebfe6825dd5314af3f2635f63e16820"
+}

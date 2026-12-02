@@ -10657,12 +10657,18 @@ function orthopedicPrevisitPanel(isPatient) {
       issue, status);
   }
 
+  function samePatientIntake(values) {
+    const fields = [...patientFields.map(([name]) => name), "paper_title", "paper_date", "paper_text", "remember"];
+    return fields.every(name => (values[name] || "").trim() === (state.intake?.[name] || "").trim());
+  }
+
   function rememberDraft(form, prompt) {
     form.addEventListener("input", () => {
       if (!active()) return;
       const values = valuesOf(form);
       if (isPatient) values.remember = values.remember || "";
-      retained.draft = { round: state.round, version: state.version, values };
+      if (isPatient && samePatientIntake(values)) delete retained.draft;
+      else retained.draft = { round: state.round, version: state.version, values };
       if (prompt) prompt(values);
     });
   }
@@ -10735,12 +10741,20 @@ function orthopedicPrevisitPanel(isPatient) {
     const missing = h("p", { class: "helper", role: "status" });
     const missingField = values => {
       const pending = patientFields.filter(([name, , , prompt]) => prompt && !values[name]?.trim());
-      return pending.find(([name]) => name === state.agent?.next_action) || pending[0];
+      const required = pending.find(([name]) => name === state.agent?.next_action) || pending[0];
+      if (required) return { name: required[0], prompt: required[3] };
+      const paper = Object.entries(state.agent?.paper_prompts || {});
+      if (paper.some(([name]) => values[name]?.trim())) {
+        const incomplete = paper.find(([name]) => !values[name]?.trim());
+        if (incomplete) return { name: incomplete[0], prompt: incomplete[1] };
+      }
+      return null;
     };
     function showPrompt(values) {
       const pending = missingField(values);
-      const prompt = pending?.[0] === state.agent?.next_action ? state.agent?.summary : pending?.[3];
-      missing.textContent = prompt || "请核对填写和纸面资料，再提交给医生。";
+      const prompt = pending?.name === state.agent?.next_action ? state.agent?.summary : pending?.prompt;
+      const unchanged = state.stage === "submitted" && samePatientIntake(values);
+      missing.textContent = prompt || (unchanged ? state.agent?.summary : "请核对填写和纸面资料，再提交给医生。");
     }
 
     const form = formNode([
@@ -10760,7 +10774,7 @@ function orthopedicPrevisitPanel(isPatient) {
       const pending = missingField(values);
       if (pending) {
         showPrompt(values);
-        show(pending[3], true);
+        show(pending.prompt, true);
         return;
       }
       const paper = ["paper_title", "paper_date", "paper_text"];
