@@ -1,0 +1,846 @@
+{
+  "environments": [
+    {
+      "visits": 22,
+      "before": {
+        "ui": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 11,
+              "correct_answers": 11,
+              "expected_abstentions": 6,
+              "correct_abstentions": 6,
+              "requests": 23,
+              "response_bytes": 78639,
+              "maximum_reads": 4,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 21,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 11,
+              "response_bytes": 10042,
+              "maximum_reads": 4,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 10,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 3,
+              "correct_answers": 3,
+              "expected_abstentions": 2,
+              "correct_abstentions": 2,
+              "requests": 7,
+              "response_bytes": 66660,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1937,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        },
+        "expert": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 11,
+              "correct_answers": 11,
+              "expected_abstentions": 6,
+              "correct_abstentions": 6,
+              "requests": 19,
+              "response_bytes": 12897,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 17,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 4433,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 6,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 3,
+              "correct_answers": 3,
+              "expected_abstentions": 2,
+              "correct_abstentions": 2,
+              "requests": 7,
+              "response_bytes": 6527,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1937,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        },
+        "learned": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 11,
+              "correct_answers": 11,
+              "expected_abstentions": 6,
+              "correct_abstentions": 6,
+              "requests": 19,
+              "response_bytes": 12897,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 17,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 4433,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 6,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 3,
+              "correct_answers": 3,
+              "expected_abstentions": 2,
+              "correct_abstentions": 2,
+              "requests": 7,
+              "response_bytes": 6527,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1937,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        }
+      },
+      "after": {
+        "ui": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 10,
+              "correct_answers": 10,
+              "expected_abstentions": 7,
+              "correct_abstentions": 7,
+              "requests": 24,
+              "response_bytes": 77100,
+              "maximum_reads": 4,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 22,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 12,
+              "response_bytes": 11364,
+              "maximum_reads": 4,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 11,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 2,
+              "correct_answers": 2,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 63798,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1938,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        },
+        "expert": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 10,
+              "correct_answers": 10,
+              "expected_abstentions": 7,
+              "correct_abstentions": 7,
+              "requests": 19,
+              "response_bytes": 12800,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 17,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 5288,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 6,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 2,
+              "correct_answers": 2,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 5574,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1938,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        },
+        "learned": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 10,
+              "correct_answers": 10,
+              "expected_abstentions": 7,
+              "correct_abstentions": 7,
+              "requests": 19,
+              "response_bytes": 12800,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 17,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 5288,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 6,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 2,
+              "correct_answers": 2,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 5574,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1938,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        }
+      }
+    },
+    {
+      "visits": 170,
+      "before": {
+        "ui": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 11,
+              "correct_answers": 11,
+              "expected_abstentions": 6,
+              "correct_abstentions": 6,
+              "requests": 23,
+              "response_bytes": 499995,
+              "maximum_reads": 4,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 21,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 11,
+              "response_bytes": 10042,
+              "maximum_reads": 4,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 10,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 3,
+              "correct_answers": 3,
+              "expected_abstentions": 2,
+              "correct_abstentions": 2,
+              "requests": 7,
+              "response_bytes": 488016,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1937,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        },
+        "expert": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 11,
+              "correct_answers": 11,
+              "expected_abstentions": 6,
+              "correct_abstentions": 6,
+              "requests": 19,
+              "response_bytes": 12897,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 17,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 4433,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 6,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 3,
+              "correct_answers": 3,
+              "expected_abstentions": 2,
+              "correct_abstentions": 2,
+              "requests": 7,
+              "response_bytes": 6527,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1937,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        },
+        "learned": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 11,
+              "correct_answers": 11,
+              "expected_abstentions": 6,
+              "correct_abstentions": 6,
+              "requests": 19,
+              "response_bytes": 12897,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 17,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 4433,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 6,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 3,
+              "correct_answers": 3,
+              "expected_abstentions": 2,
+              "correct_abstentions": 2,
+              "requests": 7,
+              "response_bytes": 6527,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1937,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        }
+      },
+      "after": {
+        "ui": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 10,
+              "correct_answers": 10,
+              "expected_abstentions": 7,
+              "correct_abstentions": 7,
+              "requests": 24,
+              "response_bytes": 498456,
+              "maximum_reads": 4,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 22,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 12,
+              "response_bytes": 11364,
+              "maximum_reads": 4,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 11,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 2,
+              "correct_answers": 2,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 485154,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1938,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        },
+        "expert": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 10,
+              "correct_answers": 10,
+              "expected_abstentions": 7,
+              "correct_abstentions": 7,
+              "requests": 19,
+              "response_bytes": 12800,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 17,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 5288,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 6,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 2,
+              "correct_answers": 2,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 5574,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1938,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        },
+        "learned": {
+          "scores": {
+            "all": {
+              "tasks": 17,
+              "exact": 17,
+              "expected_answers": 10,
+              "correct_answers": 10,
+              "expected_abstentions": 7,
+              "correct_abstentions": 7,
+              "requests": 19,
+              "response_bytes": 12800,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 17,
+                "404": 1,
+                "400": 1
+              }
+            },
+            "revision": {
+              "tasks": 7,
+              "exact": 7,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 5288,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 6,
+                "404": 1
+              }
+            },
+            "ownership": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 2,
+              "correct_answers": 2,
+              "expected_abstentions": 3,
+              "correct_abstentions": 3,
+              "requests": 7,
+              "response_bytes": 5574,
+              "maximum_reads": 2,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 7
+              }
+            },
+            "shift": {
+              "tasks": 5,
+              "exact": 5,
+              "expected_answers": 4,
+              "correct_answers": 4,
+              "expected_abstentions": 1,
+              "correct_abstentions": 1,
+              "requests": 5,
+              "response_bytes": 1938,
+              "maximum_reads": 1,
+              "budget_violations": 0,
+              "statuses": {
+                "200": 4,
+                "400": 1
+              }
+            }
+          },
+          "misses": []
+        }
+      }
+    }
+  ]
+}

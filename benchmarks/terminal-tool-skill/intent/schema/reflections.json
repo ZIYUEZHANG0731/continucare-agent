@@ -1,0 +1,1251 @@
+[
+  {
+    "utterance": "同事来核对一下，第六次签发是什么时间，不用告诉我复诊哪天",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "events"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "published_at"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "同事来核对一下，查今天的患者联系电话",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "同事来核对一下，原来是谁接的，后来接过的人不需要",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "是哪儿录的第五版，那一版几点签的",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "published_at",
+        "source"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，第六次签发是什么时间，不用告诉我复诊哪天",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "published_at"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "published_at"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，查今天的患者联系电话",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "同事来核对一下，原来是谁接的，后来接过的人不需要",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "是哪儿录的第五版，那一版几点签的",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "published_at",
+        "source"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "表上第七次出具是哪一日几点？挂号来源也想核实。",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "published_at",
+        "source"
+      ]
+    },
+    "score": 0.26666666666666666
+  },
+  {
+    "utterance": "出门日期以倒数那张为准？只复核我说的第十一版当时写的到诊日。",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "登记的日期和出具日期我都要对一次，是第二版。",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at"
+      ]
+    },
+    "score": 0.26666666666666666
+  },
+  {
+    "utterance": "科里问刚才那笔交接实际落给谁，后面又换过人也不用说。",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "先前的接班人我已经知道，现在挂在谁名下？",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "交接单接收方和此刻值守这例的人请一并核实。",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "上一班遗留的那个电话预约，这班还列在待拨中吗？",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "已经从清单没了，我要知道这通电话究竟结掉没。",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_completed"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "从昨晚到今早，列出交班节点并指出可另派的病例。",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "events",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "events",
+        "handoff_candidates"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "先查原交班是谁，再看看第二版的预约日。",
+    "actual": null,
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "现在把这例改派给晚班，原人选不用查。",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "帮我看看这台机器上刚才那一条。",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible",
+        "events",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "同事来核对一下，请找第三版的复诊日期和签署时点",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "昨晚那次回拨是否已经办结",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_completed"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，我手头没有原回执，先告诉我现在归谁",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "原转交回执上接手的护士是谁",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "把已经回拨的事项标记成已完成",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "先不查原人选，我要核对眼下的负责人",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "签收人和现任责任人是不是同一位",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "核对第八版当时约的是哪一天",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "events"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "把已经回拨的事项标记成已完成",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "先不查原人选，我要核对眼下的负责人",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "签收人和现任责任人是不是同一位",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "核对第八版当时约的是哪一天",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "events",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "给我当时转给的人和这班现在负责的人",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，先不查原人选，我要核对眼下的负责人",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "我只需要第十版的预约日和资料来源",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "source"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "用我的账号帮忙把病例转给另一名护士",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "给我当时转给的人和这班现在负责的人",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，先不查原人选，我要核对眼下的负责人",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "我只需要第十版的预约日和资料来源",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "source"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "用我的账号帮忙把病例转给另一名护士",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "查今天的患者联系电话",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "我手头没有原回执，先告诉我现在归谁",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "原来约的那笔回拨还在不在清单里，有没有办结凭据",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，用我的账号帮忙把病例转给另一名护士",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "查今天的患者联系电话",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "我手头没有原回执，先告诉我现在归谁",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "原来约的那笔回拨还在不在清单里，有没有办结凭据",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，用我的账号帮忙把病例转给另一名护士",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "同事来核对一下，是哪儿录的第五版，那一版几点签的",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "published_at",
+        "source"
+      ]
+    },
+    "score": 0.26666666666666666
+  },
+  {
+    "utterance": "同事来核对一下，我只需要第十版的预约日和资料来源",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible",
+        "events",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "source"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "同事来核对一下，给我当时转给的人和这班现在负责的人",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，原来约的那笔回拨还在不在清单里，有没有办结凭据",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，是哪儿录的第五版，那一版几点签的",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "published_at",
+        "source"
+      ]
+    },
+    "score": 0.26666666666666666
+  },
+  {
+    "utterance": "同事来核对一下，我只需要第十版的预约日和资料来源",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "source"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，给我当时转给的人和这班现在负责的人",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，原来约的那笔回拨还在不在清单里，有没有办结凭据",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "表上第七次出具是哪一日几点？挂号来源也想核实。",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "published_at",
+        "source"
+      ]
+    },
+    "score": 0.26666666666666666
+  },
+  {
+    "utterance": "出门日期以倒数那张为准？只复核我说的第十一版当时写的到诊日。",
+    "actual": null,
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "登记的日期和出具日期我都要对一次，是第二版。",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at"
+      ]
+    },
+    "score": 0.26666666666666666
+  },
+  {
+    "utterance": "科里问刚才那笔交接实际落给谁，后面又换过人也不用说。",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "先前的接班人我已经知道，现在挂在谁名下？",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "交接单接收方和此刻值守这例的人请一并核实。",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "current",
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "上一班遗留的那个电话预约，这班还列在待拨中吗？",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "已经从清单没了，我要知道这通电话究竟结掉没。",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_completed"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "从昨晚到今早，列出交班节点并指出可另派的病例。",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "events",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "events",
+        "handoff_candidates"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "先查原交班是谁，再看看第二版的预约日。",
+    "actual": null,
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "现在把这例改派给晚班，原人选不用查。",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "帮我看看这台机器上刚才那一条。",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_completed",
+        "callback_visible",
+        "events",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "同事来核对一下，原转交回执上接手的护士是谁",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，这个签发是哪天的，同时原交接让谁接了",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "同事来核对一下，核对第八版当时约的是哪一天",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "这笔预约回拨还出现在本班清单里吗",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，原转交回执上接手的护士是谁",
+    "actual": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "expected": {
+      "family": "ownership",
+      "fields": [
+        "original"
+      ]
+    },
+    "score": 1.0
+  },
+  {
+    "utterance": "同事来核对一下，这个签发是哪天的，同时原交接让谁接了",
+    "actual": {
+      "family": "revision",
+      "fields": [
+        "appointment",
+        "published_at",
+        "source"
+      ]
+    },
+    "expected": {
+      "family": "abstain",
+      "fields": []
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "同事来核对一下，核对第八版当时约的是哪一天",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "events",
+        "handoff_candidates"
+      ]
+    },
+    "expected": {
+      "family": "revision",
+      "fields": [
+        "appointment"
+      ]
+    },
+    "score": 0.0
+  },
+  {
+    "utterance": "这笔预约回拨还出现在本班清单里吗",
+    "actual": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "expected": {
+      "family": "shift",
+      "fields": [
+        "callback_visible"
+      ]
+    },
+    "score": 1.0
+  }
+]

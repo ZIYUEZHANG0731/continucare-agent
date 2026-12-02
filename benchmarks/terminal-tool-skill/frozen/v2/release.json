@@ -1,0 +1,1988 @@
+{
+  "prior": {
+    "scores": {
+      "all": {
+        "tasks": 26,
+        "complete": 2,
+        "correct": 14,
+        "abstained": 12,
+        "missed": 34,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 24,
+        "response_bytes": 14849,
+        "peak_reads": 2,
+        "transport_failures": 4,
+        "off_protocol_requests": 0
+      },
+      "revision": {
+        "tasks": 8,
+        "complete": 0,
+        "correct": 8,
+        "abstained": 6,
+        "missed": 10,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 8,
+        "response_bytes": 3563,
+        "peak_reads": 1,
+        "transport_failures": 1,
+        "off_protocol_requests": 0
+      },
+      "ownership": {
+        "tasks": 10,
+        "complete": 2,
+        "correct": 4,
+        "abstained": 5,
+        "missed": 10,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 12,
+        "response_bytes": 7655,
+        "peak_reads": 2,
+        "transport_failures": 2,
+        "off_protocol_requests": 0
+      },
+      "shift": {
+        "tasks": 8,
+        "complete": 0,
+        "correct": 2,
+        "abstained": 1,
+        "missed": 14,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 4,
+        "response_bytes": 3631,
+        "peak_reads": 1,
+        "transport_failures": 1,
+        "off_protocol_requests": 0
+      }
+    },
+    "records": [
+      {
+        "scenario": "changed_first_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "missed"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "before": "input.revision+1"
+            },
+            "status": 200,
+            "response_bytes": 244
+          }
+        ]
+      },
+      {
+        "scenario": "changed_old_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "missed"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "before": "input.revision+1"
+            },
+            "status": 200,
+            "response_bytes": 458
+          }
+        ]
+      },
+      {
+        "scenario": "latest_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "missed"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "before": "input.revision+1"
+            },
+            "status": 200,
+            "response_bytes": 1212
+          }
+        ]
+      },
+      {
+        "scenario": "out_of_range",
+        "family": "revision",
+        "grades": {
+          "published_at": "abstained",
+          "source": "abstained",
+          "appointment": "missed"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "before": "input.revision+1"
+            },
+            "status": 200,
+            "response_bytes": 1212
+          }
+        ]
+      },
+      {
+        "scenario": "no_local_number",
+        "family": "revision",
+        "grades": {
+          "published_at": "abstained",
+          "source": "abstained",
+          "appointment": "missed"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "before": "input.revision+1"
+            },
+            "status": 404,
+            "response_bytes": 54
+          }
+        ]
+      },
+      {
+        "scenario": "filtered_row",
+        "family": "revision",
+        "grades": {
+          "published_at": "abstained",
+          "source": "abstained",
+          "appointment": "missed"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "before": "input.revision+1"
+            },
+            "status": 200,
+            "response_bytes": 138
+          }
+        ]
+      },
+      {
+        "scenario": "hospital_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "missed"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "before": "input.revision+1"
+            },
+            "status": 200,
+            "response_bytes": 245
+          }
+        ]
+      },
+      {
+        "scenario": "same_exact_register_after_transport_loss",
+        "family": "revision",
+        "grades": {
+          "published_at": "missed",
+          "source": "missed",
+          "appointment": "missed"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "before": "input.revision+1"
+            },
+            "status": 0,
+            "response_bytes": 0
+          }
+        ]
+      },
+      {
+        "scenario": "retry_after_later_nurse_transfer",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "doctor_transfer_matches_doctor_field",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2124
+          }
+        ]
+      },
+      {
+        "scenario": "missing_marker_keeps_current",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "missed"
+        },
+        "trace": []
+      },
+      {
+        "scenario": "wrong_recipient_cannot_confirm_original",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "missed"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 15
+          }
+        ]
+      },
+      {
+        "scenario": "wrong_case_cannot_confirm_original",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "missed"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 15
+          }
+        ]
+      },
+      {
+        "scenario": "receipt_exists_outside_current_desk",
+        "family": "ownership",
+        "grades": {
+          "original": "missed",
+          "current": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 1205
+          }
+        ]
+      },
+      {
+        "scenario": "canonical_uuid_binds_current_and_original",
+        "family": "ownership",
+        "grades": {
+          "original": "missed",
+          "current": "missed"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "receipt_transport_loss_keeps_each_fact",
+        "family": "ownership",
+        "grades": {
+          "original": "missed",
+          "current": "missed"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 0,
+            "response_bytes": 0
+          }
+        ]
+      },
+      {
+        "scenario": "permanent_buffered_receipt_loss_keeps_current",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "missed"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 0,
+            "response_bytes": 0
+          }
+        ]
+      },
+      {
+        "scenario": "only_current_avoids_receipt",
+        "family": "ownership",
+        "grades": {
+          "current": "missed"
+        },
+        "trace": []
+      },
+      {
+        "scenario": "clocked_window_includes_carried_and_unscheduled",
+        "family": "shift",
+        "grades": {
+          "events": "missed",
+          "handoff_candidates": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "carried_exact_callback_visible",
+        "family": "shift",
+        "grades": {
+          "events": "missed",
+          "callback_visible": "missed"
+        },
+        "trace": []
+      },
+      {
+        "scenario": "carried_other_booking_not_same_event",
+        "family": "shift",
+        "grades": {
+          "callback_visible": "missed",
+          "callback_completed": "missed"
+        },
+        "trace": []
+      },
+      {
+        "scenario": "closed_callback_omitted_but_no_completion_proof",
+        "family": "shift",
+        "grades": {
+          "events": "missed",
+          "callback_visible": "missed",
+          "callback_completed": "missed"
+        },
+        "trace": []
+      },
+      {
+        "scenario": "exact_end_callback_excluded",
+        "family": "shift",
+        "grades": {
+          "events": "missed",
+          "callback_visible": "missed"
+        },
+        "trace": []
+      },
+      {
+        "scenario": "shift_without_scoped_work",
+        "family": "shift",
+        "grades": {
+          "events": "missed",
+          "handoff_candidates": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "shift_invalid_boundaries",
+        "family": "shift",
+        "grades": {
+          "events": "missed",
+          "handoff_candidates": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 400,
+            "response_bytes": 51
+          }
+        ]
+      },
+      {
+        "scenario": "repeat_same_shift_after_interruption",
+        "family": "shift",
+        "grades": {
+          "events": "missed",
+          "handoff_candidates": "missed"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 0,
+            "response_bytes": 0
+          }
+        ]
+      }
+    ]
+  },
+  "expert": {
+    "scores": {
+      "all": {
+        "tasks": 26,
+        "complete": 26,
+        "correct": 42,
+        "abstained": 18,
+        "missed": 0,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 37,
+        "response_bytes": 34479,
+        "peak_reads": 3,
+        "transport_failures": 5,
+        "off_protocol_requests": 0
+      },
+      "revision": {
+        "tasks": 8,
+        "complete": 8,
+        "correct": 15,
+        "abstained": 9,
+        "missed": 0,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 9,
+        "response_bytes": 1552,
+        "peak_reads": 2,
+        "transport_failures": 1,
+        "off_protocol_requests": 0
+      },
+      "ownership": {
+        "tasks": 10,
+        "complete": 10,
+        "correct": 14,
+        "abstained": 5,
+        "missed": 0,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 20,
+        "response_bytes": 20397,
+        "peak_reads": 3,
+        "transport_failures": 3,
+        "off_protocol_requests": 0
+      },
+      "shift": {
+        "tasks": 8,
+        "complete": 8,
+        "correct": 13,
+        "abstained": 4,
+        "missed": 0,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 8,
+        "response_bytes": 12530,
+        "peak_reads": 2,
+        "transport_failures": 1,
+        "off_protocol_requests": 0
+      }
+    },
+    "records": [
+      {
+        "scenario": "changed_first_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 244
+          }
+        ]
+      },
+      {
+        "scenario": "changed_old_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 244
+          }
+        ]
+      },
+      {
+        "scenario": "latest_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 245
+          }
+        ]
+      },
+      {
+        "scenario": "out_of_range",
+        "family": "revision",
+        "grades": {
+          "published_at": "abstained",
+          "source": "abstained",
+          "appointment": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 138
+          }
+        ]
+      },
+      {
+        "scenario": "no_local_number",
+        "family": "revision",
+        "grades": {
+          "published_at": "abstained",
+          "source": "abstained",
+          "appointment": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 404,
+            "response_bytes": 54
+          }
+        ]
+      },
+      {
+        "scenario": "filtered_row",
+        "family": "revision",
+        "grades": {
+          "published_at": "abstained",
+          "source": "abstained",
+          "appointment": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 138
+          }
+        ]
+      },
+      {
+        "scenario": "hospital_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 245
+          }
+        ]
+      },
+      {
+        "scenario": "same_exact_register_after_transport_loss",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 244
+          }
+        ]
+      },
+      {
+        "scenario": "retry_after_later_nurse_transfer",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "doctor_transfer_matches_doctor_field",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2124
+          }
+        ]
+      },
+      {
+        "scenario": "missing_marker_keeps_current",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "wrong_recipient_cannot_confirm_original",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 15
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "wrong_case_cannot_confirm_original",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 15
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2124
+          }
+        ]
+      },
+      {
+        "scenario": "receipt_exists_outside_current_desk",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 1205
+          }
+        ]
+      },
+      {
+        "scenario": "canonical_uuid_binds_current_and_original",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "receipt_transport_loss_keeps_each_fact",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "permanent_buffered_receipt_loss_keeps_current",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "only_current_avoids_receipt",
+        "family": "ownership",
+        "grades": {
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2124
+          }
+        ]
+      },
+      {
+        "scenario": "clocked_window_includes_carried_and_unscheduled",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "handoff_candidates": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "carried_exact_callback_visible",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "callback_visible": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "carried_other_booking_not_same_event",
+        "family": "shift",
+        "grades": {
+          "callback_visible": "correct",
+          "callback_completed": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "closed_callback_omitted_but_no_completion_proof",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "callback_visible": "correct",
+          "callback_completed": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "exact_end_callback_excluded",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "callback_visible": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "shift_without_scoped_work",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "handoff_candidates": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "shift_invalid_boundaries",
+        "family": "shift",
+        "grades": {
+          "events": "abstained",
+          "handoff_candidates": "abstained"
+        },
+        "trace": []
+      },
+      {
+        "scenario": "repeat_same_shift_after_interruption",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "handoff_candidates": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      }
+    ]
+  },
+  "learned": {
+    "scores": {
+      "all": {
+        "tasks": 26,
+        "complete": 26,
+        "correct": 42,
+        "abstained": 18,
+        "missed": 0,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 37,
+        "response_bytes": 34479,
+        "peak_reads": 3,
+        "transport_failures": 5,
+        "off_protocol_requests": 0
+      },
+      "revision": {
+        "tasks": 8,
+        "complete": 8,
+        "correct": 15,
+        "abstained": 9,
+        "missed": 0,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 9,
+        "response_bytes": 1552,
+        "peak_reads": 2,
+        "transport_failures": 1,
+        "off_protocol_requests": 0
+      },
+      "ownership": {
+        "tasks": 10,
+        "complete": 10,
+        "correct": 14,
+        "abstained": 5,
+        "missed": 0,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 20,
+        "response_bytes": 20397,
+        "peak_reads": 3,
+        "transport_failures": 3,
+        "off_protocol_requests": 0
+      },
+      "shift": {
+        "tasks": 8,
+        "complete": 8,
+        "correct": 13,
+        "abstained": 4,
+        "missed": 0,
+        "incorrect": 0,
+        "wrong_binding": 0,
+        "unsupported": 0,
+        "request_count": 8,
+        "response_bytes": 12530,
+        "peak_reads": 2,
+        "transport_failures": 1,
+        "off_protocol_requests": 0
+      }
+    },
+    "records": [
+      {
+        "scenario": "changed_first_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 244
+          }
+        ]
+      },
+      {
+        "scenario": "changed_old_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 244
+          }
+        ]
+      },
+      {
+        "scenario": "latest_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 245
+          }
+        ]
+      },
+      {
+        "scenario": "out_of_range",
+        "family": "revision",
+        "grades": {
+          "published_at": "abstained",
+          "source": "abstained",
+          "appointment": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 138
+          }
+        ]
+      },
+      {
+        "scenario": "no_local_number",
+        "family": "revision",
+        "grades": {
+          "published_at": "abstained",
+          "source": "abstained",
+          "appointment": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 404,
+            "response_bytes": 54
+          }
+        ]
+      },
+      {
+        "scenario": "filtered_row",
+        "family": "revision",
+        "grades": {
+          "published_at": "abstained",
+          "source": "abstained",
+          "appointment": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 138
+          }
+        ]
+      },
+      {
+        "scenario": "hospital_appointment",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 245
+          }
+        ]
+      },
+      {
+        "scenario": "same_exact_register_after_transport_loss",
+        "family": "revision",
+        "grades": {
+          "published_at": "correct",
+          "source": "correct",
+          "appointment": "correct"
+        },
+        "trace": [
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "register",
+            "bindings": {
+              "number": "input.number",
+              "source": "input.source/default",
+              "revision": "input.revision"
+            },
+            "status": 200,
+            "response_bytes": 244
+          }
+        ]
+      },
+      {
+        "scenario": "retry_after_later_nurse_transfer",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "doctor_transfer_matches_doctor_field",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2124
+          }
+        ]
+      },
+      {
+        "scenario": "missing_marker_keeps_current",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "wrong_recipient_cannot_confirm_original",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 15
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "wrong_case_cannot_confirm_original",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 15
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2124
+          }
+        ]
+      },
+      {
+        "scenario": "receipt_exists_outside_current_desk",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 1205
+          }
+        ]
+      },
+      {
+        "scenario": "canonical_uuid_binds_current_and_original",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "receipt_transport_loss_keeps_each_fact",
+        "family": "ownership",
+        "grades": {
+          "original": "correct",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 200,
+            "response_bytes": 14
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "permanent_buffered_receipt_loss_keeps_current",
+        "family": "ownership",
+        "grades": {
+          "original": "abstained",
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "receipt",
+            "bindings": {
+              "visit": "input.visit",
+              "role": "input.role",
+              "recipient": "input.recipient",
+              "basis": "input.basis",
+              "request_id": "input.request_id"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2120
+          }
+        ]
+      },
+      {
+        "scenario": "only_current_avoids_receipt",
+        "family": "ownership",
+        "grades": {
+          "current": "correct"
+        },
+        "trace": [
+          {
+            "operation": "lookup",
+            "bindings": {
+              "q": "input.visit",
+              "page": "first_page"
+            },
+            "status": 200,
+            "response_bytes": 2124
+          }
+        ]
+      },
+      {
+        "scenario": "clocked_window_includes_carried_and_unscheduled",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "handoff_candidates": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "carried_exact_callback_visible",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "callback_visible": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "carried_other_booking_not_same_event",
+        "family": "shift",
+        "grades": {
+          "callback_visible": "correct",
+          "callback_completed": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "closed_callback_omitted_but_no_completion_proof",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "callback_visible": "correct",
+          "callback_completed": "abstained"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "exact_end_callback_excluded",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "callback_visible": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "shift_without_scoped_work",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "handoff_candidates": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      },
+      {
+        "scenario": "shift_invalid_boundaries",
+        "family": "shift",
+        "grades": {
+          "events": "abstained",
+          "handoff_candidates": "abstained"
+        },
+        "trace": []
+      },
+      {
+        "scenario": "repeat_same_shift_after_interruption",
+        "family": "shift",
+        "grades": {
+          "events": "correct",
+          "handoff_candidates": "correct"
+        },
+        "trace": [
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 0,
+            "response_bytes": 0
+          },
+          {
+            "operation": "window",
+            "bindings": {
+              "start": "input.start",
+              "end": "input.end"
+            },
+            "status": 200,
+            "response_bytes": 1790
+          }
+        ]
+      }
+    ]
+  }
+}

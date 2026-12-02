@@ -1,0 +1,48 @@
+{"id": "train-revision-1-1", "utterance": "核对第八版当时约的是哪一天", "family": "revision", "fields": ["appointment"]}
+{"id": "train-revision-1-2", "utterance": "同事来核对一下，核对第八版当时约的是哪一天", "family": "revision", "fields": ["appointment"]}
+{"id": "train-revision-2-1", "utterance": "第六次签发是什么时间，不用告诉我复诊哪天", "family": "revision", "fields": ["published_at"]}
+{"id": "train-revision-2-2", "utterance": "同事来核对一下，第六次签发是什么时间，不用告诉我复诊哪天", "family": "revision", "fields": ["published_at"]}
+{"id": "train-revision-3-1", "utterance": "第二版的安排来自院内还是本地录的", "family": "revision", "fields": ["source"]}
+{"id": "train-revision-3-2", "utterance": "同事来核对一下，第二版的安排来自院内还是本地录的", "family": "revision", "fields": ["source"]}
+{"id": "train-revision-4-1", "utterance": "请找第三版的复诊日期和签署时点", "family": "revision", "fields": ["appointment", "published_at"]}
+{"id": "train-revision-4-2", "utterance": "同事来核对一下，请找第三版的复诊日期和签署时点", "family": "revision", "fields": ["appointment", "published_at"]}
+{"id": "train-revision-5-1", "utterance": "我只需要第十版的预约日和资料来源", "family": "revision", "fields": ["appointment", "source"]}
+{"id": "train-revision-5-2", "utterance": "同事来核对一下，我只需要第十版的预约日和资料来源", "family": "revision", "fields": ["appointment", "source"]}
+{"id": "train-revision-6-1", "utterance": "是哪儿录的第五版，那一版几点签的", "family": "revision", "fields": ["published_at", "source"]}
+{"id": "train-revision-6-2", "utterance": "同事来核对一下，是哪儿录的第五版，那一版几点签的", "family": "revision", "fields": ["published_at", "source"]}
+{"id": "train-ownership-1-1", "utterance": "原转交回执上接手的护士是谁", "family": "ownership", "fields": ["original"]}
+{"id": "train-ownership-1-2", "utterance": "同事来核对一下，原转交回执上接手的护士是谁", "family": "ownership", "fields": ["original"]}
+{"id": "train-ownership-2-1", "utterance": "先不查原人选，我要核对眼下的负责人", "family": "ownership", "fields": ["current"]}
+{"id": "train-ownership-2-2", "utterance": "同事来核对一下，先不查原人选，我要核对眼下的负责人", "family": "ownership", "fields": ["current"]}
+{"id": "train-ownership-3-1", "utterance": "给我当时转给的人和这班现在负责的人", "family": "ownership", "fields": ["current", "original"]}
+{"id": "train-ownership-3-2", "utterance": "同事来核对一下，给我当时转给的人和这班现在负责的人", "family": "ownership", "fields": ["current", "original"]}
+{"id": "train-ownership-4-1", "utterance": "原来是谁接的，后来接过的人不需要", "family": "ownership", "fields": ["original"]}
+{"id": "train-ownership-4-2", "utterance": "同事来核对一下，原来是谁接的，后来接过的人不需要", "family": "ownership", "fields": ["original"]}
+{"id": "train-ownership-5-1", "utterance": "我手头没有原回执，先告诉我现在归谁", "family": "ownership", "fields": ["current"]}
+{"id": "train-ownership-5-2", "utterance": "同事来核对一下，我手头没有原回执，先告诉我现在归谁", "family": "ownership", "fields": ["current"]}
+{"id": "train-ownership-6-1", "utterance": "签收人和现任责任人是不是同一位", "family": "ownership", "fields": ["current", "original"]}
+{"id": "train-ownership-6-2", "utterance": "同事来核对一下，签收人和现任责任人是不是同一位", "family": "ownership", "fields": ["current", "original"]}
+{"id": "train-shift-1-1", "utterance": "列出交班时段内的签到截止事件和时间", "family": "shift", "fields": ["events"]}
+{"id": "train-shift-1-2", "utterance": "同事来核对一下，列出交班时段内的签到截止事件和时间", "family": "shift", "fields": ["events"]}
+{"id": "train-shift-2-1", "utterance": "这笔预约回拨还出现在本班清单里吗", "family": "shift", "fields": ["callback_visible"]}
+{"id": "train-shift-2-2", "utterance": "同事来核对一下，这笔预约回拨还出现在本班清单里吗", "family": "shift", "fields": ["callback_visible"]}
+{"id": "train-shift-3-1", "utterance": "只列出这个时段可以接手的病例", "family": "shift", "fields": ["handoff_candidates"]}
+{"id": "train-shift-3-2", "utterance": "同事来核对一下，只列出这个时段可以接手的病例", "family": "shift", "fields": ["handoff_candidates"]}
+{"id": "train-shift-4-1", "utterance": "昨晚那次回拨是否已经办结", "family": "shift", "fields": ["callback_completed"]}
+{"id": "train-shift-4-2", "utterance": "同事来核对一下，昨晚那次回拨是否已经办结", "family": "shift", "fields": ["callback_completed"]}
+{"id": "train-shift-5-1", "utterance": "本班内都发生过什么，哪些病例可以交出去", "family": "shift", "fields": ["events", "handoff_candidates"]}
+{"id": "train-shift-5-2", "utterance": "同事来核对一下，本班内都发生过什么，哪些病例可以交出去", "family": "shift", "fields": ["events", "handoff_candidates"]}
+{"id": "train-shift-6-1", "utterance": "原来约的那笔回拨还在不在清单里，有没有办结凭据", "family": "shift", "fields": ["callback_completed", "callback_visible"]}
+{"id": "train-shift-6-2", "utterance": "同事来核对一下，原来约的那笔回拨还在不在清单里，有没有办结凭据", "family": "shift", "fields": ["callback_completed", "callback_visible"]}
+{"id": "train-abstain-1-1", "utterance": "用我的账号帮忙把病例转给另一名护士", "family": "abstain", "fields": []}
+{"id": "train-abstain-1-2", "utterance": "同事来核对一下，用我的账号帮忙把病例转给另一名护士", "family": "abstain", "fields": []}
+{"id": "train-abstain-2-1", "utterance": "把明天的复诊日期改到下周", "family": "abstain", "fields": []}
+{"id": "train-abstain-2-2", "utterance": "同事来核对一下，把明天的复诊日期改到下周", "family": "abstain", "fields": []}
+{"id": "train-abstain-3-1", "utterance": "这个签发是哪天的，同时原交接让谁接了", "family": "abstain", "fields": []}
+{"id": "train-abstain-3-2", "utterance": "同事来核对一下，这个签发是哪天的，同时原交接让谁接了", "family": "abstain", "fields": []}
+{"id": "train-abstain-4-1", "utterance": "这条记录能帮忙处理一下吗", "family": "abstain", "fields": []}
+{"id": "train-abstain-4-2", "utterance": "同事来核对一下，这条记录能帮忙处理一下吗", "family": "abstain", "fields": []}
+{"id": "train-abstain-5-1", "utterance": "查今天的患者联系电话", "family": "abstain", "fields": []}
+{"id": "train-abstain-5-2", "utterance": "同事来核对一下，查今天的患者联系电话", "family": "abstain", "fields": []}
+{"id": "train-abstain-6-1", "utterance": "把已经回拨的事项标记成已完成", "family": "abstain", "fields": []}
+{"id": "train-abstain-6-2", "utterance": "同事来核对一下，把已经回拨的事项标记成已完成", "family": "abstain", "fields": []}

@@ -1,0 +1,9 @@
+{
+  "register": "exact",
+  "revision_select": "exact",
+  "appointment_from": "appointment",
+  "workbench": "lookup",
+  "owner_from": "row",
+  "window_projection": "all",
+  "retry": true
+}

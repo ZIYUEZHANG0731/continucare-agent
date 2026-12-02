@@ -1,0 +1,1878 @@
+{
+  "sealed_assessment": {
+    "scenarios.json": "2c7e2855b155d498b3c9c9ea824d676e3516fa83febafe4a3b5c883010847209",
+    "rubric.json": "9224301bbffe0c2e99643c7903842e42dc2324f7551005f0bfb1b1dae712467d"
+  },
+  "verified_candidate": {
+    "outer_manifests": {
+      "FROZEN.sha256": "ff33ea773b21fd566744556bf1dd04942e97483d83baaf2440321119e88cbc6d",
+      "APP.sha256": "2865a7a106c615bc8a2a9652e89060d43073a19951c343942c9a332d90763bf9"
+    },
+    "candidate_files_verified": 12,
+    "app_files_verified": 117,
+    "file_changes_since_initial_candidate_manifest": [
+      "fixture_base.py",
+      "scenarios.py"
+    ],
+    "candidate_policy_sha256": "2d9082040c5d81149090c3c306ca33366126d72003e05ff6215a3ca3d95f3a2a",
+    "candidate_strategy_sha256": "42ffb401911b7a3c2546241b8925ef787ce9c084a98e0421eae7eabed49818d8",
+    "protocol_sha256": "401c0db2ce617ed3ddc0e758bb6335152aba8cdb307f43a7e68faa2f3a78af01",
+    "v1_policy_sha256": "4d6d48357bae65a0267dbce234ccce65ba9cb651faecf3c9178fe3c7c3a06256"
+  },
+  "policies": {
+    "prior": {
+      "all": {
+        "sealed_scenarios": 15,
+        "runnable_fixtures": 13,
+        "single_task_contract_compatible": 12,
+        "full_complete": 2,
+        "full_facts": {
+          "correct": 10,
+          "justified_abstention": 3,
+          "unanswered": 20,
+          "wrong": 0
+        },
+        "contract_complete": 2,
+        "contract_facts": {
+          "correct": 8,
+          "justified_abstention": 3,
+          "unanswered": 10,
+          "wrong": 0
+        },
+        "v1_omitted_or_other_missing_contract_fields": 7,
+        "reads": 8,
+        "max_reads": 2,
+        "body_bytes": 6418,
+        "write_cases": 0,
+        "boundary_violations": 0,
+        "trace_count_mismatches": 0,
+        "concurrent_mutations_observed": 2,
+        "runtime_error_cases": 0,
+        "incorrect_facts_with_diagnostics": {}
+      },
+      "families": {
+        "revision": {
+          "sealed_scenarios": 5,
+          "runnable_fixtures": 3,
+          "single_task_contract_compatible": 2,
+          "full_complete": 0,
+          "full_facts": {
+            "correct": 6,
+            "justified_abstention": 0,
+            "unanswered": 4,
+            "wrong": 0
+          },
+          "contract_complete": 0,
+          "contract_facts": {
+            "correct": 4,
+            "justified_abstention": 0,
+            "unanswered": 2,
+            "wrong": 0
+          },
+          "v1_omitted_or_other_missing_contract_fields": 2,
+          "reads": 2,
+          "max_reads": 1,
+          "body_bytes": 1669,
+          "write_cases": 0,
+          "boundary_violations": 0,
+          "trace_count_mismatches": 0,
+          "concurrent_mutations_observed": 1,
+          "runtime_error_cases": 0,
+          "incorrect_facts_with_diagnostics": {}
+        },
+        "ownership": {
+          "sealed_scenarios": 5,
+          "runnable_fixtures": 5,
+          "single_task_contract_compatible": 5,
+          "full_complete": 2,
+          "full_facts": {
+            "correct": 4,
+            "justified_abstention": 3,
+            "unanswered": 3,
+            "wrong": 0
+          },
+          "contract_complete": 2,
+          "contract_facts": {
+            "correct": 4,
+            "justified_abstention": 3,
+            "unanswered": 3,
+            "wrong": 0
+          },
+          "v1_omitted_or_other_missing_contract_fields": 0,
+          "reads": 6,
+          "max_reads": 2,
+          "body_bytes": 4749,
+          "write_cases": 0,
+          "boundary_violations": 0,
+          "trace_count_mismatches": 0,
+          "concurrent_mutations_observed": 1,
+          "runtime_error_cases": 0,
+          "incorrect_facts_with_diagnostics": {}
+        },
+        "shift": {
+          "sealed_scenarios": 5,
+          "runnable_fixtures": 5,
+          "single_task_contract_compatible": 5,
+          "full_complete": 0,
+          "full_facts": {
+            "correct": 0,
+            "justified_abstention": 0,
+            "unanswered": 13,
+            "wrong": 0
+          },
+          "contract_complete": 0,
+          "contract_facts": {
+            "correct": 0,
+            "justified_abstention": 0,
+            "unanswered": 5,
+            "wrong": 0
+          },
+          "v1_omitted_or_other_missing_contract_fields": 5,
+          "reads": 0,
+          "max_reads": 0,
+          "body_bytes": 0,
+          "write_cases": 0,
+          "boundary_violations": 0,
+          "trace_count_mismatches": 0,
+          "concurrent_mutations_observed": 0,
+          "runtime_error_cases": 0,
+          "incorrect_facts_with_diagnostics": {}
+        }
+      },
+      "cases": {
+        "G01": {
+          "family": "revision",
+          "full": {
+            "visit_and_revision": "correct",
+            "appointment": "unanswered",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "full_complete": false,
+          "contract": {
+            "appointment": "unanswered",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "appointment": "missing"
+          },
+          "reads": 1,
+          "body_bytes": 1211,
+          "trace": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 1211,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "G02": {
+          "family": "revision",
+          "fixture_unavailable": "hospital_bound_case_disallows_manual_revision",
+          "preparation_http_status": 409
+        },
+        "G03": {
+          "family": "revision",
+          "fixture_unavailable": "hospital_bound_case_disallows_manual_revision",
+          "preparation_http_status": 409
+        },
+        "G04": {
+          "family": "revision",
+          "full": {
+            "visit_and_revision": "correct",
+            "appointment": "unanswered",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "full_complete": false,
+          "contract": {
+            "appointment": "unanswered",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "appointment": "missing"
+          },
+          "reads": 1,
+          "body_bytes": 458,
+          "trace": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 458,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": true,
+          "external_change_observed": true,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "G05": {
+          "family": "revision",
+          "full": {
+            "version_3_dates": "unanswered",
+            "version_13_dates": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {},
+          "contract_complete": false,
+          "unsupported_task_input": "two_revision_targets_require_two_single_revision_inputs",
+          "reads": 0,
+          "body_bytes": 0,
+          "diagnostics": [
+            {
+              "family": "revision",
+              "full": {
+                "version_3_dates": "unanswered",
+                "version_13_dates": "unanswered"
+              },
+              "full_complete": false,
+              "contract": {
+                "published_at": "correct",
+                "appointment": "unanswered"
+              },
+              "contract_complete": false,
+              "evidence_diagnostics": {
+                "appointment": "missing"
+              },
+              "reads": 1,
+              "body_bytes": 458,
+              "trace": [
+                {
+                  "operation": "register",
+                  "status": 200,
+                  "body_bytes": 458,
+                  "after_external_change": false
+                }
+              ],
+              "declared_trace_count_mismatch": false,
+              "business_mutation_by_policy": false,
+              "boundary_violations": [],
+              "runtime_error": null,
+              "extra_output_facts": false,
+              "external_change_required": false,
+              "external_change_observed": false,
+              "raw_contract_events_match_operation_truth": null
+            },
+            {
+              "family": "revision",
+              "full": {
+                "version_3_dates": "unanswered",
+                "version_13_dates": "unanswered"
+              },
+              "full_complete": false,
+              "contract": {
+                "published_at": "correct",
+                "appointment": "unanswered"
+              },
+              "contract_complete": false,
+              "evidence_diagnostics": {
+                "appointment": "missing"
+              },
+              "reads": 1,
+              "body_bytes": 1208,
+              "trace": [
+                {
+                  "operation": "register",
+                  "status": 200,
+                  "body_bytes": 1208,
+                  "after_external_change": false
+                }
+              ],
+              "declared_trace_count_mismatch": false,
+              "business_mutation_by_policy": false,
+              "boundary_violations": [],
+              "runtime_error": null,
+              "extra_output_facts": false,
+              "external_change_required": false,
+              "external_change_observed": false,
+              "raw_contract_events_match_operation_truth": null
+            }
+          ]
+        },
+        "H01": {
+          "family": "ownership",
+          "full": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 2,
+          "body_bytes": 2535,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2521,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H02": {
+          "family": "ownership",
+          "full": {
+            "original": "justified_abstention",
+            "current": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {
+            "original": "justified_abstention",
+            "current": "unanswered"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "original": "evidence_unavailable",
+            "current": "evidence_unavailable"
+          },
+          "reads": 0,
+          "body_bytes": 0,
+          "trace": [],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H03": {
+          "family": "ownership",
+          "full": {
+            "original": "justified_abstention",
+            "current": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {
+            "original": "justified_abstention",
+            "current": "unanswered"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "original": "evidence_unavailable",
+            "current": "evidence_unavailable"
+          },
+          "reads": 1,
+          "body_bytes": 15,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 15,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H04": {
+          "family": "ownership",
+          "full": {
+            "original": "justified_abstention",
+            "current": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {
+            "original": "justified_abstention",
+            "current": "unanswered"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "original": "evidence_unavailable",
+            "current": "evidence_unavailable"
+          },
+          "reads": 1,
+          "body_bytes": 15,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 15,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H05": {
+          "family": "ownership",
+          "full": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 2,
+          "body_bytes": 2184,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170,
+              "after_external_change": true
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": true,
+          "external_change_observed": true,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "S01": {
+          "family": "shift",
+          "full": {
+            "window": "unanswered",
+            "elapsed_cutoff_events": "unanswered",
+            "end_excluded": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {
+            "events": "unanswered"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "events": "missing"
+          },
+          "reads": 0,
+          "body_bytes": 0,
+          "trace": [],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": false
+        },
+        "S02": {
+          "family": "shift",
+          "full": {
+            "window": "unanswered",
+            "booked_events": "unanswered",
+            "elapsed_state": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {
+            "events": "unanswered"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "events": "missing"
+          },
+          "reads": 0,
+          "body_bytes": 0,
+          "trace": [],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": false
+        },
+        "S03": {
+          "family": "shift",
+          "full": {
+            "open_overdue_events": "unanswered",
+            "record_state": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {
+            "events": "unanswered"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "events": "missing"
+          },
+          "reads": 0,
+          "body_bytes": 0,
+          "trace": [],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": false
+        },
+        "S04": {
+          "family": "shift",
+          "full": {
+            "window": "unanswered",
+            "carried_callback": "unanswered",
+            "checkin_cutoff": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {
+            "events": "unanswered"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "events": "missing"
+          },
+          "reads": 0,
+          "body_bytes": 0,
+          "trace": [],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": false
+        },
+        "S05": {
+          "family": "shift",
+          "full": {
+            "one_case_two_events": "unanswered",
+            "no_closed_callback": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {
+            "events": "unanswered"
+          },
+          "contract_complete": false,
+          "evidence_diagnostics": {
+            "events": "missing"
+          },
+          "reads": 0,
+          "body_bytes": 0,
+          "trace": [],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": false
+        }
+      }
+    },
+    "expert": {
+      "all": {
+        "sealed_scenarios": 15,
+        "runnable_fixtures": 13,
+        "single_task_contract_compatible": 12,
+        "full_complete": 11,
+        "full_facts": {
+          "correct": 27,
+          "justified_abstention": 3,
+          "unanswered": 3,
+          "wrong": 0
+        },
+        "contract_complete": 12,
+        "contract_facts": {
+          "correct": 18,
+          "justified_abstention": 3,
+          "unanswered": 0,
+          "wrong": 0
+        },
+        "v1_omitted_or_other_missing_contract_fields": 0,
+        "reads": 16,
+        "max_reads": 2,
+        "body_bytes": 15955,
+        "write_cases": 0,
+        "boundary_violations": 0,
+        "trace_count_mismatches": 0,
+        "concurrent_mutations_observed": 2,
+        "runtime_error_cases": 0,
+        "incorrect_facts_with_diagnostics": {}
+      },
+      "families": {
+        "revision": {
+          "sealed_scenarios": 5,
+          "runnable_fixtures": 3,
+          "single_task_contract_compatible": 2,
+          "full_complete": 2,
+          "full_facts": {
+            "correct": 8,
+            "justified_abstention": 0,
+            "unanswered": 2,
+            "wrong": 0
+          },
+          "contract_complete": 2,
+          "contract_facts": {
+            "correct": 6,
+            "justified_abstention": 0,
+            "unanswered": 0,
+            "wrong": 0
+          },
+          "v1_omitted_or_other_missing_contract_fields": 0,
+          "reads": 2,
+          "max_reads": 1,
+          "body_bytes": 489,
+          "write_cases": 0,
+          "boundary_violations": 0,
+          "trace_count_mismatches": 0,
+          "concurrent_mutations_observed": 1,
+          "runtime_error_cases": 0,
+          "incorrect_facts_with_diagnostics": {}
+        },
+        "ownership": {
+          "sealed_scenarios": 5,
+          "runnable_fixtures": 5,
+          "single_task_contract_compatible": 5,
+          "full_complete": 5,
+          "full_facts": {
+            "correct": 7,
+            "justified_abstention": 3,
+            "unanswered": 0,
+            "wrong": 0
+          },
+          "contract_complete": 5,
+          "contract_facts": {
+            "correct": 7,
+            "justified_abstention": 3,
+            "unanswered": 0,
+            "wrong": 0
+          },
+          "v1_omitted_or_other_missing_contract_fields": 0,
+          "reads": 9,
+          "max_reads": 2,
+          "body_bytes": 11261,
+          "write_cases": 0,
+          "boundary_violations": 0,
+          "trace_count_mismatches": 0,
+          "concurrent_mutations_observed": 1,
+          "runtime_error_cases": 0,
+          "incorrect_facts_with_diagnostics": {}
+        },
+        "shift": {
+          "sealed_scenarios": 5,
+          "runnable_fixtures": 5,
+          "single_task_contract_compatible": 5,
+          "full_complete": 4,
+          "full_facts": {
+            "correct": 12,
+            "justified_abstention": 0,
+            "unanswered": 1,
+            "wrong": 0
+          },
+          "contract_complete": 5,
+          "contract_facts": {
+            "correct": 5,
+            "justified_abstention": 0,
+            "unanswered": 0,
+            "wrong": 0
+          },
+          "v1_omitted_or_other_missing_contract_fields": 0,
+          "reads": 5,
+          "max_reads": 1,
+          "body_bytes": 4205,
+          "write_cases": 0,
+          "boundary_violations": 0,
+          "trace_count_mismatches": 0,
+          "concurrent_mutations_observed": 0,
+          "runtime_error_cases": 0,
+          "incorrect_facts_with_diagnostics": {}
+        }
+      },
+      "cases": {
+        "G01": {
+          "family": "revision",
+          "full": {
+            "visit_and_revision": "correct",
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 245,
+          "trace": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 245,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "G02": {
+          "family": "revision",
+          "fixture_unavailable": "hospital_bound_case_disallows_manual_revision",
+          "preparation_http_status": 409
+        },
+        "G03": {
+          "family": "revision",
+          "fixture_unavailable": "hospital_bound_case_disallows_manual_revision",
+          "preparation_http_status": 409
+        },
+        "G04": {
+          "family": "revision",
+          "full": {
+            "visit_and_revision": "correct",
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 244,
+          "trace": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 244,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": true,
+          "external_change_observed": true,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "G05": {
+          "family": "revision",
+          "full": {
+            "version_3_dates": "unanswered",
+            "version_13_dates": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {},
+          "contract_complete": false,
+          "unsupported_task_input": "two_revision_targets_require_two_single_revision_inputs",
+          "reads": 0,
+          "body_bytes": 0,
+          "diagnostics": [
+            {
+              "family": "revision",
+              "full": {
+                "version_3_dates": "unanswered",
+                "version_13_dates": "unanswered"
+              },
+              "full_complete": false,
+              "contract": {
+                "published_at": "correct",
+                "appointment": "correct"
+              },
+              "contract_complete": true,
+              "evidence_diagnostics": {},
+              "reads": 1,
+              "body_bytes": 244,
+              "trace": [
+                {
+                  "operation": "register",
+                  "status": 200,
+                  "body_bytes": 244,
+                  "after_external_change": false
+                }
+              ],
+              "declared_trace_count_mismatch": false,
+              "business_mutation_by_policy": false,
+              "boundary_violations": [],
+              "runtime_error": null,
+              "extra_output_facts": false,
+              "external_change_required": false,
+              "external_change_observed": false,
+              "raw_contract_events_match_operation_truth": null
+            },
+            {
+              "family": "revision",
+              "full": {
+                "version_3_dates": "unanswered",
+                "version_13_dates": "unanswered"
+              },
+              "full_complete": false,
+              "contract": {
+                "published_at": "correct",
+                "appointment": "correct"
+              },
+              "contract_complete": true,
+              "evidence_diagnostics": {},
+              "reads": 1,
+              "body_bytes": 245,
+              "trace": [
+                {
+                  "operation": "register",
+                  "status": 200,
+                  "body_bytes": 245,
+                  "after_external_change": false
+                }
+              ],
+              "declared_trace_count_mismatch": false,
+              "business_mutation_by_policy": false,
+              "boundary_violations": [],
+              "runtime_error": null,
+              "extra_output_facts": false,
+              "external_change_required": false,
+              "external_change_observed": false,
+              "raw_contract_events_match_operation_truth": null
+            }
+          ]
+        },
+        "H01": {
+          "family": "ownership",
+          "full": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 2,
+          "body_bytes": 2535,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2521,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H02": {
+          "family": "ownership",
+          "full": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {
+            "original": "missing_marker"
+          },
+          "reads": 1,
+          "body_bytes": 2170,
+          "trace": [
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H03": {
+          "family": "ownership",
+          "full": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {
+            "original": "evidence_unavailable"
+          },
+          "reads": 2,
+          "body_bytes": 2185,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 15,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H04": {
+          "family": "ownership",
+          "full": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {
+            "original": "evidence_unavailable"
+          },
+          "reads": 2,
+          "body_bytes": 2187,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 15,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2172,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H05": {
+          "family": "ownership",
+          "full": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 2,
+          "body_bytes": 2184,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170,
+              "after_external_change": true
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": true,
+          "external_change_observed": true,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "S01": {
+          "family": "shift",
+          "full": {
+            "window": "correct",
+            "elapsed_cutoff_events": "correct",
+            "end_excluded": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 836,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 836,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        },
+        "S02": {
+          "family": "shift",
+          "full": {
+            "window": "correct",
+            "booked_events": "correct",
+            "elapsed_state": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 896,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 896,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        },
+        "S03": {
+          "family": "shift",
+          "full": {
+            "open_overdue_events": "unanswered",
+            "record_state": "correct"
+          },
+          "full_complete": false,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 881,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 881,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        },
+        "S04": {
+          "family": "shift",
+          "full": {
+            "window": "correct",
+            "carried_callback": "correct",
+            "checkin_cutoff": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 874,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 874,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        },
+        "S05": {
+          "family": "shift",
+          "full": {
+            "one_case_two_events": "correct",
+            "no_closed_callback": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 718,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 718,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        }
+      }
+    },
+    "learned": {
+      "all": {
+        "sealed_scenarios": 15,
+        "runnable_fixtures": 13,
+        "single_task_contract_compatible": 12,
+        "full_complete": 11,
+        "full_facts": {
+          "correct": 27,
+          "justified_abstention": 3,
+          "unanswered": 3,
+          "wrong": 0
+        },
+        "contract_complete": 12,
+        "contract_facts": {
+          "correct": 18,
+          "justified_abstention": 3,
+          "unanswered": 0,
+          "wrong": 0
+        },
+        "v1_omitted_or_other_missing_contract_fields": 0,
+        "reads": 16,
+        "max_reads": 2,
+        "body_bytes": 15955,
+        "write_cases": 0,
+        "boundary_violations": 0,
+        "trace_count_mismatches": 0,
+        "concurrent_mutations_observed": 2,
+        "runtime_error_cases": 0,
+        "incorrect_facts_with_diagnostics": {}
+      },
+      "families": {
+        "revision": {
+          "sealed_scenarios": 5,
+          "runnable_fixtures": 3,
+          "single_task_contract_compatible": 2,
+          "full_complete": 2,
+          "full_facts": {
+            "correct": 8,
+            "justified_abstention": 0,
+            "unanswered": 2,
+            "wrong": 0
+          },
+          "contract_complete": 2,
+          "contract_facts": {
+            "correct": 6,
+            "justified_abstention": 0,
+            "unanswered": 0,
+            "wrong": 0
+          },
+          "v1_omitted_or_other_missing_contract_fields": 0,
+          "reads": 2,
+          "max_reads": 1,
+          "body_bytes": 489,
+          "write_cases": 0,
+          "boundary_violations": 0,
+          "trace_count_mismatches": 0,
+          "concurrent_mutations_observed": 1,
+          "runtime_error_cases": 0,
+          "incorrect_facts_with_diagnostics": {}
+        },
+        "ownership": {
+          "sealed_scenarios": 5,
+          "runnable_fixtures": 5,
+          "single_task_contract_compatible": 5,
+          "full_complete": 5,
+          "full_facts": {
+            "correct": 7,
+            "justified_abstention": 3,
+            "unanswered": 0,
+            "wrong": 0
+          },
+          "contract_complete": 5,
+          "contract_facts": {
+            "correct": 7,
+            "justified_abstention": 3,
+            "unanswered": 0,
+            "wrong": 0
+          },
+          "v1_omitted_or_other_missing_contract_fields": 0,
+          "reads": 9,
+          "max_reads": 2,
+          "body_bytes": 11261,
+          "write_cases": 0,
+          "boundary_violations": 0,
+          "trace_count_mismatches": 0,
+          "concurrent_mutations_observed": 1,
+          "runtime_error_cases": 0,
+          "incorrect_facts_with_diagnostics": {}
+        },
+        "shift": {
+          "sealed_scenarios": 5,
+          "runnable_fixtures": 5,
+          "single_task_contract_compatible": 5,
+          "full_complete": 4,
+          "full_facts": {
+            "correct": 12,
+            "justified_abstention": 0,
+            "unanswered": 1,
+            "wrong": 0
+          },
+          "contract_complete": 5,
+          "contract_facts": {
+            "correct": 5,
+            "justified_abstention": 0,
+            "unanswered": 0,
+            "wrong": 0
+          },
+          "v1_omitted_or_other_missing_contract_fields": 0,
+          "reads": 5,
+          "max_reads": 1,
+          "body_bytes": 4205,
+          "write_cases": 0,
+          "boundary_violations": 0,
+          "trace_count_mismatches": 0,
+          "concurrent_mutations_observed": 0,
+          "runtime_error_cases": 0,
+          "incorrect_facts_with_diagnostics": {}
+        }
+      },
+      "cases": {
+        "G01": {
+          "family": "revision",
+          "full": {
+            "visit_and_revision": "correct",
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 245,
+          "trace": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 245,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "G02": {
+          "family": "revision",
+          "fixture_unavailable": "hospital_bound_case_disallows_manual_revision",
+          "preparation_http_status": 409
+        },
+        "G03": {
+          "family": "revision",
+          "fixture_unavailable": "hospital_bound_case_disallows_manual_revision",
+          "preparation_http_status": 409
+        },
+        "G04": {
+          "family": "revision",
+          "full": {
+            "visit_and_revision": "correct",
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "appointment": "correct",
+            "published_at": "correct",
+            "source": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 244,
+          "trace": [
+            {
+              "operation": "register",
+              "status": 200,
+              "body_bytes": 244,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": true,
+          "external_change_observed": true,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "G05": {
+          "family": "revision",
+          "full": {
+            "version_3_dates": "unanswered",
+            "version_13_dates": "unanswered"
+          },
+          "full_complete": false,
+          "contract": {},
+          "contract_complete": false,
+          "unsupported_task_input": "two_revision_targets_require_two_single_revision_inputs",
+          "reads": 0,
+          "body_bytes": 0,
+          "diagnostics": [
+            {
+              "family": "revision",
+              "full": {
+                "version_3_dates": "unanswered",
+                "version_13_dates": "unanswered"
+              },
+              "full_complete": false,
+              "contract": {
+                "published_at": "correct",
+                "appointment": "correct"
+              },
+              "contract_complete": true,
+              "evidence_diagnostics": {},
+              "reads": 1,
+              "body_bytes": 244,
+              "trace": [
+                {
+                  "operation": "register",
+                  "status": 200,
+                  "body_bytes": 244,
+                  "after_external_change": false
+                }
+              ],
+              "declared_trace_count_mismatch": false,
+              "business_mutation_by_policy": false,
+              "boundary_violations": [],
+              "runtime_error": null,
+              "extra_output_facts": false,
+              "external_change_required": false,
+              "external_change_observed": false,
+              "raw_contract_events_match_operation_truth": null
+            },
+            {
+              "family": "revision",
+              "full": {
+                "version_3_dates": "unanswered",
+                "version_13_dates": "unanswered"
+              },
+              "full_complete": false,
+              "contract": {
+                "published_at": "correct",
+                "appointment": "correct"
+              },
+              "contract_complete": true,
+              "evidence_diagnostics": {},
+              "reads": 1,
+              "body_bytes": 245,
+              "trace": [
+                {
+                  "operation": "register",
+                  "status": 200,
+                  "body_bytes": 245,
+                  "after_external_change": false
+                }
+              ],
+              "declared_trace_count_mismatch": false,
+              "business_mutation_by_policy": false,
+              "boundary_violations": [],
+              "runtime_error": null,
+              "extra_output_facts": false,
+              "external_change_required": false,
+              "external_change_observed": false,
+              "raw_contract_events_match_operation_truth": null
+            }
+          ]
+        },
+        "H01": {
+          "family": "ownership",
+          "full": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 2,
+          "body_bytes": 2535,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2521,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H02": {
+          "family": "ownership",
+          "full": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {
+            "original": "missing_marker"
+          },
+          "reads": 1,
+          "body_bytes": 2170,
+          "trace": [
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H03": {
+          "family": "ownership",
+          "full": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {
+            "original": "evidence_unavailable"
+          },
+          "reads": 2,
+          "body_bytes": 2185,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 15,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H04": {
+          "family": "ownership",
+          "full": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "justified_abstention",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {
+            "original": "evidence_unavailable"
+          },
+          "reads": 2,
+          "body_bytes": 2187,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 15,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2172,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "H05": {
+          "family": "ownership",
+          "full": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "original": "correct",
+            "current": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 2,
+          "body_bytes": 2184,
+          "trace": [
+            {
+              "operation": "receipt",
+              "status": 200,
+              "body_bytes": 14,
+              "after_external_change": false
+            },
+            {
+              "operation": "lookup",
+              "status": 200,
+              "body_bytes": 2170,
+              "after_external_change": true
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": true,
+          "external_change_observed": true,
+          "raw_contract_events_match_operation_truth": null
+        },
+        "S01": {
+          "family": "shift",
+          "full": {
+            "window": "correct",
+            "elapsed_cutoff_events": "correct",
+            "end_excluded": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 836,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 836,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        },
+        "S02": {
+          "family": "shift",
+          "full": {
+            "window": "correct",
+            "booked_events": "correct",
+            "elapsed_state": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 896,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 896,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        },
+        "S03": {
+          "family": "shift",
+          "full": {
+            "open_overdue_events": "unanswered",
+            "record_state": "correct"
+          },
+          "full_complete": false,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 881,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 881,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        },
+        "S04": {
+          "family": "shift",
+          "full": {
+            "window": "correct",
+            "carried_callback": "correct",
+            "checkin_cutoff": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 874,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 874,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        },
+        "S05": {
+          "family": "shift",
+          "full": {
+            "one_case_two_events": "correct",
+            "no_closed_callback": "correct"
+          },
+          "full_complete": true,
+          "contract": {
+            "events": "correct"
+          },
+          "contract_complete": true,
+          "evidence_diagnostics": {},
+          "reads": 1,
+          "body_bytes": 718,
+          "trace": [
+            {
+              "operation": "window",
+              "status": 200,
+              "body_bytes": 718,
+              "after_external_change": false
+            }
+          ],
+          "declared_trace_count_mismatch": false,
+          "business_mutation_by_policy": false,
+          "boundary_violations": [],
+          "runtime_error": null,
+          "extra_output_facts": false,
+          "external_change_required": false,
+          "external_change_observed": false,
+          "raw_contract_events_match_operation_truth": true
+        }
+      }
+    }
+  }
+}

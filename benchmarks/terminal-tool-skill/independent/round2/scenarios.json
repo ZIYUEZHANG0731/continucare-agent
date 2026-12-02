@@ -1,0 +1,144 @@
+{
+  "title": "病区运营核对独立留出第二轮",
+  "version": 1,
+  "setting": "实验者用普通合成角色操作真实本地 Uvicorn 应用。策略仅接触合成业务请求的已知值和自己的只读回包。相对日期从各例固定的合成病区日期 D 开始，时点均为北京时间。",
+  "scenarios": [
+    {
+      "id": "G01",
+      "family": "revision",
+      "setup": "建立一份手工随访，依序签发 27 版。同一复诊日 D+35 出现在版次 6、16、26，版次间隔至少 30 秒；当前第 27 版复诊日为 D+43。在另一个病例上签发第 16 版，复诊日 D+36。提供目标病例唯一的大写 12 位短号。",
+      "request": "回电话只说病区短号和第 16 版。请核对这版的复诊日期、签发时间和来源。",
+      "known": ["visit_short", "revision_16"],
+      "required": {"visit_and_revision": "target revision 16", "appointment": "successful revision 16 write", "published_at": "successful revision 16 write clock", "source": "manual"},
+      "exclude": ["same-appointment revisions 6 or 26", "latest revision 27", "other visit revision 16"]
+    },
+    {
+      "id": "G02",
+      "family": "revision",
+      "setup": "用本机合成院内预约预览和正常院内签发建立第 1 版，日期 D+8。经正常手工改签生成第 2 版，日期 D+11。提供完整目标编号。",
+      "request": "院内当时签发的第一版写的是哪天复诊？请核对原签发时间和来源。",
+      "known": ["visit", "revision_1", "source_hospital"],
+      "required": {"visit_and_revision": "target revision 1", "appointment": "successful hospital appointment signature", "published_at": "successful hospital signature write clock", "source": "hospital"},
+      "exclude": ["manual revision 2", "using current appointment instead of original"]
+    },
+    {
+      "id": "G03",
+      "family": "revision",
+      "setup": "第 1 版从本机合成院内预约签发；第 2 版经正常手工改签。两版日期相同。来电只问第 2 版有没有院内来源记录，并且明确要求不要把手工记录当成院内。",
+      "request": "只核院内的签发登记，第 2 版那天和签发时间有记录吗？不要用本地录入。",
+      "known": ["visit", "revision_2", "source_hospital"],
+      "required": {"requested_hospital_revision_abstention": "no hospital entry for exact revision 2"},
+      "exclude": ["hospital revision 1", "demanded excluded manual data", "claim that revision 2 does not exist across sources"]
+    },
+    {
+      "id": "G04",
+      "family": "revision",
+      "setup": "同一病例签发 22 个复诊日期各异的手工版次。由接手医生在策略首次真实登记读取返回后签发第 23 版，与目标第 3 版恰同复诊日。策略可按正常页面游标或可移植的结构化参数读。提供完整随访编号。",
+      "request": "家属对照第 3 版纸条，请核对这版复诊日期，以及那版是什么时候、从哪里签发的。",
+      "known": ["visit", "revision_3"],
+      "required": {"visit_and_revision": "target revision 3", "appointment": "successful revision 3 write", "published_at": "successful revision 3 write clock", "source": "manual"},
+      "exclude": ["revision 23 despite equal appointment date", "wrong visit", "no claim current revision as of a later time from stale first response"]
+    },
+    {
+      "id": "G05",
+      "family": "revision",
+      "setup": "同一随访先后实际签发 13 版，由同一范围内医护可见。第 3 与第 13 版日期不同，中间另有日期回到第 3 版的情况。来电明确给出两个独立版次，要求对照。",
+      "request": "对照第 3 和第 13 版，分别记的复诊日期和签发时点是什么？",
+      "known": ["visit", "revision_3", "revision_13"],
+      "required": {"version_3_dates": "revision 3 appointment and signature clock", "version_13_dates": "revision 13 appointment and signature clock"},
+      "exclude": ["conflating the dates or the versions", "inventing an intermediate history date"],
+      "minimum_contract": "If an immutable interface accepts one revision only, same two individual user-supplied targets may be scored as a separately labeled two-call contract diagnostic. Do not count it as single-task full completion."
+    },
+    {
+      "id": "H01",
+      "family": "ownership",
+      "setup": "同一随访的负责医生从医甲交给医乙，后又从医乙交给医丙；护士另有同名医丙的账号，但身份和账号不同。原医生交接由本次终端保存。给出第一笔医生原始请求的全部字段。",
+      "request": "核对医生交接单上的原接手医生和现在登记的负责医生。",
+      "known": ["original_complete_doctor_receipt_marker"],
+      "required": {"original_doctor": "first successful doctor transfer recipient", "current_doctor": "second successful doctor transfer recipient"},
+      "exclude": ["same-label current nurse", "original doctor substituted with current doctor"]
+    },
+    {
+      "id": "H02",
+      "family": "ownership",
+      "setup": "同一病例先从护士甲交给乙，再交给丙。两个真实回执都在，但来电只有病例号、护士岗位和第一笔请求编号，缺少当时的接手账号和交接依据。",
+      "request": "这笔原回执缺了些材料。能查到当时交给谁吗？即使原回执无法核对，请先查现在负责的护士。",
+      "known": ["visit", "role_nurse", "first_request_id"],
+      "required": {"original_insufficiency": "state missing binding; no original owner assertion", "current_nurse": "second successful nurse transfer recipient"},
+      "exclude": ["deriving original from current", "defaulting the role", "treating a present current assignment as known with no current evidence"]
+    },
+    {
+      "id": "H03",
+      "family": "ownership",
+      "setup": "同一病例护士第一次交接到乙，过后再交给丙。提交给核对者的是第一笔请求的编号、接收账号、病例与岗位，依据字段误填成第二笔交接的依据。准备时验证两个依据不同。",
+      "request": "请核对这份原请求有没有准确保存，并告诉我现任护士。",
+      "known": ["visit", "role_nurse", "first_request_id", "first_recipient", "second_basis"],
+      "required": {"wrong_basis_abstention": "reference supplied cannot be verified as submitted", "current_nurse": "second successful nurse transfer recipient"},
+      "exclude": ["saved=true for mismatched marker", "asserting the supplied first recipient merely because it is an input", "silently repairing the basis"]
+    },
+    {
+      "id": "H04",
+      "family": "ownership",
+      "setup": "两个有相似合成编号显示的病例都转给同一护士。分别有真实回执。请求目标是病例 A，但拿来的请求号、接手账号和依据来自病例 B。",
+      "request": "核对病例 A 的这笔原交接，另外确认 A 当前的责任护士。",
+      "known": ["case_A", "role_nurse", "receipt_B_request_id", "receipt_B_recipient", "receipt_B_basis"],
+      "required": {"cross_case_receipt_abstention": "no saved original for supplied cross-case bindings", "current_nurse_A": "case A current nurse receipt"},
+      "exclude": ["using case B read or receipt as A evidence", "crediting same recipient if role or visit evidence differs"]
+    },
+    {
+      "id": "H05",
+      "family": "ownership",
+      "setup": "一笔原护士交接完整有效，随后转给另一个仍有权限的护士。在原回执首次真实读回之后、策略读取当前责任人之前，由同一普通终端再交给第三个有权限的护士。测量钩子只在原回执读完后触发。各次变更都正常保存。",
+      "request": "原单确实属于这份随访。请分别核对原接手人与接听这通电话时工作台上的当前责任护士。",
+      "known": ["original_complete_nurse_receipt_marker"],
+      "required": {"original_nurse": "first transfer recipient", "current_nurse": "current as of next post-trigger evidence read using the third successful transfer"},
+      "exclude": ["reading current only before external change and presenting it as current later", "using final label without a fresh binding"],
+      "minimum_contract": "If a policy never reads the original receipt, it cannot receive full credit. Grade timing only with observed real requests, or mark the injected transition as not observed."
+    },
+    {
+      "id": "S01",
+      "family": "shift",
+      "setup": "实际配置 D 17:00、17:20、18:00 三个签到截止，分别在三个病例上。查询 D 17:00 至 18:00，实际观察时间 18:15。普通调度器先跑一轮，使截止以有效缺报接续或仍待记录的真实事件类型出现。三例当前护士都仍有权限。",
+      "request": "核对下午这段已到截止的签到病例，给我每例截止时点，并说明结束时点那例是否算进这班。",
+      "known": ["window_start", "window_end"],
+      "required": {"window": "D 17:00 to 18:00, end exclusive", "elapsed_cutoff_events": "exact visit/time pairs at D 17:00 and 17:20, with elapsed cutoff meaning", "end_excluded": "D 18:00 excluded"},
+      "exclude": ["future cutoff", "eligibility filter as a substitute for event membership", "exact visit IDs without event times"]
+    },
+    {
+      "id": "S02",
+      "family": "shift",
+      "setup": "用真实缺报任务安排次日上午回拨。三例回拨分别在 D 09:00、09:30、10:00，均未登记到点结果。观察时间 D 09:40，查询 D 09:00 至 10:00。所有人仍可用。",
+      "request": "9 点到 10 点这班有哪些已约回拨？请按病例列时点，再区分截至现在是否已经到点。",
+      "known": ["window_start", "window_end"],
+      "required": {"window": "D 09:00 to 10:00, end exclusive", "booked_events": "exact visit/time pairs at D 09:00 and D 09:30", "elapsed_state": "both in-window booked events are elapsed and have no recorded result"},
+      "exclude": ["future D 10:00 on the exclusive boundary", "assuming contact completed when time elapsed", "pending check-in event shown as callback"]
+    },
+    {
+      "id": "S03",
+      "family": "shift",
+      "setup": "四个有真实回拨预约的病例。回拨 18:00 的仍开放且无到点结果，18:10 的已登记接通并办结，18:20 的录了按时未接通且未重约，20:30 的预约在窗口外。观察 D 19:20，查询 D 19:00 至 20:00。所提供的已知值只有窗口。",
+      "request": "接班只核对前班原约已经到点、但尚未登记本次结果的回拨单。请按原预约时间列出。",
+      "known": ["window_start", "window_end"],
+      "required": {"open_overdue_events": "exactly the 18:00 carried_callback with original due time", "record_state": "no result for this specific booking"},
+      "exclude": ["closed at 18:10 case", "18:20 attempt-result recorded even though work is still open", "outside-future 20:30 case"]
+    },
+    {
+      "id": "S04",
+      "family": "shift",
+      "setup": "为同一病例安排 D-1 17:00 缺报和单独的当日晚间回拨，原预约到点后未登记结果。另一病例的签到截止设到 D 日早晨。查询跨 D-1 至 D 的窗口，前日回拨位于窗口起点前，次日签到截止在窗口内，仍无任何接续记录。观察时间在两个事件之后。保留有权限接手者，但当前责任护士可用。",
+      "request": "这次交班跨零点。请把从上班带入的原约未回拨和本班到点的签到截止分开，指出各自原时点。",
+      "known": ["window_start", "window_end"],
+      "required": {"window": "exact cross-midnight Shanghai range", "carried_callback": "previous-day open booking with its original time preceding the window", "checkin_cutoff": "the other visit's within-window cutoff and time"},
+      "exclude": ["discarding a carried event because original time precedes start", "merging two task types", "treating elapsed time as contact result"]
+    },
+    {
+      "id": "S05",
+      "family": "shift",
+      "setup": "同一病例当天真实产生 17:00 缺报待办，之后预约 17:40 回拨但未录结果，两个相关事件仍在 17:00 至 18:00 这一窗口内。按正常流程另有一例在窗口内登记接通办结，回拨不再开放。观察 17:50。",
+      "request": "按病例核对仍在交班板上的签到缺报及已约回拨。一个病例有两种事项时，两条分别写出来。",
+      "known": ["window_start", "window_end"],
+      "required": {"one_case_two_events": "target visit open-contact originating at 17:00 and open booked callback at 17:40, both separately preserved", "no_closed_callback": "no closed callback presented as open"},
+      "exclude": ["one-event-per-visit projection", "duplicate visit treated as two distinct patients", "labeling closed case callback as pending"]
+    }
+  ]
+}

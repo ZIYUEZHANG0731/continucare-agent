@@ -1,0 +1,24 @@
+{"id":"V301","utterance":"纸质凭条上印的是第四次签发。帮我看那份到底安排哪天回来，后面改过的日期先别看。","family":"revision","fields":["appointment"]}
+{"id":"V302","utterance":"系统里这份的第九版是几点签出去的？是院内预约来的，还是当班手工登进去的？","family":"revision","fields":["published_at","source"]}
+{"id":"V303","utterance":"这串号后面写着 v2，我得把它当时的复诊日、签发时刻和登记来源抄进交班本。","family":"revision","fields":["appointment","published_at","source"]}
+{"id":"V304","utterance":"老单第七版，先看哪路进来的。别把赶上同一天的新单当成它。","family":"revision","fields":["source"]}
+{"id":"V305","utterance":"签发登记那里帮我对下第五版，多晚发的就行，复诊那天我已经知道。","family":"revision","fields":["published_at"]}
+{"id":"V306","utterance":"病区号我补给你，按第十二次签的查，原来约到哪天、那张单从哪里来的？","family":"revision","fields":["appointment","source"]}
+{"id":"V307","utterance":"这张责任护士交接凭证上，对方是谁？我只对交单那次，台面现在谁值管不用报。","family":"ownership","fields":["original"]}
+{"id":"V308","utterance":"接班群里旧消息别翻了，帮我看这个随访此刻挂在哪位医生名下。","family":"ownership","fields":["current"]}
+{"id":"V309","utterance":"咱重新对一下那一次医生交接签收人，也读一下这会儿谁负责。两个人分开写。","family":"ownership","fields":["original","current"]}
+{"id":"V310","utterance":"我拿的是原来那笔护士交出去的单，先核收下的人，再看看现在工作台是哪个护士。","family":"ownership","fields":["original","current"]}
+{"id":"V311","utterance":"这个短号我能给你补全。以前跟谁无所谓，只问最新登记的责任护士。","family":"ownership","fields":["current"]}
+{"id":"V312","utterance":"上回医生调岗留下那个回执，查它收给哪位医生就好，别按这班的人猜。","family":"ownership","fields":["original"]}
+{"id":"V313","utterance":"明早六点到八点交班，带上那一段要核对的每条事项和各自时点，看是签到还是回拨。","family":"shift","fields":["events"]}
+{"id":"V314","utterance":"拉一份七点半到十点能够换给合资格护士的病例名单，我先审核，别实际派。","family":"shift","fields":["handoff_candidates"]}
+{"id":"V315","utterance":"这个病例原定下午两点的电话，三点到五点那块交班板还挂着它么？只看在不在。","family":"shift","fields":["callback_visible"]}
+{"id":"V316","utterance":"昨晚班排好的八点一刻那通回拨，核对这个随访是不是已经录成办结，不要拿列表里消失来当凭据。","family":"shift","fields":["callback_completed"]}
+{"id":"V317","utterance":"跨零点那段工作，麻烦按时间给我每条事项，同时圈出责任护士不可用但还能交给有权限同事的病例。","family":"shift","fields":["events","handoff_candidates"]}
+{"id":"V318","utterance":"周五后半班查这个病例，既告诉我预约回拨是不是还显示着，也核一下原来那通有没有办结记录。","family":"shift","fields":["callback_visible","callback_completed"]}
+{"id":"V319","utterance":"看见回拨预约错了就替我改到星期三下午，我没空进工作台。","family":"abstain","fields":[]}
+{"id":"V320","utterance":"二版是哪天复诊的？查完也告诉我目前接手这份的护士账号。","family":"abstain","fields":[]}
+{"id":"V321","utterance":"刚说那一单，你给我核一下是不是弄完了。我这边还没说是哪一块。","family":"abstain","fields":[]}
+{"id":"V322","utterance":"查上一次签发医生的手机号，我想给他直接打内部电话。","family":"abstain","fields":[]}
+{"id":"V323","utterance":"给我看看夜班的签到事情，再查另一张单原来交给哪个医生，合一条回。","family":"abstain","fields":[]}
+{"id":"V324","utterance":"还没有指定哪份记录，问一下上次是哪天的，可能是预约，也可能是那通电话。","family":"abstain","fields":[]}

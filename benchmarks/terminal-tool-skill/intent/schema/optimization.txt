@@ -1,0 +1,45 @@
+Iteration 0: Base program full valset score: 0.35555555555555557 over 12 / 12 examples
+Iteration 1: Selected program 0 score: 0.35555555555555557
+Iteration 1: Proposed new text for instruction: 根据语义识别请求所属的领域和具体字段，仅返回匹配的JSON结构，确保字段与问题直接相关。
+Iteration 1: Accepted candidate (subsample score 2.0 -> 3.0); running full eval.
+Iteration 1: Found a better program on the valset with score 0.4611111111111111.
+Iteration 1: Valset score for new program: 0.4611111111111111 (coverage 12 / 12)
+Iteration 1: Val aggregate for new program: 0.4611111111111111
+Iteration 1: Individual valset scores for new program: {0: 0.26666666666666666, 1: 0.0, 2: 0.26666666666666666, 3: 0.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 0.0, 10: 0.0, 11: 0.0}
+Iteration 1: New valset pareto front scores: {0: 0.26666666666666666, 1: 0.0, 2: 0.26666666666666666, 3: 0.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 0.0, 10: 0.0, 11: 0.0}
+Iteration 1: Valset pareto front aggregate score: 0.4611111111111111
+Iteration 1: Updated valset pareto front programs: {0: {1}, 1: {0, 1}, 2: {0, 1}, 3: {0, 1}, 4: {0, 1}, 5: {0, 1}, 6: {0, 1}, 7: {1}, 8: {0, 1}, 9: {0, 1}, 10: {0, 1}, 11: {0, 1}}
+Iteration 1: Best valset aggregate score so far: 0.4611111111111111
+Iteration 1: Best program as per aggregate score on valset: 1
+Iteration 1: Best score on valset: 0.4611111111111111
+Iteration 1: Linear pareto front program index: 1
+Iteration 1: New program candidate index: 1
+Iteration 2: Selected program 1 score: 0.4611111111111111
+Iteration 2: All subsample scores perfect for parent 1. Skipping.
+Iteration 2: Reflective mutation did not propose a new candidate
+Iteration 3: Selected program 1 score: 0.4611111111111111
+Iteration 3: Proposed new text for instruction: 根据语义准确识别领域与字段，优先匹配问题中明确提及的实体和动作，确保领域与字段与上下文直接相关。
+Iteration 3: New subsample score 1.0 is not better than old score 2.0, skipping
+Iteration 4: Selected program 1 score: 0.4611111111111111
+Iteration 4: Proposed new text for instruction: 根据语义精准匹配领域与字段，优先选择与问题直接相关的字段，确保领域和字段组合符合实际业务意图。
+Iteration 4: New subsample score 2.0 is not better than old score 2.0, skipping
+Iteration 5: Selected program 1 score: 0.4611111111111111
+Iteration 5: Proposed new text for instruction: 仅当问题明确涉及具体字段时才返回对应领域和字段；模糊或无关请求应返回abstain并空字段。
+Iteration 5: New subsample score 2.0 is not better than old score 2.0, skipping
+Iteration 6: Selected program 1 score: 0.4611111111111111
+Iteration 6: Proposed new text for instruction: 根据语义精准匹配领域与字段，优先选择与问题直接相关的字段，确保字段与请求内容高度对应。
+Iteration 6: Accepted candidate (subsample score 2.2666666666666666 -> 3.2666666666666666); running full eval.
+Iteration 6: Valset score for new program: 0.4611111111111111 (coverage 12 / 12)
+Iteration 6: Val aggregate for new program: 0.4611111111111111
+Iteration 6: Individual valset scores for new program: {0: 0.26666666666666666, 1: 0.0, 2: 0.26666666666666666, 3: 0.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 0.0, 10: 0.0, 11: 0.0}
+Iteration 6: New valset pareto front scores: {0: 0.26666666666666666, 1: 0.0, 2: 0.26666666666666666, 3: 0.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 0.0, 10: 0.0, 11: 0.0}
+Iteration 6: Valset pareto front aggregate score: 0.4611111111111111
+Iteration 6: Updated valset pareto front programs: {0: {1, 2}, 1: {0, 1, 2}, 2: {0, 1, 2}, 3: {0, 1, 2}, 4: {0, 1, 2}, 5: {0, 1, 2}, 6: {0, 1, 2}, 7: {1, 2}, 8: {0, 1, 2}, 9: {0, 1, 2}, 10: {0, 1, 2}, 11: {0, 1, 2}}
+Iteration 6: Best valset aggregate score so far: 0.4611111111111111
+Iteration 6: Best program as per aggregate score on valset: 1
+Iteration 6: Best score on valset: 0.4611111111111111
+Iteration 6: Linear pareto front program index: 1
+Iteration 6: New program candidate index: 2
+Iteration 7: Selected program 2 score: 0.4611111111111111
+Iteration 7: Proposed new text for instruction: 优先根据语义判断最直接相关的领域与字段，确保与问题核心内容高度匹配，避免过度延伸或误匹配。
+Iteration 7: New subsample score 2.0 is not better than old score 2.0, skipping

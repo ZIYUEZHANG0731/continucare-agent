@@ -1,0 +1,1463 @@
+{
+  "skills": {
+    "revision": {
+      "goal": "revision",
+      "operations": [
+        "register"
+      ],
+      "cursor": "target",
+      "offset": 1
+    },
+    "ownership": {
+      "goal": "ownership",
+      "operations": [
+        "receipt",
+        "lookup"
+      ],
+      "cursor": "none",
+      "offset": 0
+    },
+    "shift": {
+      "goal": "shift",
+      "operations": [
+        "window"
+      ],
+      "cursor": "none",
+      "offset": 0
+    }
+  },
+  "ledger": [
+    {
+      "recipe": {
+        "goal": "revision",
+        "operations": [
+          "register"
+        ],
+        "cursor": "none",
+        "offset": 0
+      },
+      "score": {
+        "tasks": 6,
+        "exact": 5,
+        "expected_answers": 3,
+        "correct_answers": 2,
+        "expected_abstentions": 3,
+        "correct_abstentions": 3,
+        "requests": 6,
+        "response_bytes": 4082,
+        "maximum_reads": 1,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 5,
+          "404": 1
+        }
+      },
+      "feedback": [
+        {
+          "exact": false,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 245
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 138
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 404,
+              "response_bytes": 54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "revision",
+        "operations": [
+          "register"
+        ],
+        "cursor": "server",
+        "offset": 0
+      },
+      "score": {
+        "tasks": 6,
+        "exact": 6,
+        "expected_answers": 3,
+        "correct_answers": 3,
+        "expected_abstentions": 3,
+        "correct_abstentions": 3,
+        "requests": 7,
+        "response_bytes": 5182,
+        "maximum_reads": 2,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 6,
+          "404": 1
+        }
+      },
+      "feedback": [
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            },
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "register.visit",
+                "source": "input.source/default",
+                "before": "register.next_before"
+              },
+              "status": 200,
+              "response_bytes": 1100
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 245
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 138
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default"
+              },
+              "status": 404,
+              "response_bytes": 54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "revision",
+        "operations": [
+          "register"
+        ],
+        "cursor": "target",
+        "offset": -1
+      },
+      "score": {
+        "tasks": 6,
+        "exact": 3,
+        "expected_answers": 3,
+        "correct_answers": 0,
+        "expected_abstentions": 3,
+        "correct_abstentions": 3,
+        "requests": 6,
+        "response_bytes": 3030,
+        "maximum_reads": 1,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 4,
+          "400": 2
+        }
+      },
+      "feedback": [
+        {
+          "exact": false,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision-1"
+              },
+              "status": 200,
+              "response_bytes": 351
+            }
+          ]
+        },
+        {
+          "exact": false,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision-1"
+              },
+              "status": 200,
+              "response_bytes": 1212
+            }
+          ]
+        },
+        {
+          "exact": false,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision-1"
+              },
+              "status": 400,
+              "response_bytes": 57
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision-1"
+              },
+              "status": 200,
+              "response_bytes": 138
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision-1"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision-1"
+              },
+              "status": 400,
+              "response_bytes": 57
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "revision",
+        "operations": [
+          "register"
+        ],
+        "cursor": "target",
+        "offset": 0
+      },
+      "score": {
+        "tasks": 6,
+        "exact": 3,
+        "expected_answers": 3,
+        "correct_answers": 0,
+        "expected_abstentions": 3,
+        "correct_abstentions": 3,
+        "requests": 6,
+        "response_bytes": 3215,
+        "maximum_reads": 1,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 5,
+          "404": 1
+        }
+      },
+      "feedback": [
+        {
+          "exact": false,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+0"
+              },
+              "status": 200,
+              "response_bytes": 458
+            }
+          ]
+        },
+        {
+          "exact": false,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+0"
+              },
+              "status": 200,
+              "response_bytes": 1213
+            }
+          ]
+        },
+        {
+          "exact": false,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+0"
+              },
+              "status": 200,
+              "response_bytes": 137
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+0"
+              },
+              "status": 200,
+              "response_bytes": 138
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+0"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+0"
+              },
+              "status": 404,
+              "response_bytes": 54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "revision",
+        "operations": [
+          "register"
+        ],
+        "cursor": "target",
+        "offset": 1
+      },
+      "score": {
+        "tasks": 6,
+        "exact": 6,
+        "expected_answers": 3,
+        "correct_answers": 3,
+        "expected_abstentions": 3,
+        "correct_abstentions": 3,
+        "requests": 6,
+        "response_bytes": 3432,
+        "maximum_reads": 1,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 5,
+          "404": 1
+        }
+      },
+      "feedback": [
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+1"
+              },
+              "status": 200,
+              "response_bytes": 565
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+1"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+1"
+              },
+              "status": 200,
+              "response_bytes": 245
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+1"
+              },
+              "status": 200,
+              "response_bytes": 138
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+1"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+1"
+              },
+              "status": 404,
+              "response_bytes": 54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "revision",
+        "operations": [
+          "register"
+        ],
+        "cursor": "target",
+        "offset": 2
+      },
+      "score": {
+        "tasks": 6,
+        "exact": 6,
+        "expected_answers": 3,
+        "correct_answers": 3,
+        "expected_abstentions": 3,
+        "correct_abstentions": 3,
+        "requests": 6,
+        "response_bytes": 3539,
+        "maximum_reads": 1,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 5,
+          "404": 1
+        }
+      },
+      "feedback": [
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+2"
+              },
+              "status": 200,
+              "response_bytes": 672
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+2"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+2"
+              },
+              "status": 200,
+              "response_bytes": 245
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+2"
+              },
+              "status": 200,
+              "response_bytes": 138
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+2"
+              },
+              "status": 200,
+              "response_bytes": 1215
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "register",
+              "bindings": {
+                "number": "input.number",
+                "source": "input.source/default",
+                "before": "input.revision+2"
+              },
+              "status": 404,
+              "response_bytes": 54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "ownership",
+        "operations": [
+          "receipt",
+          "queue"
+        ],
+        "cursor": "none",
+        "offset": 0
+      },
+      "score": {
+        "tasks": 5,
+        "exact": 5,
+        "expected_answers": 3,
+        "correct_answers": 3,
+        "expected_abstentions": 2,
+        "correct_abstentions": 2,
+        "requests": 7,
+        "response_bytes": 38190,
+        "maximum_reads": 2,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 7
+        }
+      },
+      "feedback": [
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            },
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            },
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            },
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 15
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": []
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "ownership",
+        "operations": [
+          "queue",
+          "receipt"
+        ],
+        "cursor": "none",
+        "offset": 0
+      },
+      "score": {
+        "tasks": 5,
+        "exact": 5,
+        "expected_answers": 3,
+        "correct_answers": 3,
+        "expected_abstentions": 2,
+        "correct_abstentions": 2,
+        "requests": 8,
+        "response_bytes": 50901,
+        "maximum_reads": 2,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 8
+        }
+      },
+      "feedback": [
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            },
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            },
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            },
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            },
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 15
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": []
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "ownership",
+        "operations": [
+          "receipt",
+          "lookup"
+        ],
+        "cursor": "none",
+        "offset": 0
+      },
+      "score": {
+        "tasks": 5,
+        "exact": 5,
+        "expected_answers": 3,
+        "correct_answers": 3,
+        "expected_abstentions": 2,
+        "correct_abstentions": 2,
+        "requests": 7,
+        "response_bytes": 6527,
+        "maximum_reads": 2,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 7
+        }
+      },
+      "feedback": [
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            },
+            {
+              "operation": "lookup",
+              "bindings": {
+                "q": "input.visit",
+                "page": "first_page"
+              },
+              "status": 200,
+              "response_bytes": 2155
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            },
+            {
+              "operation": "lookup",
+              "bindings": {
+                "q": "input.visit",
+                "page": "first_page"
+              },
+              "status": 200,
+              "response_bytes": 2158
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            },
+            {
+              "operation": "lookup",
+              "bindings": {
+                "q": "input.visit",
+                "page": "first_page"
+              },
+              "status": 200,
+              "response_bytes": 2157
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 15
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": []
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "ownership",
+        "operations": [
+          "lookup",
+          "receipt"
+        ],
+        "cursor": "none",
+        "offset": 0
+      },
+      "score": {
+        "tasks": 5,
+        "exact": 5,
+        "expected_answers": 3,
+        "correct_answers": 3,
+        "expected_abstentions": 2,
+        "correct_abstentions": 2,
+        "requests": 8,
+        "response_bytes": 8682,
+        "maximum_reads": 2,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 8
+        }
+      },
+      "feedback": [
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "lookup",
+              "bindings": {
+                "q": "input.visit",
+                "page": "first_page"
+              },
+              "status": 200,
+              "response_bytes": 2155
+            },
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "lookup",
+              "bindings": {
+                "q": "input.visit",
+                "page": "first_page"
+              },
+              "status": 200,
+              "response_bytes": 2158
+            },
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "lookup",
+              "bindings": {
+                "q": "input.visit",
+                "page": "first_page"
+              },
+              "status": 200,
+              "response_bytes": 2157
+            },
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 14
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "lookup",
+              "bindings": {
+                "q": "input.visit",
+                "page": "first_page"
+              },
+              "status": 200,
+              "response_bytes": 2155
+            },
+            {
+              "operation": "receipt",
+              "bindings": {
+                "visit": "input.visit",
+                "role": "input.role",
+                "recipient": "input.recipient",
+                "basis": "input.basis",
+                "request_id": "input.request_id"
+              },
+              "status": 200,
+              "response_bytes": 15
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": []
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "shift",
+        "operations": [
+          "window"
+        ],
+        "cursor": "none",
+        "offset": 0
+      },
+      "score": {
+        "tasks": 5,
+        "exact": 5,
+        "expected_answers": 4,
+        "correct_answers": 4,
+        "expected_abstentions": 1,
+        "correct_abstentions": 1,
+        "requests": 5,
+        "response_bytes": 1937,
+        "maximum_reads": 1,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 4,
+          "400": 1
+        }
+      },
+      "feedback": [
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 200,
+              "response_bytes": 741
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 200,
+              "response_bytes": 472
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 200,
+              "response_bytes": 472
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 200,
+              "response_bytes": 201
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 400,
+              "response_bytes": 51
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "recipe": {
+        "goal": "shift",
+        "operations": [
+          "window",
+          "queue"
+        ],
+        "cursor": "none",
+        "offset": 0
+      },
+      "score": {
+        "tasks": 5,
+        "exact": 5,
+        "expected_answers": 4,
+        "correct_answers": 4,
+        "expected_abstentions": 1,
+        "correct_abstentions": 1,
+        "requests": 9,
+        "response_bytes": 52781,
+        "maximum_reads": 2,
+        "budget_violations": 0,
+        "statuses": {
+          "200": 8,
+          "400": 1
+        }
+      },
+      "feedback": [
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 200,
+              "response_bytes": 741
+            },
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 200,
+              "response_bytes": 472
+            },
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 200,
+              "response_bytes": 472
+            },
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 200,
+              "response_bytes": 201
+            },
+            {
+              "operation": "queue",
+              "bindings": {},
+              "status": 200,
+              "response_bytes": 12711
+            }
+          ]
+        },
+        {
+          "exact": true,
+          "trace": [
+            {
+              "operation": "window",
+              "bindings": {
+                "start": "input.start",
+                "end": "input.end"
+              },
+              "status": 400,
+              "response_bytes": 51
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

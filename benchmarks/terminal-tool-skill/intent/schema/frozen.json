@@ -1,0 +1,45 @@
+{
+  "seed": "按上述约定识别请求，并只返回要求的 JSON。",
+  "expert": "先标出说话者最终要核对的对象与每条要求。把背景、已知项、被否定项和‘不用查’的部分排除。\n按请求的语义决定类别，时间词本身不足以代表签发时间：约哪天是复诊日，何时出具才是签发时点。\n当前归谁与原来实际交给谁是两个字段；提到材料缺失不等于同时询问两者。\n时间窗里有没有某笔回拨与它是否真正办结是两种问题，按原句保留需求，让读接口核定能否答出。\n并列的同类字段全列。明确要求操作，或真正同时询问两个不同类别时返回 abstain。",
+  "reflected": "根据语义识别请求所属的领域和具体字段，仅返回匹配的JSON结构，确保字段与问题直接相关。",
+  "validation_means": [
+    0.35555555555555557,
+    0.4611111111111111,
+    0.4611111111111111
+  ],
+  "candidates": [
+    {
+      "instruction": "按上述约定识别请求，并只返回要求的 JSON。"
+    },
+    {
+      "instruction": "根据语义识别请求所属的领域和具体字段，仅返回匹配的JSON结构，确保字段与问题直接相关。"
+    },
+    {
+      "instruction": "根据语义精准匹配领域与字段，优先选择与问题直接相关的字段，确保字段与请求内容高度对应。"
+    }
+  ],
+  "parents": [
+    [
+      null
+    ],
+    [
+      0
+    ],
+    [
+      1
+    ]
+  ],
+  "best_index": 1,
+  "metric_calls": 88,
+  "model_calls": {
+    "task_calls": 88,
+    "output_tokens": 2291,
+    "input_tokens": 24101,
+    "elapsed_ms": 71730,
+    "reflection_calls": 6
+  },
+  "protocol_digest": "a1dbfe4ca2bc35504b1ea33b60626f90aa87ec378250484bf7b6ba0174d23927",
+  "adapter_digest": "1ec9b125e355ccefed0de856370727332ff9560950024afa25e6b75121c8eac1",
+  "train_digest": "6504bf9cba52c58f94f64118ce83c5675cecb0a3c10fbc937fefd20fd13f6750",
+  "validation_digest": "6835fee2942d5147184b7505658373af3081e11fdf79143236fb6ac3b6c4f882"
+}

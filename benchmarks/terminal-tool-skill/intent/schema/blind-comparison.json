@@ -1,0 +1,3641 @@
+{
+  "holdout_sha256": "3926696b3d28b98f41ae3273c0ef11cd54d21cb7f48299dbfa5c24b305e704d1",
+  "candidate_sha256": {
+    "plain": "3f8cebe325ba5ddc7e2f653cfb18c6a821a52da7f8f9d54700915659b501102b",
+    "typed": "3ce248753a844d030b19c194ee9dbdcf68af4a79726b7a53639e58b3721da61c"
+  },
+  "calls": {
+    "plain": {
+      "task_calls": 144,
+      "output_tokens": 7446,
+      "input_tokens": 42216,
+      "elapsed_ms": 197271
+    },
+    "typed": {
+      "task_calls": 144,
+      "output_tokens": 3980,
+      "input_tokens": 42120,
+      "elapsed_ms": 111132
+    }
+  },
+  "outcomes": [
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C401",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C401",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C401",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C401",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C401",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C401",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C402",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C402",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C402",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C402",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C402",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C402",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C403",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C403",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C403",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C403",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C403",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C403",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C404",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C404",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C404",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C404",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C404",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C404",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C405",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C406",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C406",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C406",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C406",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C406",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C406",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C407",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C407",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C407",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C407",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C407",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C407",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C408",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C408",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C408",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C408",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C408",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C408",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C410",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C410",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C410",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C410",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C410",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C410",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C411",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current",
+          "original"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C412",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C412",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C412",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C412",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C412",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C412",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C414",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C414",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C414",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C414",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C414",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C414",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C415",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C415",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C415",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C415",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C415",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C415",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C416",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C416",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C416",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C416",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C416",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C416",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C417",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C417",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C417",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C417",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C417",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C417",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C418",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C418",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C418",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C418",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C418",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C418",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C419",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C420",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C420",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C420",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C420",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C420",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C420",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C421",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C421",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C421",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C421",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C421",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C421",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C422",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C422",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C422",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C422",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C422",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C422",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C423",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C423",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C423",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C423",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C423",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C423",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C424",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "forward",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C424",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C424",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C423",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C423",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C423",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C423",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C423",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C423",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C422",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C422",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C422",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C422",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C422",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C422",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C421",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C421",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C421",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C421",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C421",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C421",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C420",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C420",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C420",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C420",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C420",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C420",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C419",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C419",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": true
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C418",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C418",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C418",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C418",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C418",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C418",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C417",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C417",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C417",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C417",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C417",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C417",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C416",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C416",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C416",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C416",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C416",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C416",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C415",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C415",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C415",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C415",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C415",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C415",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_visible"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C414",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C414",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C414",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C414",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C414",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C414",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C413",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C412",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C412",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C412",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C412",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C412",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C412",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C411",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current",
+          "original"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C411",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C410",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C410",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C410",
+      "prediction": {
+        "family": "ownership",
+        "fields": [
+          "current"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C410",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C410",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C410",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C409",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C408",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C408",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C408",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C408",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C408",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C408",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C407",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C407",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C407",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C407",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C407",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C407",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C406",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C406",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C406",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C406",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C406",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C406",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C405",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C405",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C404",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C404",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at",
+          "source"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C404",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C404",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C404",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C404",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C403",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C403",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C403",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C403",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C403",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C403",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "events",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C402",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C402",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C402",
+      "prediction": {
+        "family": "abstain",
+        "fields": []
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C402",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C402",
+      "prediction": {
+        "family": "shift",
+        "fields": [
+          "callback_completed",
+          "callback_visible",
+          "handoff_candidates"
+        ]
+      },
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C402",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "seed",
+      "id": "C401",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "seed",
+      "id": "C401",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "expert",
+      "id": "C401",
+      "prediction": null,
+      "exact": false,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "expert",
+      "id": "C401",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "plain",
+      "arm": "reflected",
+      "id": "C401",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    },
+    {
+      "order": "reverse",
+      "decoding": "typed",
+      "arm": "reflected",
+      "id": "C401",
+      "prediction": {
+        "family": "revision",
+        "fields": [
+          "appointment",
+          "published_at"
+        ]
+      },
+      "exact": true,
+      "false_dispatch": false
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+Iteration 0: Base program full valset score: 0.16666666666666666 over 12 / 12 examples
+Iteration 1: Selected program 0 score: 0.16666666666666666
+Iteration 1: Proposed new text for instruction: 根据请求内容识别对应的家庭和字段，仅返回匹配的JSON结构，确保字段与问题中的关键信息严格对应。
+Iteration 1: New subsample score 1.0 is not better than old score 2.0, skipping
+Iteration 2: Selected program 0 score: 0.16666666666666666
+Iteration 2: Proposed new text for instruction: 根据语义识别请求所属的家族和具体字段，仅返回符合要求的JSON结构，确保家族与字段匹配业务意图。
+Iteration 2: Accepted candidate (subsample score 1.0 -> 4.0); running full eval.
+Iteration 2: Found a better program on the valset with score 0.5444444444444444.
+Iteration 2: Valset score for new program: 0.5444444444444444 (coverage 12 / 12)
+Iteration 2: Val aggregate for new program: 0.5444444444444444
+Iteration 2: Individual valset scores for new program: {0: 0.26666666666666666, 1: 1.0, 2: 0.26666666666666666, 3: 0.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 0.0, 10: 0.0, 11: 0.0}
+Iteration 2: New valset pareto front scores: {0: 0.26666666666666666, 1: 1.0, 2: 0.26666666666666666, 3: 0.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 0.0, 10: 0.0, 11: 0.0}
+Iteration 2: Valset pareto front aggregate score: 0.5444444444444444
+Iteration 2: Updated valset pareto front programs: {0: {1}, 1: {1}, 2: {1}, 3: {0, 1}, 4: {0, 1}, 5: {0, 1}, 6: {1}, 7: {1}, 8: {1}, 9: {0, 1}, 10: {0, 1}, 11: {0, 1}}
+Iteration 2: Best valset aggregate score so far: 0.5444444444444444
+Iteration 2: Best program as per aggregate score on valset: 1
+Iteration 2: Best score on valset: 0.5444444444444444
+Iteration 2: Linear pareto front program index: 1
+Iteration 2: New program candidate index: 1
+Iteration 3: Selected program 1 score: 0.5444444444444444
+Iteration 3: Proposed new text for instruction: 根据语义准确识别请求所属的家族及具体字段，确保字段与业务意图严格匹配，仅返回符合规范的JSON结构。
+Iteration 3: New subsample score 2.0 is not better than old score 2.0, skipping
+Iteration 4: Selected program 1 score: 0.5444444444444444
+Iteration 4: Proposed new text for instruction: 根据语义精准匹配家族与字段，若请求涉及当前负责人或实际操作，归入ownership；涉及版本或预约等特定内容，对应其正确家族与字段。
+Iteration 4: Accepted candidate (subsample score 2.0 -> 3.0); running full eval.
+Iteration 4: Valset score for new program: 0.4611111111111111 (coverage 12 / 12)
+Iteration 4: Val aggregate for new program: 0.4611111111111111
+Iteration 4: Individual valset scores for new program: {0: 0.13333333333333333, 1: 0.13333333333333333, 2: 0.26666666666666666, 3: 0.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 0.0, 8: 1.0, 9: 0.0, 10: 0.0, 11: 1.0}
+Iteration 4: New valset pareto front scores: {0: 0.26666666666666666, 1: 1.0, 2: 0.26666666666666666, 3: 0.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 0.0, 10: 0.0, 11: 1.0}
+Iteration 4: Valset pareto front aggregate score: 0.6277777777777778
+Iteration 4: Updated valset pareto front programs: {0: {1}, 1: {1}, 2: {1, 2}, 3: {0, 1, 2}, 4: {0, 1, 2}, 5: {0, 1, 2}, 6: {1, 2}, 7: {1}, 8: {1, 2}, 9: {0, 1, 2}, 10: {0, 1, 2}, 11: {2}}
+Iteration 4: Best valset aggregate score so far: 0.5444444444444444
+Iteration 4: Best program as per aggregate score on valset: 1
+Iteration 4: Best score on valset: 0.5444444444444444
+Iteration 4: Linear pareto front program index: 1
+Iteration 4: New program candidate index: 2
+Iteration 5: Selected program 1 score: 0.5444444444444444
+Iteration 5: Proposed new text for instruction: 根据语义判断请求所属家族，若涉及权限、归属、交接等场景则匹配对应家族字段，否则返回空结构，确保业务意图与家族字段严格对齐。
+Iteration 5: New subsample score 2.0 is not better than old score 2.0, skipping
+Iteration 6: Selected program 1 score: 0.5444444444444444
+Iteration 6: Proposed new text for instruction: 根据语义精准匹配家族与字段，确保字段与业务意图一致，仅返回符合逻辑的JSON结构，避免冗余或错误映射。
+Iteration 6: New subsample score 2.2666666666666666 is not better than old score 2.2666666666666666, skipping
