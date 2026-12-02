@@ -207,6 +207,12 @@ CREATE TABLE IF NOT EXISTS followup_callback_booking_completions (
     action_id TEXT NOT NULL UNIQUE REFERENCES followup_cadence_actions(id)
 );
 
+CREATE TABLE IF NOT EXISTS followup_callback_booking_replacements (
+    original_id TEXT PRIMARY KEY REFERENCES followup_cadence_callbacks(id),
+    replacement_id TEXT NOT NULL UNIQUE REFERENCES followup_cadence_callbacks(id),
+    CHECK(original_id <> replacement_id)
+);
+
 CREATE TABLE IF NOT EXISTS followup_cadence_callback_suggestions (
     id TEXT PRIMARY KEY,
     booking_id TEXT NOT NULL REFERENCES followup_cadence_callbacks(id),

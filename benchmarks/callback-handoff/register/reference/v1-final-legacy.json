@@ -1,0 +1,9 @@
+{
+  "old_manual_appointment_found": true,
+  "old_manual_generic_closure_is_not_exact_completion": true,
+  "old_original_nurse_submission_receipt_still_verifies": true,
+  "legacy_hospital_plan_visible": true,
+  "legacy_hospital_appointment_without_durable_original_scope_excluded": true,
+  "legacy_source_manifest_sha256": "6cae4c616f25d50b82626dc619fc150fa70e700cbb0f77d65316f199b5e13351",
+  "candidate_source_manifest_sha256": "bf69fccef9b66156974ed48c41948e34ba9ee6d95c582240b3248e315f6d3649"
+}

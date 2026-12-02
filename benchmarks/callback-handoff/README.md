@@ -23,3 +23,13 @@ PYTHONPATH=tests_v2 python -m pytest -q benchmarks/callback-handoff/commit_recov
 ```
 
 每次固定中断三个位置。原预约关联写入前或任务结案前结束写进程时，另一服务应看不到部分提交。提交已落盘、首个 HTTP 响应尚未发出时，另一服务应看到完整记录。两边随后同时重试同一请求，校验原预约、联系动作、结案和审计逐笔一致，并检查 SQLite 完整性与外键。本次连续执行四遍，12 个中断场景通过。测试环境为同一主机的服务进程与临时 SQLite 文件。
+
+## 独立验收回拨原件
+
+从仓库根目录运行以下命令，完整重建六份源代码快照并对照 16 份参考报告。输出使用一个尚未存在的目录。[独立场景与分母](register/README.md)
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python benchmarks/callback-handoff/register/replay.py \
+  --repo . --ward-base benchmarks/terminal-tool-skill/frozen/v1 \
+  --work ../callback-register-replay --mode full
+```

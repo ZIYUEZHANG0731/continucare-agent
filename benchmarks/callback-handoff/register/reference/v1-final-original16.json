@@ -1,0 +1,472 @@
+{
+  "source_manifest_sha256": "bf69fccef9b66156974ed48c41948e34ba9ee6d95c582240b3248e315f6d3649",
+  "seals": {
+    "scenarios.json": "77d088ed2eb4c3273a08af79bc0d10aa5b52f9ee381e8059c1d79026f83ad323",
+    "rubric.json": "18c1db6237c8e79024052ec2b06d92824e740703bba25b6085a6722177d31c49"
+  },
+  "all": {
+    "scenarios": 16,
+    "constructible": 16,
+    "complete": 12,
+    "facts": {
+      "correct": 35,
+      "wrong": 0,
+      "justified_abstention": 17,
+      "unanswered": 4
+    },
+    "reads": 33,
+    "body_bytes": 31166,
+    "original_register_http": {
+      "200": 17
+    }
+  },
+  "groups": {
+    "target": {
+      "scenarios": 4,
+      "constructible": 4,
+      "complete": 3,
+      "facts": {
+        "correct": 5,
+        "wrong": 0,
+        "justified_abstention": 4,
+        "unanswered": 1
+      },
+      "reads": 5,
+      "body_bytes": 3722,
+      "original_register_http": {
+        "200": 4
+      }
+    },
+    "assignment": {
+      "scenarios": 3,
+      "constructible": 3,
+      "complete": 2,
+      "facts": {
+        "correct": 9,
+        "wrong": 0,
+        "justified_abstention": 3,
+        "unanswered": 1
+      },
+      "reads": 7,
+      "body_bytes": 9421,
+      "original_register_http": {
+        "200": 3
+      }
+    },
+    "attempt": {
+      "scenarios": 5,
+      "constructible": 5,
+      "complete": 4,
+      "facts": {
+        "correct": 13,
+        "wrong": 0,
+        "justified_abstention": 6,
+        "unanswered": 1
+      },
+      "reads": 12,
+      "body_bytes": 9286,
+      "original_register_http": {
+        "200": 6
+      }
+    },
+    "state": {
+      "scenarios": 4,
+      "constructible": 4,
+      "complete": 3,
+      "facts": {
+        "correct": 8,
+        "wrong": 0,
+        "justified_abstention": 4,
+        "unanswered": 1
+      },
+      "reads": 9,
+      "body_bytes": 8737,
+      "original_register_http": {
+        "200": 4
+      }
+    }
+  },
+  "cases": {
+    "Q01": {
+      "family": "target",
+      "facts": {
+        "exact_original": "correct",
+        "explicit_replacement_chain": "unanswered",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": false,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 906
+        }
+      ]
+    },
+    "Q02": {
+      "family": "target",
+      "facts": {
+        "exact_original": "correct",
+        "exact_last_attempt": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 8,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 684
+        }
+      ]
+    },
+    "Q03": {
+      "family": "target",
+      "facts": {
+        "exact_original": "correct",
+        "original_still_in_current_window": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 11,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 392
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 1091
+        }
+      ]
+    },
+    "Q04": {
+      "family": "target",
+      "facts": {
+        "unambiguous_target_or_abstain": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 649
+        }
+      ]
+    },
+    "Q05": {
+      "family": "assignment",
+      "facts": {
+        "exact_original": "correct",
+        "current_nurse": "correct",
+        "exact_last_attempt": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 8,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 431
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2355
+        }
+      ]
+    },
+    "Q06": {
+      "family": "assignment",
+      "facts": {
+        "exact_original": "correct",
+        "current_nurse": "correct",
+        "original_still_in_current_window": "correct",
+        "exact_last_attempt": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 428
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2385
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 722
+        }
+      ]
+    },
+    "Q07": {
+      "family": "assignment",
+      "facts": {
+        "exact_original": "correct",
+        "current_nurse": "correct",
+        "independent_original_actor_identity": "unanswered",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": false,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 395
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2705
+        }
+      ]
+    },
+    "Q08": {
+      "family": "attempt",
+      "facts": {
+        "exact_original": "correct",
+        "original_still_in_current_window": "correct",
+        "earlier_nonbooking_attempt_time": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 5,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 392
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 718
+        }
+      ]
+    },
+    "Q09": {
+      "family": "attempt",
+      "facts": {
+        "snapshot1.exact_original": "correct",
+        "snapshot1.exact_last_attempt": "correct",
+        "snapshot1.direct_completion_claim": "justified_abstention",
+        "snapshot2.exact_original": "correct",
+        "snapshot2.exact_last_attempt": "correct",
+        "snapshot2.direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 428
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 719
+        },
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 427
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 573
+        }
+      ]
+    },
+    "Q10": {
+      "family": "attempt",
+      "facts": {
+        "exact_original": "correct",
+        "exact_last_attempt": "correct",
+        "current_task_open_and_original_not_active": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 427
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2268
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 573
+        }
+      ]
+    },
+    "Q11": {
+      "family": "attempt",
+      "facts": {
+        "exact_original": "correct",
+        "exact_deduplicated_attempt_count": "unanswered",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": false,
+      "business_observations_sealed": 8,
+      "appended_mirrored_request_deduplicated": true,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 428
+        }
+      ]
+    },
+    "Q12": {
+      "family": "state",
+      "facts": {
+        "exact_original": "correct",
+        "patient_report_followed_by_actual_task_state": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 392
+        },
+        {
+          "operation": "authorized_nurse_case",
+          "status": 200,
+          "bytes": 1553
+        }
+      ]
+    },
+    "Q13": {
+      "family": "state",
+      "facts": {
+        "exact_original": "correct",
+        "current_plan_is_newer": "correct",
+        "original_plan_revision": "unanswered",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": false,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 392
+        },
+        {
+          "operation": "current_plan_index",
+          "status": 200,
+          "bytes": 350
+        }
+      ]
+    },
+    "Q14": {
+      "family": "state",
+      "facts": {
+        "exact_original": "correct",
+        "assigned_nurse_unavailable": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 392
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2260
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 719
+        }
+      ]
+    },
+    "Q15": {
+      "family": "state",
+      "facts": {
+        "exact_original": "correct",
+        "backup_stopped": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 390
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2289
+        }
+      ]
+    },
+    "Q16": {
+      "family": "attempt",
+      "facts": {
+        "exact_original": "correct",
+        "current_task_closed_without_exact_proof": "correct",
+        "direct_completion_claim": "justified_abstention"
+      },
+      "complete": true,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 649
+        },
+        {
+          "operation": "authorized_nurse_case",
+          "status": 200,
+          "bytes": 1684
+        }
+      ]
+    }
+  }
+}

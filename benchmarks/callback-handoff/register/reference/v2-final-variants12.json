@@ -1,0 +1,324 @@
+{
+  "source_manifest_sha256": "413c2401a6940c6c5706277efbeb1fbf313de883199dc02bc0b2f7244a874ca2",
+  "input_seals": {
+    "scenarios.json": "0e2db104c71f96ab902c2273be74c3d73b990c307b5e219c2719141fdd50cdd0",
+    "rubric.json": "0ee4253caf0cfdbb913b0b1b0c351e087f719e9742d10d9a135e4b1a364802c6"
+  },
+  "all": {
+    "scenarios": 12,
+    "constructible": 12,
+    "complete": 12,
+    "facts": {
+      "correct": 23,
+      "wrong": 0,
+      "justified_abstention": 1,
+      "unanswered": 0
+    },
+    "reads": 18,
+    "body_bytes": 18421,
+    "original_register_http": {
+      "200": 13
+    }
+  },
+  "by_family": {
+    "revision": {
+      "scenarios": 3,
+      "constructible": 3,
+      "complete": 3,
+      "facts": {
+        "correct": 5,
+        "wrong": 0,
+        "justified_abstention": 1,
+        "unanswered": 0
+      },
+      "reads": 5,
+      "body_bytes": 2701,
+      "original_register_http": {
+        "200": 2
+      }
+    },
+    "staff_identity": {
+      "scenarios": 3,
+      "constructible": 3,
+      "complete": 3,
+      "facts": {
+        "correct": 7,
+        "wrong": 0,
+        "justified_abstention": 0,
+        "unanswered": 0
+      },
+      "reads": 5,
+      "body_bytes": 7862,
+      "original_register_http": {
+        "200": 3
+      }
+    },
+    "linked_count": {
+      "scenarios": 3,
+      "constructible": 3,
+      "complete": 3,
+      "facts": {
+        "correct": 4,
+        "wrong": 0,
+        "justified_abstention": 0,
+        "unanswered": 0
+      },
+      "reads": 4,
+      "body_bytes": 3453,
+      "original_register_http": {
+        "200": 4
+      }
+    },
+    "replacement": {
+      "scenarios": 3,
+      "constructible": 3,
+      "complete": 3,
+      "facts": {
+        "correct": 7,
+        "wrong": 0,
+        "justified_abstention": 0,
+        "unanswered": 0
+      },
+      "reads": 4,
+      "body_bytes": 4405,
+      "original_register_http": {
+        "200": 4
+      }
+    }
+  },
+  "cases": {
+    "B201": {
+      "family": "revision",
+      "facts": {
+        "original_signing_revision": "correct",
+        "current_signing_revision_separate": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 629
+        },
+        {
+          "operation": "current_signing_index",
+          "status": 200,
+          "bytes": 457
+        }
+      ],
+      "write_witness_count": 7,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    },
+    "B202": {
+      "family": "revision",
+      "facts": {
+        "old_original_available": "correct",
+        "legacy_revision_unknown": "justified_abstention"
+      },
+      "reads": [
+        {
+          "operation": "read_legacy_original",
+          "status": 200,
+          "bytes": 632
+        }
+      ],
+      "legacy_manifest_sha256": "6cae4c616f25d50b82626dc619fc150fa70e700cbb0f77d65316f199b5e13351",
+      "complete": true
+    },
+    "B203": {
+      "family": "revision",
+      "facts": {
+        "original_signing_revision": "correct",
+        "current_signing_revision_separate": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 629
+        },
+        {
+          "operation": "current_signing_index",
+          "status": 200,
+          "bytes": 354
+        }
+      ],
+      "write_witness_count": 6,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    },
+    "B204": {
+      "family": "staff_identity",
+      "facts": {
+        "original_booker": "correct",
+        "result_author": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 711
+        }
+      ],
+      "write_witness_count": 7,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    },
+    "B205": {
+      "family": "staff_identity",
+      "facts": {
+        "original_booker": "correct",
+        "current_nurse": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 638
+        },
+        {
+          "operation": "current_staffing",
+          "status": 200,
+          "bytes": 3023
+        }
+      ],
+      "write_witness_count": 7,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    },
+    "B206": {
+      "family": "staff_identity",
+      "facts": {
+        "original_booker": "correct",
+        "result_author": "correct",
+        "current_nurse": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 711
+        },
+        {
+          "operation": "current_staffing",
+          "status": 200,
+          "bytes": 2779
+        }
+      ],
+      "write_witness_count": 8,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    },
+    "B207": {
+      "family": "linked_count",
+      "facts": {
+        "direct_attempt_count": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 694
+        }
+      ],
+      "write_witness_count": 9,
+      "exact_repeat_deduplicated": true,
+      "complete": true
+    },
+    "B208": {
+      "family": "linked_count",
+      "facts": {
+        "direct_attempt_count": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 1369
+        }
+      ],
+      "write_witness_count": 10,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    },
+    "B209": {
+      "family": "linked_count",
+      "facts": {
+        "direct_attempt_count": "correct",
+        "count_before_fresh_write": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 695
+        },
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 695
+        }
+      ],
+      "write_witness_count": 7,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    },
+    "B210": {
+      "family": "replacement",
+      "facts": {
+        "direct_replacement_identity": "correct",
+        "direct_replacement_time": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 1845
+        }
+      ],
+      "write_witness_count": 7,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    },
+    "B211": {
+      "family": "replacement",
+      "facts": {
+        "direct_replacement_identity": "correct",
+        "direct_replacement_time": "correct",
+        "next_local_day_inverse_evidence": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 686
+        },
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 686
+        }
+      ],
+      "write_witness_count": 12,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    },
+    "B212": {
+      "family": "replacement",
+      "facts": {
+        "old_result_due": "correct",
+        "not_a_replacement": "correct"
+      },
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 200,
+          "bytes": 1188
+        }
+      ],
+      "write_witness_count": 7,
+      "exact_repeat_deduplicated": false,
+      "complete": true
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "hospital_scope": {
+    "initial_scope": {
+      "terminal": 200,
+      "doc": 200,
+      "day": 200,
+      "evening": 404
+    },
+    "patient_cannot_read_original": 403,
+    "out_of_scope_nurse_assignment_rejected": 404,
+    "after_transfer": {
+      "day": 404,
+      "evening": 200
+    },
+    "granted_current_nurse_had_original": true,
+    "revoked_scope_blocks_even_current_nurse": 404,
+    "second_hospital_namespace_blocks_terminal": 404
+  },
+  "fresh_binding": {
+    "replaced_booking_rejected_with_current_basis": 409,
+    "same_request_exact_replay": true,
+    "changed_link_on_same_request_rejected": 409,
+    "previous_nurse_cannot_resubmit_after_handoff": 404,
+    "fresh_replacement_exactly_one_completion": true
+  },
+  "mobile": {
+    "chromium": {
+      "browser_version": "159.0.8154.6",
+      "device": "Pixel 7",
+      "both_pages_and_roles_loaded": true,
+      "nurse_completed_exact_new_booking": true,
+      "same_request_retried_without_extra_attempt": true,
+      "retry_path": "visible_original_submission_retry",
+      "ordinary_contact_receipt_verified": true,
+      "terminal_displays_completed_and_separate_old_unknown": true,
+      "page_errors": 0,
+      "terminal_horizontal_overflow": false,
+      "nurse_horizontal_overflow": false
+    },
+    "webkit": {
+      "browser_version": "27.2",
+      "device": "iPhone 13",
+      "both_pages_and_roles_loaded": true,
+      "nurse_completed_exact_new_booking": true,
+      "same_request_retried_without_extra_attempt": true,
+      "retry_path": "visible_original_submission_retry",
+      "ordinary_contact_receipt_verified": true,
+      "terminal_displays_completed_and_separate_old_unknown": true,
+      "page_errors": 0,
+      "terminal_horizontal_overflow": false,
+      "nurse_horizontal_overflow": false
+    }
+  },
+  "source_manifest_sha256": "bf69fccef9b66156974ed48c41948e34ba9ee6d95c582240b3248e315f6d3649"
+}

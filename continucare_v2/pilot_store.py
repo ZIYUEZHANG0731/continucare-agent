@@ -275,6 +275,7 @@ class PilotStore:
                           "followup_cadence_voluntary_pause_reports", "followup_cadence_callback_revisions",
                           "followup_cadence_callback_dispositions", "followup_cadence_contact_closures",
                           "followup_callback_booking_plans", "followup_callback_booking_completions",
+                          "followup_callback_booking_replacements",
                           "followup_cadence_callback_suggestions", "followup_cadence_callback_suggestion_uses",
                           "followup_cadence_reply_receipts", "followup_question_replies", "followup_question_reply_opens",
                           "followup_checkin_reply_receipts",

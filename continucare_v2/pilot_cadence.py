@@ -1201,6 +1201,8 @@ class FollowupCadence:
                 raise WorkflowError(400, "请选择未来的回拨时间。")
             db.execute("INSERT INTO followup_cadence_callbacks VALUES (?,?,?,?,?)", (request, task_id, actor["id"], at, callback))
             db.execute("INSERT INTO followup_callback_booking_plans VALUES (?,?,?)", (request, visit, row["revision"]))
+            if state["next_callback"] and booking_matches_current_plan(db, visit, state["booking_id"]):
+                db.execute("INSERT INTO followup_callback_booking_replacements VALUES (?,?)", (state["booking_id"], request))
             db.execute("INSERT INTO followup_cadence_callback_revisions VALUES (?,?,?)",
                        (request, basis, state["attempt_id"]))
             if suggestion_id:

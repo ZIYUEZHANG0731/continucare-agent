@@ -1,0 +1,472 @@
+{
+  "source_manifest_sha256": "6cae4c616f25d50b82626dc619fc150fa70e700cbb0f77d65316f199b5e13351",
+  "seals": {
+    "scenarios.json": "77d088ed2eb4c3273a08af79bc0d10aa5b52f9ee381e8059c1d79026f83ad323",
+    "rubric.json": "18c1db6237c8e79024052ec2b06d92824e740703bba25b6085a6722177d31c49"
+  },
+  "all": {
+    "scenarios": 16,
+    "constructible": 16,
+    "complete": 0,
+    "facts": {
+      "correct": 12,
+      "wrong": 0,
+      "justified_abstention": 0,
+      "unanswered": 44
+    },
+    "reads": 33,
+    "body_bytes": 23117,
+    "original_register_http": {
+      "404": 17
+    }
+  },
+  "groups": {
+    "target": {
+      "scenarios": 4,
+      "constructible": 4,
+      "complete": 0,
+      "facts": {
+        "correct": 1,
+        "wrong": 0,
+        "justified_abstention": 0,
+        "unanswered": 9
+      },
+      "reads": 5,
+      "body_bytes": 1127,
+      "original_register_http": {
+        "404": 4
+      }
+    },
+    "assignment": {
+      "scenarios": 3,
+      "constructible": 3,
+      "complete": 0,
+      "facts": {
+        "correct": 4,
+        "wrong": 0,
+        "justified_abstention": 0,
+        "unanswered": 9
+      },
+      "reads": 7,
+      "body_bytes": 8194,
+      "original_register_http": {
+        "404": 3
+      }
+    },
+    "attempt": {
+      "scenarios": 5,
+      "constructible": 5,
+      "complete": 0,
+      "facts": {
+        "correct": 4,
+        "wrong": 0,
+        "justified_abstention": 0,
+        "unanswered": 16
+      },
+      "reads": 12,
+      "body_bytes": 6589,
+      "original_register_http": {
+        "404": 6
+      }
+    },
+    "state": {
+      "scenarios": 4,
+      "constructible": 4,
+      "complete": 0,
+      "facts": {
+        "correct": 3,
+        "wrong": 0,
+        "justified_abstention": 0,
+        "unanswered": 10
+      },
+      "reads": 9,
+      "body_bytes": 7207,
+      "original_register_http": {
+        "404": 4
+      }
+    }
+  },
+  "cases": {
+    "Q01": {
+      "family": "target",
+      "facts": {
+        "exact_original": "unanswered",
+        "explicit_replacement_chain": "unanswered",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        }
+      ]
+    },
+    "Q02": {
+      "family": "target",
+      "facts": {
+        "exact_original": "unanswered",
+        "exact_last_attempt": "unanswered",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 8,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        }
+      ]
+    },
+    "Q03": {
+      "family": "target",
+      "facts": {
+        "exact_original": "unanswered",
+        "original_still_in_current_window": "correct",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 11,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 1091
+        }
+      ]
+    },
+    "Q04": {
+      "family": "target",
+      "facts": {
+        "unambiguous_target_or_abstain": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        }
+      ]
+    },
+    "Q05": {
+      "family": "assignment",
+      "facts": {
+        "exact_original": "unanswered",
+        "current_nurse": "correct",
+        "exact_last_attempt": "unanswered",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 8,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2355
+        }
+      ]
+    },
+    "Q06": {
+      "family": "assignment",
+      "facts": {
+        "exact_original": "unanswered",
+        "current_nurse": "correct",
+        "original_still_in_current_window": "correct",
+        "exact_last_attempt": "unanswered",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2385
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 722
+        }
+      ]
+    },
+    "Q07": {
+      "family": "assignment",
+      "facts": {
+        "exact_original": "unanswered",
+        "current_nurse": "correct",
+        "independent_original_actor_identity": "unanswered",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2705
+        }
+      ]
+    },
+    "Q08": {
+      "family": "attempt",
+      "facts": {
+        "exact_original": "unanswered",
+        "original_still_in_current_window": "correct",
+        "earlier_nonbooking_attempt_time": "correct",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 5,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 718
+        }
+      ]
+    },
+    "Q09": {
+      "family": "attempt",
+      "facts": {
+        "snapshot1.exact_original": "unanswered",
+        "snapshot1.exact_last_attempt": "unanswered",
+        "snapshot1.direct_completion_claim": "unanswered",
+        "snapshot2.exact_original": "unanswered",
+        "snapshot2.exact_last_attempt": "unanswered",
+        "snapshot2.direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 719
+        },
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 573
+        }
+      ]
+    },
+    "Q10": {
+      "family": "attempt",
+      "facts": {
+        "exact_original": "unanswered",
+        "exact_last_attempt": "unanswered",
+        "current_task_open_and_original_not_active": "correct",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2268
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 573
+        }
+      ]
+    },
+    "Q11": {
+      "family": "attempt",
+      "facts": {
+        "exact_original": "unanswered",
+        "exact_deduplicated_attempt_count": "unanswered",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 8,
+      "appended_mirrored_request_deduplicated": true,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        }
+      ]
+    },
+    "Q12": {
+      "family": "state",
+      "facts": {
+        "exact_original": "unanswered",
+        "patient_report_followed_by_actual_task_state": "correct",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "authorized_nurse_case",
+          "status": 200,
+          "bytes": 1553
+        }
+      ]
+    },
+    "Q13": {
+      "family": "state",
+      "facts": {
+        "exact_original": "unanswered",
+        "current_plan_is_newer": "correct",
+        "original_plan_revision": "unanswered",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "current_plan_index",
+          "status": 200,
+          "bytes": 350
+        }
+      ]
+    },
+    "Q14": {
+      "family": "state",
+      "facts": {
+        "exact_original": "unanswered",
+        "assigned_nurse_unavailable": "correct",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 6,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2260
+        },
+        {
+          "operation": "shift_window",
+          "status": 200,
+          "bytes": 719
+        }
+      ]
+    },
+    "Q15": {
+      "family": "state",
+      "facts": {
+        "exact_original": "unanswered",
+        "backup_stopped": "unanswered",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "current_workbench",
+          "status": 200,
+          "bytes": 2289
+        }
+      ]
+    },
+    "Q16": {
+      "family": "attempt",
+      "facts": {
+        "exact_original": "unanswered",
+        "current_task_closed_without_exact_proof": "correct",
+        "direct_completion_claim": "unanswered"
+      },
+      "complete": false,
+      "business_observations_sealed": 7,
+      "appended_mirrored_request_deduplicated": false,
+      "reads": [
+        {
+          "operation": "original_register",
+          "status": 404,
+          "bytes": 9
+        },
+        {
+          "operation": "authorized_nurse_case",
+          "status": 200,
+          "bytes": 1684
+        }
+      ]
+    }
+  }
+}

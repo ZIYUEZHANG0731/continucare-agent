@@ -11844,15 +11844,26 @@ function callbackRegisterPanel(visitId) {
     if (generation !== pending || !panel.isConnected || !panel.open) return;
     const title = h("h4", { tabindex: "-1" }, day + " 的原预约回拨");
     results.replaceChildren(title);
+    if (result.backup_stopped) results.append(h("p", { class: "helper" }, "随访已在恢复备份时停止。以下是备份保存时的回拨登记。"));
+    else if (result.withdrawn) results.append(h("p", { class: "helper" }, "随访计划已撤下。以下是留存的回拨登记。"));
     if (result.entries.length) {
       results.append(h("ol", { class: "checkin-list" }, result.entries.map(row =>
         h("li", { class: "care-message" },
           h("p", {}, "原预约 ", stamp(row.scheduled_for)),
           h("p", { class: "helper" }, row.booked_by, " 登记于 ", stamp(row.booked_at), " · 原预约编号 ", row.id),
+          h("p", {}, row.plan_revision ? "登记时的签发计划 · 第 " + row.plan_revision + " 版" : "未留存登记时的签发版次。"),
+          row.replaced_by && h("p", {}, "本预约已改到 ", stamp(row.replacement_scheduled_for), " · 新预约编号 ", row.replaced_by),
+          row.replaces && h("p", {}, "本预约承接 ", stamp(row.previous_scheduled_for), " · 上一笔预约编号 ", row.replaces),
+          h("p", {}, row.linked_attempt_count ? "直接对应这笔预约的联系登记共 " + row.linked_attempt_count + " 笔。"
+            : "未查到直接对应这笔预约的联系登记。"),
           row.disposition && h("p", {}, row.attempted_by,
             row.disposition === "due" ? " 登记按约未接通 · " : " 登记提前拨打未接、保留原约 · ", stamp(row.attempted_at)),
           row.completed_at ? h("p", {}, row.completed_by, " 已登记这笔预约回拨完成 · ", stamp(row.completed_at))
-            : h("p", {}, "未查到直接对应这笔预约的完成登记。")))));
+            : h("p", {}, "未查到直接对应这笔预约的完成登记。"),
+          h("details", {}, h("summary", {}, "核对登记人员编号"),
+            h("p", {}, "原预约登记人 ", row.booked_by, " · ", row.booked_by_id),
+            row.attempted_by_id && h("p", {}, "最近未接登记人 ", row.attempted_by, " · ", row.attempted_by_id),
+            row.completed_by_id && h("p", {}, "完成登记人 ", row.completed_by, " · ", row.completed_by_id))))));
     } else results.append(h("p", {}, "当天没有可核对原归属的预约回拨。"));
     if (result.next_before) results.append(button("查看当天更早登记的回拨", "secondary",
       control => run(control, () => lookup(day, result.next_before))));

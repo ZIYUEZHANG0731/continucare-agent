@@ -1,0 +1,29 @@
+{
+  "source_manifest_sha256": "677b389049d1ade54ad3ebc3299f3335bdf97e71c6982ffb175efc70ef86a10e",
+  "mobile": {
+    "chromium": {
+      "device": "Pixel 7",
+      "browser_version": "159.0.8154.6",
+      "three_distinct_staff_with_same_visible_name": true,
+      "old_date_shows_forward_link_to_next_day": true,
+      "new_date_shows_inverse_and_exact_completion": true,
+      "actual_expanders_separately_reveal_exact_staff": true,
+      "nurse_only_registered_current_booking": true,
+      "count_and_original_revision_render": true,
+      "errors": 0,
+      "terminal_horizontal_overflow": false
+    },
+    "webkit": {
+      "device": "iPhone 13",
+      "browser_version": "27.2",
+      "three_distinct_staff_with_same_visible_name": true,
+      "old_date_shows_forward_link_to_next_day": true,
+      "new_date_shows_inverse_and_exact_completion": true,
+      "actual_expanders_separately_reveal_exact_staff": true,
+      "nurse_only_registered_current_booking": true,
+      "count_and_original_revision_render": true,
+      "errors": 0,
+      "terminal_horizontal_overflow": false
+    }
+  }
+}

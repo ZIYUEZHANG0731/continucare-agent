@@ -170,3 +170,88 @@ def test_hospital_booking_receipt_checks_current_and_original_source(cadence):
     with pytest.raises(WorkflowError) as unproven:
         legacy.act(nurse, visit, task["id"], "contacted", uuid4().hex, "", old_task["basis"], completed_booking=booking)
     assert unproven.value.status == 409
+
+
+def test_same_name_nurses_and_cross_day_replacement_keep_exact_sources(cadence):
+    scheduler, visit, day, nurse, _, desk_key, _, task_id = open_followup(cadence)
+    store = scheduler.store
+    desk = store.login(desk_key)
+    old_id = store.session_account(nurse)
+    first = booked(scheduler, visit, nurse, day, "23:59")
+    owner, key = store.issue_staff("合成护士", "nurse")
+    later_nurse = store.login(key)
+    basis = store.terminal_status(desk)["visits"][0]["nurse_basis"]
+    store.terminal_reassign(desk, visit, "nurse", owner, basis, uuid4().hex)
+    tomorrow = (cadence[1](0, 17).date() + timedelta(days=1)).isoformat()
+    second = booked(scheduler, visit, later_nurse, tomorrow, "00:01")
+    active = scheduler.status(later_nurse, visit)["tasks"][0]
+    request = uuid4().hex
+    for _ in range(2):
+        scheduler.act(later_nurse, visit, task_id, "no_answer", request, "", active["basis"], "keep")
+    active = scheduler.status(later_nurse, visit)["tasks"][0]
+    scheduler.act(later_nurse, visit, task_id, "contacted", uuid4().hex, "", active["basis"], completed_booking=second)
+    with pytest.raises(WorkflowError) as denied:
+        read_callback_register(store, nurse, "", visit, day)
+    assert denied.value.status == 404
+    first_row, = read_callback_register(store, desk, "", visit, day)["entries"]
+    second_row, = read_callback_register(store, later_nurse, "", visit, tomorrow)["entries"]
+    assert first_row["plan_revision"] == second_row["plan_revision"] == 1
+    assert first_row["booked_by"] == second_row["completed_by"] == "合成护士"
+    assert first_row["booked_by_id"] == old_id != owner
+    assert second_row["completed_by_id"] == second_row["attempted_by_id"] == second_row["booked_by_id"] == owner
+    assert first_row["replaced_by"] == second and first_row["replacement_scheduled_for"] == second_row["scheduled_for"]
+    assert second_row["replaces"] == first and second_row["previous_scheduled_for"] == first_row["scheduled_for"]
+    assert first_row["linked_attempt_count"] == 0 and second_row["linked_attempt_count"] == 2
+
+
+def test_concurrent_rebooking_records_one_successor_and_discharged_slot_stays_distinct(cadence):
+    scheduler, visit, day, nurse, _, desk_key, _, task_id = open_followup(cadence)
+    first = booked(scheduler, visit, nurse, day, "17:10")
+    basis = scheduler.status(nurse, visit)["tasks"][0]["basis"]
+
+    def move_booking(_):
+        worker = FollowupCadence(PilotStore(scheduler.store.path))
+        request = uuid4().hex
+        try:
+            worker.plan_callback(nurse, visit, task_id, day + "T17:15", request, basis)
+            worker.plan_callback(nurse, visit, task_id, day + "T17:15", request, basis)
+        except WorkflowError as refused:
+            assert refused.status == 409
+            return None
+        return request
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        second, = (result for result in pool.map(move_booking, range(2)) if result)
+    cadence[1](0, 18)
+    active = scheduler.status(nurse, visit)["tasks"][0]
+    scheduler.act(nurse, visit, task_id, "no_answer", uuid4().hex, "", active["basis"], "due")
+    third = booked(scheduler, visit, nurse, day, "18:30")
+    desk = scheduler.store.login(desk_key)
+    entries = read_callback_register(scheduler.store, desk, "", visit, day)["entries"]
+    assert [row["id"] for row in entries] == [third, second, first]
+    assert [row["replaces"] for row in entries] == [None, first, None]
+    assert [row["replaced_by"] for row in entries] == [None, None, second]
+    assert [row["linked_attempt_count"] for row in entries] == [0, 1, 0]
+
+
+def test_restored_register_shows_only_evidence_present_in_that_snapshot(cadence, tmp_path):
+    scheduler, visit, day, nurse, _, desk_key, _, task_id = open_followup(cadence)
+    original = booked(scheduler, visit, nurse, day, "19:00")
+    store = scheduler.store
+    desk = store.login(desk_key)
+    before, after = (tmp_path / name for name in ("before-completion.sqlite", "after-completion.sqlite"))
+    store.backup(before)
+    status = scheduler.status(nurse, visit)["tasks"][0]
+    scheduler.act(nurse, visit, task_id, "contacted", uuid4().hex, "", status["basis"], completed_booking=original)
+    store.backup(after)
+    for backup, expected_count in ((before, 0), (after, 1)):
+        restored = PilotStore(backup)
+        with pytest.raises(WorkflowError) as expired:
+            read_callback_register(restored, desk, "", visit, day)
+        assert expired.value.status == 401
+        _, restored_key = restored.issue_staff("合成恢复终端", "terminal")
+        result = read_callback_register(restored, restored.login(restored_key), "", visit, day)
+        assert result["withdrawn"] and result["backup_stopped"]
+        row, = result["entries"]
+        assert row["id"] == original and row["linked_attempt_count"] == expected_count
+        assert bool(row["completed_at"]) == bool(expected_count)
