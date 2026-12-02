@@ -1,0 +1,54 @@
+{
+  "source_sha256": {
+    "initial": "caa62fb3b179888f5aefa978dbe23b9e03950072f4f2ee80beaa295fd748255f",
+    "clinician_input": "7cc7870bc1a70e9a65108138c254b9b62e7c33da385768f609af334f40316397",
+    "frozen_predictions": "d29f38141632ebea455070a2ef6e64eecaf94e1e1f5369f4c5eff5467b0002f1",
+    "elicited": "8470fdb9c5a2f902b9a023e73847baaedd60b9373522a8a43228778f0b1da1b8"
+  },
+  "arms": {
+    "original_characters": {
+      "cases": [
+        {
+          "id": "V716",
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          }
+        }
+      ]
+    },
+    "original_chinese_cls": {
+      "cases": [
+        {
+          "id": "V716",
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          }
+        }
+      ]
+    },
+    "augmented_characters": {
+      "cases": [
+        {
+          "id": "V716",
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          }
+        }
+      ]
+    },
+    "augmented_chinese_cls": {
+      "cases": [
+        {
+          "id": "V716",
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          }
+        }
+      ]
+    }
+  }
+}

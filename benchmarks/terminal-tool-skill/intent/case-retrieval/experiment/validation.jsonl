@@ -1,0 +1,12 @@
+{"id": "validation-revision-1-1", "utterance": "表上第七次出具是哪一日几点？挂号来源也想核实。", "family": "revision", "fields": ["published_at", "source"]}
+{"id": "validation-revision-2-1", "utterance": "出门日期以倒数那张为准？只复核我说的第十一版当时写的到诊日。", "family": "revision", "fields": ["appointment"]}
+{"id": "validation-revision-3-1", "utterance": "登记的日期和出具日期我都要对一次，是第二版。", "family": "revision", "fields": ["appointment", "published_at"]}
+{"id": "validation-ownership-1-1", "utterance": "科里问刚才那笔交接实际落给谁，后面又换过人也不用说。", "family": "ownership", "fields": ["original"]}
+{"id": "validation-ownership-2-1", "utterance": "先前的接班人我已经知道，现在挂在谁名下？", "family": "ownership", "fields": ["current"]}
+{"id": "validation-ownership-3-1", "utterance": "交接单接收方和此刻值守这例的人请一并核实。", "family": "ownership", "fields": ["current", "original"]}
+{"id": "validation-shift-1-1", "utterance": "上一班遗留的那个电话预约，这班还列在待拨中吗？", "family": "shift", "fields": ["callback_visible"]}
+{"id": "validation-shift-2-1", "utterance": "已经从清单没了，我要知道这通电话究竟结掉没。", "family": "shift", "fields": ["callback_completed"]}
+{"id": "validation-shift-3-1", "utterance": "从昨晚到今早，列出交班节点并指出可另派的病例。", "family": "shift", "fields": ["events", "handoff_candidates"]}
+{"id": "validation-abstain-1-1", "utterance": "先查原交班是谁，再看看第二版的预约日。", "family": "abstain", "fields": []}
+{"id": "validation-abstain-2-1", "utterance": "现在把这例改派给晚班，原人选不用查。", "family": "abstain", "fields": []}
+{"id": "validation-abstain-3-1", "utterance": "帮我看看这台机器上刚才那一条。", "family": "abstain", "fields": []}

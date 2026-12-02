@@ -1,0 +1,35 @@
+{
+  "frozen": "d2116f384a007035e6a16b598660146d53de59804a0f2b553e96b50eea708791",
+  "input": [
+    {
+      "id": "V716",
+      "reply": "我只想知道这会儿哪位护士接着。"
+    }
+  ],
+  "arms": {
+    "original_characters": {
+      "V716": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    "original_chinese_cls": {
+      "V716": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    "augmented_characters": {
+      "V716": {
+        "family": "abstain",
+        "fields": []
+      }
+    },
+    "augmented_chinese_cls": {
+      "V716": {
+        "family": "abstain",
+        "fields": []
+      }
+    }
+  }
+}

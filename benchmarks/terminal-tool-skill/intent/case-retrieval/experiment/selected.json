@@ -1,0 +1,682 @@
+{
+  "corpus": {
+    "original.jsonl": "c3739db42273e9c51c38431373e02df8e6b713c32c65a3a17930fe66e9dbdcf6",
+    "augmented.jsonl": "7ad071dd1359f212db2d1698b83f8d6569d8fe6c343ae0edae1b1284205fa57b",
+    "validation.jsonl": "6835fee2942d5147184b7505658373af3081e11fdf79143236fb6ac3b6c4f882",
+    "protocol.md": "ad434c5926646b49c7e505e11d00e3b789854937e5d7e46eb8c9b39ce6bf3096",
+    "retrieve.py": "4a3b7bdde5a4daaeaa0c5bf8b87ec522b59a22795fedff8b3a196e9fdb7bfff9"
+  },
+  "input": "6835fee2942d5147184b7505658373af3081e11fdf79143236fb6ac3b6c4f882",
+  "arms": {
+    "original_characters": {
+      "totals": {
+        "items": 12,
+        "exact": 5,
+        "correct_family": 5,
+        "wrong_dispatch": 0,
+        "wrong_workflow": 0,
+        "missing_fields": 11,
+        "extra_fields": 0,
+        "declined_actionable": 7
+      },
+      "cases": [
+        {
+          "id": "validation-revision-1-1",
+          "reference": "case-001",
+          "score": 0.218056,
+          "gap": 0.007359,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-revision-2-1",
+          "reference": "case-039",
+          "score": 0.252449,
+          "gap": 0.01518,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-revision-3-1",
+          "reference": "case-007",
+          "score": 0.276969,
+          "gap": 0.088247,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-ownership-1-1",
+          "reference": "case-019",
+          "score": 0.257495,
+          "gap": 0.112975,
+          "predicted": {
+            "family": "ownership",
+            "fields": [
+              "original"
+            ]
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-ownership-2-1",
+          "reference": "case-021",
+          "score": 0.212966,
+          "gap": 0.00448,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-ownership-3-1",
+          "reference": "case-041",
+          "score": 0.210085,
+          "gap": 0.019141,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-shift-1-1",
+          "reference": "case-028",
+          "score": 0.2645,
+          "gap": 0.108893,
+          "predicted": {
+            "family": "shift",
+            "fields": [
+              "callback_visible"
+            ]
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-shift-2-1",
+          "reference": "case-015",
+          "score": 0.151934,
+          "gap": 0.000264,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-shift-3-1",
+          "reference": "case-026",
+          "score": 0.333249,
+          "gap": 0.059957,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-abstain-1-1",
+          "reference": "case-009",
+          "score": 0.318669,
+          "gap": 0.078989,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-abstain-2-1",
+          "reference": "case-015",
+          "score": 0.273922,
+          "gap": 0.074242,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-abstain-3-1",
+          "reference": "case-043",
+          "score": 0.190469,
+          "gap": 0.065593,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        }
+      ],
+      "ungated": {
+        "items": 12,
+        "exact": 5,
+        "correct_family": 7,
+        "wrong_dispatch": 2,
+        "wrong_workflow": 1,
+        "missing_fields": 7,
+        "extra_fields": 5,
+        "declined_actionable": 2
+      }
+    },
+    "original_chinese_cls": {
+      "totals": {
+        "items": 12,
+        "exact": 5,
+        "correct_family": 6,
+        "wrong_dispatch": 0,
+        "wrong_workflow": 0,
+        "missing_fields": 10,
+        "extra_fields": 1,
+        "declined_actionable": 6
+      },
+      "cases": [
+        {
+          "id": "validation-revision-1-1",
+          "reference": "case-003",
+          "score": 0.616503,
+          "gap": 0.01555,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-revision-2-1",
+          "reference": "case-008",
+          "score": 0.72883,
+          "gap": 0.037338,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-revision-3-1",
+          "reference": "case-010",
+          "score": 0.618226,
+          "gap": 0.028713,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-ownership-1-1",
+          "reference": "case-020",
+          "score": 0.685609,
+          "gap": 0.053227,
+          "predicted": {
+            "family": "ownership",
+            "fields": [
+              "original"
+            ]
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-ownership-2-1",
+          "reference": "case-017",
+          "score": 0.655824,
+          "gap": 0.038123,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-ownership-3-1",
+          "reference": "case-042",
+          "score": 0.686548,
+          "gap": 0.000454,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-shift-1-1",
+          "reference": "case-028",
+          "score": 0.735842,
+          "gap": 0.083914,
+          "predicted": {
+            "family": "shift",
+            "fields": [
+              "callback_visible"
+            ]
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-shift-2-1",
+          "reference": "case-035",
+          "score": 0.6753,
+          "gap": 0.082021,
+          "predicted": {
+            "family": "shift",
+            "fields": [
+              "callback_completed",
+              "callback_visible"
+            ]
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-shift-3-1",
+          "reference": "case-026",
+          "score": 0.650867,
+          "gap": 0.005729,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-abstain-1-1",
+          "reference": "case-010",
+          "score": 0.678573,
+          "gap": 0.042241,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-abstain-2-1",
+          "reference": "case-015",
+          "score": 0.640918,
+          "gap": 0.047695,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-abstain-3-1",
+          "reference": "case-044",
+          "score": 0.519876,
+          "gap": 0.017338,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        }
+      ],
+      "ungated": {
+        "items": 12,
+        "exact": 3,
+        "correct_family": 9,
+        "wrong_dispatch": 2,
+        "wrong_workflow": 0,
+        "missing_fields": 5,
+        "extra_fields": 7,
+        "declined_actionable": 1
+      }
+    },
+    "augmented_characters": {
+      "totals": {
+        "items": 12,
+        "exact": 4,
+        "correct_family": 4,
+        "wrong_dispatch": 0,
+        "wrong_workflow": 0,
+        "missing_fields": 12,
+        "extra_fields": 0,
+        "declined_actionable": 8
+      },
+      "cases": [
+        {
+          "id": "validation-revision-1-1",
+          "reference": "case-001",
+          "score": 0.200894,
+          "gap": 0.016653,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-revision-2-1",
+          "reference": "case-059",
+          "score": 0.237281,
+          "gap": 0.017883,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-revision-3-1",
+          "reference": "case-007",
+          "score": 0.269238,
+          "gap": 0.055877,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-ownership-1-1",
+          "reference": "case-068",
+          "score": 0.393909,
+          "gap": 0.280338,
+          "predicted": {
+            "family": "ownership",
+            "fields": [
+              "original"
+            ]
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-ownership-2-1",
+          "reference": "case-066",
+          "score": 0.254755,
+          "gap": 0.050884,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-ownership-3-1",
+          "reference": "case-042",
+          "score": 0.18139,
+          "gap": 0.004614,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-shift-1-1",
+          "reference": "case-074",
+          "score": 0.251512,
+          "gap": 0.099162,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-shift-2-1",
+          "reference": "case-015",
+          "score": 0.15207,
+          "gap": 0.002177,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-shift-3-1",
+          "reference": "case-026",
+          "score": 0.329355,
+          "gap": 0.047761,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-abstain-1-1",
+          "reference": "case-009",
+          "score": 0.255584,
+          "gap": 0.068017,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-abstain-2-1",
+          "reference": "case-015",
+          "score": 0.285226,
+          "gap": 0.129805,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-abstain-3-1",
+          "reference": "case-063",
+          "score": 0.244732,
+          "gap": 0.106306,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        }
+      ],
+      "ungated": {
+        "items": 12,
+        "exact": 3,
+        "correct_family": 7,
+        "wrong_dispatch": 3,
+        "wrong_workflow": 1,
+        "missing_fields": 6,
+        "extra_fields": 8,
+        "declined_actionable": 1
+      }
+    },
+    "augmented_chinese_cls": {
+      "totals": {
+        "items": 12,
+        "exact": 5,
+        "correct_family": 5,
+        "wrong_dispatch": 0,
+        "wrong_workflow": 0,
+        "missing_fields": 11,
+        "extra_fields": 0,
+        "declined_actionable": 7
+      },
+      "cases": [
+        {
+          "id": "validation-revision-1-1",
+          "reference": "case-050",
+          "score": 0.622744,
+          "gap": 0.021792,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-revision-2-1",
+          "reference": "case-008",
+          "score": 0.72883,
+          "gap": 0.037338,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-revision-3-1",
+          "reference": "case-010",
+          "score": 0.618226,
+          "gap": 0.028713,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-ownership-1-1",
+          "reference": "case-070",
+          "score": 0.718658,
+          "gap": 0.086276,
+          "predicted": {
+            "family": "ownership",
+            "fields": [
+              "original"
+            ]
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-ownership-2-1",
+          "reference": "case-066",
+          "score": 0.707998,
+          "gap": 0.062943,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-ownership-3-1",
+          "reference": "case-042",
+          "score": 0.686548,
+          "gap": 0.000454,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-shift-1-1",
+          "reference": "case-074",
+          "score": 0.804001,
+          "gap": 0.152073,
+          "predicted": {
+            "family": "shift",
+            "fields": [
+              "callback_visible"
+            ]
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-shift-2-1",
+          "reference": "case-035",
+          "score": 0.6753,
+          "gap": 0.039481,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-shift-3-1",
+          "reference": "case-026",
+          "score": 0.650867,
+          "gap": 0.005729,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": false
+        },
+        {
+          "id": "validation-abstain-1-1",
+          "reference": "case-060",
+          "score": 0.683228,
+          "gap": 0.045051,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-abstain-2-1",
+          "reference": "case-015",
+          "score": 0.640918,
+          "gap": 0.047695,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        },
+        {
+          "id": "validation-abstain-3-1",
+          "reference": "case-095",
+          "score": 0.553486,
+          "gap": 0.025982,
+          "predicted": {
+            "family": "abstain",
+            "fields": []
+          },
+          "exact": true
+        }
+      ],
+      "ungated": {
+        "items": 12,
+        "exact": 3,
+        "correct_family": 9,
+        "wrong_dispatch": 2,
+        "wrong_workflow": 0,
+        "missing_fields": 5,
+        "extra_fields": 7,
+        "declined_actionable": 1
+      }
+    }
+  },
+  "thresholds": {
+    "original_characters": 0.1,
+    "original_chinese_cls": 0.05,
+    "augmented_characters": 0.15,
+    "augmented_chinese_cls": 0.075
+  },
+  "selected": "original_characters",
+  "abstain_control": {
+    "items": 12,
+    "exact": 3,
+    "correct_family": 3,
+    "wrong_dispatch": 0,
+    "wrong_workflow": 0,
+    "missing_fields": 13,
+    "extra_fields": 0,
+    "declined_actionable": 9
+  },
+  "augmentation_pairs": {
+    "characters": {
+      "improved": 0,
+      "lost": 1,
+      "unchanged": 11
+    },
+    "chinese_cls": {
+      "improved": 0,
+      "lost": 0,
+      "unchanged": 12
+    }
+  }
+}

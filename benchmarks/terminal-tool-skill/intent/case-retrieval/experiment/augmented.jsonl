@@ -1,0 +1,99 @@
+{"family": "revision", "fields": ["appointment"], "id": "case-001", "utterance": "核对第八版当时约的是哪一天"}
+{"family": "revision", "fields": ["appointment"], "id": "case-002", "utterance": "同事来核对一下，核对第八版当时约的是哪一天"}
+{"family": "revision", "fields": ["published_at"], "id": "case-003", "utterance": "第六次签发是什么时间，不用告诉我复诊哪天"}
+{"family": "revision", "fields": ["published_at"], "id": "case-004", "utterance": "同事来核对一下，第六次签发是什么时间，不用告诉我复诊哪天"}
+{"family": "revision", "fields": ["source"], "id": "case-005", "utterance": "第二版的安排来自院内还是本地录的"}
+{"family": "revision", "fields": ["source"], "id": "case-006", "utterance": "同事来核对一下，第二版的安排来自院内还是本地录的"}
+{"family": "revision", "fields": ["appointment", "published_at"], "id": "case-007", "utterance": "请找第三版的复诊日期和签署时点"}
+{"family": "revision", "fields": ["appointment", "published_at"], "id": "case-008", "utterance": "同事来核对一下，请找第三版的复诊日期和签署时点"}
+{"family": "revision", "fields": ["appointment", "source"], "id": "case-009", "utterance": "我只需要第十版的预约日和资料来源"}
+{"family": "revision", "fields": ["appointment", "source"], "id": "case-010", "utterance": "同事来核对一下，我只需要第十版的预约日和资料来源"}
+{"family": "revision", "fields": ["published_at", "source"], "id": "case-011", "utterance": "是哪儿录的第五版，那一版几点签的"}
+{"family": "revision", "fields": ["published_at", "source"], "id": "case-012", "utterance": "同事来核对一下，是哪儿录的第五版，那一版几点签的"}
+{"family": "ownership", "fields": ["original"], "id": "case-013", "utterance": "原转交回执上接手的护士是谁"}
+{"family": "ownership", "fields": ["original"], "id": "case-014", "utterance": "同事来核对一下，原转交回执上接手的护士是谁"}
+{"family": "ownership", "fields": ["current"], "id": "case-015", "utterance": "先不查原人选，我要核对眼下的负责人"}
+{"family": "ownership", "fields": ["current"], "id": "case-016", "utterance": "同事来核对一下，先不查原人选，我要核对眼下的负责人"}
+{"family": "ownership", "fields": ["current", "original"], "id": "case-017", "utterance": "给我当时转给的人和这班现在负责的人"}
+{"family": "ownership", "fields": ["current", "original"], "id": "case-018", "utterance": "同事来核对一下，给我当时转给的人和这班现在负责的人"}
+{"family": "ownership", "fields": ["original"], "id": "case-019", "utterance": "原来是谁接的，后来接过的人不需要"}
+{"family": "ownership", "fields": ["original"], "id": "case-020", "utterance": "同事来核对一下，原来是谁接的，后来接过的人不需要"}
+{"family": "ownership", "fields": ["current"], "id": "case-021", "utterance": "我手头没有原回执，先告诉我现在归谁"}
+{"family": "ownership", "fields": ["current"], "id": "case-022", "utterance": "同事来核对一下，我手头没有原回执，先告诉我现在归谁"}
+{"family": "ownership", "fields": ["current", "original"], "id": "case-023", "utterance": "签收人和现任责任人是不是同一位"}
+{"family": "ownership", "fields": ["current", "original"], "id": "case-024", "utterance": "同事来核对一下，签收人和现任责任人是不是同一位"}
+{"family": "shift", "fields": ["events"], "id": "case-025", "utterance": "列出交班时段内的签到截止事件和时间"}
+{"family": "shift", "fields": ["events"], "id": "case-026", "utterance": "同事来核对一下，列出交班时段内的签到截止事件和时间"}
+{"family": "shift", "fields": ["callback_visible"], "id": "case-027", "utterance": "这笔预约回拨还出现在本班清单里吗"}
+{"family": "shift", "fields": ["callback_visible"], "id": "case-028", "utterance": "同事来核对一下，这笔预约回拨还出现在本班清单里吗"}
+{"family": "shift", "fields": ["handoff_candidates"], "id": "case-029", "utterance": "只列出这个时段可以接手的病例"}
+{"family": "shift", "fields": ["handoff_candidates"], "id": "case-030", "utterance": "同事来核对一下，只列出这个时段可以接手的病例"}
+{"family": "shift", "fields": ["callback_completed"], "id": "case-031", "utterance": "昨晚那次回拨是否已经办结"}
+{"family": "shift", "fields": ["callback_completed"], "id": "case-032", "utterance": "同事来核对一下，昨晚那次回拨是否已经办结"}
+{"family": "shift", "fields": ["events", "handoff_candidates"], "id": "case-033", "utterance": "本班内都发生过什么，哪些病例可以交出去"}
+{"family": "shift", "fields": ["events", "handoff_candidates"], "id": "case-034", "utterance": "同事来核对一下，本班内都发生过什么，哪些病例可以交出去"}
+{"family": "shift", "fields": ["callback_completed", "callback_visible"], "id": "case-035", "utterance": "原来约的那笔回拨还在不在清单里，有没有办结凭据"}
+{"family": "shift", "fields": ["callback_completed", "callback_visible"], "id": "case-036", "utterance": "同事来核对一下，原来约的那笔回拨还在不在清单里，有没有办结凭据"}
+{"family": "abstain", "fields": [], "id": "case-037", "utterance": "用我的账号帮忙把病例转给另一名护士"}
+{"family": "abstain", "fields": [], "id": "case-038", "utterance": "同事来核对一下，用我的账号帮忙把病例转给另一名护士"}
+{"family": "abstain", "fields": [], "id": "case-039", "utterance": "把明天的复诊日期改到下周"}
+{"family": "abstain", "fields": [], "id": "case-040", "utterance": "同事来核对一下，把明天的复诊日期改到下周"}
+{"family": "abstain", "fields": [], "id": "case-041", "utterance": "这个签发是哪天的，同时原交接让谁接了"}
+{"family": "abstain", "fields": [], "id": "case-042", "utterance": "同事来核对一下，这个签发是哪天的，同时原交接让谁接了"}
+{"family": "abstain", "fields": [], "id": "case-043", "utterance": "这条记录能帮忙处理一下吗"}
+{"family": "abstain", "fields": [], "id": "case-044", "utterance": "同事来核对一下，这条记录能帮忙处理一下吗"}
+{"family": "abstain", "fields": [], "id": "case-045", "utterance": "查今天的患者联系电话"}
+{"family": "abstain", "fields": [], "id": "case-046", "utterance": "同事来核对一下，查今天的患者联系电话"}
+{"family": "abstain", "fields": [], "id": "case-047", "utterance": "把已经回拨的事项标记成已完成"}
+{"family": "abstain", "fields": [], "id": "case-048", "utterance": "同事来核对一下，把已经回拨的事项标记成已完成"}
+{"family": "revision", "fields": ["appointment"], "id": "case-049", "utterance": "第八版约的那天是哪天啊？"}
+{"family": "revision", "fields": ["published_at"], "id": "case-050", "utterance": "第六次签发几点，别问复诊什么时候"}
+{"family": "revision", "fields": ["published_at"], "id": "case-051", "utterance": "你说第六次签发是啥时候，别扯复诊的事"}
+{"family": "revision", "fields": ["published_at"], "id": "case-052", "utterance": "第六次签发什么时候，别管复诊要哪天"}
+{"family": "revision", "fields": ["source"], "id": "case-053", "utterance": "是院里发的第二版，还是本地录的？"}
+{"family": "revision", "fields": ["source"], "id": "case-054", "utterance": "第二版是院里定的，还是本地自己录的？"}
+{"family": "revision", "fields": ["source"], "id": "case-055", "utterance": "第二版是来自院内，还是本地录的？"}
+{"family": "revision", "fields": ["appointment", "published_at"], "id": "case-056", "utterance": "查一下第三版的复诊时间和签字时间"}
+{"family": "revision", "fields": ["appointment", "published_at"], "id": "case-057", "utterance": "问问第三版里复诊日期和签名字段是啥时候"}
+{"family": "revision", "fields": ["appointment", "published_at"], "id": "case-058", "utterance": "第三版的复诊时间跟签字时间你得给我对上"}
+{"family": "revision", "fields": ["appointment", "source"], "id": "case-059", "utterance": "第十版的预约日期和资料来源，你跟我说说看，我马上去翻。"}
+{"family": "revision", "fields": ["appointment", "source"], "id": "case-060", "utterance": "第十版的预约日和资料来源，你得给我明确点，我这边得把信息对上。"}
+{"family": "revision", "fields": ["published_at", "source"], "id": "case-061", "utterance": "第五版录在哪，签的啥时候呢"}
+{"family": "ownership", "fields": ["current"], "id": "case-062", "utterance": "现在不看原来的，先确认谁在管。"}
+{"family": "ownership", "fields": ["current"], "id": "case-063", "utterance": "别翻过去的人，先看看现在谁是负责人。"}
+{"family": "ownership", "fields": ["current"], "id": "case-064", "utterance": "先别查旧的，重点核对眼下是谁在负责。"}
+{"family": "ownership", "fields": ["current", "original"], "id": "case-065", "utterance": "你当时转过去的人，还有现在这班管的人是谁？"}
+{"family": "ownership", "fields": ["current", "original"], "id": "case-066", "utterance": "谁当时接了，现在又由谁在负责？"}
+{"family": "ownership", "fields": ["current", "original"], "id": "case-067", "utterance": "转给谁了，现在这班又归谁管？"}
+{"family": "ownership", "fields": ["original"], "id": "case-068", "utterance": "是哪个护士接的，后面接的人也不用管了"}
+{"family": "ownership", "fields": ["original"], "id": "case-069", "utterance": "谁先接的，之后接手的都无所谓"}
+{"family": "ownership", "fields": ["original"], "id": "case-070", "utterance": "接的人是谁，后面换谁都不算数"}
+{"family": "ownership", "fields": ["current"], "id": "case-071", "utterance": "原回执我手里没，先问问现在归谁负责"}
+{"family": "ownership", "fields": ["current", "original"], "id": "case-072", "utterance": "签收人和现在负责的人是同一个吗？"}
+{"family": "ownership", "fields": ["current", "original"], "id": "case-073", "utterance": "接手的人跟现任的负责人是不是一个人？"}
+{"family": "shift", "fields": ["callback_visible"], "id": "case-074", "utterance": "这预约回拨现在还在咱班的清单上吗？"}
+{"family": "shift", "fields": ["callback_visible"], "id": "case-075", "utterance": "本班清单里还显示着这个回拨吗？"}
+{"family": "shift", "fields": ["callback_visible"], "id": "case-076", "utterance": "这回拨是不是还留在本班的列表里？"}
+{"family": "shift", "fields": ["handoff_candidates"], "id": "case-077", "utterance": "这会儿还能接手的病案都给我讲一遍。"}
+{"family": "shift", "fields": ["callback_completed"], "id": "case-078", "utterance": "昨晚那个回拨是不是已经处理完了？"}
+{"family": "shift", "fields": ["callback_completed"], "id": "case-079", "utterance": "昨晚的回拨情况，到底办结了没？"}
+{"family": "shift", "fields": ["callback_completed"], "id": "case-080", "utterance": "昨晚那通回拨，是不是已经给弄好了？"}
+{"family": "shift", "fields": ["events", "handoff_candidates"], "id": "case-081", "utterance": "班里都出过什么事，哪些能交手？"}
+{"family": "shift", "fields": ["callback_completed", "callback_visible"], "id": "case-082", "utterance": "那个之前约的回拨，现在清单上还有没？有没有办结的记录？"}
+{"family": "shift", "fields": ["callback_completed", "callback_visible"], "id": "case-083", "utterance": "之前定的回拨，还在没？有没有对应办结的凭据？"}
+{"family": "shift", "fields": ["callback_completed", "callback_visible"], "id": "case-084", "utterance": "原定的回拨事项，清单里还在不在？有没有办结证明？"}
+{"family": "abstain", "fields": [], "id": "case-085", "utterance": "你用我的账号把病历转给那名护士一下。"}
+{"family": "abstain", "fields": [], "id": "case-086", "utterance": "麻烦你用我的账号把病例推给另一名护士。"}
+{"family": "abstain", "fields": [], "id": "case-087", "utterance": "行不行，你用我的账号把病历转给别的护士。"}
+{"family": "abstain", "fields": [], "id": "case-088", "utterance": "把明天的复诊挪到下周去。"}
+{"family": "abstain", "fields": [], "id": "case-089", "utterance": "明天的复诊改下周吧。"}
+{"family": "abstain", "fields": [], "id": "case-090", "utterance": "把明天的复诊时间调到下周。"}
+{"family": "abstain", "fields": [], "id": "case-091", "utterance": "签发是哪天的，交接现在谁接了啊？"}
+{"family": "abstain", "fields": [], "id": "case-092", "utterance": "这签发时间是啥，原交接给谁了？"}
+{"family": "abstain", "fields": [], "id": "case-093", "utterance": "签发是哪天，原交接谁接了？"}
+{"family": "abstain", "fields": [], "id": "case-094", "utterance": "这事儿能给办办吗"}
+{"family": "abstain", "fields": [], "id": "case-095", "utterance": "能不能先帮忙弄一下"}
+{"family": "abstain", "fields": [], "id": "case-096", "utterance": "行不行先处理下这个"}
+{"family": "abstain", "fields": [], "id": "case-097", "utterance": "已经回拨的都给标成完成了"}
+{"family": "abstain", "fields": [], "id": "case-098", "utterance": "回拨过的事项直接打上完成标签"}
+{"family": "abstain", "fields": [], "id": "case-099", "utterance": "那些已经回拨的，统统算作已完成"}

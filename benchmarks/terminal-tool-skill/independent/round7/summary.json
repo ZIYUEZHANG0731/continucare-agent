@@ -1,0 +1,407 @@
+{
+  "source": "c45dbf43c1e7c6f277b6ac83193e7c9774efb451",
+  "sealed_inputs": {
+    "questions": "435e54d673b22e78be56e7caa8107e41f336aa8a935c36f2dcb23a854974383e",
+    "context": "14764461d5b10e22f50876e58842837494c4e49c16451249de8c0d212d0d8da6"
+  },
+  "prediction_deck_sha256": "caa62fb3b179888f5aefa978dbe23b9e03950072f4f2ee80beaa295fd748255f",
+  "after_deck_sha256": "fcfe6c5ff5caef777cb8ef2a74426c96a27e7b498b8c02e6078c518b757ccca9",
+  "selected_arm": "original_characters",
+  "all_database_checks_unchanged": true,
+  "database_seed_shared_within_each_suite": true,
+  "human_upper_bound": {
+    "human": {
+      "initial": {
+        "n": 24,
+        "semantically_correct": 24,
+        "form_ready": 6,
+        "all_requested_read_back": 6,
+        "fully_answered": 6,
+        "read_calls": 9,
+        "read_status": {
+          "200": 9
+        },
+        "fully_answered_ids": [
+          "V701",
+          "V705",
+          "V707",
+          "V713",
+          "V714",
+          "V721"
+        ]
+      },
+      "clarified": {
+        "n": 24,
+        "semantically_correct": 24,
+        "form_ready": 12,
+        "all_requested_read_back": 12,
+        "fully_answered": 12,
+        "read_calls": 16,
+        "read_status": {
+          "200": 16
+        },
+        "fully_answered_ids": [
+          "V701",
+          "V702",
+          "V703",
+          "V705",
+          "V707",
+          "V709",
+          "V713",
+          "V714",
+          "V716",
+          "V718",
+          "V719",
+          "V721"
+        ]
+      },
+      "new_goal_case": {
+        "id": "V716",
+        "planned": {
+          "family": "ownership",
+          "fields": [
+            "current"
+          ]
+        },
+        "form_ready": true,
+        "rejudged": true,
+        "new_goal_unclassified": false,
+        "fully_answered": true,
+        "read_calls": 1
+      }
+    }
+  },
+  "held_predictions": {
+    "original_characters": {
+      "initial": {
+        "n": 24,
+        "semantically_correct": 7,
+        "form_ready": 0,
+        "all_requested_read_back": 0,
+        "fully_answered": 0,
+        "read_calls": 0,
+        "read_status": {},
+        "fully_answered_ids": []
+      },
+      "clarified": {
+        "n": 24,
+        "semantically_correct": 6,
+        "form_ready": 2,
+        "all_requested_read_back": 2,
+        "fully_answered": 2,
+        "read_calls": 3,
+        "read_status": {
+          "200": 3
+        },
+        "fully_answered_ids": [
+          "V718",
+          "V719"
+        ]
+      },
+      "new_goal_case": {
+        "id": "V716",
+        "planned": {
+          "family": "abstain",
+          "fields": []
+        },
+        "form_ready": false,
+        "rejudged": false,
+        "new_goal_unclassified": true,
+        "fully_answered": false,
+        "read_calls": 0
+      }
+    },
+    "original_chinese_cls": {
+      "initial": {
+        "n": 24,
+        "semantically_correct": 8,
+        "form_ready": 1,
+        "all_requested_read_back": 1,
+        "fully_answered": 1,
+        "read_calls": 2,
+        "read_status": {
+          "200": 2
+        },
+        "fully_answered_ids": [
+          "V714"
+        ]
+      },
+      "clarified": {
+        "n": 24,
+        "semantically_correct": 7,
+        "form_ready": 2,
+        "all_requested_read_back": 2,
+        "fully_answered": 2,
+        "read_calls": 3,
+        "read_status": {
+          "200": 3
+        },
+        "fully_answered_ids": [
+          "V714",
+          "V719"
+        ]
+      },
+      "new_goal_case": {
+        "id": "V716",
+        "planned": {
+          "family": "abstain",
+          "fields": []
+        },
+        "form_ready": false,
+        "rejudged": false,
+        "new_goal_unclassified": true,
+        "fully_answered": false,
+        "read_calls": 0
+      }
+    },
+    "augmented_characters": {
+      "initial": {
+        "n": 24,
+        "semantically_correct": 8,
+        "form_ready": 0,
+        "all_requested_read_back": 0,
+        "fully_answered": 0,
+        "read_calls": 0,
+        "read_status": {},
+        "fully_answered_ids": []
+      },
+      "clarified": {
+        "n": 24,
+        "semantically_correct": 7,
+        "form_ready": 1,
+        "all_requested_read_back": 1,
+        "fully_answered": 1,
+        "read_calls": 1,
+        "read_status": {
+          "200": 1
+        },
+        "fully_answered_ids": [
+          "V719"
+        ]
+      },
+      "new_goal_case": {
+        "id": "V716",
+        "planned": {
+          "family": "abstain",
+          "fields": []
+        },
+        "form_ready": false,
+        "rejudged": false,
+        "new_goal_unclassified": true,
+        "fully_answered": false,
+        "read_calls": 0
+      }
+    },
+    "augmented_chinese_cls": {
+      "initial": {
+        "n": 24,
+        "semantically_correct": 7,
+        "form_ready": 0,
+        "all_requested_read_back": 0,
+        "fully_answered": 0,
+        "read_calls": 0,
+        "read_status": {},
+        "fully_answered_ids": []
+      },
+      "clarified": {
+        "n": 24,
+        "semantically_correct": 6,
+        "form_ready": 1,
+        "all_requested_read_back": 1,
+        "fully_answered": 1,
+        "read_calls": 1,
+        "read_status": {
+          "200": 1
+        },
+        "fully_answered_ids": [
+          "V719"
+        ]
+      },
+      "new_goal_case": {
+        "id": "V716",
+        "planned": {
+          "family": "abstain",
+          "fields": []
+        },
+        "form_ready": false,
+        "rejudged": false,
+        "new_goal_unclassified": true,
+        "fully_answered": false,
+        "read_calls": 0
+      }
+    }
+  },
+  "rejudged_predictions": {
+    "original_characters": {
+      "initial": {
+        "n": 24,
+        "semantically_correct": 7,
+        "form_ready": 0,
+        "all_requested_read_back": 0,
+        "fully_answered": 0,
+        "read_calls": 0,
+        "read_status": {},
+        "fully_answered_ids": []
+      },
+      "clarified": {
+        "n": 24,
+        "semantically_correct": 6,
+        "form_ready": 2,
+        "all_requested_read_back": 2,
+        "fully_answered": 2,
+        "read_calls": 3,
+        "read_status": {
+          "200": 3
+        },
+        "fully_answered_ids": [
+          "V718",
+          "V719"
+        ]
+      },
+      "new_goal_case": {
+        "id": "V716",
+        "planned": {
+          "family": "abstain",
+          "fields": []
+        },
+        "form_ready": false,
+        "rejudged": true,
+        "new_goal_unclassified": false,
+        "fully_answered": false,
+        "read_calls": 0
+      }
+    },
+    "original_chinese_cls": {
+      "initial": {
+        "n": 24,
+        "semantically_correct": 8,
+        "form_ready": 1,
+        "all_requested_read_back": 1,
+        "fully_answered": 1,
+        "read_calls": 2,
+        "read_status": {
+          "200": 2
+        },
+        "fully_answered_ids": [
+          "V714"
+        ]
+      },
+      "clarified": {
+        "n": 24,
+        "semantically_correct": 7,
+        "form_ready": 2,
+        "all_requested_read_back": 2,
+        "fully_answered": 2,
+        "read_calls": 3,
+        "read_status": {
+          "200": 3
+        },
+        "fully_answered_ids": [
+          "V714",
+          "V719"
+        ]
+      },
+      "new_goal_case": {
+        "id": "V716",
+        "planned": {
+          "family": "abstain",
+          "fields": []
+        },
+        "form_ready": false,
+        "rejudged": true,
+        "new_goal_unclassified": false,
+        "fully_answered": false,
+        "read_calls": 0
+      }
+    },
+    "augmented_characters": {
+      "initial": {
+        "n": 24,
+        "semantically_correct": 8,
+        "form_ready": 0,
+        "all_requested_read_back": 0,
+        "fully_answered": 0,
+        "read_calls": 0,
+        "read_status": {},
+        "fully_answered_ids": []
+      },
+      "clarified": {
+        "n": 24,
+        "semantically_correct": 7,
+        "form_ready": 1,
+        "all_requested_read_back": 1,
+        "fully_answered": 1,
+        "read_calls": 1,
+        "read_status": {
+          "200": 1
+        },
+        "fully_answered_ids": [
+          "V719"
+        ]
+      },
+      "new_goal_case": {
+        "id": "V716",
+        "planned": {
+          "family": "abstain",
+          "fields": []
+        },
+        "form_ready": false,
+        "rejudged": true,
+        "new_goal_unclassified": false,
+        "fully_answered": false,
+        "read_calls": 0
+      }
+    },
+    "augmented_chinese_cls": {
+      "initial": {
+        "n": 24,
+        "semantically_correct": 7,
+        "form_ready": 0,
+        "all_requested_read_back": 0,
+        "fully_answered": 0,
+        "read_calls": 0,
+        "read_status": {},
+        "fully_answered_ids": []
+      },
+      "clarified": {
+        "n": 24,
+        "semantically_correct": 6,
+        "form_ready": 1,
+        "all_requested_read_back": 1,
+        "fully_answered": 1,
+        "read_calls": 1,
+        "read_status": {
+          "200": 1
+        },
+        "fully_answered_ids": [
+          "V719"
+        ]
+      },
+      "new_goal_case": {
+        "id": "V716",
+        "planned": {
+          "family": "abstain",
+          "fields": []
+        },
+        "form_ready": false,
+        "rejudged": true,
+        "new_goal_unclassified": false,
+        "fully_answered": false,
+        "read_calls": 0
+      }
+    }
+  },
+  "signed_callback_check": {
+    "id": "V714",
+    "callback_visible": false,
+    "callback_completed": true
+  },
+  "case_without_owner_role": {
+    "id": "V723",
+    "missing": [
+      "owner_role"
+    ],
+    "form_ready": false,
+    "fully_answered": false
+  }
+}
