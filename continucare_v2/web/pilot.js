@@ -1207,6 +1207,7 @@ function staffAge() {
 function deskUpdateText() {
   if (deskNotice === "outside") return "筛选外有新待办。";
   if (deskNotice === "changed") return "列表有更新，可点击“立即更新”。";
+  if (deskNotice === "unread") return "暂时无法读取最新随访队列，可点击“立即更新”。";
   return "";
 }
 
@@ -1372,8 +1373,7 @@ function callbackHandoffTag(handoff) {
 }
 
 function activeDeskSearch() {
-  return deskSearchQuery && deskSearchResults?.query === deskSearchQuery
-    && !(overview?.actor.role === "terminal" && terminalWindow.openedFrom) ? deskSearchResults : undefined;
+  return deskSearchQuery && deskSearchResults?.query === deskSearchQuery ? deskSearchResults : undefined;
 }
 
 async function readDeskSearch(query, page = 1, previous) {
@@ -1468,8 +1468,6 @@ function deskSearchForm(terminalOnly = false) {
 }
 
 function matchingDeskVisits(visits, terminalOnly = false) {
-  const windowCase = terminalOnly && terminalWindow.openedFrom;
-  if (windowCase && deskSearchQuery === caseRef(windowCase)) return visits.filter(item => item.id === windowCase);
   const reference = deskSearchQuery.replace(/^随访编号/, "").replace(/[\s-]/g, "");
   const canMatchReference = /^[A-F0-9]{1,32}$/.test(reference);
   return visits.filter(item =>
@@ -11401,7 +11399,9 @@ async function checkHandoffReceipt(key) {
       requestedName: pending.name, currentRead: false };
     terminalHandoffDrafts.set(key, { ...pending, uncertain: false, confirmed: true });
     try {
-      await refreshDesk(undefined, followupRequestTimeoutMs);
+      const search = activeDeskSearch();
+      const outsideWindowCase = search?.window && search.raw !== pending.visit;
+      await refreshDesk(undefined, followupRequestTimeoutMs, outsideWindowCase);
     } catch (problem) {
       if (problem.status === 401 || overview?.actor.role !== "terminal") throw problem;
       render();
@@ -11611,17 +11611,27 @@ async function resumeTerminalWindow(view) {
   const from = view.openedFrom;
   const nurse = view.openedFromNurse;
   const previous = view.result.cases;
-  try {
-    const next = await readTerminalWindow(view.range);
-    if (terminalWindow !== view) return;
-    view.result = next;
-    view.needsRefresh = false;
-  } catch (problem) {
-    if (terminalWindow !== view) return;
-    if (problem.status === 401) throw problem;
-    view.needsRefresh = true;
+  // Refresh the queue below the window when leaving a single case. The two reads can fail independently.
+  const refreshQueue = activeDeskSearch()?.window === view || deskNotice === "unread";
+  const [next, board] = await Promise.allSettled([
+    readTerminalWindow(view.range),
+    refreshQueue ? readDesk(true, terminal, undefined, followupRequestTimeoutMs) : undefined,
+  ]);
+  if (terminalWindow !== view) return;
+  for (const read of [next, board]) {
+    if (read.status === "rejected" && read.reason?.status === 401) throw read.reason;
   }
+  if (refreshQueue) {
+    const queueCurrent = board.status === "fulfilled";
+    if (queueCurrent) terminal = board.value;
+    if (verifiedTerminalHandoff) verifiedTerminalHandoff.currentRead = queueCurrent;
+    deskNotice = queueCurrent ? undefined : "unread";
+    staffPolledAt = queueCurrent ? new Date() : undefined;
+  }
+  view.needsRefresh = next.status === "rejected";
+  if (!view.needsRefresh) view.result = next.value;
   deskSearchDraft = deskSearchQuery = "";
+  deskSearchResults = deskPageAnchor = undefined;
   view.open = true;
   if (!view.needsRefresh) view.openedFrom = undefined;
   render();
@@ -11646,35 +11656,40 @@ function planRegisterPanel() {
     delete panel.dataset.planRegisterVisit;
     output.replaceChildren();
   }
-  async function read(number, source, before) {
+  async function read(number, source, { before, revision } = {}) {
     clear();
     const pending = generation;
     panel.dataset.planRegisterVisit = number.trim().toLowerCase();
     const params = new URLSearchParams({ number, source });
     if (before) params.set("before", String(before));
+    if (revision) params.set("revision", revision);
     const result = await request("/api/team/plan-register?" + params, undefined, {}, followupRequestTimeoutMs);
     if (pending !== generation || !panel.isConnected || !panel.open) return;
     panel.dataset.planRegisterVisit = result.visit;
     const heading = h("h3", { tabindex: "-1" }, "随访 " + caseRef(result.visit) + " 的签发记录");
-    output.replaceChildren(heading, h("p", {}, "最新签发为第 " + result.latest_revision + " 版"
-      + (result.backup_stopped ? " · 备份恢复后已停止" : result.withdrawn ? " · 计划已撤下" : "")),
+    const status = result.backup_stopped ? "备份恢复后已停止" : result.withdrawn ? "计划已撤下" : "";
+    const versionStatus = revision ? status : "最新签发为第 " + result.latest_revision + " 版" + (status ? " · " + status : "");
+    const signedTime = revision ? shanghaiInputTime : when;
+    output.replaceChildren(heading, ...(versionStatus ? [h("p", {}, versionStatus)] : []),
       result.entries.length ? h("ol", { class: "checkin-list" }, result.entries.map(row =>
         h("li", { class: "care-message" }, h("strong", {}, "第 " + row.revision + " 版 · " + originNames[row.source]),
-          h("p", {}, "签发于 ", h("time", { datetime: row.published_at }, when.format(new Date(row.published_at)))),
+          h("p", {}, "签发于 ", h("time", { datetime: row.published_at }, signedTime.format(new Date(row.published_at)))),
           h("p", {}, "该版复诊日期 ", h("time", { datetime: row.appointment }, row.appointment)))))
-        : h("p", {}, "所选来源没有可查看的签发记录。"));
-    if (result.next_before) {
+        : h("p", {}, revision ? "没有可核对的第 " + revision + " 版签发记录。" : "所选来源没有可查看的签发记录。"));
+    if (!revision && result.next_before) {
       output.append(button("查看更早的签发记录", "secondary",
-        control => run(control, () => read(result.visit, source, result.next_before))));
+        control => run(control, () => read(result.visit, source, { before: result.next_before }))));
     }
     heading.focus();
   }
   const form = formNode([
     field("number", "随访编号（12 位或完整编号）", "", { id: "plan-register-number", maxlength: "32" }),
+    field("revision", "签发版次（选填）", "", { id: "plan-register-revision", required: false,
+      inputmode: "numeric", pattern: "[1-9][0-9]*", maxlength: "19" }),
     h("label", { class: "pilot-field" }, "签发来源", h("select", { name: "source" },
       h("option", { value: "all" }, "全部来源"), h("option", { value: "hospital" }, originNames.hospital),
       h("option", { value: "manual" }, originNames.manual))),
-  ], "查询签发记录", values => read(values.number, values.source));
+  ], "查询签发记录", values => read(values.number, values.source, { revision: values.revision }));
   form.addEventListener("input", clear);
   const panel = h("details", { class: "panel care-detail" }, h("summary", {}, "计划签发登记"), form, output);
   panel.addEventListener("toggle", () => { if (!panel.open) clear(); });
@@ -11729,13 +11744,18 @@ function terminalWindowPanel() {
             event.last_attempt && h("span", { class: "helper" },
               " · 上次登记未接通 ", h("time", { datetime: event.last_attempt }, when.format(new Date(event.last_attempt))))))),
         button("打开原随访交接", "secondary", control => run(control, async () => {
-          await refreshDesk(() => {
-            deskSearchDraft = deskSearchQuery = caseRef(item.id);
-            view.openedFrom = item.id;
-            view.openedFromNurse = item.nurse_id;
-            onlyDueCallbacks = false;
-          }, followupRequestTimeoutMs);
-          workspace.querySelector("#staffing-" + item.id)?.focus();
+          lastDeskPoll = deskPollSequence;
+          const result = await readDeskSearch(item.id);
+          if (terminalWindow !== view) return;
+          deskSearchDraft = deskSearchQuery = caseRef(item.id);
+          deskSearchResults = { query: deskSearchQuery, result, raw: item.id, window: view };
+          view.openedFrom = item.id;
+          view.openedFromNurse = item.nurse_id;
+          onlyDueCallbacks = false;
+          deskPageKey = outsideDeskState = deskNotice = undefined;
+          staffPolledAt = new Date();
+          render();
+          (workspace.querySelector("#staffing-" + item.id) || workspace.querySelector("#desk-queue-title"))?.focus();
         }), { id: "terminal-window-case-" + item.id })))) : h("p", { class: "helper" }, "这个时段没有需要核对的预约、签到截止或待约回拨。"));
   const form = formNode([
     field("start", "开始时间", view.start, { id: "terminal-window-start", type: "datetime-local" }),
@@ -12103,7 +12123,8 @@ function terminalScopePairForm(staff) {
 
 function terminalPage() {
   if (!terminal) return h("p", { class: "helper" }, "医院终端暂不可用。");
-  const currentDesk = activeDeskSearch() ? { ...terminal, ...activeDeskSearch().result } : terminal;
+  const search = activeDeskSearch();
+  const currentDesk = search ? { ...terminal, ...search.result } : terminal;
   const names = terminalStaffNames(currentDesk.staff);
   const roster = currentDesk.staff.map(person => ({ ...person, label: names.get(person.id) }));
   const staff = roster.filter(person => !person.revoked);
@@ -12129,7 +12150,7 @@ function terminalPage() {
   const doctorOwner = !deskSearchQuery && doctorOptions.find(person => person.id === terminalDoctorFilter);
   const forDoctor = doctorOwner ? owned.filter(item => item.doctor_id === doctorOwner.id) : owned;
   const canGroup = !deskSearchQuery && !shiftOwner && !onlyDueCallbacks && !onlyPendingHandoffs;
-  const rows = deskSearchQuery ? activeDeskSearch() ? owned : matchingDeskVisits(owned, true)
+  const rows = deskSearchQuery ? search ? owned : matchingDeskVisits(owned, true)
     : shiftOwner ? [...withWork, ...withoutWork, ...leftShift] : onlyDueCallbacks ? due : onlyPendingHandoffs ? pending
       : deskLane === "all" ? forDoctor : forDoctor.filter(item => item.queue_lane === deskLane);
   const view = deskSearchQuery ? "search/" + deskSearchQuery : (shiftOwner ? "shift/" + shiftOwner.id : onlyDueCallbacks ? "callbacks"
@@ -12141,7 +12162,9 @@ function terminalPage() {
   const focusedList = !canGroup || !!doctorOwner;
   const receiptNurse = shiftOwner && terminalShiftReceipt && owned.find(item => item.id === terminalShiftReceipt)?.nurse;
   const verified = verifiedTerminalHandoff;
-  const verifiedOwner = verified?.currentRead && owned.find(item => item.id === verified.visit)?.[verified.role];
+  const verifiedRows = search?.window && verified?.visit !== search.raw ? terminal.visits : owned;
+  const verifiedRow = verified?.currentRead && verifiedRows.find(item => item.id === verified.visit);
+  const verifiedOwner = verifiedRow && (names.get(verifiedRow[verified.role + "_id"]) || verifiedRow[verified.role]);
   const scheduleHealth = currentDesk.cadence_health;
   const update = button("立即更新", "subtle", control => run(control, refreshDesk));
   return h("div", {}, title("院内运维", "医院随访终端", null, update),
@@ -12361,7 +12384,9 @@ async function refreshDesk(beforeRender, timeoutMs, returnToQueue = false) {
   if (search) {
     const result = await readDeskSearch(search.raw, search.result.page);
     deskSearchResults = { ...search, result };
-    if (isTerminal && verifiedTerminalHandoff) verifiedTerminalHandoff.currentRead = true;
+    if (isTerminal && verifiedTerminalHandoff && (!search.window || search.raw === verifiedTerminalHandoff.visit)) {
+      verifiedTerminalHandoff.currentRead = true;
+    }
   } else if (isTerminal) {
     terminal = await readDesk(true, returnToQueue ? terminal : undefined, undefined, timeoutMs);
     if (!previous) restoreTerminalHandoffMarkers();

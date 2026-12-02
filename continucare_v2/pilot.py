@@ -1650,7 +1650,7 @@ def create_pilot_app(
         query = request.query_params
         value = await run_in_threadpool(
             read_plan_register, store, token(request), namespace, query.get("number", ""),
-            query.get("source", "all"), query.get("before", ""),
+            query.get("source", "all"), query.get("before", ""), revision=query.get("revision", ""),
         )
         return JSONResponse(value)
 

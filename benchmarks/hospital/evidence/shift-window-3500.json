@@ -1,0 +1,6356 @@
+{
+  "case_count": 3500,
+  "browser": "159.0.8154.6",
+  "block_orders": [
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ]
+  ],
+  "summary": {
+    "baseline": {
+      "confirmed": {
+        "n": 12,
+        "elapsed_ms": {
+          "p50": 1133.35,
+          "p95_nearest_rank": 1272.16
+        },
+        "first_open_ms": {
+          "p50": 227.87,
+          "p95_nearest_rank": 356.8
+        },
+        "return_ms": {
+          "p50": 60.3,
+          "p95_nearest_rank": 69.9
+        },
+        "http_calls": {
+          "p50": 6.0,
+          "p95_nearest_rank": 6
+        },
+        "response_body_bytes": {
+          "p50": 9175513.0,
+          "p95_nearest_rank": 9183139
+        }
+      },
+      "interrupted": {
+        "n": 12,
+        "elapsed_ms": {
+          "p50": 1127.0,
+          "p95_nearest_rank": 2014.08
+        },
+        "first_open_ms": {
+          "p50": 228.23,
+          "p95_nearest_rank": 855.93
+        },
+        "return_ms": {
+          "p50": 47.96,
+          "p95_nearest_rank": 88.22
+        },
+        "http_calls": {
+          "p50": 7.0,
+          "p95_nearest_rank": 7
+        },
+        "response_body_bytes": {
+          "p50": 9175531.5,
+          "p95_nearest_rank": 9183156
+        }
+      },
+      "empty": {
+        "n": 12,
+        "elapsed_ms": {
+          "p50": 916.5,
+          "p95_nearest_rank": 1152.67
+        },
+        "first_open_ms": {
+          "p50": 326.02,
+          "p95_nearest_rank": 344.14
+        },
+        "return_ms": {
+          "p50": 57.51,
+          "p95_nearest_rank": 66.02
+        },
+        "http_calls": {
+          "p50": 4.0,
+          "p95_nearest_rank": 4
+        },
+        "response_body_bytes": {
+          "p50": 6116374.0,
+          "p95_nearest_rank": 6120611
+        }
+      }
+    },
+    "candidate": {
+      "confirmed": {
+        "n": 12,
+        "elapsed_ms": {
+          "p50": 742.72,
+          "p95_nearest_rank": 787.52
+        },
+        "first_open_ms": {
+          "p50": 63.55,
+          "p95_nearest_rank": 72.88
+        },
+        "return_ms": {
+          "p50": 351.62,
+          "p95_nearest_rank": 383.12
+        },
+        "http_calls": {
+          "p50": 7.0,
+          "p95_nearest_rank": 7
+        },
+        "response_body_bytes": {
+          "p50": 3064197.0,
+          "p95_nearest_rank": 3066739
+        }
+      },
+      "interrupted": {
+        "n": 12,
+        "elapsed_ms": {
+          "p50": 817.94,
+          "p95_nearest_rank": 924.58
+        },
+        "first_open_ms": {
+          "p50": 64.65,
+          "p95_nearest_rank": 102.51
+        },
+        "return_ms": {
+          "p50": 363.02,
+          "p95_nearest_rank": 374.74
+        },
+        "http_calls": {
+          "p50": 8.0,
+          "p95_nearest_rank": 8
+        },
+        "response_body_bytes": {
+          "p50": 3064212.5,
+          "p95_nearest_rank": 3066754
+        }
+      },
+      "empty": {
+        "n": 12,
+        "elapsed_ms": {
+          "p50": 749.13,
+          "p95_nearest_rank": 941.82
+        },
+        "first_open_ms": {
+          "p50": 57.48,
+          "p95_nearest_rank": 63.06
+        },
+        "return_ms": {
+          "p50": 348.2,
+          "p95_nearest_rank": 370.96
+        },
+        "http_calls": {
+          "p50": 5.0,
+          "p95_nearest_rank": 5
+        },
+        "response_body_bytes": {
+          "p50": 3061073.5,
+          "p95_nearest_rank": 3063192
+        }
+      }
+    }
+  },
+  "by_block": {
+    "1": {
+      "baseline": {
+        "confirmed": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 1108.6,
+            "p95_nearest_rank": 1272.16
+          },
+          "first_open_ms": {
+            "p50": 227.62,
+            "p95_nearest_rank": 356.8
+          },
+          "return_ms": {
+            "p50": 55.29,
+            "p95_nearest_rank": 67.71
+          },
+          "http_calls": {
+            "p50": 6.0,
+            "p95_nearest_rank": 6
+          },
+          "response_body_bytes": {
+            "p50": 9175513.0,
+            "p95_nearest_rank": 9183139
+          }
+        },
+        "interrupted": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 1084.24,
+            "p95_nearest_rank": 1871.93
+          },
+          "first_open_ms": {
+            "p50": 227.44,
+            "p95_nearest_rank": 855.93
+          },
+          "return_ms": {
+            "p50": 58.19,
+            "p95_nearest_rank": 88.22
+          },
+          "http_calls": {
+            "p50": 7.0,
+            "p95_nearest_rank": 7
+          },
+          "response_body_bytes": {
+            "p50": 9175530.0,
+            "p95_nearest_rank": 9183156
+          }
+        },
+        "empty": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 1040.17,
+            "p95_nearest_rank": 1152.67
+          },
+          "first_open_ms": {
+            "p50": 330.75,
+            "p95_nearest_rank": 344.14
+          },
+          "return_ms": {
+            "p50": 57.79,
+            "p95_nearest_rank": 66.02
+          },
+          "http_calls": {
+            "p50": 4.0,
+            "p95_nearest_rank": 4
+          },
+          "response_body_bytes": {
+            "p50": 6116374.0,
+            "p95_nearest_rank": 6120611
+          }
+        }
+      },
+      "candidate": {
+        "confirmed": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 764.1,
+            "p95_nearest_rank": 787.52
+          },
+          "first_open_ms": {
+            "p50": 65.64,
+            "p95_nearest_rank": 72.88
+          },
+          "return_ms": {
+            "p50": 354.88,
+            "p95_nearest_rank": 383.12
+          },
+          "http_calls": {
+            "p50": 7.0,
+            "p95_nearest_rank": 7
+          },
+          "response_body_bytes": {
+            "p50": 3064197.0,
+            "p95_nearest_rank": 3066739
+          }
+        },
+        "interrupted": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 825.96,
+            "p95_nearest_rank": 924.58
+          },
+          "first_open_ms": {
+            "p50": 66.0,
+            "p95_nearest_rank": 102.51
+          },
+          "return_ms": {
+            "p50": 363.02,
+            "p95_nearest_rank": 367.97
+          },
+          "http_calls": {
+            "p50": 8.0,
+            "p95_nearest_rank": 8
+          },
+          "response_body_bytes": {
+            "p50": 3064212.0,
+            "p95_nearest_rank": 3066754
+          }
+        },
+        "empty": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 754.58,
+            "p95_nearest_rank": 941.82
+          },
+          "first_open_ms": {
+            "p50": 56.42,
+            "p95_nearest_rank": 63.06
+          },
+          "return_ms": {
+            "p50": 349.19,
+            "p95_nearest_rank": 370.96
+          },
+          "http_calls": {
+            "p50": 5.0,
+            "p95_nearest_rank": 5
+          },
+          "response_body_bytes": {
+            "p50": 3061073.5,
+            "p95_nearest_rank": 3063192
+          }
+        }
+      }
+    },
+    "2": {
+      "baseline": {
+        "confirmed": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 1149.87,
+            "p95_nearest_rank": 1249.15
+          },
+          "first_open_ms": {
+            "p50": 230.34,
+            "p95_nearest_rank": 345.81
+          },
+          "return_ms": {
+            "p50": 66.42,
+            "p95_nearest_rank": 69.9
+          },
+          "http_calls": {
+            "p50": 6.0,
+            "p95_nearest_rank": 6
+          },
+          "response_body_bytes": {
+            "p50": 9175511.5,
+            "p95_nearest_rank": 9180595
+          }
+        },
+        "interrupted": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 1162.53,
+            "p95_nearest_rank": 2014.08
+          },
+          "first_open_ms": {
+            "p50": 283.76,
+            "p95_nearest_rank": 342.25
+          },
+          "return_ms": {
+            "p50": 44.98,
+            "p95_nearest_rank": 55.63
+          },
+          "http_calls": {
+            "p50": 7.0,
+            "p95_nearest_rank": 7
+          },
+          "response_body_bytes": {
+            "p50": 9176799.0,
+            "p95_nearest_rank": 9183153
+          }
+        },
+        "empty": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 900.08,
+            "p95_nearest_rank": 1013.85
+          },
+          "first_open_ms": {
+            "p50": 275.0,
+            "p95_nearest_rank": 331.04
+          },
+          "return_ms": {
+            "p50": 54.74,
+            "p95_nearest_rank": 62.74
+          },
+          "http_calls": {
+            "p50": 4.0,
+            "p95_nearest_rank": 4
+          },
+          "response_body_bytes": {
+            "p50": 6116375.0,
+            "p95_nearest_rank": 6120609
+          }
+        }
+      },
+      "candidate": {
+        "confirmed": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 662.39,
+            "p95_nearest_rank": 744.58
+          },
+          "first_open_ms": {
+            "p50": 63.15,
+            "p95_nearest_rank": 63.98
+          },
+          "return_ms": {
+            "p50": 294.45,
+            "p95_nearest_rank": 357.53
+          },
+          "http_calls": {
+            "p50": 7.0,
+            "p95_nearest_rank": 7
+          },
+          "response_body_bytes": {
+            "p50": 3064196.5,
+            "p95_nearest_rank": 3065891
+          }
+        },
+        "interrupted": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 784.42,
+            "p95_nearest_rank": 858.57
+          },
+          "first_open_ms": {
+            "p50": 63.23,
+            "p95_nearest_rank": 68.37
+          },
+          "return_ms": {
+            "p50": 361.69,
+            "p95_nearest_rank": 374.74
+          },
+          "http_calls": {
+            "p50": 8.0,
+            "p95_nearest_rank": 8
+          },
+          "response_body_bytes": {
+            "p50": 3064635.0,
+            "p95_nearest_rank": 3066753
+          }
+        },
+        "empty": {
+          "n": 6,
+          "elapsed_ms": {
+            "p50": 701.95,
+            "p95_nearest_rank": 776.78
+          },
+          "first_open_ms": {
+            "p50": 58.23,
+            "p95_nearest_rank": 61.46
+          },
+          "return_ms": {
+            "p50": 297.09,
+            "p95_nearest_rank": 367.12
+          },
+          "http_calls": {
+            "p50": 5.0,
+            "p95_nearest_rank": 5
+          },
+          "response_body_bytes": {
+            "p50": 3061074.0,
+            "p95_nearest_rank": 3063191
+          }
+        }
+      }
+    }
+  },
+  "candidate_minus_baseline_ms": {
+    "confirmed": {
+      "p50": -377.41,
+      "p95_nearest_rank": -170.33
+    },
+    "interrupted": {
+      "p50": -359.64,
+      "p95_nearest_rank": -18.29
+    },
+    "empty": {
+      "p50": -132.09,
+      "p95_nearest_rank": 66.27
+    }
+  },
+  "trials": [
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 1,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 939.72,
+      "first_open_ms": 226.45,
+      "return_ms": 57.02,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060546
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060547
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060547
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 1,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 942.87,
+      "first_open_ms": 224.31,
+      "return_ms": 57.42,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060547
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060548
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060548
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 1,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 777.19,
+      "first_open_ms": 214.44,
+      "return_ms": 54.7,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059699
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059699
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 2,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1093.72,
+      "first_open_ms": 225.11,
+      "return_ms": 58.95,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059699
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059700
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059700
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 2,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 760.78,
+      "first_open_ms": 210.65,
+      "return_ms": 56.69,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058851
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058851
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 2,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1091.24,
+      "first_open_ms": 227.29,
+      "return_ms": 52.63,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058851
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058852
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058852
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 3,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1091.78,
+      "first_open_ms": 337.24,
+      "return_ms": 66.02,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058003
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058003
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 3,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1029.73,
+      "first_open_ms": 227.23,
+      "return_ms": 53.56,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058003
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058004
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058004
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 3,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1074.76,
+      "first_open_ms": 227.92,
+      "return_ms": 42.52,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058004
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058005
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058005
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 4,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1125.95,
+      "first_open_ms": 227.95,
+      "return_ms": 47.99,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058005
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058006
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058006
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 4,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1071.14,
+      "first_open_ms": 228.37,
+      "return_ms": 47.7,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058006
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058007
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058007
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 4,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1033.44,
+      "first_open_ms": 344.14,
+      "return_ms": 37.32,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057158
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057158
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 5,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1871.93,
+      "first_open_ms": 855.93,
+      "return_ms": 88.22,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057158
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057159
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057159
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 5,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1152.67,
+      "first_open_ms": 343.57,
+      "return_ms": 58.89,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056310
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056310
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 5,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1272.16,
+      "first_open_ms": 336.09,
+      "return_ms": 67.71,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056310
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056312
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056312
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 6,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1046.9,
+      "first_open_ms": 324.25,
+      "return_ms": 64.1,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055463
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055463
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 6,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1159.82,
+      "first_open_ms": 356.8,
+      "return_ms": 61.02,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055463
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055465
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055465
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "trial": 6,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1175.24,
+      "first_open_ms": 226.95,
+      "return_ms": 63.93,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055465
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055467
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055467
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 1,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 769.39,
+      "first_open_ms": 67.61,
+      "return_ms": 383.12,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060547
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 1,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 924.58,
+      "first_open_ms": 102.51,
+      "return_ms": 362.19,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060548
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 1,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 843.46,
+      "first_open_ms": 57.45,
+      "return_ms": 343.34,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059699
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 2,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 845.08,
+      "first_open_ms": 65.45,
+      "return_ms": 366.58,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059700
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 2,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 753.35,
+      "first_open_ms": 63.06,
+      "return_ms": 355.05,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058851
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 2,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 743.17,
+      "first_open_ms": 63.18,
+      "return_ms": 351.8,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058852
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 3,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 755.8,
+      "first_open_ms": 57.51,
+      "return_ms": 356.02,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058003
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 3,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 742.27,
+      "first_open_ms": 64.66,
+      "return_ms": 336.52,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058004
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 3,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 825.81,
+      "first_open_ms": 65.06,
+      "return_ms": 363.85,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058005
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 4,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 758.81,
+      "first_open_ms": 66.63,
+      "return_ms": 356.35,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058006
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 4,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 811.6,
+      "first_open_ms": 66.56,
+      "return_ms": 367.97,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058007
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 4,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 654.33,
+      "first_open_ms": 55.38,
+      "return_ms": 239.93,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057158
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 5,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 795.79,
+      "first_open_ms": 64.24,
+      "return_ms": 349.64,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057159
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 5,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 723.7,
+      "first_open_ms": 50.07,
+      "return_ms": 334.47,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056310
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 5,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 782.32,
+      "first_open_ms": 62.83,
+      "return_ms": 372.67,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1566
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056312
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 6,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 941.82,
+      "first_open_ms": 50.07,
+      "return_ms": 370.96,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055463
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 6,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 787.52,
+      "first_open_ms": 72.88,
+      "return_ms": 353.42,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1566
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055465
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 1,
+      "trial": 6,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 826.11,
+      "first_open_ms": 91.88,
+      "return_ms": 359.01,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1566
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055467
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 1,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 858.57,
+      "first_open_ms": 68.37,
+      "return_ms": 374.74,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060547
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 1,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 776.78,
+      "first_open_ms": 54.44,
+      "return_ms": 367.12,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059698
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 1,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 614.51,
+      "first_open_ms": 63.17,
+      "return_ms": 241.32,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059699
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 2,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 760.68,
+      "first_open_ms": 61.46,
+      "return_ms": 355.2,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058850
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 2,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 710.27,
+      "first_open_ms": 63.91,
+      "return_ms": 345.4,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058851
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 2,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 794.8,
+      "first_open_ms": 63.52,
+      "return_ms": 370.22,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058852
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 3,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 613.29,
+      "first_open_ms": 61.65,
+      "return_ms": 242.11,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058853
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 3,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 691.41,
+      "first_open_ms": 64.05,
+      "return_ms": 257.48,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058854
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 3,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 744.92,
+      "first_open_ms": 57.74,
+      "return_ms": 353.07,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058005
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 4,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 695.39,
+      "first_open_ms": 61.82,
+      "return_ms": 256.74,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058006
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 4,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 658.99,
+      "first_open_ms": 58.73,
+      "return_ms": 241.11,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057157
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 4,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 612.1,
+      "first_open_ms": 62.87,
+      "return_ms": 243.5,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057158
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 5,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 646.71,
+      "first_open_ms": 60.48,
+      "return_ms": 241.1,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056309
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 5,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 727.2,
+      "first_open_ms": 63.98,
+      "return_ms": 351.45,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1565
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056310
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 5,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 824.29,
+      "first_open_ms": 62.36,
+      "return_ms": 372.62,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1566
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056312
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 6,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 744.58,
+      "first_open_ms": 63.13,
+      "return_ms": 357.53,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1566
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056314
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 6,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 774.05,
+      "first_open_ms": 62.93,
+      "return_ms": 353.15,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1566
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056316
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "block": 2,
+      "trial": 6,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 657.73,
+      "first_open_ms": 56.59,
+      "return_ms": 240.47,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "bytes": 51
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 716
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055467
+        },
+        {
+          "method": "POST",
+          "path": "/api/team/desk-search",
+          "status": 200,
+          "bytes": 1564
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 1,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1058.88,
+      "first_open_ms": 225.91,
+      "return_ms": 47.77,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060546
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060547
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3060547
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 1,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 894.83,
+      "first_open_ms": 327.8,
+      "return_ms": 62.74,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059698
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059698
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 1,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1139.59,
+      "first_open_ms": 227.79,
+      "return_ms": 69.2,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059698
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059699
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3059699
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 2,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 905.32,
+      "first_open_ms": 221.22,
+      "return_ms": 50.86,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058850
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058850
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 2,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1044.31,
+      "first_open_ms": 226.29,
+      "return_ms": 66.13,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058850
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058851
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058851
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 2,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1164.95,
+      "first_open_ms": 228.09,
+      "return_ms": 40.48,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058851
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058852
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058852
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 3,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1177.5,
+      "first_open_ms": 227.33,
+      "return_ms": 69.9,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058852
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058853
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058853
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 3,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1093.9,
+      "first_open_ms": 229.43,
+      "return_ms": 41.48,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058853
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058854
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058854
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 3,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 796.18,
+      "first_open_ms": 222.19,
+      "return_ms": 58.33,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058005
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058005
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 4,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1160.1,
+      "first_open_ms": 338.1,
+      "return_ms": 48.15,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058005
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058006
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3058006
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 4,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 927.68,
+      "first_open_ms": 330.8,
+      "return_ms": 51.16,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057157
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057157
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 4,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1160.14,
+      "first_open_ms": 342.17,
+      "return_ms": 59.57,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057157
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057158
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3057158
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 5,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1013.85,
+      "first_open_ms": 331.04,
+      "return_ms": 38.85,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056309
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056309
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 5,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1249.15,
+      "first_open_ms": 345.81,
+      "return_ms": 66.72,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056309
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056310
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056310
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 5,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 2014.08,
+      "first_open_ms": 342.25,
+      "return_ms": 55.63,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056310
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056312
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056312
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 6,
+      "scene": "confirmed",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1127.11,
+      "first_open_ms": 232.9,
+      "return_ms": 53.75,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056312
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056314
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056314
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 6,
+      "scene": "interrupted",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 1288.03,
+      "first_open_ms": 340.53,
+      "return_ms": 42.2,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "bytes": 153
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056314
+        },
+        {
+          "method": "POST",
+          "path": "/api/terminal/reassign",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/reassign-receipt",
+          "status": 200,
+          "bytes": 14
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056316
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 743
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3056316
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "trial": 6,
+      "scene": "empty",
+      "outcome": "verified_next_case",
+      "elapsed_ms": 777.26,
+      "first_open_ms": 207.78,
+      "return_ms": 59.28,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "bytes": 0
+        }
+      ],
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055467
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal/shift-window",
+          "status": 200,
+          "bytes": 471
+        },
+        {
+          "method": "GET",
+          "path": "/api/terminal",
+          "status": 200,
+          "bytes": 3055467
+        }
+      ]
+    }
+  ]
+}

@@ -8,8 +8,13 @@ from .store import WorkflowError
 PAGE_SIZE = 10
 
 
+def _valid_revision(value: str) -> bool:
+    return bool(re.fullmatch(r"[1-9][0-9]{0,18}", value)) and int(value) <= 2**63 - 1
+
+
 def read_plan_register(
     store: PilotStore, token: str, namespace: str, number: str, source: str = "all", before: str = "",
+    *, revision: str = "",
 ) -> dict:
     with store.tx() as db:
         actor = store._actor(db, token, ("terminal", "doctor", "nurse"))
@@ -18,8 +23,10 @@ def read_plan_register(
             raise WorkflowError(400, "请输入 12 位随访编号或完整编号。")
         if source not in ("all", "hospital", "manual"):
             raise WorkflowError(400, "请选择有效的计划来源。")
-        if before and (not re.fullmatch(r"[1-9][0-9]{0,18}", before) or int(before) > 2**63 - 1):
+        if before and not _valid_revision(before):
             raise WorkflowError(400, "翻页版次无效，请重新查看登记。")
+        if revision and (before or not _valid_revision(revision)):
+            raise WorkflowError(400, "请输入有效的签发版次，指定版次时无需翻页。")
         terminal = actor["role"] == "terminal"
         params = {"prefix": number + "*", "actor": actor["id"], "terminal": terminal, "namespace": namespace}
         candidates = db.execute(
@@ -48,12 +55,17 @@ def read_plan_register(
             match = candidate
         if match is None:
             raise WorkflowError(404, "找不到可核对的计划签发登记。")
-        through = min(match["revision"], int(before) - 1) if before else match["revision"]
+        if revision:
+            bound, through, limit = "=", int(revision), 1
+        else:
+            bound = "<="
+            through = min(match["revision"], int(before) - 1) if before else match["revision"]
+            limit = PAGE_SIZE + 1
         rows = db.execute(
-            """SELECT p.revision,p.published_at,p.appointment,
+            f"""SELECT p.revision,p.published_at,p.appointment,
                       CASE WHEN h.visit_id IS NULL THEN 'manual' ELSE 'hospital' END AS source
                FROM plans p LEFT JOIN hospital_plan_sources h ON h.visit_id=p.visit_id AND h.revision=p.revision
-               WHERE p.visit_id=:visit AND p.revision<=:through
+               WHERE p.visit_id=:visit AND p.revision{bound}:through
                AND (h.visit_id IS NULL OR (h.namespace=:namespace AND (:terminal OR EXISTS (
                    SELECT 1 FROM hospital_followup_scope s
                    WHERE s.account_id=:actor AND s.namespace=h.namespace AND s.subject=h.subject))))
@@ -61,7 +73,7 @@ def read_plan_register(
                                   OR (:source='hospital' AND h.visit_id IS NOT NULL))
                ORDER BY p.revision DESC LIMIT :limit""",
             {**params, "visit": match["id"], "through": through,
-             "source": source, "limit": PAGE_SIZE + 1},
+             "source": source, "limit": limit},
         ).fetchall()
         entries = [dict(row) for row in rows[:PAGE_SIZE]]
         return {"visit": match["id"], "latest_revision": match["revision"], "withdrawn": bool(match["withdrawn"]),

@@ -1,0 +1,66 @@
+{
+  "revision_count": 43,
+  "target_revision": 1,
+  "browser": "chromium",
+  "phase": "baseline",
+  "roles": {
+    "doctor": {
+      "lookup_taps": 5,
+      "total_taps_from_closed_panel": 6,
+      "network_reads": 5,
+      "response_bytes": 5311,
+      "database_reads": {
+        "case_lookup": 5,
+        "signed_rows": 5
+      },
+      "viewport": [
+        390,
+        844
+      ],
+      "browser_title": "ContinuCare · 院外随访",
+      "expected_startup_messages": [
+        "anonymous /api/visits probe returned 401"
+      ]
+    },
+    "nurse": {
+      "lookup_taps": 5,
+      "total_taps_from_closed_panel": 6,
+      "network_reads": 5,
+      "response_bytes": 5311,
+      "database_reads": {
+        "case_lookup": 5,
+        "signed_rows": 5
+      },
+      "viewport": [
+        320,
+        790
+      ],
+      "browser_title": "ContinuCare · 院外随访",
+      "expected_startup_messages": [
+        "anonymous /api/visits probe returned 401"
+      ]
+    },
+    "terminal": {
+      "lookup_taps": 5,
+      "total_taps_from_closed_panel": 6,
+      "network_reads": 5,
+      "response_bytes": 5311,
+      "database_reads": {
+        "case_lookup": 5,
+        "signed_rows": 5
+      },
+      "viewport": [
+        390,
+        844
+      ],
+      "browser_title": "ContinuCare · 院外随访",
+      "expected_startup_messages": [
+        "anonymous /api/visits probe returned 401"
+      ]
+    }
+  },
+  "plan": [
+    "SEARCH p USING INDEX sqlite_autoindex_plans_1 (visit_id=? AND revision<?)",
+    "SEARCH h USING INDEX sqlite_autoindex_hospital_plan_sources_1 (visit_id=? AND revision=?) LEFT-JOIN"
+  ]
+}

@@ -31,3 +31,29 @@ PYTHONPATH=. python benchmarks/hospital/workbench.py \
 ```sh
 PYTHONPATH=. python benchmarks/hospital/desk_search.py --baseline "$BASELINE_CHECKOUT" --candidate . --output "$RESULTS_JSON" --repeat 4 --poll-ms 10500
 ```
+
+## 来电已能说清签发版次
+
+在移动 Chromium 中，合成登记有 43 个签发版次。医生、护士和医院终端都从正常界面查第 1 版。原来各需 5 次查询或翻页，指定版次后各只需 1 次。响应正文由 5,311 字节降至 244 字节，按病例定位和按版次读计划这两类 SQL 也各由 5 次降到 1 次。查不存在的第 44 版只读一次并显示无该版。签发时间带上海年份，覆盖跨年。结果来自手机触控视口模拟，未计字段输入和人工阅读时间。[原版](evidence/plan-register-baseline.json) · [精确查询](evidence/plan-register-exact.json)
+
+## 从交班时段回到原随访
+
+默认首页仅传首批病例的两个候选在 3,500 例合成库中都加快了首屏交班与按号定位。按负责人筛选后完成交班的独立复测中，受限候选的 p50 从 628 毫秒升至 692 毫秒，两轮合计只在 9/24 个配对任务中更快。这个候选留作对照。[全量试验和复跑](first-page/README.md)
+
+在「按时间看签到与回拨」中，终端已经知道目标的完整随访编号。现在打开原随访和核对本次交接后只读取指定病例，返回时并行更新时段和重新呈现的队列。在同样规模的病区，按两种顺序执行 72 次完整任务。正常交班、保存回包中断后核对和原病例已离开队列三个场景分别在 12/12、12/12、11/12 个配对任务中更快。完整任务的 p50 分别从 1,133、1,127、917 毫秒降至 743、818、749 毫秒。正常与中断路径的响应正文从约 9.18 MB 降至 3.06 MB。每条流程多了一次 API 请求，返回队列这一步的中位等待增加约 0.29 至 0.32 秒。[72 次逐项计时与返回状态](evidence/shift-window-3500.json)
+
+### 复跑两个入口
+
+从具有完整 Git 提交历史的项目根目录运行。基线使用已复核的资料。将应用开发环境放在 PATH，并安装 Playwright Chromium。
+
+```sh
+repo=$PWD
+work=$(mktemp -d)
+python benchmarks/replay_checkout.py 139a9c0431113b361040c648c30eae39f15ba693 "$work/base"
+(cd "$work/base" && PYTHONPATH=.:tests_v2 python "$repo/benchmarks/hospital/plan_register_lookup.py" baseline)
+PYTHONPATH=.:tests_v2 python benchmarks/hospital/plan_register_lookup.py exact
+PYTHONPATH="$work/base:$repo/benchmarks/hospital" python benchmarks/hospital/shift_window_workflows.py \
+  --baseline "$work/base" --candidate "$repo" --repeats 6 > "$work/shift.json"
+```
+
+签发登记的复跑会打印各角色的请求和查询计划。交班回放从同一个合成库复制出各自的测试库，换序操作并核对真实交接回执与 SQLite 最终接手人。结果是本机回环测量，院内网络和人员操作时间仍待实测。
