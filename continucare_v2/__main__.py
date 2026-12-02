@@ -35,6 +35,8 @@ def main() -> None:
     parser.add_argument("--his-cache-hours", type=int, default=os.environ.get("CONTINUCARE_HIS_CACHE_HOURS", "0"),
                         help="Keep at most this many hours of same-case hospital history for outages (0–24).")
     parser.add_argument("--agent-key-file", type=Path, default=None)
+    parser.add_argument("--pilot-terminal-gzip-level", type=int, choices=range(10), default=0, metavar="0–9",
+                        help="医院终端大列表的 gzip 压缩级别，0 关闭，窄带链路可选 1。")
     parser.add_argument("--pilot-origin", help="Canonical HTTPS origin behind a local reverse proxy.")
     parser.add_argument("--patient-passkeys", action="store_true", help="Enable optional patient passkeys on the pilot HTTPS origin.")
     parser.add_argument("--pilot-guide-improvements", action="store_true",
@@ -87,7 +89,7 @@ def main() -> None:
     ))
     if not args.pilot and (args.pilot_origin or args.voice_model or args.browser_ocr_assets or
                            args.pilot_clinical_evidence or args.patient_passkeys or args.pilot_guide_improvements
-                           or args.pilot_routine_checkins or operator_action):
+                           or args.pilot_routine_checkins or args.pilot_terminal_gzip_level or operator_action):
         parser.error("pilot options require --pilot")
     if args.pilot_clinical_evidence and not args.his_base_url:
         parser.error("pilot clinical evidence requires an authorized HIS endpoint")
@@ -215,7 +217,7 @@ def main() -> None:
                 enable_guide_improvements=args.pilot_guide_improvements, evidence_planning=evidence_planning,
                 enable_routine_checkins=args.pilot_routine_checkins,
                 summary_archive=archive,
-                previsit_skill=paper_skill,
+                previsit_skill=paper_skill, terminal_gzip_level=args.pilot_terminal_gzip_level,
             )
         else:
             app = create_app(

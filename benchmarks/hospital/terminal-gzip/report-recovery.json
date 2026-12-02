@@ -1,0 +1,22 @@
+{
+  "scope": "induced separate loopback connection cut before forwarding",
+  "cut": {
+    "complete_post": true,
+    "body_bytes": 116,
+    "client_error": "ReadError",
+    "response": null
+  },
+  "terminal_encoding": "gzip",
+  "status": [
+    200,
+    201,
+    201,
+    200
+  ],
+  "lookup_state": [
+    "unknown",
+    "recorded"
+  ],
+  "durable_rows": 1,
+  "report_content_encoding": "identity"
+}

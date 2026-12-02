@@ -1,0 +1,612 @@
+{
+  "calibration": {
+    "unlimited": {
+      "tiny_warm_ms": 0.64,
+      "download_1mib_ms": 2.29,
+      "upload_1mib_ms": 2.73
+    }
+  },
+  "engine_versions": {
+    "chromium": "159.0.8154.6",
+    "webkit": "27.2"
+  },
+  "orders": [
+    [
+      "identity",
+      "gzip-1",
+      "gzip-5"
+    ]
+  ],
+  "summary": [
+    {
+      "engine": "chromium",
+      "link": "unlimited",
+      "mode": "gzip-1",
+      "elapsed_ms": {
+        "n": 1,
+        "p50": 628.67,
+        "p95": 628.67
+      },
+      "terminal_response_bytes": {
+        "n": 1,
+        "p50": 162684,
+        "p95": 162684
+      },
+      "tcp_down": {
+        "n": 1,
+        "p50": 170034,
+        "p95": 170034
+      },
+      "phase_ms": {
+        "login": {
+          "n": 1,
+          "p50": 118.27,
+          "p95": 118.27
+        },
+        "unchanged_poll": {
+          "n": 1,
+          "p50": 10.56,
+          "p95": 10.56
+        },
+        "dirty_poll_with_peer_change": {
+          "n": 1,
+          "p50": 79.6,
+          "p95": 79.6
+        },
+        "normally_confirmed_transfer": {
+          "n": 1,
+          "p50": 188.41,
+          "p95": 188.41
+        },
+        "recovered_transfer_receipt": {
+          "n": 1,
+          "p50": 231.83,
+          "p95": 231.83
+        }
+      },
+      "projection_cpu_ms": {
+        "n": 4,
+        "p50": 29.06,
+        "p95": 30.01
+      },
+      "compression_cpu_ms": {
+        "n": 4,
+        "p50": 2.27,
+        "p95": 2.42
+      },
+      "api_calls": {
+        "n": 1,
+        "p50": 11,
+        "p95": 11
+      }
+    },
+    {
+      "engine": "chromium",
+      "link": "unlimited",
+      "mode": "gzip-5",
+      "elapsed_ms": {
+        "n": 1,
+        "p50": 637.39,
+        "p95": 637.39
+      },
+      "terminal_response_bytes": {
+        "n": 1,
+        "p50": 89518,
+        "p95": 89518
+      },
+      "tcp_down": {
+        "n": 1,
+        "p50": 96868,
+        "p95": 96868
+      },
+      "phase_ms": {
+        "login": {
+          "n": 1,
+          "p50": 129.81,
+          "p95": 129.81
+        },
+        "unchanged_poll": {
+          "n": 1,
+          "p50": 9.87,
+          "p95": 9.87
+        },
+        "dirty_poll_with_peer_change": {
+          "n": 1,
+          "p50": 82.34,
+          "p95": 82.34
+        },
+        "normally_confirmed_transfer": {
+          "n": 1,
+          "p50": 197.69,
+          "p95": 197.69
+        },
+        "recovered_transfer_receipt": {
+          "n": 1,
+          "p50": 217.67,
+          "p95": 217.67
+        }
+      },
+      "projection_cpu_ms": {
+        "n": 4,
+        "p50": 29.6,
+        "p95": 31.6
+      },
+      "compression_cpu_ms": {
+        "n": 4,
+        "p50": 4.01,
+        "p95": 4.04
+      },
+      "api_calls": {
+        "n": 1,
+        "p50": 11,
+        "p95": 11
+      }
+    },
+    {
+      "engine": "chromium",
+      "link": "unlimited",
+      "mode": "identity",
+      "elapsed_ms": {
+        "n": 1,
+        "p50": 661.13,
+        "p95": 661.13
+      },
+      "terminal_response_bytes": {
+        "n": 1,
+        "p50": 5654348,
+        "p95": 5654348
+      },
+      "tcp_down": {
+        "n": 1,
+        "p50": 5661495,
+        "p95": 5661495
+      },
+      "phase_ms": {
+        "login": {
+          "n": 1,
+          "p50": 132.71,
+          "p95": 132.71
+        },
+        "unchanged_poll": {
+          "n": 1,
+          "p50": 9.47,
+          "p95": 9.47
+        },
+        "dirty_poll_with_peer_change": {
+          "n": 1,
+          "p50": 80.55,
+          "p95": 80.55
+        },
+        "normally_confirmed_transfer": {
+          "n": 1,
+          "p50": 203.46,
+          "p95": 203.46
+        },
+        "recovered_transfer_receipt": {
+          "n": 1,
+          "p50": 234.93,
+          "p95": 234.93
+        }
+      },
+      "projection_cpu_ms": {
+        "n": 4,
+        "p50": 29.82,
+        "p95": 31.5
+      },
+      "compression_cpu_ms": null,
+      "api_calls": {
+        "n": 1,
+        "p50": 11,
+        "p95": 11
+      }
+    },
+    {
+      "engine": "webkit",
+      "link": "unlimited",
+      "mode": "gzip-1",
+      "elapsed_ms": {
+        "n": 1,
+        "p50": 610.84,
+        "p95": 610.84
+      },
+      "terminal_response_bytes": {
+        "n": 1,
+        "p50": 162683,
+        "p95": 162683
+      },
+      "tcp_down": {
+        "n": 1,
+        "p50": 170033,
+        "p95": 170033
+      },
+      "phase_ms": {
+        "login": {
+          "n": 1,
+          "p50": 139.36,
+          "p95": 139.36
+        },
+        "unchanged_poll": {
+          "n": 1,
+          "p50": 14.41,
+          "p95": 14.41
+        },
+        "dirty_poll_with_peer_change": {
+          "n": 1,
+          "p50": 89.34,
+          "p95": 89.34
+        },
+        "normally_confirmed_transfer": {
+          "n": 1,
+          "p50": 169.09,
+          "p95": 169.09
+        },
+        "recovered_transfer_receipt": {
+          "n": 1,
+          "p50": 198.63,
+          "p95": 198.63
+        }
+      },
+      "projection_cpu_ms": {
+        "n": 4,
+        "p50": 29.63,
+        "p95": 30.73
+      },
+      "compression_cpu_ms": {
+        "n": 4,
+        "p50": 2.47,
+        "p95": 2.49
+      },
+      "api_calls": {
+        "n": 1,
+        "p50": 11,
+        "p95": 11
+      }
+    },
+    {
+      "engine": "webkit",
+      "link": "unlimited",
+      "mode": "gzip-5",
+      "elapsed_ms": {
+        "n": 1,
+        "p50": 619.29,
+        "p95": 619.29
+      },
+      "terminal_response_bytes": {
+        "n": 1,
+        "p50": 89517,
+        "p95": 89517
+      },
+      "tcp_down": {
+        "n": 1,
+        "p50": 96867,
+        "p95": 96867
+      },
+      "phase_ms": {
+        "login": {
+          "n": 1,
+          "p50": 144.97,
+          "p95": 144.97
+        },
+        "unchanged_poll": {
+          "n": 1,
+          "p50": 12.17,
+          "p95": 12.17
+        },
+        "dirty_poll_with_peer_change": {
+          "n": 1,
+          "p50": 87.59,
+          "p95": 87.59
+        },
+        "normally_confirmed_transfer": {
+          "n": 1,
+          "p50": 170.04,
+          "p95": 170.04
+        },
+        "recovered_transfer_receipt": {
+          "n": 1,
+          "p50": 204.51,
+          "p95": 204.51
+        }
+      },
+      "projection_cpu_ms": {
+        "n": 4,
+        "p50": 29.55,
+        "p95": 30.93
+      },
+      "compression_cpu_ms": {
+        "n": 4,
+        "p50": 4.04,
+        "p95": 4.12
+      },
+      "api_calls": {
+        "n": 1,
+        "p50": 11,
+        "p95": 11
+      }
+    },
+    {
+      "engine": "webkit",
+      "link": "unlimited",
+      "mode": "identity",
+      "elapsed_ms": {
+        "n": 1,
+        "p50": 673.42,
+        "p95": 673.42
+      },
+      "terminal_response_bytes": {
+        "n": 1,
+        "p50": 5654348,
+        "p95": 5654348
+      },
+      "tcp_down": {
+        "n": 1,
+        "p50": 5661495,
+        "p95": 5661495
+      },
+      "phase_ms": {
+        "login": {
+          "n": 1,
+          "p50": 185.74,
+          "p95": 185.74
+        },
+        "unchanged_poll": {
+          "n": 1,
+          "p50": 11.63,
+          "p95": 11.63
+        },
+        "dirty_poll_with_peer_change": {
+          "n": 1,
+          "p50": 82.4,
+          "p95": 82.4
+        },
+        "normally_confirmed_transfer": {
+          "n": 1,
+          "p50": 181.96,
+          "p95": 181.96
+        },
+        "recovered_transfer_receipt": {
+          "n": 1,
+          "p50": 211.67,
+          "p95": 211.67
+        }
+      },
+      "projection_cpu_ms": {
+        "n": 4,
+        "p50": 30.68,
+        "p95": 33.9
+      },
+      "compression_cpu_ms": null,
+      "api_calls": {
+        "n": 1,
+        "p50": 11,
+        "p95": 11
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "engine": "chromium",
+      "link": "unlimited",
+      "block": 1,
+      "trial": 1,
+      "mode": "identity",
+      "elapsed_ms": 661.13,
+      "phases": {
+        "login": 132.71,
+        "unchanged_poll": 9.47,
+        "dirty_poll_with_peer_change": 80.55,
+        "normally_confirmed_transfer": 203.46,
+        "recovered_transfer_receipt": 234.93
+      },
+      "api_response_bytes": 5655258,
+      "terminal_response_bytes": 5654348,
+      "tcp_up": 7587,
+      "tcp_down": 5661495,
+      "api_calls": 11,
+      "terminal_statuses": [
+        200,
+        304,
+        200,
+        200,
+        200
+      ],
+      "projection_cpu_ms": [
+        29.925833,
+        31.500375,
+        29.707624999999986,
+        29.648375000000005
+      ],
+      "compression_cpu_ms": []
+    },
+    {
+      "engine": "chromium",
+      "link": "unlimited",
+      "block": 1,
+      "trial": 1,
+      "mode": "gzip-1",
+      "elapsed_ms": 628.67,
+      "phases": {
+        "login": 118.27,
+        "unchanged_poll": 10.56,
+        "dirty_poll_with_peer_change": 79.6,
+        "normally_confirmed_transfer": 188.41,
+        "recovered_transfer_receipt": 231.83
+      },
+      "api_response_bytes": 163594,
+      "terminal_response_bytes": 162684,
+      "tcp_up": 7587,
+      "tcp_down": 170034,
+      "api_calls": 11,
+      "terminal_statuses": [
+        200,
+        304,
+        200,
+        200,
+        200
+      ],
+      "projection_cpu_ms": [
+        28.738208999999998,
+        29.106916999999996,
+        29.021042000000012,
+        30.008749999999974
+      ],
+      "compression_cpu_ms": [
+        2.1242500000000013,
+        2.1767499999999913,
+        2.4170829999999865,
+        2.362291999999988
+      ]
+    },
+    {
+      "engine": "chromium",
+      "link": "unlimited",
+      "block": 1,
+      "trial": 1,
+      "mode": "gzip-5",
+      "elapsed_ms": 637.39,
+      "phases": {
+        "login": 129.81,
+        "unchanged_poll": 9.87,
+        "dirty_poll_with_peer_change": 82.34,
+        "normally_confirmed_transfer": 197.69,
+        "recovered_transfer_receipt": 217.67
+      },
+      "api_response_bytes": 90428,
+      "terminal_response_bytes": 89518,
+      "tcp_up": 7587,
+      "tcp_down": 96868,
+      "api_calls": 11,
+      "terminal_statuses": [
+        200,
+        304,
+        200,
+        200,
+        200
+      ],
+      "projection_cpu_ms": [
+        28.682833000000002,
+        29.483665999999992,
+        31.604416999999994,
+        29.723833000000006
+      ],
+      "compression_cpu_ms": [
+        3.9252079999999996,
+        4.038916000000004,
+        4.015292000000004,
+        4.004041000000013
+      ]
+    },
+    {
+      "engine": "webkit",
+      "link": "unlimited",
+      "block": 1,
+      "trial": 1,
+      "mode": "identity",
+      "elapsed_ms": 673.42,
+      "phases": {
+        "login": 185.74,
+        "unchanged_poll": 11.63,
+        "dirty_poll_with_peer_change": 82.4,
+        "normally_confirmed_transfer": 181.96,
+        "recovered_transfer_receipt": 211.67
+      },
+      "api_response_bytes": 5655258,
+      "terminal_response_bytes": 5654348,
+      "tcp_up": 6647,
+      "tcp_down": 5661495,
+      "api_calls": 11,
+      "terminal_statuses": [
+        200,
+        304,
+        200,
+        200,
+        200
+      ],
+      "projection_cpu_ms": [
+        30.634166999999998,
+        28.84624999999999,
+        30.723250000000007,
+        33.89745899999999
+      ],
+      "compression_cpu_ms": []
+    },
+    {
+      "engine": "webkit",
+      "link": "unlimited",
+      "block": 1,
+      "trial": 1,
+      "mode": "gzip-1",
+      "elapsed_ms": 610.84,
+      "phases": {
+        "login": 139.36,
+        "unchanged_poll": 14.41,
+        "dirty_poll_with_peer_change": 89.34,
+        "normally_confirmed_transfer": 169.09,
+        "recovered_transfer_receipt": 198.63
+      },
+      "api_response_bytes": 163593,
+      "terminal_response_bytes": 162683,
+      "tcp_up": 6647,
+      "tcp_down": 170033,
+      "api_calls": 11,
+      "terminal_statuses": [
+        200,
+        304,
+        200,
+        200,
+        200
+      ],
+      "projection_cpu_ms": [
+        30.730041999999997,
+        28.567042,
+        29.635666000000004,
+        29.62120799999998
+      ],
+      "compression_cpu_ms": [
+        2.4782499999999943,
+        2.257250000000002,
+        2.455708000000001,
+        2.4939169999999846
+      ]
+    },
+    {
+      "engine": "webkit",
+      "link": "unlimited",
+      "block": 1,
+      "trial": 1,
+      "mode": "gzip-5",
+      "elapsed_ms": 619.29,
+      "phases": {
+        "login": 144.97,
+        "unchanged_poll": 12.17,
+        "dirty_poll_with_peer_change": 87.59,
+        "normally_confirmed_transfer": 170.04,
+        "recovered_transfer_receipt": 204.51
+      },
+      "api_response_bytes": 90427,
+      "terminal_response_bytes": 89517,
+      "tcp_up": 6647,
+      "tcp_down": 96867,
+      "api_calls": 11,
+      "terminal_statuses": [
+        200,
+        304,
+        200,
+        200,
+        200
+      ],
+      "projection_cpu_ms": [
+        29.558124999999997,
+        28.7245,
+        30.925958999999988,
+        29.54654200000001
+      ],
+      "compression_cpu_ms": [
+        4.124583000000001,
+        4.021499999999997,
+        4.067292,
+        3.8949590000000036
+      ]
+    }
+  ]
+}

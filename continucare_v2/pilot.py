@@ -145,6 +145,7 @@ from .pilot_store import (
 )
 from .pilot_summary import HandoffSummaries
 from .pilot_summary_archive import HospitalSummaryArchive, SummaryArchives
+from .pilot_terminal_gzip import terminal_content_encoding
 from .pilot_terminal_poll import TerminalPoll, matches_etag
 from .previsit_skill import RELEASED_SKILL, read_previsit_record
 from .reply_draft import (
@@ -518,7 +519,10 @@ def create_pilot_app(
     enable_routine_checkins: bool = False,
     summary_archive: HospitalSummaryArchive | None = None,
     previsit_planner: IntakePlanner | None = None, previsit_skill: tuple[str, ...] | None = None,
+    terminal_gzip_level: int = 0,
 ) -> Starlette:
+    if not 0 <= terminal_gzip_level <= 9:
+        raise ValueError("Invalid terminal gzip level.")
     host, secure = _origin(origin)
     local_ocr = ocr if not secure else None
     if browser_ocr_assets is not None:
@@ -1619,7 +1623,16 @@ def create_pilot_app(
 
     async def team_terminal(request: Request) -> Response:
         condition = ",".join(request.headers.getlist("if-none-match"))
-        return await run_in_threadpool(terminal_response, token(request), condition)
+        value = token(request)
+        if not terminal_gzip_level or request.method != "GET":
+            return await run_in_threadpool(terminal_response, value, condition)
+        accept_encoding = ",".join(request.headers.getlist("accept-encoding"))
+
+        def encode() -> Response:
+            response = terminal_response(value, condition)
+            return terminal_content_encoding(response, accept_encoding, terminal_gzip_level)
+
+        return await run_in_threadpool(encode)
 
     async def terminal_shift_window(request: Request) -> Response:
         query = request.query_params
