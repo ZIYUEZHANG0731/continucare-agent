@@ -72,8 +72,14 @@ class HospitalSummaryArchive:
     def _request(self, method: str, tail: str, body: dict | None = None, condition: str = "") -> dict:
         parsed = urlsplit(self.hospital.base)
         connect = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
-        client = connect(parsed.hostname, parsed.port, timeout=3)
+        host = parsed.hostname
+        if not host:
+            raise ValueError("医院接口缺少地址。")
+        client = connect(host, parsed.port, timeout=3)
         headers = {"Accept": "application/fhir+json, application/json"}
+        if method == "GET" and tail.startswith("DocumentReference?"):
+            # Read-after-write verification must revalidate the pre-submission empty search.
+            headers["Cache-Control"] = "no-cache"
         if self.token:
             headers["Authorization"] = "Bearer " + self.token
         encoded = None

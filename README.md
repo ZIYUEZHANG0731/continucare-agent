@@ -143,6 +143,8 @@ python -m pytest -q tests_v2/test_pilot_evidence_planning.py \
 
 医院终端可打开「骨科诊前提示版本」，查看这项技能从哪些填报失败中学到、通过了多少演练，并为本院停用或恢复。患者下次打开草稿时按当前设置补问。每次启停均可查操作人和回执。[终端操作与演练](docs/previsit-skill.md)
 
+院内互通已用独立的 HAPI FHIR R4 服务演练。医生签发后，患者能看到新建预约；签后小结重复提交时，服务按唯一标识核实同一份归档。演练覆盖一次病历修订、患者越权读取和撤回医生权限后的复查。[合成病例与复跑命令](benchmarks/fhir-r4/README.md)
+
 医生补查顺序也做了自进化实验。按来源近期连通或是否带回出处学习，在一些合成病区能找回更多记录，在时段或来源分布改变时会漏掉原本能取得的记录。当前保留固定顺序。开发、校准、独立盲评与医生入口回放均可复跑。[补查策略对照](benchmarks/evidence-calibration/README.md) · [容器内独立解题记录](benchmarks/harbor/README.md)
 
 ### Agent 能力评测

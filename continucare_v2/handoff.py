@@ -510,7 +510,8 @@ class HospitalReader:
             raise ValueError("医院接口缺少地址。")
         connect = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
         client = connect(host, parsed.port, timeout=5)
-        headers = {"Accept": "application/fhir+json, application/json"}
+        # A previously empty search may otherwise hide a newly scheduled or filed result.
+        headers = {"Accept": "application/fhir+json, application/json", "Cache-Control": "no-cache"}
         if self.token:
             headers["Authorization"] = "Bearer " + self.token
         try:

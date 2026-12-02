@@ -48,6 +48,7 @@ def test_hospital_archive_requires_exact_receipt_and_only_one_external_write(tmp
         calls.append((method, address.path))
         if address.path == "/Appointment":
             assert method == "GET"
+            assert headers.get("Cache-Control") == "no-cache"
             return 200, hospital_bundle(appointment)
         if address.path == "/metadata":
             assert method == "GET"
@@ -57,6 +58,7 @@ def test_hospital_archive_requires_exact_receipt_and_only_one_external_write(tmp
             return 200, capabilities
         assert address.path == "/DocumentReference"
         if method == "GET":
+            assert headers.get("Cache-Control") == "no-cache"
             assert parse_qs(address.query)["identifier"] == [f"{IDENTIFIER}|{archive}"]
             matches = [{"resource": upstream_result}] if upstream_result else []
             if matches and fault == "duplicates":
