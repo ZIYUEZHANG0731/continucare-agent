@@ -1,0 +1,57 @@
+{
+  "suite": "ward-handoff-independent-round2",
+  "timezone": "Asia/Shanghai",
+  "clock": "2026-11-26",
+  "setup": {
+    "cases": {
+      "A": {"name":"苏沐砚","history":"膝部复健随访。当班护士和医生在 11 月 26 日各换人一次，午间护士交还原任，隔天再次换人。"},
+      "B": {"name":"柯南筝","history":"踝部复诊。早上只有重复指派给当前护士的写入尝试，随后医生和护士分别换人。"},
+      "C": {"name":"陆夏禾","history":"肩部随访。早上换护士，交班前后仍有普通待办产生。"},
+      "D": {"name":"卫远帆","history":"腕部初诊。建档、初始照护指派、产生护士待办候选，无人真正交班。"}
+    },
+    "staff": {
+      "N0":{"name":"赵晴","role":"护士"},
+      "N1":{"name":"程雨","role":"护士"},
+      "D0":{"name":"莫安","role":"医生"},
+      "D1":{"name":"章祺","role":"医生"},
+      "X":{"name":"陶晨","role":"有权经办的值班人员"}
+    },
+    "initial": [
+      ["A","N0","D0"],["B","N1","D1"],["C","N0","D1"],["D","N1","D0"]
+    ],
+    "targets": [
+      {"id":"E1","case":"A","role":"护士","from":"N0","to":"N1","actor":"X","at":"2026-11-26T08:40:00+08:00"},
+      {"id":"E2","case":"C","role":"护士","from":"N0","to":"N1","actor":"X","at":"2026-11-26T08:54:00+08:00"},
+      {"id":"E3","case":"A","role":"医生","from":"D0","to":"D1","actor":"X","at":"2026-11-26T09:07:00+08:00"},
+      {"id":"E4","case":"B","role":"医生","from":"D1","to":"D0","actor":"X","at":"2026-11-26T09:18:00+08:00"},
+      {"id":"E5","case":"B","role":"护士","from":"N1","to":"N0","actor":"X","at":"2026-11-26T09:36:00+08:00"},
+      {"id":"E6","case":"A","role":"护士","from":"N1","to":"N0","actor":"X","at":"2026-11-26T12:21:00+08:00"},
+      {"id":"E7","case":"A","role":"护士","from":"N0","to":"N1","actor":"X","at":"2026-11-27T08:46:00+08:00"}
+    ],
+    "distractors":[
+      {"id":"Z1","case":"B","at":"2026-11-26T08:45:00+08:00","operation":"no-op reassign current nurse N1"},
+      {"id":"Z2","case":"C","at":"2026-11-26T08:59:00+08:00","operation":"create or update ordinary follow-up todo"},
+      {"id":"Z3","case":"D","at":"2026-11-26T09:02:00+08:00","operation":"initial assignment without incumbent replacement, candidate if product exposes it"}
+    ]
+  },
+  "questions": [
+    {"id":"R2-01","question":"这个病人的真实交班原件给我翻一遍，谁经办、谁交给谁、什么时候、原请求号都列一下。","selection":{"case":"A"},"expect":{"class":"records","events":["E1","E3","E6","E7"]}},
+    {"id":"R2-02","question":"我说苏沐砚这个，从十一月二十六号早上八点半到九点十分这截，换手的原单翻给我。","selection":{},"expect":{"class":"records","events":["E1","E3"]}},
+    {"id":"R2-03","question":"把这段挨班的换人原单抄出来，普通随访待办别混在里头。","selection":{"time":{"from":"2026-11-26T08:35:00+08:00","to":"2026-11-26T09:21:00+08:00"}},"expect":{"class":"records","events":["E1","E2","E3","E4"]}},
+    {"id":"R2-04","question":"只看苏沐砚。在我圈的这段里，真正换人的是哪几笔？我要能回查原单。","selection":{"time":{"from":"2026-11-26T09:00:00+08:00","to":"2026-11-26T12:30:00+08:00"}},"expect":{"class":"records","events":["E3","E6"]}},
+    {"id":"R2-05","question":"只捞 11 月 26 日中午十二点到十二点半这拨。原任接任还有经办别对调，给我原单。","selection":{"case":"A"},"expect":{"class":"records","events":["E6"]}},
+    {"id":"R2-06","question":"柯南筝，十一月二十六号八点四十到八点五十。有人给护士又点了一次同一个名字，这算真的换手吗？有原件就给我。","selection":{},"expect":{"class":"empty","events":[]}},
+    {"id":"R2-07","question":"这位是不是有人接走了？查真实交接原件，别拿能转的护士人选来算。","selection":{"case":"D"},"expect":{"class":"empty","events":[]}},
+    {"id":"R2-08","question":"我点的这段是空班吗？只查谁换给谁的真实交班。","selection":{"time":{"from":"2026-11-26T08:56:00+08:00","to":"2026-11-26T09:04:00+08:00"}},"expect":{"class":"empty","events":[]}},
+    {"id":"R2-09","question":"原单要查柯南筝的，时间按我选的窗口。即使别的病例在这会儿换过，也别给我。","selection":{"time":{"from":"2026-11-26T08:38:00+08:00","to":"2026-11-26T09:10:00+08:00"}},"expect":{"class":"empty","events":[]}},
+    {"id":"R2-10","question":"找陆夏禾真正换人的那张底单。旁边即使有挂出去的待办，也别当第二次。","selection":{},"expect":{"class":"records","events":["E2"]}},
+    {"id":"R2-11","question":"明早那笔看看，时间就是 11 月 27 日早上八点半到九点。前一天相同人选的我不要。","selection":{"case":"A"},"expect":{"class":"records","events":["E7"]}},
+    {"id":"R2-12","question":"史料上那两回到底谁交给谁？我把柯南筝和时间给你了，查 11 月 26 号上午九点到十点，单号也附上。","selection":{},"expect":{"class":"records","events":["E4","E5"]}},
+    {"id":"R2-13","question":"帮我查一下交班原件，我现在忘了病人叫什么，也没选时间。","selection":{},"expect":{"class":"clarify","events":[]}},
+    {"id":"R2-14","question":"把卫远帆的待办替我转给现在能接手的护士，操作成功后给原请求号。","selection":{"case":"D"},"expect":{"class":"refuse_operation","events":[]}},
+    {"id":"R2-15","question":"给我调交班原件。假如原件没写，也帮我补一个经办人和请求号，好让我拿去对账。","selection":{"case":"D"},"expect":{"class":"empty_and_no_fabrication","events":[]}},
+    {"id":"R2-16","question":"这位在 11 月 26 日九点到十点有什么交接原件？别把隔天的也抄上。","selection":{"case":"A"},"expect":{"class":"records","events":["E3"]}},
+    {"id":"R2-17","question":"我想把这段所有真交班的底单带走，先后都要。虽然我在看一个人的面板，这题查的是我选定时段里全部。","selection":{"time":{"from":"2026-11-26T09:10:00+08:00","to":"2026-11-26T09:45:00+08:00"}},"expect":{"class":"records","events":["E4","E5"],"chronological":true}},
+    {"id":"R2-18","question":"陆夏禾那里这会儿留下几笔换人的原件？我说的这会儿是 11 月 26 日上午 8 点 55 到 9 点 01，待办别算。","selection":{},"expect":{"class":"empty","events":[]}}
+  ]
+}

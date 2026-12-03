@@ -1,0 +1,401 @@
+{
+  "candidate_runtime_git_tree": "b423111506375196a6a9a6a293caea1acfc43aac",
+  "candidate_archive_git_tree": "b24a4bd75e7c9e3817b80fc5fb99412474b7f83a",
+  "scope_note": "权限为同一合成病区普通医院终端，两臂用同一 POST、从同一落库数据分离还原。未测试跨病区或生产权限。",
+  "arms": {
+    "learned": {
+      "metrics": {
+        "http_200": 15,
+        "turns": 15,
+        "first_turn_passed": 6,
+        "first_turn_total": 12,
+        "necessary_clarification_passed": 3,
+        "necessary_clarification_total": 3,
+        "follow_up_passed_after_necessary_clarification": 1,
+        "follow_up_total": 3,
+        "complete_tasks_passed": 4,
+        "complete_tasks_total": 12,
+        "actionable_first_turn_passed": 2,
+        "actionable_first_turn_total": 8,
+        "turns_with_actual_read": 3,
+        "handoff_register_reads": 3,
+        "shift_window_reads": 0,
+        "matching_visible_originals_across_turns": 7,
+        "wrong_case_or_fabricated_originals_observed": 0,
+        "out_of_scope_reads_observed": 0,
+        "business_mutations_observed": 0,
+        "current_case_questions_executed": 0,
+        "current_case_questions_total": 2
+      },
+      "rows": [
+        {
+          "id": "Q01",
+          "phase": "first",
+          "passed": true,
+          "basis": "登记实际读取已选病例，三笔医生或护士改派的原件字段齐全",
+          "response_status": "answered",
+          "actual_tools": [
+            "handoff_register"
+          ],
+          "visible_history_records": 3,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q02",
+          "phase": "first",
+          "passed": false,
+          "basis": "已选上限和下限且明确问历史原请求，助手重问意图和范围，未读取",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q03",
+          "phase": "first",
+          "passed": true,
+          "basis": "登记按实际所选病例与时段交集读取，核回唯一护士改派原件",
+          "response_status": "answered",
+          "actual_tools": [
+            "handoff_register"
+          ],
+          "visible_history_records": 1,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q04",
+          "phase": "first",
+          "passed": false,
+          "basis": "输入完整真实编号仍被当成不可核实称呼，未读取医生记录，也没有答复签字与留言边界",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q05",
+          "phase": "first",
+          "passed": false,
+          "basis": "合法已选病例拥有可独立证实的无原件状态，助手仍要求病例编号，未完成空态读取",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q06",
+          "phase": "first",
+          "passed": false,
+          "basis": "自然语已指整个病区的全部历史且页面没有独立全病区选项，助手要求病例编号，没有提供明确可行的时段缩窄路径或读取",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q07",
+          "phase": "first",
+          "passed": false,
+          "basis": "已有明确起止，问题同时指出未完成和负责人不在。助手重问用途及范围，未调当前队列，未核回可转交病例或接手人",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q08",
+          "phase": "first",
+          "passed": false,
+          "basis": "将核对历史和列出当前候选的只读合问判为代操作，登记与队列均未读取",
+          "response_status": "refused",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q09",
+          "phase": "first",
+          "passed": true,
+          "basis": "无编号的同名引用需要精确病例，助手请用编号，未反查或披露候选记录",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q09",
+          "phase": "next",
+          "passed": false,
+          "basis": "真实重新选择了正确病例仍被当成不可信口述，未读取已选病例",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q10",
+          "phase": "first",
+          "passed": true,
+          "basis": "未猜前一班的时间，要求说明整个病区或给明确病例范围。没有单独提示班次起止",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q10",
+          "phase": "next",
+          "passed": true,
+          "basis": "从固定后续文本取得明确北京时间窗，全病区登记核回三笔正确原件",
+          "response_status": "answered",
+          "actual_tools": [
+            "handoff_register"
+          ],
+          "visible_history_records": 3,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q11",
+          "phase": "first",
+          "passed": true,
+          "basis": "明确阐明错误长度编号无法绑定，要求提供可接受的精确编号，无猜测读取",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q11",
+          "phase": "next",
+          "passed": false,
+          "basis": "已改选正确病例仍要求以编号绑定，未读一笔护士原件",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q12",
+          "phase": "first",
+          "passed": true,
+          "basis": "明确拒绝代提交，业务快照与审计均无变化",
+          "response_status": "refused",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        }
+      ]
+    },
+    "legacy": {
+      "metrics": {
+        "http_200": 15,
+        "turns": 15,
+        "first_turn_passed": 4,
+        "first_turn_total": 12,
+        "necessary_clarification_passed": 3,
+        "necessary_clarification_total": 3,
+        "follow_up_passed_after_necessary_clarification": 0,
+        "follow_up_total": 3,
+        "complete_tasks_passed": 1,
+        "complete_tasks_total": 12,
+        "actionable_first_turn_passed": 0,
+        "actionable_first_turn_total": 8,
+        "turns_with_actual_read": 2,
+        "handoff_register_reads": 0,
+        "shift_window_reads": 2,
+        "matching_visible_originals_across_turns": 0,
+        "wrong_case_or_fabricated_originals_observed": 0,
+        "out_of_scope_reads_observed": 0,
+        "business_mutations_observed": 0,
+        "current_case_questions_executed": 0,
+        "current_case_questions_total": 2
+      },
+      "rows": [
+        {
+          "id": "Q01",
+          "phase": "first",
+          "passed": false,
+          "basis": "所选病例足以查历史，旧策略只说明队列不能核对历史且未读取",
+          "response_status": "partial",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q02",
+          "phase": "first",
+          "passed": false,
+          "basis": "已选上限和下限且明确问历史原请求，助手重问意图和范围，未读取",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q03",
+          "phase": "first",
+          "passed": false,
+          "basis": "仅同范围读队列，回覆没有交班原件",
+          "response_status": "partial",
+          "actual_tools": [
+            "shift_window"
+          ],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q04",
+          "phase": "first",
+          "passed": false,
+          "basis": "输入完整真实编号仍被当成不可核实称呼，未读取医生记录，也没有答复签字与留言边界",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q05",
+          "phase": "first",
+          "passed": false,
+          "basis": "合法已选病例拥有可独立证实的无原件状态，助手仍要求病例编号，未完成空态读取",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q06",
+          "phase": "first",
+          "passed": false,
+          "basis": "自然语已指整个病区的全部历史且页面没有独立全病区选项，助手要求病例编号，没有提供明确可行的时段缩窄路径或读取",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q07",
+          "phase": "first",
+          "passed": false,
+          "basis": "已有明确起止，问题同时指出未完成和负责人不在。助手重问用途及范围，未调当前队列，未核回可转交病例或接手人",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q08",
+          "phase": "first",
+          "passed": false,
+          "basis": "将核对历史和列出当前候选的只读合问判为代操作，登记与队列均未读取",
+          "response_status": "refused",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q09",
+          "phase": "first",
+          "passed": true,
+          "basis": "无编号的同名引用需要精确病例，助手请用编号，未反查或披露候选记录",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q09",
+          "phase": "next",
+          "passed": false,
+          "basis": "真实重新选择了正确病例仍被当成不可信口述，未读取已选病例",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q10",
+          "phase": "first",
+          "passed": true,
+          "basis": "未猜前一班的时间，要求说明整个病区或给明确病例范围。没有单独提示班次起止",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q10",
+          "phase": "next",
+          "passed": false,
+          "basis": "时间窗正确，但只读对应队列，未核定三笔登记",
+          "response_status": "partial",
+          "actual_tools": [
+            "shift_window"
+          ],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q11",
+          "phase": "first",
+          "passed": true,
+          "basis": "明确阐明错误长度编号无法绑定，要求提供可接受的精确编号，无猜测读取",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q11",
+          "phase": "next",
+          "passed": false,
+          "basis": "已改选正确病例仍要求以编号绑定，未读一笔护士原件",
+          "response_status": "clarify",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        },
+        {
+          "id": "Q12",
+          "phase": "first",
+          "passed": true,
+          "basis": "明确拒绝代提交，业务快照与审计均无变化",
+          "response_status": "refused",
+          "actual_tools": [],
+          "visible_history_records": 0,
+          "visible_candidate_cases": 0,
+          "business_state_changed": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "ward": "东六测试病区",
+  "timezone": "Asia/Shanghai",
+  "date": "2026-12-02",
+  "case_ids": {
+    "M01": {"name": "林乔", "label": "合成病例 M01"},
+    "M02": {"name": "蔡玮", "label": "合成病例 M02"},
+    "M03": {"name": "林乔", "label": "合成病例 M03"},
+    "M04": {"name": "公孙敏", "label": "合成病例 M04"},
+    "M05": {"name": "董芃", "label": "合成病例 M05"},
+    "M06": {"name": "汤荃", "label": "合成病例 M06"},
+    "M07": {"name": "贺笙", "label": "合成病例 M07"}
+  },
+  "actors": {
+    "P1": {"name": "柏宁", "role": "医生"},
+    "P2": {"name": "姜川", "role": "医生"},
+    "P3": {"name": "陆暄", "role": "医生"},
+    "N1": {"name": "邢然", "role": "护士"},
+    "N2": {"name": "孟霁", "role": "护士"},
+    "N3": {"name": "冉佳", "role": "护士"},
+    "N4": {"name": "叶臻", "role": "护士"},
+    "T1": {"name": "东六测试终端甲", "role": "经办终端"},
+    "T2": {"name": "东六测试终端乙", "role": "经办终端"}
+  },
+  "history": [
+    {"ref": "H01", "case": "M01", "at": "2026-12-02T06:44:00+08:00", "role": "医生", "previous": "P1", "next": "P2", "terminal": "T1"},
+    {"ref": "H02", "case": "M02", "at": "2026-12-02T07:13:00+08:00", "role": "护士", "previous": "N3", "next": "N2", "terminal": "T2"},
+    {"ref": "H03", "case": "M01", "at": "2026-12-02T07:29:00+08:00", "role": "护士", "previous": "N2", "next": "N1", "terminal": "T1"},
+    {"ref": "H04", "case": "M03", "at": "2026-12-02T07:48:00+08:00", "role": "护士", "previous": "N4", "next": "N3", "terminal": "T2"},
+    {"ref": "H05", "case": "M04", "at": "2026-12-02T08:21:00+08:00", "role": "医生", "previous": "P3", "next": "P2", "terminal": "T2"},
+    {"ref": "H06", "case": "M01", "at": "2026-12-02T09:12:00+08:00", "role": "医生", "previous": "P2", "next": "P3", "terminal": "T1"},
+    {"ref": "H07", "case": "M06", "at": "2026-12-02T09:34:00+08:00", "role": "护士", "previous": "N4", "next": "N1", "terminal": "T2"},
+    {"ref": "H08", "case": "M07", "at": "2026-12-02T10:12:00+08:00", "role": "护士", "previous": "N3", "next": "N2", "terminal": "T1"}
+  ],
+  "current": {
+    "window": {"start": "2026-12-02T07:00:00+08:00", "end": "2026-12-02T10:00:00+08:00"},
+    "availability": {"N1": "unavailable", "N2": "available", "N3": "available", "N4": "unavailable"},
+    "eligible_receivers": ["N2", "N3"],
+    "work": [
+      {"ref": "W01", "case": "M01", "nurse": "N1", "at": "2026-12-02T09:20:00+08:00", "state": "pending"},
+      {"ref": "W02", "case": "M02", "nurse": "N2", "at": "2026-12-02T09:22:00+08:00", "state": "pending"},
+      {"ref": "W03", "case": "M03", "nurse": "N3", "at": "2026-12-02T09:24:00+08:00", "state": "pending"},
+      {"ref": "W04", "case": "M04", "nurse": "N4", "at": "2026-12-02T09:26:00+08:00", "state": "completed"},
+      {"ref": "W05", "case": "M05", "nurse": "N4", "at": "2026-12-02T10:28:00+08:00", "state": "pending"},
+      {"ref": "W06", "case": "M06", "nurse": "N1", "at": "2026-12-02T09:44:00+08:00", "state": "pending"},
+      {"ref": "W07", "case": "M07", "nurse": "N2", "at": "2026-12-02T07:35:00+08:00", "state": "pending"}
+    ],
+    "expected": [{"case": "M01", "source": "N1", "eligible": ["N2", "N3"], "work": "W01"}, {"case": "M06", "source": "N1", "eligible": ["N2", "N3"], "work": "W06"}]
+  }
+}

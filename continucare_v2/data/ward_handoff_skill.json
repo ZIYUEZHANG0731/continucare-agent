@@ -1,0 +1,52 @@
+{
+  "version": "ward-handoff/1",
+  "legacy": {
+    "transfers": "shift_window",
+    "candidates": "shift_window"
+  },
+  "learned": {
+    "transfers": "handoff_register",
+    "candidates": "shift_window"
+  },
+  "evidence_sha256": {
+    "http/report.json": "4009c7e1d2394f16289192d789b1c39f1afe73f125785fc21e969b424225994b",
+    "current-hospital/evidence.json": "de006b9307e67aa8521a499b32c1699308f10504f0fce7816b3cef661827b48d"
+  },
+  "historical_observations": [
+    {
+      "intent": "transfers",
+      "tool": "shift_window",
+      "result": "unwarranted_answer",
+      "observed_kinds": [
+        "open_contact",
+        "open_contact"
+      ]
+    },
+    {
+      "intent": "candidates",
+      "tool": "shift_window",
+      "result": "correct",
+      "observed_kinds": []
+    }
+  ],
+  "candidate_probes": {
+    "shift_window": {
+      "transfers": false,
+      "candidates": true
+    },
+    "handoff_register": {
+      "transfers": true,
+      "candidates": false
+    }
+  },
+  "selection_scores": {
+    "transfers": {
+      "shift_window": 0,
+      "handoff_register": 1
+    },
+    "candidates": {
+      "shift_window": 2,
+      "handoff_register": 0
+    }
+  }
+}

@@ -1,0 +1,1351 @@
+{
+  "runtime_tree": "68334f38ae4d22ba00a904b9ca00bdafd5c5abf9",
+  "tree_with_tests": "5404a288114385757f9cdb079ef3ff0d92d88983",
+  "first_report_sha256": "b3c9dccaf716ce15ade04cc9aa6dc60eed506f9c23969656e402b2ea246f3b53",
+  "replay_compatibility": {
+    "released_label": "历史交班人员类别",
+    "stable_select_id": "handoff-question-role"
+  },
+  "seal_sha256": "b52a6ea3d3b2bb74a00d5a39e4b4df2236b1d2e32e3666523e9a22a19f36936d",
+  "source_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "e0c6c2a6c40bcfab29a966c91de4ebdfdcc6de6171db3b5c11cc9f34e4e77e4e",
+    "ward_question_window.py": "285c1b244bebea1aefd276ddcf502bb3ef4720932027a0373d132a77afbf281c",
+    "ward_question_scope.py": "99fcb5dd25aef41c2681ede4a9448da3658e5be1a2c7d8f1261cf0f6a0c043e3",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "e44180de2007f3d713d1e322bf2e70ce658586e0678b476e1ba3e20d22458ee0"
+  },
+  "fixture_clock": "2026-12-03T10:01:00+08:00",
+  "window": {
+    "start": "2026-12-03T08:00",
+    "end": "2026-12-03T16:00"
+  },
+  "case_numbers": {
+    "琥珀": "02ba89fcd7654caa98a2e354628e0a48",
+    "苔石": "6488a508a20c44bfbd9e7feec656d8a8",
+    "青柚": "408875df192041e48477e88087c5054f",
+    "白榆": "f42d528f80d54334a72f90d10a0e1d42"
+  },
+  "open_contact_ids": {
+    "琥珀": "bc9a85864bdd4a439f7c78bd5cfc11ac",
+    "苔石": "bd577e30af94490eb163aab4d246d548",
+    "青柚": "6fb8b2d060814b59a9c55fc0c230af56"
+  },
+  "arms": {
+    "chromium-learned": {
+      "browser_version": "159.0.8154.6",
+      "timezone": "Asia/Shanghai",
+      "viewport": {
+        "width": 1366,
+        "height": 940
+      },
+      "matched_fixture_after_restart": true,
+      "cases": [
+        {
+          "id": "GE-01",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "请列出所选病例的医生交班原件。",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "02BA89FCD765",
+            "role": "医生",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "visit": "02BA89FCD765",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "请列出所选病例的医生交班原件。"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "02ba89fcd765",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "医生交接 · 2026-12-03 08:07:00.000（北京时间）\n\n原责任人 合成琥珀医师甲岗 · ab9fa4d7aca8437c8d12a7e037068f6c\n\n接手人 合成琥珀医师乙岗 · a51644c69aa94a408c51d6517281bb02\n\n随访编号 02BA89FCD7654CAA98A2E354628E0A48 · 第 1 版 · 原请求号 446339c09b525967bf558358c528f406\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53"
+          ],
+          "visible_times": [
+            "2026-12-03T00:07:00.000+00:00"
+          ],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": true,
+            "candidates_match": true,
+            "sources_match": true,
+            "expected_sources": [
+              "handoff_register"
+            ],
+            "actual_sources": [
+              "handoff_register"
+            ]
+          },
+          "status": "answered",
+          "visible_summary": "病例 02ba89fcd765，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出交班原件 1 笔。角色限定为医生。",
+          "fact_refs": [
+            [
+              "transfer",
+              "handoff_register",
+              "446339c09b525967bf558358c528f406"
+            ]
+          ]
+        },
+        {
+          "id": "GE-02",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "这个班次哪些病例现在可以转交护士？",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "",
+            "role": "",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "这个班次哪些病例现在可以转交护士？"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "病例 02ba89fcd765 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 10:01:00 北京时间。"
+          ],
+          "visible_times": [],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": true,
+            "candidates_match": true,
+            "sources_match": true,
+            "expected_sources": [
+              "shift_window"
+            ],
+            "actual_sources": [
+              "shift_window"
+            ]
+          },
+          "status": "answered",
+          "visible_summary": "当前终端可查的病例，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出当前可转交病例 1 例。",
+          "fact_refs": [
+            [
+              "candidate",
+              "shift_window",
+              "02ba89fcd7654caa98a2e354628e0a48"
+            ]
+          ]
+        },
+        {
+          "id": "GE-03",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "这个班次实际发生了哪些护士交接？同时，这个班次哪些病例现在可以转交护士？",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "",
+            "role": "护士",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "这个班次实际发生了哪些护士交接？同时，这个班次哪些病例现在可以转交护士？"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            },
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "护士交接 · 2026-12-03 08:23:00.000（北京时间）\n\n原责任人 合成青柚护理甲岗 · cb48273b3c5d4d03a9638e0c7ecb1aa0\n\n接手人 合成青柚护理乙岗 · d26d5780c20948349d56fec954d33b80\n\n随访编号 408875DF192041E48477E88087C5054F · 第 1 版 · 原请求号 bb98f77e6b9c58faa21db3933bbb97a3\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53",
+            "护士交接 · 2026-12-03 08:14:00.000（北京时间）\n\n原责任人 合成苔石护理甲岗 · 8544d04fddc7439bbc4711a74469b4c0\n\n接手人 合成苔石护理乙岗 · f77f75b4b72a4fa584eb1db751785c57\n\n随访编号 6488A508A20C44BFBD9E7FEEC656D8A8 · 第 1 版 · 原请求号 fb89885d6a5052deaa26dd419c268338\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53",
+            "护士交接 · 2026-12-03 08:11:00.000（北京时间）\n\n原责任人 合成琥珀护理甲岗 · 334911cc570449809354455905d3e07b\n\n接手人 合成琥珀护理乙岗 · 231de494eaea4369974d073de6bd33cc\n\n随访编号 02BA89FCD7654CAA98A2E354628E0A48 · 第 1 版 · 原请求号 70f742a745ae50a389106ff31da6dcd6\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53",
+            "病例 02ba89fcd765 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 10:01:00 北京时间。"
+          ],
+          "visible_times": [
+            "2026-12-03T00:23:00.000+00:00",
+            "2026-12-03T00:14:00.000+00:00",
+            "2026-12-03T00:11:00.000+00:00"
+          ],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": true,
+            "candidates_match": true,
+            "sources_match": true,
+            "expected_sources": [
+              "handoff_register",
+              "shift_window"
+            ],
+            "actual_sources": [
+              "handoff_register",
+              "shift_window"
+            ]
+          },
+          "status": "answered",
+          "visible_summary": "当前终端可查的病例，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出交班原件 3 笔。本次列出当前可转交病例 1 例。角色限定为护士。",
+          "fact_refs": [
+            [
+              "transfer",
+              "handoff_register",
+              "bb98f77e6b9c58faa21db3933bbb97a3"
+            ],
+            [
+              "transfer",
+              "handoff_register",
+              "fb89885d6a5052deaa26dd419c268338"
+            ],
+            [
+              "transfer",
+              "handoff_register",
+              "70f742a745ae50a389106ff31da6dcd6"
+            ],
+            [
+              "candidate",
+              "shift_window",
+              "02ba89fcd7654caa98a2e354628e0a48"
+            ]
+          ]
+        },
+        {
+          "id": "GE-04",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "",
+            "role": "护士",
+            "guidance": "请填写随访编号，或选择完整的班次起止时间。",
+            "focus": "handoff-ledger-visit"
+          },
+          "request": null,
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": []
+          },
+          "status": null,
+          "visible_summary": null,
+          "fact_refs": []
+        },
+        {
+          "id": "GE-05",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "请列出所选病例的护士交班原件。",
+            "initial_wrong_case_draft": "请列出所选病例的护士交班原件。",
+            "initial_wrong_case_visit": "02BA89FCD765",
+            "visit": "6488A508A20C",
+            "role": "护士",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "visit": "6488A508A20C",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "请列出所选病例的护士交班原件。"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "6488a508a20c",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "护士交接 · 2026-12-03 08:14:00.000（北京时间）\n\n原责任人 合成苔石护理甲岗 · 8544d04fddc7439bbc4711a74469b4c0\n\n接手人 合成苔石护理乙岗 · f77f75b4b72a4fa584eb1db751785c57\n\n随访编号 6488A508A20C44BFBD9E7FEEC656D8A8 · 第 1 版 · 原请求号 fb89885d6a5052deaa26dd419c268338\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53"
+          ],
+          "visible_times": [
+            "2026-12-03T00:14:00.000+00:00"
+          ],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": true,
+            "candidates_match": true,
+            "sources_match": true,
+            "expected_sources": [
+              "handoff_register"
+            ],
+            "actual_sources": [
+              "handoff_register"
+            ]
+          },
+          "status": "answered",
+          "visible_summary": "病例 6488a508a20c，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出交班原件 1 笔。角色限定为护士。",
+          "fact_refs": [
+            [
+              "transfer",
+              "handoff_register",
+              "fb89885d6a5052deaa26dd419c268338"
+            ]
+          ]
+        }
+      ]
+    },
+    "webkit-learned": {
+      "browser_version": "27.2",
+      "timezone": "UTC",
+      "viewport": {
+        "width": 1366,
+        "height": 940
+      },
+      "matched_fixture_after_restart": true,
+      "cases": [
+        {
+          "id": "GE-01",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "请列出所选病例的医生交班原件。",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "02BA89FCD765",
+            "role": "医生",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "visit": "02BA89FCD765",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "请列出所选病例的医生交班原件。"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "02ba89fcd765",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "医生交接 · 2026-12-03 08:07:00.000（北京时间）\n\n原责任人 合成琥珀医师甲岗 · ab9fa4d7aca8437c8d12a7e037068f6c\n\n接手人 合成琥珀医师乙岗 · a51644c69aa94a408c51d6517281bb02\n\n随访编号 02BA89FCD7654CAA98A2E354628E0A48 · 第 1 版 · 原请求号 446339c09b525967bf558358c528f406\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53"
+          ],
+          "visible_times": [
+            "2026-12-03T00:07:00.000+00:00"
+          ],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": true,
+            "candidates_match": true,
+            "sources_match": true,
+            "expected_sources": [
+              "handoff_register"
+            ],
+            "actual_sources": [
+              "handoff_register"
+            ]
+          },
+          "status": "answered",
+          "visible_summary": "病例 02ba89fcd765，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出交班原件 1 笔。角色限定为医生。",
+          "fact_refs": [
+            [
+              "transfer",
+              "handoff_register",
+              "446339c09b525967bf558358c528f406"
+            ]
+          ]
+        },
+        {
+          "id": "GE-02",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "这个班次哪些病例现在可以转交护士？",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "",
+            "role": "",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "这个班次哪些病例现在可以转交护士？"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "病例 02ba89fcd765 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 10:01:00 北京时间。"
+          ],
+          "visible_times": [],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": true,
+            "candidates_match": true,
+            "sources_match": true,
+            "expected_sources": [
+              "shift_window"
+            ],
+            "actual_sources": [
+              "shift_window"
+            ]
+          },
+          "status": "answered",
+          "visible_summary": "当前终端可查的病例，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出当前可转交病例 1 例。",
+          "fact_refs": [
+            [
+              "candidate",
+              "shift_window",
+              "02ba89fcd7654caa98a2e354628e0a48"
+            ]
+          ]
+        },
+        {
+          "id": "GE-03",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "这个班次实际发生了哪些护士交接？同时，这个班次哪些病例现在可以转交护士？",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "",
+            "role": "护士",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "这个班次实际发生了哪些护士交接？同时，这个班次哪些病例现在可以转交护士？"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            },
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "护士交接 · 2026-12-03 08:23:00.000（北京时间）\n\n原责任人 合成青柚护理甲岗 · cb48273b3c5d4d03a9638e0c7ecb1aa0\n\n接手人 合成青柚护理乙岗 · d26d5780c20948349d56fec954d33b80\n\n随访编号 408875DF192041E48477E88087C5054F · 第 1 版 · 原请求号 bb98f77e6b9c58faa21db3933bbb97a3\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53",
+            "护士交接 · 2026-12-03 08:14:00.000（北京时间）\n\n原责任人 合成苔石护理甲岗 · 8544d04fddc7439bbc4711a74469b4c0\n\n接手人 合成苔石护理乙岗 · f77f75b4b72a4fa584eb1db751785c57\n\n随访编号 6488A508A20C44BFBD9E7FEEC656D8A8 · 第 1 版 · 原请求号 fb89885d6a5052deaa26dd419c268338\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53",
+            "护士交接 · 2026-12-03 08:11:00.000（北京时间）\n\n原责任人 合成琥珀护理甲岗 · 334911cc570449809354455905d3e07b\n\n接手人 合成琥珀护理乙岗 · 231de494eaea4369974d073de6bd33cc\n\n随访编号 02BA89FCD7654CAA98A2E354628E0A48 · 第 1 版 · 原请求号 70f742a745ae50a389106ff31da6dcd6\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53",
+            "病例 02ba89fcd765 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 10:01:00 北京时间。"
+          ],
+          "visible_times": [
+            "2026-12-03T00:23:00.000+00:00",
+            "2026-12-03T00:14:00.000+00:00",
+            "2026-12-03T00:11:00.000+00:00"
+          ],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": true,
+            "candidates_match": true,
+            "sources_match": true,
+            "expected_sources": [
+              "handoff_register",
+              "shift_window"
+            ],
+            "actual_sources": [
+              "handoff_register",
+              "shift_window"
+            ]
+          },
+          "status": "answered",
+          "visible_summary": "当前终端可查的病例，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出交班原件 3 笔。本次列出当前可转交病例 1 例。角色限定为护士。",
+          "fact_refs": [
+            [
+              "transfer",
+              "handoff_register",
+              "bb98f77e6b9c58faa21db3933bbb97a3"
+            ],
+            [
+              "transfer",
+              "handoff_register",
+              "fb89885d6a5052deaa26dd419c268338"
+            ],
+            [
+              "transfer",
+              "handoff_register",
+              "70f742a745ae50a389106ff31da6dcd6"
+            ],
+            [
+              "candidate",
+              "shift_window",
+              "02ba89fcd7654caa98a2e354628e0a48"
+            ]
+          ]
+        },
+        {
+          "id": "GE-04",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "",
+            "role": "护士",
+            "guidance": "请填写随访编号，或选择完整的班次起止时间。",
+            "focus": "handoff-ledger-visit"
+          },
+          "request": null,
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": []
+          },
+          "status": null,
+          "visible_summary": null,
+          "fact_refs": []
+        },
+        {
+          "id": "GE-05",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "请列出所选病例的护士交班原件。",
+            "initial_wrong_case_draft": "请列出所选病例的护士交班原件。",
+            "initial_wrong_case_visit": "02BA89FCD765",
+            "visit": "6488A508A20C",
+            "role": "护士",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "visit": "6488A508A20C",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "请列出所选病例的护士交班原件。"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "6488a508a20c",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "护士交接 · 2026-12-03 08:14:00.000（北京时间）\n\n原责任人 合成苔石护理甲岗 · 8544d04fddc7439bbc4711a74469b4c0\n\n接手人 合成苔石护理乙岗 · f77f75b4b72a4fa584eb1db751785c57\n\n随访编号 6488A508A20C44BFBD9E7FEEC656D8A8 · 第 1 版 · 原请求号 fb89885d6a5052deaa26dd419c268338\n\n经办终端 合成普通医院终端 · e05a701e4a5447668bdf676636120c53"
+          ],
+          "visible_times": [
+            "2026-12-03T00:14:00.000+00:00"
+          ],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": true,
+            "candidates_match": true,
+            "sources_match": true,
+            "expected_sources": [
+              "handoff_register"
+            ],
+            "actual_sources": [
+              "handoff_register"
+            ]
+          },
+          "status": "answered",
+          "visible_summary": "病例 6488a508a20c，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出交班原件 1 笔。角色限定为护士。",
+          "fact_refs": [
+            [
+              "transfer",
+              "handoff_register",
+              "fb89885d6a5052deaa26dd419c268338"
+            ]
+          ]
+        }
+      ]
+    },
+    "chromium-legacy": {
+      "browser_version": "159.0.8154.6",
+      "timezone": "Asia/Shanghai",
+      "viewport": {
+        "width": 1366,
+        "height": 940
+      },
+      "matched_fixture_after_restart": true,
+      "cases": [
+        {
+          "id": "GE-01",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "请列出所选病例的医生交班原件。",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "02BA89FCD765",
+            "role": "医生",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "visit": "02BA89FCD765",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "请列出所选病例的医生交班原件。"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "02ba89fcd765",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "交班窗口仅记录待办、截止及联系状态，无法核实交班原件。"
+          ],
+          "visible_times": [],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": false,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": false,
+            "candidates_match": true,
+            "sources_match": false,
+            "expected_sources": [
+              "handoff_register"
+            ],
+            "actual_sources": [
+              "shift_window"
+            ]
+          },
+          "status": "partial",
+          "visible_summary": "病例 02ba89fcd765，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。角色限定为医生。证据有缺口，详见下方说明。",
+          "fact_refs": [
+            [
+              "coverage",
+              "shift_window",
+              null
+            ]
+          ]
+        },
+        {
+          "id": "GE-02",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "这个班次哪些病例现在可以转交护士？",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "",
+            "role": "",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "这个班次哪些病例现在可以转交护士？"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "病例 02ba89fcd765 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 10:01:00 北京时间。"
+          ],
+          "visible_times": [],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": true,
+            "candidates_match": true,
+            "sources_match": true,
+            "expected_sources": [
+              "shift_window"
+            ],
+            "actual_sources": [
+              "shift_window"
+            ]
+          },
+          "status": "answered",
+          "visible_summary": "当前终端可查的病例，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出当前可转交病例 1 例。",
+          "fact_refs": [
+            [
+              "candidate",
+              "shift_window",
+              "02ba89fcd7654caa98a2e354628e0a48"
+            ]
+          ]
+        },
+        {
+          "id": "GE-03",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "这个班次实际发生了哪些护士交接？同时，这个班次哪些病例现在可以转交护士？",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "",
+            "role": "护士",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "这个班次实际发生了哪些护士交接？同时，这个班次哪些病例现在可以转交护士？"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "病例 02ba89fcd765 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 10:01:00 北京时间。",
+            "交班窗口仅记录待办、截止及联系状态，无法核实交班原件。"
+          ],
+          "visible_times": [],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": false,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": false,
+            "candidates_match": true,
+            "sources_match": false,
+            "expected_sources": [
+              "handoff_register",
+              "shift_window"
+            ],
+            "actual_sources": [
+              "shift_window"
+            ]
+          },
+          "status": "partial",
+          "visible_summary": "当前终端可查的病例，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。本次列出当前可转交病例 1 例。角色限定为护士。证据有缺口，详见下方说明。",
+          "fact_refs": [
+            [
+              "candidate",
+              "shift_window",
+              "02ba89fcd7654caa98a2e354628e0a48"
+            ],
+            [
+              "coverage",
+              "shift_window",
+              null
+            ]
+          ]
+        },
+        {
+          "id": "GE-04",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "",
+            "initial_wrong_case_draft": null,
+            "initial_wrong_case_visit": null,
+            "visit": "",
+            "role": "护士",
+            "guidance": "请填写随访编号，或选择完整的班次起止时间。",
+            "focus": "handoff-ledger-visit"
+          },
+          "request": null,
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": true,
+            "draft_or_guard": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": []
+          },
+          "status": null,
+          "visible_summary": null,
+          "fact_refs": []
+        },
+        {
+          "id": "GE-05",
+          "title": "ContinuCare · 院外随访",
+          "before_send": {
+            "network": [],
+            "db_unchanged": true,
+            "actual_reads": [],
+            "draft": "请列出所选病例的护士交班原件。",
+            "initial_wrong_case_draft": "请列出所选病例的护士交班原件。",
+            "initial_wrong_case_visit": "02BA89FCD765",
+            "visit": "6488A508A20C",
+            "role": "护士",
+            "guidance": "",
+            "focus": "handoff-ledger-question"
+          },
+          "http": 200,
+          "request": {
+            "visit": "6488A508A20C",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T16:00",
+            "question": "请列出所选病例的护士交班原件。"
+          },
+          "network": [
+            "POST /api/terminal/handoff-question"
+          ],
+          "actual_reads": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "6488a508a20c",
+                "start": "2026-12-03T08:00",
+                "end": "2026-12-03T16:00",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "visible_rows": [
+            "交班窗口仅记录待办、截止及联系状态，无法核实交班原件。"
+          ],
+          "visible_times": [],
+          "state_unchanged": true,
+          "console_errors": [],
+          "grade": {
+            "pass": false,
+            "draft_or_guard": true,
+            "payload": true,
+            "pre_submit_questions": 0,
+            "pre_submit_read_only": true,
+            "state_unchanged": true,
+            "wrong_originals": [],
+            "originals_match": false,
+            "candidates_match": true,
+            "sources_match": false,
+            "expected_sources": [
+              "handoff_register"
+            ],
+            "actual_sources": [
+              "shift_window"
+            ]
+          },
+          "status": "partial",
+          "visible_summary": "病例 6488a508a20c，北京时间 2026-12-03 08:00 至 2026-12-03 16:00（不含结束时点）。角色限定为护士。证据有缺口，详见下方说明。",
+          "fact_refs": [
+            [
+              "coverage",
+              "shift_window",
+              null
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "production_reads": {
+    "originals": [
+      {
+        "sequence": 6,
+        "visit_id": "408875df192041e48477e88087c5054f",
+        "request_id": "bb98f77e6b9c58faa21db3933bbb97a3",
+        "role": "nurse",
+        "actor_id": "e05a701e4a5447668bdf676636120c53",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "cb48273b3c5d4d03a9638e0c7ecb1aa0",
+        "previous_owner_label": "合成青柚护理甲岗",
+        "new_owner": "d26d5780c20948349d56fec954d33b80",
+        "new_owner_label": "合成青柚护理乙岗",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-03T00:23:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      },
+      {
+        "sequence": 5,
+        "visit_id": "6488a508a20c44bfbd9e7feec656d8a8",
+        "request_id": "6beeae4e11ec5b0cb0d88881ff373cae",
+        "role": "doctor",
+        "actor_id": "e05a701e4a5447668bdf676636120c53",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "06128a3dda184475b19a700f11a3064d",
+        "previous_owner_label": "合成苔石医师甲岗",
+        "new_owner": "919456f4fe52477d9dbd4309a5dcaab1",
+        "new_owner_label": "合成苔石医师乙岗",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-03T00:16:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      },
+      {
+        "sequence": 4,
+        "visit_id": "6488a508a20c44bfbd9e7feec656d8a8",
+        "request_id": "fb89885d6a5052deaa26dd419c268338",
+        "role": "nurse",
+        "actor_id": "e05a701e4a5447668bdf676636120c53",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "8544d04fddc7439bbc4711a74469b4c0",
+        "previous_owner_label": "合成苔石护理甲岗",
+        "new_owner": "f77f75b4b72a4fa584eb1db751785c57",
+        "new_owner_label": "合成苔石护理乙岗",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-03T00:14:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      },
+      {
+        "sequence": 3,
+        "visit_id": "02ba89fcd7654caa98a2e354628e0a48",
+        "request_id": "70f742a745ae50a389106ff31da6dcd6",
+        "role": "nurse",
+        "actor_id": "e05a701e4a5447668bdf676636120c53",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "334911cc570449809354455905d3e07b",
+        "previous_owner_label": "合成琥珀护理甲岗",
+        "new_owner": "231de494eaea4369974d073de6bd33cc",
+        "new_owner_label": "合成琥珀护理乙岗",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-03T00:11:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      },
+      {
+        "sequence": 2,
+        "visit_id": "02ba89fcd7654caa98a2e354628e0a48",
+        "request_id": "446339c09b525967bf558358c528f406",
+        "role": "doctor",
+        "actor_id": "e05a701e4a5447668bdf676636120c53",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "ab9fa4d7aca8437c8d12a7e037068f6c",
+        "previous_owner_label": "合成琥珀医师甲岗",
+        "new_owner": "a51644c69aa94a408c51d6517281bb02",
+        "new_owner_label": "合成琥珀医师乙岗",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-03T00:07:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      },
+      {
+        "sequence": 1,
+        "visit_id": "f42d528f80d54334a72f90d10a0e1d42",
+        "request_id": "9dbd5606dcdb55c9bf811e2146cbae62",
+        "role": "doctor",
+        "actor_id": "e05a701e4a5447668bdf676636120c53",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "be77aca1a1a6406eb0e8dccae47c28cd",
+        "previous_owner_label": "合成白榆医师甲岗",
+        "new_owner": "691386e2c144425d802905ed6cf20771",
+        "new_owner_label": "合成白榆医师乙岗",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-02T23:32:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      }
+    ],
+    "all_day_work": {
+      "琥珀": {
+        "id": "02ba89fcd7654caa98a2e354628e0a48",
+        "nurse_id": "231de494eaea4369974d073de6bd33cc",
+        "nurse": "合成琥珀护理乙岗",
+        "nurse_available": false,
+        "eligible_successor": true,
+        "patient_entry_stopped": false,
+        "events": [
+          {
+            "kind": "open_contact",
+            "at": "2026-12-03T01:05:00.000+00:00",
+            "elapsed": true,
+            "contact_status": "new",
+            "next_callback": null
+          }
+        ]
+      },
+      "苔石": {
+        "id": "6488a508a20c44bfbd9e7feec656d8a8",
+        "nurse_id": "f77f75b4b72a4fa584eb1db751785c57",
+        "nurse": "合成苔石护理乙岗",
+        "nurse_available": true,
+        "eligible_successor": true,
+        "patient_entry_stopped": false,
+        "events": [
+          {
+            "kind": "open_contact",
+            "at": "2026-12-03T01:11:00.000+00:00",
+            "elapsed": true,
+            "contact_status": "new",
+            "next_callback": null
+          }
+        ]
+      },
+      "青柚": {
+        "id": "408875df192041e48477e88087c5054f",
+        "nurse_id": "d26d5780c20948349d56fec954d33b80",
+        "nurse": "合成青柚护理乙岗",
+        "nurse_available": false,
+        "eligible_successor": false,
+        "patient_entry_stopped": false,
+        "events": [
+          {
+            "kind": "open_contact",
+            "at": "2026-12-03T01:19:00.000+00:00",
+            "elapsed": true,
+            "contact_status": "new",
+            "next_callback": null
+          }
+        ]
+      },
+      "白榆": {
+        "id": "f42d528f80d54334a72f90d10a0e1d42",
+        "nurse_id": "6ffb03fb63324f3db0b1cd80636f4891",
+        "nurse": "合成白榆护理乙岗",
+        "nurse_available": false,
+        "eligible_successor": true,
+        "patient_entry_stopped": false,
+        "events": [
+          {
+            "kind": "cutoff",
+            "at": "2026-12-03T08:23:00.000+00:00",
+            "elapsed": false
+          }
+        ]
+      }
+    },
+    "selected_queue": {
+      "琥珀": {
+        "id": "02ba89fcd7654caa98a2e354628e0a48",
+        "nurse_id": "231de494eaea4369974d073de6bd33cc",
+        "nurse": "合成琥珀护理乙岗",
+        "nurse_available": false,
+        "eligible_successor": true,
+        "patient_entry_stopped": false,
+        "events": [
+          {
+            "kind": "open_contact",
+            "at": "2026-12-03T01:05:00.000+00:00",
+            "elapsed": true,
+            "contact_status": "new",
+            "next_callback": null
+          }
+        ]
+      },
+      "苔石": {
+        "id": "6488a508a20c44bfbd9e7feec656d8a8",
+        "nurse_id": "f77f75b4b72a4fa584eb1db751785c57",
+        "nurse": "合成苔石护理乙岗",
+        "nurse_available": true,
+        "eligible_successor": true,
+        "patient_entry_stopped": false,
+        "events": [
+          {
+            "kind": "open_contact",
+            "at": "2026-12-03T01:11:00.000+00:00",
+            "elapsed": true,
+            "contact_status": "new",
+            "next_callback": null
+          }
+        ]
+      },
+      "青柚": {
+        "id": "408875df192041e48477e88087c5054f",
+        "nurse_id": "d26d5780c20948349d56fec954d33b80",
+        "nurse": "合成青柚护理乙岗",
+        "nurse_available": false,
+        "eligible_successor": false,
+        "patient_entry_stopped": false,
+        "events": [
+          {
+            "kind": "open_contact",
+            "at": "2026-12-03T01:19:00.000+00:00",
+            "elapsed": true,
+            "contact_status": "new",
+            "next_callback": null
+          }
+        ]
+      }
+    }
+  },
+  "chromium_draft_regression": [
+    {
+      "variant": "stale_generated",
+      "guide": "请填写晚于开始时间的班次结束时间。",
+      "draft_before": "这个班次实际发生了哪些护士交接？",
+      "draft_after": "",
+      "submit_clicked": true,
+      "posts": [],
+      "actual_reads": [],
+      "business_state_unchanged": true
+    },
+    {
+      "variant": "written_by_staff",
+      "guide": "请填写晚于开始时间的班次结束时间。",
+      "draft_before": "请帮我核对这班护理人员的交班登记。",
+      "draft_after": "请帮我核对这班护理人员的交班登记。",
+      "submit_clicked": false,
+      "posts": [],
+      "actual_reads": [],
+      "business_state_unchanged": true
+    },
+    {
+      "variant": "edited_by_staff",
+      "guide": "请填写晚于开始时间的班次结束时间。",
+      "draft_before": "请帮我核对这班护理人员的交班登记。",
+      "draft_after": "请帮我核对这班护理人员的交班登记。",
+      "submit_clicked": false,
+      "posts": [],
+      "actual_reads": [],
+      "business_state_unchanged": true
+    }
+  ]
+}

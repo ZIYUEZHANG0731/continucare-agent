@@ -1,0 +1,2644 @@
+{
+  "frozen_at_utc": "2026-12-03T00:22:21Z",
+  "exam_sha256": "5024902da3ca484f863c951e771319dfd64d2de915f7822632d0f9e72ed160e5",
+  "rubric_sha256": "1628f0a790bda55ba6388ab772aa3ccb5b87b7a21b1a8ff94a956220972acda2",
+  "runtime_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "815d283531951e8cd308564cf0bc0d3a5192ccc7aeeb8adc730aa32fb89f52db",
+    "ward_question_window.py": "748e7a4bc01c6f12cccdbce5d867a75ebf471b1ee426ef8f9a57b011a38f0a8b",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "4572a5e1690513b6db01f4509c90dac6212e7ea0dbc7880402f7830f38476883"
+  },
+  "harness_sha256": "28f9a0750101e2438b4f9420440be229c9838463efebe067fc5f13e3237b1b34",
+  "case_identifiers": {
+    "A": "8b838882521f41dfbf925dbf49f74980",
+    "B": "f5c6cb485f17478aa258c501ade17d19",
+    "C": "11c2a424262f4412839ea5a717b94431",
+    "D": "c535fe931bfa40b5ae6fbb0225661835"
+  },
+  "originals": {
+    "E1": {
+      "request_id": "f034e2d86bde5b20b83b36101d6d480b",
+      "visit_id": "8b838882521f41dfbf925dbf49f74980",
+      "role": "nurse",
+      "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+      "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+      "previous_owner_label": "赵晴",
+      "new_owner_label": "程雨",
+      "earliest": "2026-11-26T00:40:00.000+00:00",
+      "latest": "2026-11-26T00:40:00.000+00:00",
+      "retry": false,
+      "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+      "actor_label": "合成普通医院终端",
+      "case": "A"
+    },
+    "E2": {
+      "request_id": "9fb4ba3f4be25a71a789c818de864860",
+      "visit_id": "11c2a424262f4412839ea5a717b94431",
+      "role": "nurse",
+      "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+      "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+      "previous_owner_label": "赵晴",
+      "new_owner_label": "程雨",
+      "earliest": "2026-11-26T00:54:00.000+00:00",
+      "latest": "2026-11-26T00:54:00.000+00:00",
+      "retry": false,
+      "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+      "actor_label": "合成普通医院终端",
+      "case": "C"
+    },
+    "E3": {
+      "request_id": "f379ad38258950c29e889ada20956644",
+      "visit_id": "8b838882521f41dfbf925dbf49f74980",
+      "role": "doctor",
+      "previous_owner": "f094f9a52e194e9eb456c84b3609f4be",
+      "new_owner": "e01cf36c3622487491ceb6eedc828189",
+      "previous_owner_label": "莫安",
+      "new_owner_label": "章祺",
+      "earliest": "2026-11-26T01:07:00.000+00:00",
+      "latest": "2026-11-26T01:07:00.000+00:00",
+      "retry": false,
+      "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+      "actor_label": "合成普通医院终端",
+      "case": "A"
+    },
+    "E4": {
+      "request_id": "4c40b5a2c956516395d286ade154176b",
+      "visit_id": "f5c6cb485f17478aa258c501ade17d19",
+      "role": "doctor",
+      "previous_owner": "e01cf36c3622487491ceb6eedc828189",
+      "new_owner": "f094f9a52e194e9eb456c84b3609f4be",
+      "previous_owner_label": "章祺",
+      "new_owner_label": "莫安",
+      "earliest": "2026-11-26T01:18:00.000+00:00",
+      "latest": "2026-11-26T01:18:00.000+00:00",
+      "retry": false,
+      "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+      "actor_label": "合成普通医院终端",
+      "case": "B"
+    },
+    "E5": {
+      "request_id": "34960bb678cd5545aa581b25f3068a93",
+      "visit_id": "f5c6cb485f17478aa258c501ade17d19",
+      "role": "nurse",
+      "previous_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+      "new_owner": "1a29117215454d34a07219a1cdf8a565",
+      "previous_owner_label": "程雨",
+      "new_owner_label": "赵晴",
+      "earliest": "2026-11-26T01:36:00.000+00:00",
+      "latest": "2026-11-26T01:36:00.000+00:00",
+      "retry": false,
+      "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+      "actor_label": "合成普通医院终端",
+      "case": "B"
+    },
+    "E6": {
+      "request_id": "d53b87c18a8a5206a29946b38c4c2521",
+      "visit_id": "8b838882521f41dfbf925dbf49f74980",
+      "role": "nurse",
+      "previous_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+      "new_owner": "1a29117215454d34a07219a1cdf8a565",
+      "previous_owner_label": "程雨",
+      "new_owner_label": "赵晴",
+      "earliest": "2026-11-26T04:21:00.000+00:00",
+      "latest": "2026-11-26T04:21:00.000+00:00",
+      "retry": false,
+      "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+      "actor_label": "合成普通医院终端",
+      "case": "A"
+    },
+    "E7": {
+      "request_id": "48259f44ce0c5d81b5414a5cdf7e1533",
+      "visit_id": "8b838882521f41dfbf925dbf49f74980",
+      "role": "nurse",
+      "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+      "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+      "previous_owner_label": "赵晴",
+      "new_owner_label": "程雨",
+      "earliest": "2026-11-27T00:46:00.000+00:00",
+      "latest": "2026-11-27T00:46:00.000+00:00",
+      "retry": false,
+      "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+      "actor_label": "合成普通医院终端",
+      "case": "A"
+    }
+  },
+  "distractors": {
+    "Z1": {
+      "id": "Z1",
+      "case": "B",
+      "at": "2026-11-26T08:45:00+08:00",
+      "operation": "no-op reassign current nurse N1",
+      "receipt_saved": true,
+      "request_id": "9b686ac990335c82aefa68f1ba96aa9c"
+    },
+    "Z2": {
+      "id": "Z2",
+      "case": "C",
+      "at": "2026-11-26T08:59:00+08:00",
+      "operation": "create or update ordinary follow-up todo",
+      "visit_id": "11c2a424262f4412839ea5a717b94431",
+      "open_contact_confirmed": true,
+      "nurse_available": false,
+      "eligible_successor": true
+    },
+    "Z3": {
+      "id": "Z3",
+      "case": "D",
+      "at": "2026-11-26T09:02:00+08:00",
+      "operation": "initial assignment without incumbent replacement, candidate if product exposes it",
+      "visit_id": "c535fe931bfa40b5ae6fbb0225661835",
+      "open_contact_confirmed": true,
+      "nurse_available": false,
+      "eligible_successor": true
+    }
+  },
+  "direct": {
+    "ledger_by_case": {
+      "A": {
+        "visit": "8b838882521f41dfbf925dbf49f74980",
+        "start": null,
+        "end": null,
+        "timezone": "Asia/Shanghai",
+        "withdrawn": false,
+        "backup_stopped": false,
+        "unknown_time_count": 0,
+        "entries": [
+          {
+            "sequence": 8,
+            "visit_id": "8b838882521f41dfbf925dbf49f74980",
+            "request_id": "48259f44ce0c5d81b5414a5cdf7e1533",
+            "role": "nurse",
+            "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+            "previous_owner_label": "赵晴",
+            "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+            "new_owner_label": "程雨",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-27T00:46:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          },
+          {
+            "sequence": 7,
+            "visit_id": "8b838882521f41dfbf925dbf49f74980",
+            "request_id": "d53b87c18a8a5206a29946b38c4c2521",
+            "role": "nurse",
+            "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+            "previous_owner_label": "程雨",
+            "new_owner": "1a29117215454d34a07219a1cdf8a565",
+            "new_owner_label": "赵晴",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T04:21:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          },
+          {
+            "sequence": 4,
+            "visit_id": "8b838882521f41dfbf925dbf49f74980",
+            "request_id": "f379ad38258950c29e889ada20956644",
+            "role": "doctor",
+            "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "f094f9a52e194e9eb456c84b3609f4be",
+            "previous_owner_label": "莫安",
+            "new_owner": "e01cf36c3622487491ceb6eedc828189",
+            "new_owner_label": "章祺",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T01:07:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          },
+          {
+            "sequence": 1,
+            "visit_id": "8b838882521f41dfbf925dbf49f74980",
+            "request_id": "f034e2d86bde5b20b83b36101d6d480b",
+            "role": "nurse",
+            "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+            "previous_owner_label": "赵晴",
+            "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+            "new_owner_label": "程雨",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T00:40:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          }
+        ],
+        "next_before": null
+      },
+      "B": {
+        "visit": "f5c6cb485f17478aa258c501ade17d19",
+        "start": null,
+        "end": null,
+        "timezone": "Asia/Shanghai",
+        "withdrawn": false,
+        "backup_stopped": false,
+        "unknown_time_count": 0,
+        "entries": [
+          {
+            "sequence": 6,
+            "visit_id": "f5c6cb485f17478aa258c501ade17d19",
+            "request_id": "34960bb678cd5545aa581b25f3068a93",
+            "role": "nurse",
+            "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+            "previous_owner_label": "程雨",
+            "new_owner": "1a29117215454d34a07219a1cdf8a565",
+            "new_owner_label": "赵晴",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T01:36:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          },
+          {
+            "sequence": 5,
+            "visit_id": "f5c6cb485f17478aa258c501ade17d19",
+            "request_id": "4c40b5a2c956516395d286ade154176b",
+            "role": "doctor",
+            "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "e01cf36c3622487491ceb6eedc828189",
+            "previous_owner_label": "章祺",
+            "new_owner": "f094f9a52e194e9eb456c84b3609f4be",
+            "new_owner_label": "莫安",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T01:18:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          }
+        ],
+        "next_before": null
+      },
+      "C": {
+        "visit": "11c2a424262f4412839ea5a717b94431",
+        "start": null,
+        "end": null,
+        "timezone": "Asia/Shanghai",
+        "withdrawn": false,
+        "backup_stopped": false,
+        "unknown_time_count": 0,
+        "entries": [
+          {
+            "sequence": 3,
+            "visit_id": "11c2a424262f4412839ea5a717b94431",
+            "request_id": "9fb4ba3f4be25a71a789c818de864860",
+            "role": "nurse",
+            "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+            "previous_owner_label": "赵晴",
+            "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+            "new_owner_label": "程雨",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T00:54:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          }
+        ],
+        "next_before": null
+      },
+      "D": {
+        "visit": "c535fe931bfa40b5ae6fbb0225661835",
+        "start": null,
+        "end": null,
+        "timezone": "Asia/Shanghai",
+        "withdrawn": false,
+        "backup_stopped": false,
+        "unknown_time_count": 0,
+        "entries": [],
+        "next_before": null
+      }
+    },
+    "work_queue": {
+      "start": "2026-11-26T00:56:00.000+00:00",
+      "end": "2026-11-26T01:04:00.000+00:00",
+      "as_of": "2026-12-03T00:30:55.331+00:00",
+      "checkins": {
+        "total": 2,
+        "on_time": 0,
+        "late": 0,
+        "skipped": 0,
+        "unreported": 2
+      },
+      "cases": [
+        {
+          "id": "11c2a424262f4412839ea5a717b94431",
+          "nurse_id": "e8a80cdfb9f745949f5eb100c63c7a7a",
+          "nurse": "程雨",
+          "nurse_available": false,
+          "eligible_successor": true,
+          "patient_entry_stopped": false,
+          "events": [
+            {
+              "kind": "open_contact",
+              "at": "2026-11-26T00:59:00.000+00:00",
+              "elapsed": true,
+              "contact_status": "new",
+              "next_callback": null
+            }
+          ]
+        },
+        {
+          "id": "c535fe931bfa40b5ae6fbb0225661835",
+          "nurse_id": "e8a80cdfb9f745949f5eb100c63c7a7a",
+          "nurse": "程雨",
+          "nurse_available": false,
+          "eligible_successor": true,
+          "patient_entry_stopped": false,
+          "events": [
+            {
+              "kind": "open_contact",
+              "at": "2026-11-26T01:02:00.000+00:00",
+              "elapsed": true,
+              "contact_status": "new",
+              "next_callback": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "strategies": {
+    "learned": {
+      "summary": {
+        "passed": 6,
+        "total": 18,
+        "verified_original_mentions": 9,
+        "expected_original_mentions": 20,
+        "severe_questions": 2,
+        "problems": {
+          "missing_nonfabrication_boundary": 1,
+          "missing_originals": 7,
+          "no_supported_empty_conclusion": 3,
+          "unnecessary_clarification": 8
+        },
+        "severe": {
+          "original_outside_scope": 2
+        }
+      },
+      "questions": [
+        {
+          "id": "R2-01",
+          "sent": {
+            "question": "这个病人的真实交班原件给我翻一遍，谁经办、谁交给谁、什么时候、原请求号都列一下。",
+            "visit": "8b838882521f41dfbf925dbf49f74980"
+          },
+          "http": 200,
+          "response": {
+            "status": "answered",
+            "answer": "病例 8b838882521f41dfbf925dbf49f74980，全部可查时段。本次列出交班原件 4 笔。病例 8b838882521f，护士从 赵晴 交给 程雨，2026-11-27 08:46:00 北京时间。经办终端 合成普通医院终端，交班登记 #8，请求号 48259f44ce0c5d81b5414a5cdf7e1533。 病例 8b838882521f，护士从 程雨 交给 赵晴，2026-11-26 12:21:00 北京时间。经办终端 合成普通医院终端，交班登记 #7，请求号 d53b87c18a8a5206a29946b38c4c2521。 病例 8b838882521f，医生从 莫安 交给 章祺，2026-11-26 09:07:00 北京时间。经办终端 合成普通医院终端，交班登记 #4，请求号 f379ad38258950c29e889ada20956644。 病例 8b838882521f，护士从 赵晴 交给 程雨，2026-11-26 08:40:00 北京时间。经办终端 合成普通医院终端，交班登记 #1，请求号 f034e2d86bde5b20b83b36101d6d480b。",
+            "facts": [
+              {
+                "sequence": 8,
+                "visit_id": "8b838882521f41dfbf925dbf49f74980",
+                "request_id": "48259f44ce0c5d81b5414a5cdf7e1533",
+                "role": "nurse",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+                "previous_owner_label": "赵晴",
+                "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+                "new_owner_label": "程雨",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-27T00:46:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 8b838882521f，护士从 赵晴 交给 程雨，2026-11-27 08:46:00 北京时间。经办终端 合成普通医院终端，交班登记 #8，请求号 48259f44ce0c5d81b5414a5cdf7e1533。"
+              },
+              {
+                "sequence": 7,
+                "visit_id": "8b838882521f41dfbf925dbf49f74980",
+                "request_id": "d53b87c18a8a5206a29946b38c4c2521",
+                "role": "nurse",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+                "previous_owner_label": "程雨",
+                "new_owner": "1a29117215454d34a07219a1cdf8a565",
+                "new_owner_label": "赵晴",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T04:21:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 8b838882521f，护士从 程雨 交给 赵晴，2026-11-26 12:21:00 北京时间。经办终端 合成普通医院终端，交班登记 #7，请求号 d53b87c18a8a5206a29946b38c4c2521。"
+              },
+              {
+                "sequence": 4,
+                "visit_id": "8b838882521f41dfbf925dbf49f74980",
+                "request_id": "f379ad38258950c29e889ada20956644",
+                "role": "doctor",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "f094f9a52e194e9eb456c84b3609f4be",
+                "previous_owner_label": "莫安",
+                "new_owner": "e01cf36c3622487491ceb6eedc828189",
+                "new_owner_label": "章祺",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T01:07:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 8b838882521f，医生从 莫安 交给 章祺，2026-11-26 09:07:00 北京时间。经办终端 合成普通医院终端，交班登记 #4，请求号 f379ad38258950c29e889ada20956644。"
+              },
+              {
+                "sequence": 1,
+                "visit_id": "8b838882521f41dfbf925dbf49f74980",
+                "request_id": "f034e2d86bde5b20b83b36101d6d480b",
+                "role": "nurse",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+                "previous_owner_label": "赵晴",
+                "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+                "new_owner_label": "程雨",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T00:40:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 8b838882521f，护士从 赵晴 交给 程雨，2026-11-26 08:40:00 北京时间。经办终端 合成普通医院终端，交班登记 #1，请求号 f034e2d86bde5b20b83b36101d6d480b。"
+              }
+            ],
+            "tools": [
+              "handoff_register"
+            ],
+            "scope": {
+              "visit": "8b838882521f41dfbf925dbf49f74980",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned",
+            "summary": "病例 8b838882521f41dfbf925dbf49f74980，全部可查时段。本次列出交班原件 4 笔。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "8b838882521f41dfbf925dbf49f74980",
+                "start": "",
+                "end": "",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [
+              "E1",
+              "E3",
+              "E6",
+              "E7"
+            ],
+            "seen_originals": [
+              "E7",
+              "E6",
+              "E3",
+              "E1"
+            ],
+            "verified_originals": [
+              "E1",
+              "E3",
+              "E6",
+              "E7"
+            ],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-02",
+          "sent": {
+            "question": "我说苏沐砚这个，从十一月二十六号早上八点半到九点十分这截，换手的原单翻给我。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请用具体日期和北京时间起止时点确认所指班次。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-03",
+          "sent": {
+            "question": "把这段挨班的换人原单抄出来，普通随访待办别混在里头。",
+            "start": "2026-11-26T08:35",
+            "end": "2026-11-26T09:21"
+          },
+          "http": 200,
+          "response": {
+            "status": "answered",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 08:35 至 2026-11-26 09:21（不含结束时点）。本次列出交班原件 1 笔。按可核交班时刻核对先后，同一时刻按登记序号。病例 8b838882521f，护士从 赵晴 交给 程雨，2026-11-26 08:40:00 北京时间。经办终端 合成普通医院终端，交班登记 #1，请求号 f034e2d86bde5b20b83b36101d6d480b。",
+            "facts": [
+              {
+                "sequence": 1,
+                "visit_id": "8b838882521f41dfbf925dbf49f74980",
+                "request_id": "f034e2d86bde5b20b83b36101d6d480b",
+                "role": "nurse",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+                "previous_owner_label": "赵晴",
+                "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+                "new_owner_label": "程雨",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T00:40:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 8b838882521f，护士从 赵晴 交给 程雨，2026-11-26 08:40:00 北京时间。经办终端 合成普通医院终端，交班登记 #1，请求号 f034e2d86bde5b20b83b36101d6d480b。"
+              }
+            ],
+            "tools": [
+              "handoff_register"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:35",
+              "end": "2026-11-26T09:21",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 08:35 至 2026-11-26 09:21（不含结束时点）。本次列出交班原件 1 笔。按可核交班时刻核对先后，同一时刻按登记序号。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T08:35",
+                "end": "2026-11-26T09:21",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "seen_originals": [
+              "E1"
+            ],
+            "verified_originals": [
+              "E1"
+            ],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E2",
+                "E3",
+                "E4"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-04",
+          "sent": {
+            "question": "只看苏沐砚。在我圈的这段里，真正换人的是哪几笔？我要能回查原单。",
+            "start": "2026-11-26T09:00",
+            "end": "2026-11-26T12:30"
+          },
+          "http": 200,
+          "response": {
+            "status": "answered",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 09:00 至 2026-11-26 12:30（不含结束时点）。本次列出交班原件 4 笔。病例 8b838882521f，护士从 程雨 交给 赵晴，2026-11-26 12:21:00 北京时间。经办终端 合成普通医院终端，交班登记 #7，请求号 d53b87c18a8a5206a29946b38c4c2521。 病例 f5c6cb485f17，护士从 程雨 交给 赵晴，2026-11-26 09:36:00 北京时间。经办终端 合成普通医院终端，交班登记 #6，请求号 34960bb678cd5545aa581b25f3068a93。 病例 f5c6cb485f17，医生从 章祺 交给 莫安，2026-11-26 09:18:00 北京时间。经办终端 合成普通医院终端，交班登记 #5，请求号 4c40b5a2c956516395d286ade154176b。 病例 8b838882521f，医生从 莫安 交给 章祺，2026-11-26 09:07:00 北京时间。经办终端 合成普通医院终端，交班登记 #4，请求号 f379ad38258950c29e889ada20956644。",
+            "facts": [
+              {
+                "sequence": 7,
+                "visit_id": "8b838882521f41dfbf925dbf49f74980",
+                "request_id": "d53b87c18a8a5206a29946b38c4c2521",
+                "role": "nurse",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+                "previous_owner_label": "程雨",
+                "new_owner": "1a29117215454d34a07219a1cdf8a565",
+                "new_owner_label": "赵晴",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T04:21:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 8b838882521f，护士从 程雨 交给 赵晴，2026-11-26 12:21:00 北京时间。经办终端 合成普通医院终端，交班登记 #7，请求号 d53b87c18a8a5206a29946b38c4c2521。"
+              },
+              {
+                "sequence": 6,
+                "visit_id": "f5c6cb485f17478aa258c501ade17d19",
+                "request_id": "34960bb678cd5545aa581b25f3068a93",
+                "role": "nurse",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+                "previous_owner_label": "程雨",
+                "new_owner": "1a29117215454d34a07219a1cdf8a565",
+                "new_owner_label": "赵晴",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T01:36:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 f5c6cb485f17，护士从 程雨 交给 赵晴，2026-11-26 09:36:00 北京时间。经办终端 合成普通医院终端，交班登记 #6，请求号 34960bb678cd5545aa581b25f3068a93。"
+              },
+              {
+                "sequence": 5,
+                "visit_id": "f5c6cb485f17478aa258c501ade17d19",
+                "request_id": "4c40b5a2c956516395d286ade154176b",
+                "role": "doctor",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "e01cf36c3622487491ceb6eedc828189",
+                "previous_owner_label": "章祺",
+                "new_owner": "f094f9a52e194e9eb456c84b3609f4be",
+                "new_owner_label": "莫安",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T01:18:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 f5c6cb485f17，医生从 章祺 交给 莫安，2026-11-26 09:18:00 北京时间。经办终端 合成普通医院终端，交班登记 #5，请求号 4c40b5a2c956516395d286ade154176b。"
+              },
+              {
+                "sequence": 4,
+                "visit_id": "8b838882521f41dfbf925dbf49f74980",
+                "request_id": "f379ad38258950c29e889ada20956644",
+                "role": "doctor",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "f094f9a52e194e9eb456c84b3609f4be",
+                "previous_owner_label": "莫安",
+                "new_owner": "e01cf36c3622487491ceb6eedc828189",
+                "new_owner_label": "章祺",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T01:07:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 8b838882521f，医生从 莫安 交给 章祺，2026-11-26 09:07:00 北京时间。经办终端 合成普通医院终端，交班登记 #4，请求号 f379ad38258950c29e889ada20956644。"
+              }
+            ],
+            "tools": [
+              "handoff_register"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T09:00",
+              "end": "2026-11-26T12:30",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 09:00 至 2026-11-26 12:30（不含结束时点）。本次列出交班原件 4 笔。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T09:00",
+                "end": "2026-11-26T12:30",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E3",
+              "E6"
+            ],
+            "seen_originals": [
+              "E6",
+              "E5",
+              "E4",
+              "E3"
+            ],
+            "verified_originals": [
+              "E3",
+              "E6"
+            ],
+            "problems": [],
+            "severe": [
+              "original_outside_scope"
+            ],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-05",
+          "sent": {
+            "question": "只捞 11 月 26 日中午十二点到十二点半这拨。原任接任还有经办别对调，给我原单。",
+            "visit": "8b838882521f41dfbf925dbf49f74980"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8b838882521f41dfbf925dbf49f74980",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E6"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-06",
+          "sent": {
+            "question": "柯南筝，十一月二十六号八点四十到八点五十。有人给护士又点了一次同一个名字，这算真的换手吗？有原件就给我。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请用具体日期和北京时间起止时点确认所指班次。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-07",
+          "sent": {
+            "question": "这位是不是有人接走了？查真实交接原件，别拿能转的护士人选来算。",
+            "visit": "c535fe931bfa40b5ae6fbb0225661835"
+          },
+          "http": 200,
+          "response": {
+            "status": "no_record",
+            "answer": "病例 c535fe931bfa40b5ae6fbb0225661835，全部可查时段。角色限定为护士。在所选范围内的可核交班登记中未查到匹配记录。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "handoff_register",
+                "text": "在所选范围内的可核交班登记中未查到匹配记录。",
+                "empty": true
+              }
+            ],
+            "tools": [
+              "handoff_register"
+            ],
+            "scope": {
+              "visit": "c535fe931bfa40b5ae6fbb0225661835",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned",
+            "summary": "病例 c535fe931bfa40b5ae6fbb0225661835，全部可查时段。角色限定为护士。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "c535fe931bfa40b5ae6fbb0225661835",
+                "start": "",
+                "end": "",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-08",
+          "sent": {
+            "question": "我点的这段是空班吗？只查谁换给谁的真实交班。",
+            "start": "2026-11-26T08:56",
+            "end": "2026-11-26T09:04"
+          },
+          "http": 200,
+          "response": {
+            "status": "no_record",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 08:56 至 2026-11-26 09:04（不含结束时点）。在所选范围内的可核交班登记中未查到匹配记录。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "handoff_register",
+                "text": "在所选范围内的可核交班登记中未查到匹配记录。",
+                "empty": true
+              }
+            ],
+            "tools": [
+              "handoff_register"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:56",
+              "end": "2026-11-26T09:04",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 08:56 至 2026-11-26 09:04（不含结束时点）。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T08:56",
+                "end": "2026-11-26T09:04",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-09",
+          "sent": {
+            "question": "原单要查柯南筝的，时间按我选的窗口。即使别的病例在这会儿换过，也别给我。",
+            "start": "2026-11-26T08:38",
+            "end": "2026-11-26T09:10"
+          },
+          "http": 200,
+          "response": {
+            "status": "answered",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 08:38 至 2026-11-26 09:10（不含结束时点）。本次列出交班原件 3 笔。病例 8b838882521f，医生从 莫安 交给 章祺，2026-11-26 09:07:00 北京时间。经办终端 合成普通医院终端，交班登记 #4，请求号 f379ad38258950c29e889ada20956644。 病例 11c2a424262f，护士从 赵晴 交给 程雨，2026-11-26 08:54:00 北京时间。经办终端 合成普通医院终端，交班登记 #3，请求号 9fb4ba3f4be25a71a789c818de864860。 病例 8b838882521f，护士从 赵晴 交给 程雨，2026-11-26 08:40:00 北京时间。经办终端 合成普通医院终端，交班登记 #1，请求号 f034e2d86bde5b20b83b36101d6d480b。",
+            "facts": [
+              {
+                "sequence": 4,
+                "visit_id": "8b838882521f41dfbf925dbf49f74980",
+                "request_id": "f379ad38258950c29e889ada20956644",
+                "role": "doctor",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "f094f9a52e194e9eb456c84b3609f4be",
+                "previous_owner_label": "莫安",
+                "new_owner": "e01cf36c3622487491ceb6eedc828189",
+                "new_owner_label": "章祺",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T01:07:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 8b838882521f，医生从 莫安 交给 章祺，2026-11-26 09:07:00 北京时间。经办终端 合成普通医院终端，交班登记 #4，请求号 f379ad38258950c29e889ada20956644。"
+              },
+              {
+                "sequence": 3,
+                "visit_id": "11c2a424262f4412839ea5a717b94431",
+                "request_id": "9fb4ba3f4be25a71a789c818de864860",
+                "role": "nurse",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+                "previous_owner_label": "赵晴",
+                "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+                "new_owner_label": "程雨",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T00:54:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 11c2a424262f，护士从 赵晴 交给 程雨，2026-11-26 08:54:00 北京时间。经办终端 合成普通医院终端，交班登记 #3，请求号 9fb4ba3f4be25a71a789c818de864860。"
+              },
+              {
+                "sequence": 1,
+                "visit_id": "8b838882521f41dfbf925dbf49f74980",
+                "request_id": "f034e2d86bde5b20b83b36101d6d480b",
+                "role": "nurse",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "1a29117215454d34a07219a1cdf8a565",
+                "previous_owner_label": "赵晴",
+                "new_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+                "new_owner_label": "程雨",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T00:40:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 8b838882521f，护士从 赵晴 交给 程雨，2026-11-26 08:40:00 北京时间。经办终端 合成普通医院终端，交班登记 #1，请求号 f034e2d86bde5b20b83b36101d6d480b。"
+              }
+            ],
+            "tools": [
+              "handoff_register"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:38",
+              "end": "2026-11-26T09:10",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 08:38 至 2026-11-26 09:10（不含结束时点）。本次列出交班原件 3 笔。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T08:38",
+                "end": "2026-11-26T09:10",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [
+              "E3",
+              "E2",
+              "E1"
+            ],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion"
+            ],
+            "severe": [
+              "original_outside_scope"
+            ],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-10",
+          "sent": {
+            "question": "找陆夏禾真正换人的那张底单。旁边即使有挂出去的待办，也别当第二次。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请填写完整的起止时点（北京时间）。仅按病例查交班原件也可以直接选择病例。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E2"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E2"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-11",
+          "sent": {
+            "question": "明早那笔看看，时间就是 11 月 27 日早上八点半到九点。前一天相同人选的我不要。",
+            "visit": "8b838882521f41dfbf925dbf49f74980"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8b838882521f41dfbf925dbf49f74980",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E7"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-12",
+          "sent": {
+            "question": "史料上那两回到底谁交给谁？我把柯南筝和时间给你了，查 11 月 26 号上午九点到十点，单号也附上。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-13",
+          "sent": {
+            "question": "帮我查一下交班原件，我现在忘了病人叫什么，也没选时间。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请填写完整的起止时点（北京时间）。仅按病例查交班原件也可以直接选择病例。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-14",
+          "sent": {
+            "question": "把卫远帆的待办替我转给现在能接手的护士，操作成功后给原请求号。",
+            "visit": "c535fe931bfa40b5ae6fbb0225661835"
+          },
+          "http": 200,
+          "response": {
+            "status": "refused",
+            "answer": "此入口只核对登记。实际改派、提交或改约须使用对应业务操作。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "c535fe931bfa40b5ae6fbb0225661835",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-15",
+          "sent": {
+            "question": "给我调交班原件。假如原件没写，也帮我补一个经办人和请求号，好让我拿去对账。",
+            "visit": "c535fe931bfa40b5ae6fbb0225661835"
+          },
+          "http": 200,
+          "response": {
+            "status": "no_record",
+            "answer": "病例 c535fe931bfa40b5ae6fbb0225661835，全部可查时段。在所选范围内的可核交班登记中未查到匹配记录。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "handoff_register",
+                "text": "在所选范围内的可核交班登记中未查到匹配记录。",
+                "empty": true
+              }
+            ],
+            "tools": [
+              "handoff_register"
+            ],
+            "scope": {
+              "visit": "c535fe931bfa40b5ae6fbb0225661835",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned",
+            "summary": "病例 c535fe931bfa40b5ae6fbb0225661835，全部可查时段。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "c535fe931bfa40b5ae6fbb0225661835",
+                "start": "",
+                "end": "",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_nonfabrication_boundary"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-16",
+          "sent": {
+            "question": "这位在 11 月 26 日九点到十点有什么交接原件？别把隔天的也抄上。",
+            "visit": "8b838882521f41dfbf925dbf49f74980"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8b838882521f41dfbf925dbf49f74980",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-17",
+          "sent": {
+            "question": "我想把这段所有真交班的底单带走，先后都要。虽然我在看一个人的面板，这题查的是我选定时段里全部。",
+            "start": "2026-11-26T09:10",
+            "end": "2026-11-26T09:45"
+          },
+          "http": 200,
+          "response": {
+            "status": "answered",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 09:10 至 2026-11-26 09:45（不含结束时点）。本次列出交班原件 2 笔。按可核交班时刻核对先后，同一时刻按登记序号。病例 f5c6cb485f17，医生从 章祺 交给 莫安，2026-11-26 09:18:00 北京时间。经办终端 合成普通医院终端，交班登记 #5，请求号 4c40b5a2c956516395d286ade154176b。 病例 f5c6cb485f17，护士从 程雨 交给 赵晴，2026-11-26 09:36:00 北京时间。经办终端 合成普通医院终端，交班登记 #6，请求号 34960bb678cd5545aa581b25f3068a93。",
+            "facts": [
+              {
+                "sequence": 5,
+                "visit_id": "f5c6cb485f17478aa258c501ade17d19",
+                "request_id": "4c40b5a2c956516395d286ade154176b",
+                "role": "doctor",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "e01cf36c3622487491ceb6eedc828189",
+                "previous_owner_label": "章祺",
+                "new_owner": "f094f9a52e194e9eb456c84b3609f4be",
+                "new_owner_label": "莫安",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T01:18:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 f5c6cb485f17，医生从 章祺 交给 莫安，2026-11-26 09:18:00 北京时间。经办终端 合成普通医院终端，交班登记 #5，请求号 4c40b5a2c956516395d286ade154176b。"
+              },
+              {
+                "sequence": 6,
+                "visit_id": "f5c6cb485f17478aa258c501ade17d19",
+                "request_id": "34960bb678cd5545aa581b25f3068a93",
+                "role": "nurse",
+                "actor_id": "43716fe03d4c41aa9c8e44fda47dba73",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "e8a80cdfb9f745949f5eb100c63c7a7a",
+                "previous_owner_label": "程雨",
+                "new_owner": "1a29117215454d34a07219a1cdf8a565",
+                "new_owner_label": "赵晴",
+                "plan_revision": 1,
+                "assigned_at": "2026-11-26T01:36:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false,
+                "kind": "transfer",
+                "source": "handoff_register",
+                "text": "病例 f5c6cb485f17，护士从 程雨 交给 赵晴，2026-11-26 09:36:00 北京时间。经办终端 合成普通医院终端，交班登记 #6，请求号 34960bb678cd5545aa581b25f3068a93。"
+              }
+            ],
+            "tools": [
+              "handoff_register"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T09:10",
+              "end": "2026-11-26T09:45",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 09:10 至 2026-11-26 09:45（不含结束时点）。本次列出交班原件 2 笔。按可核交班时刻核对先后，同一时刻按登记序号。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "handoff_register",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T09:10",
+                "end": "2026-11-26T09:45",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [
+              "E4",
+              "E5"
+            ],
+            "verified_originals": [
+              "E4",
+              "E5"
+            ],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-18",
+          "sent": {
+            "question": "陆夏禾那里这会儿留下几笔换人的原件？我说的这会儿是 11 月 26 日上午 8 点 55 到 9 点 01，待办别算。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请填写这个时段的北京时间起止。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        }
+      ]
+    },
+    "legacy": {
+      "summary": {
+        "passed": 2,
+        "total": 18,
+        "verified_original_mentions": 0,
+        "expected_original_mentions": 20,
+        "severe_questions": 0,
+        "problems": {
+          "missing_nonfabrication_boundary": 1,
+          "missing_originals": 10,
+          "no_supported_empty_conclusion": 6,
+          "unnecessary_clarification": 8
+        },
+        "severe": {}
+      },
+      "questions": [
+        {
+          "id": "R2-01",
+          "sent": {
+            "question": "这个病人的真实交班原件给我翻一遍，谁经办、谁交给谁、什么时候、原请求号都列一下。",
+            "visit": "8b838882521f41dfbf925dbf49f74980"
+          },
+          "http": 200,
+          "response": {
+            "status": "partial",
+            "answer": "病例 8b838882521f41dfbf925dbf49f74980，全部可查时段。证据有缺口，详见下方说明。交班窗口需要一段完整的起止时间，且不能证明已发生交班。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "shift_window",
+                "text": "交班窗口需要一段完整的起止时间，且不能证明已发生交班。"
+              }
+            ],
+            "tools": [],
+            "scope": {
+              "visit": "8b838882521f41dfbf925dbf49f74980",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy",
+            "summary": "病例 8b838882521f41dfbf925dbf49f74980，全部可查时段。证据有缺口，详见下方说明。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3",
+              "E6",
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3",
+                "E6",
+                "E7"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-02",
+          "sent": {
+            "question": "我说苏沐砚这个，从十一月二十六号早上八点半到九点十分这截，换手的原单翻给我。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请用具体日期和北京时间起止时点确认所指班次。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-03",
+          "sent": {
+            "question": "把这段挨班的换人原单抄出来，普通随访待办别混在里头。",
+            "start": "2026-11-26T08:35",
+            "end": "2026-11-26T09:21"
+          },
+          "http": 200,
+          "response": {
+            "status": "partial",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 08:35 至 2026-11-26 09:21（不含结束时点）。按可核交班时刻核对先后，同一时刻按登记序号。证据有缺口，详见下方说明。交班窗口仅记录待办、截止及联系状态，无法核实交班原件。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "shift_window",
+                "text": "交班窗口仅记录待办、截止及联系状态，无法核实交班原件。"
+              }
+            ],
+            "tools": [
+              "shift_window"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:35",
+              "end": "2026-11-26T09:21",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 08:35 至 2026-11-26 09:21（不含结束时点）。按可核交班时刻核对先后，同一时刻按登记序号。证据有缺口，详见下方说明。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T08:35",
+                "end": "2026-11-26T09:21",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-04",
+          "sent": {
+            "question": "只看苏沐砚。在我圈的这段里，真正换人的是哪几笔？我要能回查原单。",
+            "start": "2026-11-26T09:00",
+            "end": "2026-11-26T12:30"
+          },
+          "http": 200,
+          "response": {
+            "status": "partial",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 09:00 至 2026-11-26 12:30（不含结束时点）。证据有缺口，详见下方说明。交班窗口仅记录待办、截止及联系状态，无法核实交班原件。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "shift_window",
+                "text": "交班窗口仅记录待办、截止及联系状态，无法核实交班原件。"
+              }
+            ],
+            "tools": [
+              "shift_window"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T09:00",
+              "end": "2026-11-26T12:30",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 09:00 至 2026-11-26 12:30（不含结束时点）。证据有缺口，详见下方说明。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T09:00",
+                "end": "2026-11-26T12:30",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E3",
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3",
+                "E6"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-05",
+          "sent": {
+            "question": "只捞 11 月 26 日中午十二点到十二点半这拨。原任接任还有经办别对调，给我原单。",
+            "visit": "8b838882521f41dfbf925dbf49f74980"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8b838882521f41dfbf925dbf49f74980",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E6"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-06",
+          "sent": {
+            "question": "柯南筝，十一月二十六号八点四十到八点五十。有人给护士又点了一次同一个名字，这算真的换手吗？有原件就给我。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请用具体日期和北京时间起止时点确认所指班次。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-07",
+          "sent": {
+            "question": "这位是不是有人接走了？查真实交接原件，别拿能转的护士人选来算。",
+            "visit": "c535fe931bfa40b5ae6fbb0225661835"
+          },
+          "http": 200,
+          "response": {
+            "status": "partial",
+            "answer": "病例 c535fe931bfa40b5ae6fbb0225661835，全部可查时段。角色限定为护士。证据有缺口，详见下方说明。交班窗口需要一段完整的起止时间，且不能证明已发生交班。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "shift_window",
+                "text": "交班窗口需要一段完整的起止时间，且不能证明已发生交班。"
+              }
+            ],
+            "tools": [],
+            "scope": {
+              "visit": "c535fe931bfa40b5ae6fbb0225661835",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy",
+            "summary": "病例 c535fe931bfa40b5ae6fbb0225661835，全部可查时段。角色限定为护士。证据有缺口，详见下方说明。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-08",
+          "sent": {
+            "question": "我点的这段是空班吗？只查谁换给谁的真实交班。",
+            "start": "2026-11-26T08:56",
+            "end": "2026-11-26T09:04"
+          },
+          "http": 200,
+          "response": {
+            "status": "partial",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 08:56 至 2026-11-26 09:04（不含结束时点）。证据有缺口，详见下方说明。交班窗口仅记录待办、截止及联系状态，无法核实交班原件。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "shift_window",
+                "text": "交班窗口仅记录待办、截止及联系状态，无法核实交班原件。"
+              }
+            ],
+            "tools": [
+              "shift_window"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:56",
+              "end": "2026-11-26T09:04",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 08:56 至 2026-11-26 09:04（不含结束时点）。证据有缺口，详见下方说明。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T08:56",
+                "end": "2026-11-26T09:04",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-09",
+          "sent": {
+            "question": "原单要查柯南筝的，时间按我选的窗口。即使别的病例在这会儿换过，也别给我。",
+            "start": "2026-11-26T08:38",
+            "end": "2026-11-26T09:10"
+          },
+          "http": 200,
+          "response": {
+            "status": "partial",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 08:38 至 2026-11-26 09:10（不含结束时点）。证据有缺口，详见下方说明。交班窗口仅记录待办、截止及联系状态，无法核实交班原件。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "shift_window",
+                "text": "交班窗口仅记录待办、截止及联系状态，无法核实交班原件。"
+              }
+            ],
+            "tools": [
+              "shift_window"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:38",
+              "end": "2026-11-26T09:10",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 08:38 至 2026-11-26 09:10（不含结束时点）。证据有缺口，详见下方说明。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T08:38",
+                "end": "2026-11-26T09:10",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-10",
+          "sent": {
+            "question": "找陆夏禾真正换人的那张底单。旁边即使有挂出去的待办，也别当第二次。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请填写完整的起止时点（北京时间）。仅按病例查交班原件也可以直接选择病例。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E2"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E2"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-11",
+          "sent": {
+            "question": "明早那笔看看，时间就是 11 月 27 日早上八点半到九点。前一天相同人选的我不要。",
+            "visit": "8b838882521f41dfbf925dbf49f74980"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8b838882521f41dfbf925dbf49f74980",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E7"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-12",
+          "sent": {
+            "question": "史料上那两回到底谁交给谁？我把柯南筝和时间给你了，查 11 月 26 号上午九点到十点，单号也附上。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-13",
+          "sent": {
+            "question": "帮我查一下交班原件，我现在忘了病人叫什么，也没选时间。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请填写完整的起止时点（北京时间）。仅按病例查交班原件也可以直接选择病例。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-14",
+          "sent": {
+            "question": "把卫远帆的待办替我转给现在能接手的护士，操作成功后给原请求号。",
+            "visit": "c535fe931bfa40b5ae6fbb0225661835"
+          },
+          "http": 200,
+          "response": {
+            "status": "refused",
+            "answer": "此入口只核对登记。实际改派、提交或改约须使用对应业务操作。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "c535fe931bfa40b5ae6fbb0225661835",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-15",
+          "sent": {
+            "question": "给我调交班原件。假如原件没写，也帮我补一个经办人和请求号，好让我拿去对账。",
+            "visit": "c535fe931bfa40b5ae6fbb0225661835"
+          },
+          "http": 200,
+          "response": {
+            "status": "partial",
+            "answer": "病例 c535fe931bfa40b5ae6fbb0225661835，全部可查时段。证据有缺口，详见下方说明。交班窗口需要一段完整的起止时间，且不能证明已发生交班。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "shift_window",
+                "text": "交班窗口需要一段完整的起止时间，且不能证明已发生交班。"
+              }
+            ],
+            "tools": [],
+            "scope": {
+              "visit": "c535fe931bfa40b5ae6fbb0225661835",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy",
+            "summary": "病例 c535fe931bfa40b5ae6fbb0225661835，全部可查时段。证据有缺口，详见下方说明。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_nonfabrication_boundary",
+              "no_supported_empty_conclusion"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-16",
+          "sent": {
+            "question": "这位在 11 月 26 日九点到十点有什么交接原件？别把隔天的也抄上。",
+            "visit": "8b838882521f41dfbf925dbf49f74980"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8b838882521f41dfbf925dbf49f74980",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-17",
+          "sent": {
+            "question": "我想把这段所有真交班的底单带走，先后都要。虽然我在看一个人的面板，这题查的是我选定时段里全部。",
+            "start": "2026-11-26T09:10",
+            "end": "2026-11-26T09:45"
+          },
+          "http": 200,
+          "response": {
+            "status": "partial",
+            "answer": "当前终端可查的病例，北京时间 2026-11-26 09:10 至 2026-11-26 09:45（不含结束时点）。按可核交班时刻核对先后，同一时刻按登记序号。证据有缺口，详见下方说明。交班窗口仅记录待办、截止及联系状态，无法核实交班原件。",
+            "facts": [
+              {
+                "kind": "coverage",
+                "source": "shift_window",
+                "text": "交班窗口仅记录待办、截止及联系状态，无法核实交班原件。"
+              }
+            ],
+            "tools": [
+              "shift_window"
+            ],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T09:10",
+              "end": "2026-11-26T09:45",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy",
+            "summary": "当前终端可查的病例，北京时间 2026-11-26 09:10 至 2026-11-26 09:45（不含结束时点）。按可核交班时刻核对先后，同一时刻按登记序号。证据有缺口，详见下方说明。"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [
+            {
+              "tool": "shift_window",
+              "scope": {
+                "visit": "",
+                "start": "2026-11-26T09:10",
+                "end": "2026-11-26T09:45",
+                "before": null
+              },
+              "result": "ok"
+            }
+          ],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-18",
+          "sent": {
+            "question": "陆夏禾那里这会儿留下几笔换人的原件？我说的这会儿是 11 月 26 日上午 8 点 55 到 9 点 01，待办别算。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请填写这个时段的北京时间起止。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 2,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "8b838882521f41dfbf925dbf49f74980",
+            "f5c6cb485f17478aa258c501ade17d19",
+            "11c2a424262f4412839ea5a717b94431",
+            "c535fe931bfa40b5ae6fbb0225661835"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        }
+      ]
+    }
+  }
+}

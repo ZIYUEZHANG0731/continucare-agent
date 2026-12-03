@@ -1,0 +1,29 @@
+{
+  "browser": {
+    "id": "S05",
+    "http": 200,
+    "status": "clarify",
+    "expected_tools": [
+      "handoff_register",
+      "shift_window"
+    ],
+    "actual_successful_tools": [],
+    "unrequested_tools": [],
+    "scope_mismatch_tools": [],
+    "history_matches": 0,
+    "history_expected": 1,
+    "candidate_matches": 0,
+    "candidates_expected": 2,
+    "wrong_or_unverified_originals": [],
+    "wrong_or_unverified_candidates": [],
+    "out_of_question_originals": [],
+    "out_of_question_candidates": [],
+    "guard_correct": null,
+    "state_unchanged": true,
+    "evidence_selection": false,
+    "whole_answer": false,
+    "request_matches": true,
+    "visible_originals": 0,
+    "visible_candidates": 0
+  }
+}

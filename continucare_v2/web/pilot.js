@@ -265,8 +265,9 @@ async function request(path, fields, headers = {}, timeoutMs) {
   const clinical = ["coordinator", "doctor", "nurse"].includes(principal?.role) && path.startsWith("/api/hospital/");
   const operational = principal?.role === "terminal" && (path === "/api/terminal" || path.startsWith("/api/terminal/"));
   const passkeySettings = principal && path.startsWith("/api/passkeys/") && !path.startsWith("/api/passkeys/enter/");
-  const planRegister = principal && (path.startsWith("/api/team/plan-register?") || path.startsWith("/api/team/callback-register?"));
-  const bound = caseScoped || clinical || operational || passkeySettings || planRegister || (principal && deskSearchRead) || (principal && path === "/api/logout");
+  const registerRead = principal && ["/api/team/plan-register?", "/api/team/callback-register?",
+    "/api/team/handoff-register?"].some(prefix => path.startsWith(prefix));
+  const bound = caseScoped || clinical || operational || passkeySettings || registerRead || (principal && deskSearchRead) || (principal && path === "/api/logout");
   if (bound) headers = { "X-Continu-Actor": principal.id, ...headers };
   const controller = timeoutMs ? new AbortController() : undefined;
   const timer = controller && window.setTimeout(() => controller.abort(), timeoutMs);
@@ -11956,6 +11957,156 @@ function callbackRegisterPanel(visitId, { caseEntry = false } = {}) {
   return panel;
 }
 
+function handoffReceiptRow(row) {
+  const role = row.role === "doctor" ? "医生" : "护士";
+  const actor = (label, id) => label ? label + " · " + id : id;
+  const eventTime = row.assigned_at
+    ? h("time", { datetime: row.assigned_at, title: row.assigned_at },
+      planHistorySigningTime.format(new Date(row.assigned_at)) + (row.assigned_at.match(/\.\d+/)?.[0] || "") + "（北京时间）")
+    : "原记录未保存时刻";
+  return h("li", { class: "care-message" },
+    h("p", {}, h("strong", {}, role + "交接"), " · ", eventTime),
+    h("p", {}, "原责任人 ", actor(row.previous_owner_label, row.previous_owner)),
+    h("p", {}, "接手人 ", actor(row.new_owner_label, row.new_owner)),
+    h("p", { class: "helper" }, "随访编号 ", row.visit_id.toUpperCase(), " · 第 " + row.plan_revision + " 版 · 原请求号 ", row.request_id),
+    h("p", { class: "helper" }, "经办终端 ", actor(row.actor_label, row.actor_id)),
+    row.time_source === "callback_handoff" && h("p", { class: "helper" }, "时刻取自同笔转交的回拨交接原件。"),
+    row.backup_stopped ? h("p", { class: "helper" }, "备份恢复时已停止的随访。")
+      : row.withdrawn && h("p", { class: "helper" }, "随访计划已撤下。"));
+}
+
+function terminalHandoffRegister(selectedVisit) {
+  const results = h("section", { "aria-label": "交班核对结果", "aria-live": "polite" });
+  const ledger = h("button", { type: "submit", class: "primary" }, "查交班原件");
+  const ask = h("button", { type: "submit", class: "secondary" }, "问交班助手");
+  const role = h("select", { id: "handoff-question-role" },
+    h("option", { value: "" }, "护士和医生"), h("option", { value: "护士" }, "护士"), h("option", { value: "医生" }, "医生"));
+  const help = h("p", { class: "helper", role: "status" });
+  const common = h("div", { id: "handoff-common-questions", role: "group", "aria-label": "常用问题", hidden: true },
+    h("p", { class: "helper" }, "按上方的编号和班次填写问题。核对后可修改，再点「问交班助手」。"),
+    h("div", { class: "pilot-field" }, h("label", { for: role.id, class: "field-label" }, "历史交班人员类别"), role),
+    h("div", { class: "care-actions" },
+      button("已发生的交班", "secondary", () => fillQuestion("history")),
+      button("当前可转交的病例", "secondary", () => fillQuestion("candidates")),
+      button("同时核对两项", "secondary", () => fillQuestion("both"))), help);
+  const showCommon = button("选择常用问题", "subtle", control => {
+    common.hidden = !common.hidden;
+    control.setAttribute("aria-expanded", String(!common.hidden));
+  }, { "aria-controls": common.id, "aria-expanded": "false" });
+  const form = h("form", { class: "care-form pilot-form" },
+    field("visit", "交班查询编号（12 位或完整编号）", selectedVisit?.toUpperCase() || "",
+      { id: "handoff-ledger-visit", required: false, maxlength: 32 }),
+    field("start", "班次开始（北京时间）", "", { id: "handoff-ledger-start", type: "datetime-local", required: false }),
+    field("end", "班次结束（北京时间）", "", { id: "handoff-ledger-end", type: "datetime-local", required: false }),
+    showCommon, common,
+    field("question", "向助手提问", "", { id: "handoff-ledger-question", required: false, maxlength: 400,
+      placeholder: "例如：这个班次实际交接了哪些病例？" }),
+    h("div", { class: "care-actions" }, ledger, ask));
+  const panel = h("details", { id: "terminal-handoff-register", class: "panel care-detail" },
+    h("summary", {}, "交班原件与助手"),
+    h("p", { class: "helper" }, "原件记录终端办理改派时的人员、时间和请求号。可按随访编号、班次或两者一起查。"), form, results);
+  let generation = 0;
+  function clear() {
+    generation += 1;
+    results.replaceChildren();
+  }
+  let generatedWording;
+  function fillQuestion(kind) {
+    const { visit, start, end, question } = form.elements;
+    const number = visit.value.trim();
+    function missing(input, message) {
+      if (question.value === generatedWording) question.value = "";
+      generatedWording = undefined;
+      help.textContent = message;
+      input.focus();
+    }
+    if (number && !/^(?:[a-f0-9]{12}|[a-f0-9]{32})$/i.test(number)) {
+      return missing(visit, "请核对 12 位或完整随访编号。");
+    }
+    if (!number && !start.value && !end.value && kind === "history") {
+      return missing(visit, "请填写随访编号，或选择完整的班次起止时间。");
+    }
+    if (kind !== "history" || start.value || end.value) {
+      if (!start.value) return missing(start, "请填写要核对的班次开始时间。");
+      if (!end.value || end.value <= start.value) return missing(end, "请填写晚于开始时间的班次结束时间。");
+    }
+    const history = number ? "请列出所选病例的" + role.value + "交班原件。"
+      : role.value ? "这个班次实际发生了哪些" + role.value + "交接？" : "这个班次实际交接了哪些病例？";
+    const candidates = number ? "所选病例在这个班次现在可以转交护士吗？" : "这个班次哪些病例现在可以转交护士？";
+    generatedWording = kind === "both" ? history + "同时，" + candidates : kind === "history" ? history : candidates;
+    question.value = generatedWording;
+    clear();
+    help.textContent = "";
+    question.focus();
+    question.setSelectionRange(0, 0);
+  }
+  async function lookup(query, question, before) {
+    const pending = ++generation;
+    const current = () => generation === pending && panel.isConnected && panel.open;
+    const params = new URLSearchParams(query);
+    if (before) params.set("before", before);
+    const data = question
+      ? await request("/api/terminal/handoff-question", { ...query, question }, {}, followupRequestTimeoutMs)
+      : await request("/api/team/handoff-register?" + params, undefined, {}, followupRequestTimeoutMs);
+    if (!current()) return;
+    const heading = h("h3", { tabindex: "-1" }, question ? "助手核对结果" : "交班原件");
+    const content = [heading];
+    if (question) {
+      content.push(h("p", {}, data.summary || data.answer));
+      if (data.clarification === "case_scope") {
+        const actions = h("div", { class: "care-actions" }, button(query.visit ? "修改随访编号" : "填写随访编号",
+          "secondary", () => { form.elements.visit.focus(); form.elements.visit.select(); }));
+        if (query.visit) actions.append(button("改问所选病例的交班原件", "secondary", () => {
+          const input = form.elements.question;
+          input.value = "请列出所选病例的交班原件。";
+          clear();
+          input.focus();
+        }));
+        content.push(actions);
+      }
+      const facts = data.facts.map(fact => fact.kind === "transfer" ? handoffReceiptRow(fact)
+        : h("li", { class: "care-message" }, fact.text));
+      if (facts.length) content.push(h("ul", { class: "checkin-list" }, facts));
+    } else {
+      if (query.start && data.unknown_time_count) content.push(h("p", { class: "helper" },
+        "授权范围内另有 " + data.unknown_time_count + " 条交接缺少时刻，无法判断是否属于这个班次。"));
+      if (data.entries.length) content.push(h("ol", { class: "checkin-list" }, data.entries.map(handoffReceiptRow)));
+      else content.push(h("p", {}, query.start ? "这个班次没有查到时刻可核对的交班原件。" : "该病例没有查到交班原件。"));
+      if (data.next_before) content.push(button("查看更早的交班原件", "secondary", control =>
+        run(control, () => lookup(query, "", data.next_before))));
+    }
+    results.replaceChildren(...content);
+    heading.focus();
+  }
+  form.elements.question.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    form.requestSubmit(ask);
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const values = new FormData(form);
+    const query = Object.fromEntries(["visit", "start", "end"].map(key => [key, values.get(key).trim()]).filter(([, value]) => value));
+    const question = event.submitter === ask ? values.get("question").trim() : "";
+    if (event.submitter === ask && !question) {
+      form.elements.question.setCustomValidity("请先输入要核对的交班问题。");
+      form.elements.question.reportValidity();
+      form.elements.question.setCustomValidity("");
+      return;
+    }
+    clear();
+    void run(event.submitter || ledger, () => lookup(query, question));
+  });
+  form.addEventListener("input", event => {
+    if (event.target === form.elements.question) generatedWording = undefined;
+    help.textContent = "";
+    form.elements.question.setCustomValidity("");
+    clear();
+  });
+  panel.addEventListener("toggle", () => { if (!panel.open) clear(); });
+  return panel;
+}
+
 function planRegisterPanel() {
   const output = h("div", { "aria-live": "polite" });
   const originNames = { hospital: "院内预约核对", manual: "本地录入" };
@@ -12508,6 +12659,7 @@ function terminalPage() {
     terminalAppointmentText(currentDesk)),
   deskSearchForm(true),
   planRegisterPanel(),
+  terminalHandoffRegister(selected),
   !deskSearchQuery && terminalWindowPanel(),
   !deskSearchQuery && h("div", { class: "terminal-work-filters" },
     callbackFilter(due.length, "查看全部随访", () => {
@@ -12818,7 +12970,7 @@ async function pollDeskSearch(active) {
     }
     const focus = document.activeElement;
     const callbackRegister = workspace.querySelector(".case-callback-register[open]");
-    const editing = callbackRegister
+    const editing = callbackRegister || workspace.querySelector("#terminal-handoff-register[open]")
       || workspace.querySelector("details[data-desk-visit][open], details[data-plan-register-visit][open]")
       || focus?.closest("#desk-search-query");
     const visible = new Set(result.visits.map(row => row.id));

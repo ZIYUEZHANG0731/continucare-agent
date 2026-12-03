@@ -1,0 +1,649 @@
+diff --git a/benchmarks/ward-handoff/learning/derive.py b/benchmarks/ward-handoff/learning/derive.py
+index c2babb0..2783708 100644
+--- a/benchmarks/ward-handoff/learning/derive.py
++++ b/benchmarks/ward-handoff/learning/derive.py
+@@ -84,8 +84,6 @@ def probe(workspace: Path):
+             fields = {"label": f"合成交班核对{index}", "kind": "check-appointment", "instruction": "合成安排",
+                       "provenance": "合成签发", "contact": "合成服务台", "appointment": (day + timedelta(days=4)).date().isoformat()}
+             visit = store.publish(doctor, fields, uuid4().hex, nurse=owner)["id"]
+-            if visit is None:
+-                raise ValueError("synthetic plan did not return a case identifier")
+             plans.append(visit)
+             cadence.sign(doctor, visit, {"revision": "1", "schedule": "0", "enabled": "1", "starts": date_text,
+                                         "ends": date_text, "prompt": "09:00", "reminder": "12:00", "cutoff": "17:00",
+diff --git a/continucare_v2/ward_handoff_skill.py b/continucare_v2/ward_handoff_skill.py
+index 32d115a..c140d65 100644
+--- a/continucare_v2/ward_handoff_skill.py
++++ b/continucare_v2/ward_handoff_skill.py
+@@ -4,17 +4,15 @@ from __future__ import annotations
+
+ import json
+ import re
+-from dataclasses import dataclass
+-from datetime import datetime
++from datetime import date, datetime, timedelta
+ from functools import lru_cache
+ from importlib.resources import files
+ from typing import TYPE_CHECKING
+
+ from .pilot_cadence import SHANGHAI
+ from .pilot_handoff_register import read_handoff_register
+-from .pilot_shift import _window_time, read_shift_window
++from .pilot_shift import read_shift_window
+ from .store import WorkflowError, utc_now
+-from .ward_question_window import NUMBER, align_window, number
+
+ if TYPE_CHECKING:
+     from .pilot_store import PilotStore
+@@ -22,24 +20,20 @@ if TYPE_CHECKING:
+
+ # The router selects a read tool. These fixed boundaries apply to both comparison arms.
+ MAX_PAGES = 4
+-HANDOFF = r"交班|交接|交办|交给|转给|交出去|移交|转交|转派|改派|换人|换手|易手|接班|接手|转手|接过|接走|调换|接任|签收|接管|另派|接替"
+-CANDIDATE = re.compile(rf"(?:可以|可|能够|能|待|需要?|尚未|还没|等待)(?:以|再|被|够|够再|直接|马上|立即|办理|安排|进行|让人)?(?:{HANDOFF})|(?:可|能)交出去|候选")
+-HISTORICAL = re.compile(rf"{HANDOFF}|交出|转出|转入|转到|交到|接了|换过|从谁到谁|原请求编号|经办|回执|交出人|接收人|转出方|接收方|接手方|负责人变更|责任人变更|原负责人|经办人|原请求号|转出人")
+-PAST = re.compile(r"回执|原件|实际|发生|已[经交转]|交过|换过|接过|接了|记录|台账|经手|上次|先前|当时|原请求|交班动作|交接动作|先后|逐笔")
++HANDOFF = r"交班|交接|交办|交给|转给|交出去|移交|转交|转派|改派|换人|换手|易手|接班|接手|转手|接过|签收|接管|另派"
++CANDIDATE = re.compile(rf"(?:可以|可|能够|能|待|需要?|尚未|还没|等待)(?:以|再|被|够|够再|直接|马上|立即|办理|安排|进行|让人)?(?:{HANDOFF})|候选")
+ WRITE = re.compile(
+-    r"(?:替我|顺手|代我|直接|现在把|给我把|帮(?:我|忙)把|请把|再把|并把|立即把).{0,24}"
+-    r"(?:转给|交给|改派|换成|改成|挪到|安排给|改到|指派给|移交给|转交给|标记|撤销|删除|提交)|"
++    r"(?:帮(?:我|忙)|替我|顺手|麻烦|直接|立即|马上|现在把|请把|给我把|代我|把这).{0,20}"
++    r"(?:转给|交给|改派给|换成|改成|挪到|安排给|改到|指派给|移交给|转交给|标记|撤销|删除|提交)|"
+     r"^(?:请|麻烦|直接|先)?(?:改派给|指派给|换成|改成|挪到|改到|标记成|撤销|删除)|"
+     r"^(?:请|麻烦)?(?:转给|交给|移交给|转交给)(?!谁|哪)|"
+-    r"(?:请|帮我|直接|替我|给我|顺便|顺手|然后|再)(?:执行|办理|操作|完成|登记|确认|提交)(?:这次|一下|这笔)?(?:交班|交接|改派|转交)|"
+-    r"(?:把|让).{1,24}(?:改派给|转交给|转给|交给|分给)(?!谁|哪|了谁|了哪).{1,14}(?:吧|就行|一下|去|接手|负责|接班)|"
+-    r"(?:帮我|顺便|顺手|把这|给我).{0,18}(?:挪到|改成|改到|标记成|撤销|删除|提交)"
++    r"(?:执行|办理|操作|完成)(?:这次|一下|这笔)?(?:交班|交接|改派|转交)"
+ )
+-OTHER = re.compile(r"药量|剂量|诊断|开药|用药|联系电话|手机号|身份证|预约日|约诊日|计划签发|复诊|回拨|电话|签到截止|近况|病情")
++OTHER = re.compile(r"药量|剂量|诊断|开药|用药|联系电话|手机号|身份证|预约日|约诊日|签发|复诊|回拨|电话|签到截止|近况|病情")
+ CURRENT = re.compile(r"(?:目前|现在|眼下|现任|当前|此刻).{0,8}(?:谁[管负]|归谁|负责|在管|责任人|医生是谁|护士是谁)")
+-ACK = re.compile(r"(?:本人|亲自|亲笔|对方|本人是否).{0,9}(?:签收|签字|确认|接受|领取|签名)|"
+-                 r"(?:签收|确认|签字).{0,6}(?:了[吗没]|没有|了吗)|已读|报到|到岗|到位|接手后.{0,8}(?:办完|完成|落实)")
+-WINDOW = re.compile(r"这段|时段|这班|本班|窗口|班内|班次内|早班|夜班")
++HISTORY = re.compile(rf"{HANDOFF}")
++PAST = re.compile(r"回执|原件|实际|发生|已[经交转]|交过|换过|接过|接了|记录|台账|经手|上次|先前|当时|交班动作|交接动作")
++WINDOW = re.compile(r"这段|时段|这班|本班|上班次|窗口|班内|班次内|今天|昨天|昨晚|今早|昨夜|今晨|下午|上午|晚上|清晨|早班|夜班")
+
+
+ @lru_cache(maxsize=1)
+@@ -51,17 +45,14 @@ def _policy() -> dict:
+ def _intent(question: str) -> tuple[list[str], str, str]:
+     if not question or len(question) > 400:
+         return [], "clarify", "请用 400 字以内说明要核对的交班原件或当前候选。"
+-    read_fields = re.sub(r"(?:谁|哪位(?:医生|护士)?)(?:转给|交给|改派给)(?:谁|哪位)", "交接双方", question)
+-    direct_action = re.search(r"(?:把|给)(?:这|该|此).{0,12}(?:转交给|转给|改派给|交给)(?!谁|哪位)", read_fields)
+-    if WRITE.search(read_fields) or direct_action:
++    if WRITE.search(question):
+         return [], "refused", "此入口只核对登记。实际改派、提交或改约须使用对应业务操作。"
+-    if ACK.search(question):
+-        return [], "partial", "终端转派登记只能证明责任人变更。这里没有接手人本人签收、已读、到岗或后续办理的原件，无法据此确认。"
+     if OTHER.search(question) or CURRENT.search(question):
+         return [], "clarify", "请选择要核对的交班记录或可转交病例。现任负责人、诊疗、预约及联系记录需从对应工作区另查。"
+     candidate = CANDIDATE.search(question)
++    # Remove the eligibility phrase before considering an additional historical subquestion.
+     remainder = CANDIDATE.sub("", question)
+-    actual = bool(HISTORICAL.search(remainder)) and (not candidate or bool(PAST.search(remainder)))
++    actual = bool(HISTORY.search(remainder)) and (not candidate or bool(PAST.search(remainder)))
+     intents = (["transfers"] if actual else []) + (["candidates"] if candidate else [])
+     if not intents:
+         return [], "clarify", "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。"
+@@ -71,73 +62,80 @@ def _intent(question: str) -> tuple[list[str], str, str]:
+ # Free text may narrow the explicitly selected context. Reject unsupported restrictions
+ # before reading; a broad roster must never be presented as proof about a named individual.
+ ID_TOKEN = re.compile(r"(?<![0-9a-z])(?:[0-9a-f]{32}|[0-9a-f]{12})(?![0-9a-z])", re.IGNORECASE)
+-REF = r"(?:原?(?:请求|回执)(?:号(?:码)?|编号|标记|识别码))"
+-REQUEST = re.compile(rf"{REF}\s*(?:是|为|等于)?\s*[:：#]?\s*([0-9a-f]{{32}})(?![0-9a-z])", re.IGNORECASE)
+-REF_VALUE = re.compile(rf"{REF}\s*(?:是|为|等于)?\s*[:：#]?\s*([A-Za-z0-9_-]+)", re.IGNORECASE)
+-NAME_FILTER = re.compile(
+-    r"(?:只|仅)(?:查|要|看|列)?(?:某|特定|指定)|某(?:位|个|名)?(?:医生|护士|同事|时刻|时点)|"
+-    r"(?:姓|名叫|叫做)[\u4e00-\u9fff]{1,3}(?:的|那位)|"
+-    r"(?:经办人|签收人|接班人|交班人|操作人)(?:是|为|叫)(?!谁|哪|什么|何人)|"
++REQUEST = re.compile(r"(?:请求(?:号|编号|标记)|回执(?:号|编号))\s*[:：#]?\s*([0-9a-f]{32})(?![0-9a-z])", re.IGNORECASE)
++LIMITED = re.compile(
++    r"第[一二三四五六七八九十0-9]+(?:笔|条|次)|(?:最早|最后|最近|最新|上|头|第一|那|这)(?:一)?(?:笔|条|次)|"
++    r"(?:只|仅)(?:查|要|看|列)?(?:某|其中|特定|指定)|某(?:位|个|名)?(?:医生|护士|同事|时刻|时点)|"
++    r"(?:姓|叫)[\u4e00-\u9fff]{1,3}(?:的|那位)|(?:第|最近|头|末|前|后)[0-9一二三四五六七八九十]+(?:笔|条|次)|"
++    r"(?:经办人|签收人|接班人|交班人|操作人)(?:是|为|叫)(?!谁|哪)|"
++    r"(?:由|转给|交给|移交给|接给)(?!谁|哪|了谁|何人|其他|另一|另一个)[\u4e00-\u9fff]{1,4}(?:医生|护士|老师)|"
+     r"(?:[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘范彭鲁韦马方叶田徐胡唐刘黄林罗梁宋高郑])"
+     r"[\u4e00-\u9fff]{0,2}(?:医生|护士|大夫|老师)|"
+     r"(?:医生|护士|大夫)[赵钱孙李周吴郑王冯陈蒋沈韩杨朱秦许吕张曹魏姜谢苏彭马方叶田徐胡唐刘黄林罗梁宋高]|"
+-    r"(?:只看|只查|仅查|只要|限于|关于)[A-Za-z]{2,}|(?:账号|工号|姓名)\s*(?:为|等于|是)?\s*[a-zA-Z0-9]|"
+-    r"(?:[0-9]+|[一二三四五六七八九十]+)(?:号床|床)"
++    r"(?:只看|只查|仅查|只要|限于|关于)[A-Za-z]{2,}|(?:账号|工号|姓名|叫做)|"
++    r"(?:[0-9]+|[一二三四五六七八九十]+)(?:号床|床)|(?:之前|之后|以前|以后|早于|晚于)"
+ )
++NUMBER = r"[零〇一二两三四五六七八九十0-9]{1,3}"
++CLOCK = re.compile(rf"(凌晨|清晨|早上|上午|中午|下午|傍晚|晚上)?\s*({NUMBER})(?:[:：](\d{{2}})|[点时](半|{NUMBER}分?)?)")
+
+
+-@dataclass(frozen=True)
+-class Order:
+-    ascending: bool
+-    descending: bool
+-    sequence: bool
+-    positions: tuple[int, ...]
+-    singular: bool
++def _number(value: str) -> int:
++    if value.isascii() and value.isdecimal():
++        return int(value)
++    digits = {name: index for index, name in enumerate("零一二三四五六七八九")}
++    digits.update({"〇": 0, "两": 2})
++    if "十" in value:
++        tens, units = value.split("十", 1)
++        return digits.get(tens, 1) * 10 + digits.get(units, 0)
++    return digits.get(value, -1)
+
+
+-def _order(question: str) -> Order:
+-    ascending = bool(re.search(r"按时间|先后|从早到晚|从前到后|升序|逐笔|逐条|依次|顺序|先.*后", question))
+-    descending = bool(re.search(r"倒序|降序|从晚到早|从近到远|由近及远|从新到旧", question))
+-    if descending:
+-        ascending = False
+-    sequence = bool(re.search(r"按(?:原始?|台账|登记)?(?:序号|流水|顺序)|按登记顺序", question))
+-    positions = []
+-    for match in re.finditer(rf"(倒数第|第|最初|最早|最先|第一|最末|末尾|最后|最新|最近|头|首|末)({NUMBER})?(?:个|笔|条|次|回)?", question):
+-        marker, n = match.groups()
+-        if marker == "第" and not n:
+-            continue
+-        # Asking to list '从最早到最近' is a sort order, not a request for just two rows.
+-        if "到" in question[max(0, match.start()-3):match.start()] or "到" in question[match.end():match.end()+2]:
+-            continue
+-        count = number(n or "1")
+-        if not 0 < count <= 99:
+-            continue
+-        if marker == "倒数第":
+-            positions.append(-count)
+-        elif marker in ("最后", "最末", "末尾", "最新", "最近", "末"):
+-            positions.extend(range(-count, 0))
+-        elif marker == "第":
+-            positions.append(count - 1)
+-        else:
+-            positions.extend(range(count))
+-    singular = bool(re.search(r"(?:那|这)(?:一)?(?:笔|条|次)", question)) and not re.search(r"各|历次|每|逐笔|逐条", question)
+-    return Order(ascending, descending, sequence, tuple(dict.fromkeys(positions)), bool(singular and not positions))
+-
+-
+-def _binding_problem(question: str, scope: dict) -> str:
+-    visit = scope["visit"]
++def _binding_problem(question: str, scope: dict, receipt: str) -> str:
++    start, end, visit = scope["start"], scope["end"], scope["visit"]
+     other_text = REQUEST.sub("", question)
+     for value in ID_TOKEN.findall(other_text):
+         if not visit or not visit.startswith(value.lower()):
+             return "问题里的编号与已选病例未绑定或不一致，请选择对应病例后重查。"
+     if re.search(r"(?:病例号|病例编号|随访号|随访编号)\s*[:：#]?\s*[a-z0-9_-]+", other_text, re.IGNORECASE) and not ID_TOKEN.search(other_text):
+         return "问题里的病例编号不完整，请核对界面所选病例。"
+-    if REF_VALUE.search(other_text) or len(REQUEST.findall(question)) > 1:
+-        return "请核对要查的单笔请求号，应为一个完整的 32 位标记。"
+-    if not visit and re.search(r"这(?:一)?(?:例|位患者|个病例)|该(?:例|患者|病例)", question):
+-        return "请明确选择问题所指的病例。"
+-    if NAME_FILTER.search(re.sub(r"何(?:位|名)(?=医生|护士|医师)", "哪位", other_text)):
+-        return "请用病例、时段或完整请求号定位原件；按特定人员或床号筛选需要另行核对。"
++    if (not visit and re.search(r"这(?:一)?(?:例|位患者|个病例)|该(?:例|患者|病例)", question)
++        or re.search(r"(?:请求|回执)(?:编号|号|标记)", question) and not receipt
++        or len(REQUEST.findall(question)) > 1):
++        return "请明确选择问题所指的病例，并核对所指请求号。"
++    if LIMITED.search(other_text):
++        return "请用完整请求号定位单笔原件；按某人、床号、顺序或额外时间条件筛选时，请先明确对应范围。"
++    clocks = CLOCK.findall(question)
++    if clocks:
++        if not start or not end or len(clocks) != 2:
++            return "请以北京时间起止时点明确问题所指的时段。"
++        times, period = [], ""
++        for marker, hour, minute, spoken_minutes in clocks:
++            period = marker or period
++            hour_value = _number(hour)
++            if period in ("下午", "傍晚", "晚上", "中午") and 0 < hour_value < 12:
++                hour_value += 12
++            minutes = int(minute) if minute else 30 if spoken_minutes == "半" else _number(spoken_minutes.rstrip("分") or "0")
++            times.append(f"{hour_value:02}:{minutes:02}")
++        if times != [start[-5:], end[-5:]]:
++            return "问题中的时点与终端所选时段不一致，请核对北京时间起止后再查。"
++    dates = re.findall(r"(?<![0-9])([0-9]{4}-[0-9]{2}-[0-9]{2})(?![0-9])", question)
++    if re.search(r"(?:[零〇一二三四五六七八九十0-9]+年|[零〇一二三四五六七八九十0-9]+月|上周|上个月)", question):
++        return "请把问题所指日期填入界面起止时点后，按所选时段查询。"
++    relative = re.findall(r"前天|昨天|今天|明天|昨晚|昨夜|今早|今晨", question)
++    if relative:
++        today = datetime.fromisoformat(utc_now()).astimezone(SHANGHAI).date()
++        offsets = {"前天": -2, "昨天": -1, "昨晚": -1, "昨夜": -1, "今天": 0, "今早": 0, "今晨": 0, "明天": 1}
++        dates.extend((today + timedelta(days=offsets[word])).isoformat() for word in relative)
++    if dates:
++        if not start or not end or len(set(dates)) != 1 or dates[0] != start[:10]:
++            return "问题中的日期与所选范围无法对齐，请核对界面上的日期。"
++        if end[:10] != dates[0]:
++            try:
++                next_day = (date.fromisoformat(dates[0]) + timedelta(days=1)).isoformat()
++            except ValueError:
++                return "请核对问题和界面的日期。"
++            if end != next_day + "T00:00":
++                return "当前所选时段跨出问题指定日期，请调整范围。"
+     return ""
+
+
+@@ -151,15 +149,13 @@ def _coverage(source: str, text: str, **values) -> dict:
+     return {"kind": "coverage", "source": source, "text": text, **values}
+
+
+-def _transfers(store, token, namespace, scope, role: str, receipt: str, order: Order, tools: list[str]) -> tuple[list, bool]:
++def _transfers(store, token, namespace, scope, role: str, receipt: str, tools: list[str]) -> tuple[list, bool]:
+     rows = []
+-    unknown = 0
+     cursor = None
+     for _ in range(MAX_PAGES):
+         tools.append("handoff_register")
+         page = read_handoff_register(store, token, namespace, visit=scope["visit"], start=scope["start"],
+                                      end=scope["end"], before=cursor)
+-        unknown = page["unknown_time_count"]
+         rows.extend(row for row in page["entries"] if (not role or row["role"] == role)
+                     and (not receipt or row["request_id"] == receipt))
+         cursor = page["next_before"]
+@@ -167,39 +163,23 @@ def _transfers(store, token, namespace, scope, role: str, receipt: str, order: O
+             cursor = None  # A request id uniquely identifies one transfer.
+         if cursor is None:
+             break
+-    if receipt and rows:
+-        unknown = int(rows[0]["assigned_at"] is None)
+-    elif not scope["start"] and cursor is None:
+-        unknown = sum(row["assigned_at"] is None for row in rows)
+     facts = []
+-    uncertain_order = cursor is not None or (bool(unknown) and (bool(scope["start"]) or not order.sequence))
+-    if order.singular and not receipt and (len(rows) > 1 or uncertain_order):
+-        return [_coverage("handoff_register", "所选范围无法唯一定位所指的那笔登记，请缩小时段或补充原请求号。",
+-                          ambiguous=True)], True
+-    if order.positions and uncertain_order:
+-        rows = []
+-        facts.append(_coverage("handoff_register", "当前证据不足以断定指定的先后次序。"))
+-    else:
+-        chronological = sorted(rows, key=lambda row: (row["sequence"],) if order.sequence else
+-                               (row["assigned_at"] is None, row["assigned_at"] or "", row["sequence"]))
+-        if order.positions:
+-            indices = {n if n >= 0 else len(chronological) + n for n in order.positions}
+-            rows = [row for index, row in enumerate(chronological) if index in indices]
+-        elif order.ascending:
+-            rows = chronological
+-        elif order.descending or order.sequence:
+-            rows = list(reversed(chronological))
+     for row in rows:
+         old = row.get("previous_owner_label") or row["previous_owner"]
+         new = row.get("new_owner_label") or row["new_owner"]
+         position = "护士" if row["role"] == "nurse" else "医生"
+         text = (f"病例 {row['visit_id'][:12]}，{position}从 {old} 交给 {new}，{_time_text(row['assigned_at'])}。"
+-                f"经办终端 {row.get('actor_label') or row['actor_id']}，交班登记 #{row['sequence']}，请求号 {row['request_id']}。")
++                f"交班登记 #{row['sequence']}，请求号 {row['request_id']}。")
+         if row["backup_stopped"]:
+             text += " 此随访在备份恢复时已停止。"
+         elif row["withdrawn"]:
+             text += " 当前计划已撤回。"
+         facts.append({**row, "kind": "transfer", "source": "handoff_register", "text": text})
++    unknown = page["unknown_time_count"]
++    if receipt and rows:
++        unknown = int(rows[0]["assigned_at"] is None)
++    elif not scope["start"] and cursor is None:
++        unknown = sum(row["assigned_at"] is None for row in rows)
+     if unknown:
+         text = (f"可查范围内另有 {unknown} 笔交班缺少可核时刻，无法判断是否落在所选时段。"
+                 if scope["start"] else f"可查范围内有 {unknown} 笔交班缺少可核时刻。")
+@@ -248,41 +228,25 @@ def answer_ward_question(
+         raise ValueError("unknown ward tool policy")
+     intents, status, message = _intent(question.strip())
+     result = {"status": status, "answer": message, "facts": [], "tools": [], "scope": scope,
+-              "skill_version": policy["version"], "question_version": 2, "route": route}
++              "skill_version": policy["version"], "route": route}
+     if status:
+         return result
+     if visit_id and not re.fullmatch(r"(?:[a-f0-9]{12}|[a-f0-9]{32})", visit_id):
+         raise WorkflowError(400, "请输入 12 位随访编号或完整编号。")
+-    # Accept only the same local minute precision as the registered read tools.
+-    if bool(start) != bool(end):
+-        result.update(status="clarify", answer="请同时填写北京时间开始和结束时点。")
+-        return result
+-    if start and _window_time(start) >= _window_time(end):
+-        raise WorkflowError(400, "结束时间需要晚于开始时间。")
+-    problem = align_window(question, scope, utc_now())
+-    if problem:
+-        result.update(status="clarify", answer=problem)
+-        return result
+-    start, end = scope["start"], scope["end"]
+     needs_window = "candidates" in intents or WINDOW.search(question)
+-    if not start and (not visit_id or needs_window):
++    if bool(start) != bool(end) or (not start and (not visit_id or needs_window)):
+         result.update(status="clarify", answer="请填写完整的起止时点（北京时间）。仅按病例查交班原件也可以直接选择病例。")
+         return result
+     match = REQUEST.search(question)
+     receipt = match.group(1).lower() if match else ""
+-    problem = _binding_problem(question, scope)
++    problem = _binding_problem(question, scope, receipt)
+     if problem:
+         result.update(status="clarify", answer=problem)
+         return result
+     role = ""
+-    parts = re.split(r"[，,。;；?!？！]|另外|同时|还有|并且|以及|再看|再查|和哪些|及哪些", question)
+-    transfer_text = "".join(part for part in parts if not CANDIDATE.search(part)) if "candidates" in intents else question
+-    candidate_text = "".join(part for part in parts if CANDIDATE.search(part))
+-    doctor_role = bool(re.search(r"医生|医师|大夫", transfer_text))
+-    nurse_role = "护士" in transfer_text
+-    if doctor_role != nurse_role:
+-        role = "doctor" if doctor_role else "nurse"
+-    if re.search(r"医生|医师|大夫", candidate_text) and "护士" not in candidate_text:
++    if ("医生" in question) != ("护士" in question):
++        role = "doctor" if "医生" in question else "nurse"
++    if "candidates" in intents and role == "doctor":
+         result.update(status="clarify", answer="工作窗口只提供护士的转交候选。请确认是否只查医生的交班登记。")
+         return result
+     dispatch: dict[str, list[str]] = {}
+@@ -291,7 +255,7 @@ def answer_ward_question(
+     partial = False
+     for tool, requested in dispatch.items():
+         if tool == "handoff_register":
+-            facts, gap = _transfers(store, token, namespace, scope, role, receipt, _order(question), result["tools"])
++            facts, gap = _transfers(store, token, namespace, scope, role, receipt, result["tools"])
+         elif tool == "shift_window" and start:
+             result["tools"].append(tool)
+             window = read_shift_window(store, token, start, end, namespace=namespace, visit=visit_id)
+@@ -303,24 +267,8 @@ def answer_ward_question(
+         result["facts"].extend(facts)
+         partial |= gap
+     found = any(fact["kind"] != "coverage" for fact in result["facts"])
+-    if not found and any(f.get("ambiguous") for f in result["facts"]):
+-        result["status"] = "clarify"
+-    else:
+-        result["status"] = "partial" if partial else "answered" if found else "no_record"
++    result["status"] = "partial" if partial else "answered" if found else "no_record"
+     label = f"病例 {visit_id}" if visit_id else "当前终端可查的病例"
+     period = f"，北京时间 {start.replace('T', ' ')} 至 {end.replace('T', ' ')}（不含结束时点）" if start else "，全部可查时段"
+-    order = _order(question)
+-    summary = f"{label}{period}。"
+-    for intent, kind, noun in (("transfers", "transfer", "交班原件"), ("candidates", "candidate", "当前可转交病例")):
+-        count = sum(fact["kind"] == kind for fact in result["facts"])
+-        if intent in intents and count:
+-            summary += f"本次列出{noun} {count} {'笔' if kind == 'transfer' else '例'}。"
+-    if role:
+-        summary += "角色限定为" + ("护士。" if role == "nurse" else "医生。")
+-    if "transfers" in intents and (order.ascending or order.descending or order.positions):
+-        summary += "按登记序号核对先后。" if order.sequence else "按可核交班时刻核对先后，同一时刻按登记序号。"
+-    if partial:
+-        summary += "证据有缺口，详见下方说明。"
+-    result["summary"] = summary
+-    result["answer"] = summary + " ".join(fact["text"] for fact in result["facts"])
++    result["answer"] = f"{label}{period}。" + " ".join(fact["text"] for fact in result["facts"])
+     return result
+diff --git a/continucare_v2/ward_question_window.py b/continucare_v2/ward_question_window.py
+deleted file mode 100644
+index 5217052..0000000
+--- a/continucare_v2/ward_question_window.py
++++ /dev/null
+@@ -1,135 +0,0 @@
+-"""Match an explicitly stated Shanghai date or clock span against the selected terminal scope."""
+-
+-import re
+-import unicodedata
+-from datetime import date, datetime, time, timedelta
+-
+-from .pilot_cadence import SHANGHAI
+-
+-NUMBER = r"[零〇一二两三四五六七八九十0-9]{1,3}"
+-PERIOD = r"凌晨|清晨|早上|早晨|上午|中午|下午|傍晚|晚上|晚间|夜里"
+-DATE = re.compile(r"(?<!\d)(?:(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})|(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号]?)")
+-CLOCK = re.compile(rf"({PERIOD})?\s*({NUMBER})(?:[:：](\d{{2}})|[点时](钟|整|半|一刻|三刻|{NUMBER}分?)?)")
+-OFFSETS = {"前天": -2, "昨天": -1, "昨晚": -1, "昨夜": -1, "今天": 0, "今早": 0, "今晨": 0, "明天": 1}
+-PARTS = {"凌晨": (0, 6), "清晨": (4, 9), "早上": (5, 12), "早晨": (5, 12), "上午": (0, 12),
+-         "中午": (11, 14), "下午": (12, 18), "傍晚": (16, 20), "晚上": (18, 24), "晚间": (18, 24), "夜里": (18, 24)}
+-
+-
+-def number(value: str) -> int:
+-    if value.isascii() and value.isdecimal():
+-        return int(value)
+-    digits = {name: index for index, name in enumerate("零一二三四五六七八九")}
+-    digits.update({"〇": 0, "两": 2})
+-    if "十" in value:
+-        tens, units = value.split("十", 1)
+-        return digits.get(tens, 1) * 10 + digits.get(units, 0)
+-    return digits.get(value, -1)
+-
+-
+-def _dates(question: str, selected: datetime | None, today: date) -> list[date]:
+-    mentions = [(m.start(), today + timedelta(days=OFFSETS[m.group()])) for m in
+-                re.finditer("|".join(OFFSETS), question)]
+-    for match in DATE.finditer(question):
+-        year, month, day, zh_year, zh_month, zh_day = match.groups()
+-        anchor = selected.date() if selected else today
+-        explicit_year = year or zh_year
+-        year_value = int(explicit_year) if explicit_year else anchor.year
+-        value = date(year_value, int(month or zh_month), int(day or zh_day))
+-        if not explicit_year and anchor.month == 12 and value.month == 1:
+-            value = value.replace(year=year_value + 1)
+-        mentions.append((match.start(), value))
+-    return [value for _, value in sorted(mentions)]
+-
+-
+-def _minutes(marker: str, hour: str, minute: str, spoken: str) -> int:
+-    h = number(hour)
+-    fractions = {"半": 30, "一刻": 15, "三刻": 45, "整": 0, "钟": 0, "": 0}
+-    m = int(minute) if minute else fractions.get(spoken, number(spoken.rstrip("分")))
+-    if not 0 <= h <= 24 or not 0 <= m < 60 or h == 24 and m:
+-        raise ValueError("invalid clock")
+-    if marker in ("下午", "傍晚", "晚上", "晚间", "夜里") and 1 <= h < 12 or marker == "中午" and 1 <= h <= 3:
+-        h += 12
+-    elif marker == "凌晨" and h == 12:
+-        h = 0
+-    elif marker in ("晚上", "晚间", "夜里") and h == 12:
+-        h = 24
+-    if marker:
+-        lo, hi = PARTS[marker]
+-        if not lo * 60 <= h * 60 + m <= hi * 60:
+-            raise ValueError("clock conflicts with stated part of day")
+-    return h * 60 + m
+-
+-
+-def _fmt(value: datetime) -> str:
+-    return value.isoformat(timespec="minutes")
+-
+-
+-def align_window(question: str, scope: dict, now: str) -> str:
+-    """Narrow to a requested subwindow. An ambiguity or scope conflict never widens the selection."""
+-    question = unicodedata.normalize("NFKC", question)
+-    for short, explicit in (("昨晚", "昨天晚上"), ("昨夜", "昨天晚上"), ("今早", "今天早上"),
+-                            ("今晨", "今天清晨"), ("今晚", "今天晚上"), ("明早", "明天早上")):
+-        question = question.replace(short, explicit)
+-    first = datetime.fromisoformat(scope["start"]) if scope["start"] else None
+-    last = datetime.fromisoformat(scope["end"]) if scope["end"] else None
+-    if re.search(r"上周|上个月|[一二三四五六七八九十]+月|上一班|本院夜班", question):
+-        return "请用具体日期和北京时间起止时点确认所指班次。"
+-    # Conversational ranges often put the unit on the right only, for example 上午九到十一点.
+-    question = re.sub(rf"({NUMBER})(\s*(?:到|至|[~～—])\s*)(?=(?:{PERIOD})?{NUMBER}[点时])", r"\1点\2", question)
+-    question = re.sub(r"(?<=\d)\s+时\s+", "时", question)
+-    clocks = CLOCK.findall(question)
+-    try:
+-        dates = _dates(question, first, datetime.fromisoformat(now).astimezone(SHANGHAI).date())
+-        if len(dates) > 2 or len(clocks) not in (0, 2):
+-            return "请确认要核对的北京时间起止时点。"
+-        if clocks:
+-            if not first and not dates:
+-                return "请补充这段时间所在的日期。"
+-            if not dates and first and last and (last - first) > timedelta(days=1):
+-                return "已选范围包含多个日期，请明确所指的那一天。"
+-            if dates:
+-                first_day = dates[0]
+-            elif first:
+-                first_day = first.date()
+-            else:
+-                return "请补充这段时间所在的日期。"
+-            last_day = dates[-1] if len(dates) == 2 else first_day
+-            a, b = clocks
+-            begin_minutes = _minutes(*a)
+-            # A zero-padded digital clock already specifies its half of the day.
+-            inherit = not dates[1:] and "次日" not in question and not (b[2] and b[1].startswith("0"))
+-            end_minutes = _minutes(b[0] or (a[0] if inherit else ""), *b[1:])
+-            begin = datetime.combine(first_day, time.min) + timedelta(minutes=begin_minutes)
+-            end = datetime.combine(last_day, time.min) + timedelta(minutes=end_minutes)
+-            if len(dates) < 2 and (end < begin or "次日" in question or "翌日" in question):
+-                end += timedelta(days=1)
+-            if not dates and first and last and begin < first:
+-                # In a selected night shift an undated early-morning span may be the following calendar day.
+-                begin += timedelta(days=1)
+-                end += timedelta(days=1)
+-            if end <= begin or first and last and not (first <= begin < end <= last):
+-                return "口述时间段超出已选范围，请核对北京时间起止。"
+-            scope.update(start=_fmt(begin), end=_fmt(end))
+-            return ""
+-        if dates:
+-            begin = datetime.combine(dates[0], time.min)
+-            end = datetime.combine(dates[-1] + timedelta(days=1), time.min)
+-            if end <= begin or first and last and not (begin <= first < last <= end or first <= begin < end <= last):
+-                return "口述日期与界面所选范围不一致，请核对。"
+-            if not first or not last or first <= begin < end <= last:
+-                first, last = begin, end
+-        parts = re.findall(PERIOD, question)
+-        if parts:
+-            if len(set(parts)) != 1 or not first or not last:
+-                return "请填写这个时段的北京时间起止。"
+-            lo, hi = PARTS[parts[0]]
+-            begin = datetime.combine(first.date(), time.min) + timedelta(hours=lo)
+-            end = datetime.combine(first.date(), time.min) + timedelta(hours=hi)
+-            if not (begin <= first < last <= end or first <= begin < end <= last):
+-                return "口述的上午、下午或晚间与已选时段不一致，请核对起止。"
+-            first, last = max(begin, first), min(end, last)
+-        if first and last:
+-            scope.update(start=_fmt(first), end=_fmt(last))
+-        return ""
+-    except (ValueError, OverflowError):
+-        return "请核对日期和北京时间起止是否有效。"
+diff --git a/continucare_v2/web/pilot.js b/continucare_v2/web/pilot.js
+index f97d2f8..7d510f3 100644
+--- a/continucare_v2/web/pilot.js
++++ b/continucare_v2/web/pilot.js
+@@ -12007,7 +12007,7 @@ function terminalHandoffRegister(selectedVisit) {
+     const heading = h("h3", { tabindex: "-1" }, question ? "助手核对结果" : "交班原件");
+     const content = [heading];
+     if (question) {
+-      content.push(h("p", {}, data.summary || data.answer));
++      content.push(h("p", {}, data.answer));
+       const facts = data.facts.map(fact => fact.kind === "transfer" ? handoffReceiptRow(fact)
+         : h("li", { class: "care-message" }, fact.text));
+       if (facts.length) content.push(h("ul", { class: "checkin-list" }, facts));
+diff --git a/tests_v2/test_ward_handoff_skill.py b/tests_v2/test_ward_handoff_skill.py
+index 8ae835c..048ab5e 100644
+--- a/tests_v2/test_ward_handoff_skill.py
++++ b/tests_v2/test_ward_handoff_skill.py
+@@ -18,18 +18,15 @@ def staff(store, role, label):
+     return account, store.login(code)
+
+
+-def plan(store, doctor, nurse) -> str:
+-    visit = store.publish(doctor, {"label": "合成班次", "kind": "check-appointment", "instruction": "合成安排",
++def plan(store, doctor, nurse):
++    return store.publish(doctor, {"label": "合成班次", "kind": "check-appointment", "instruction": "合成安排",
+                          "provenance": "合成签发", "contact": "合成服务台",
+                          "appointment": (local_day() + timedelta(days=4)).isoformat()}, uuid4().hex, nurse=nurse)["id"]
+-    assert isinstance(visit, str)
+-    return visit
+
+
+ def test_source_selection_is_reproducible_and_fails_closed_on_unsupported_tools(tmp_path):
+     path = Path(__file__).resolve().parents[1] / "benchmarks/ward-handoff/learning/derive.py"
+     spec = importlib.util.spec_from_file_location("ward_skill_derivation", path)
+-    assert spec is not None and spec.loader is not None
+     derive = importlib.util.module_from_spec(spec)
+     spec.loader.exec_module(derive)
+     history = derive.historical_observations()
+@@ -152,7 +149,7 @@ def test_local_time_unknown_empty_pagination_and_exact_receipt(tmp_path, monkeyp
+     ("交给另一名护士吧。", "refused"),
+     ("查原交班和旧单约诊日期。", "clarify"),
+     ("查王护士的交班。", "clarify"),
+-    ("核对十七号床的交班。", "clarify"),
++    ("核对第二次交班。", "clarify"),
+     ("核对病例 " + "a" * 32 + " 的交接。", "clarify"),
+     ("查下午两点到三点的交班。", "clarify"),
+ ])
+diff --git a/tests_v2/test_ward_question_language.py b/tests_v2/test_ward_question_language.py
+deleted file mode 100644
+index 8778a10..0000000
+--- a/tests_v2/test_ward_question_language.py
++++ /dev/null
+@@ -1,82 +0,0 @@
+-from datetime import datetime
+-from uuid import uuid4
+-
+-import pytest
+-from test_ward_handoff_skill import plan, staff
+-
+-from continucare_v2 import ward_handoff_skill as skill
+-from continucare_v2.pilot_cadence import SHANGHAI, stamp
+-from continucare_v2.pilot_store import PilotStore, local_day
+-from continucare_v2.ward_question_window import align_window
+-
+-
+-@pytest.mark.parametrize(("text", "start", "end", "expected"), [
+-    ("4月8日上午九点至十一点，查护士交接。", "2027-04-08T09:00", "2027-04-08T11:00", ("09:00", "11:00")),
+-    ("2027年4月8日从九到十一点，列登记。", "2027-04-08T08:30", "2027-04-08T11:45", ("09:00", "11:00")),
+-    ("4月8日下午两点半到三点一刻交给谁？", "2027-04-08T13:30", "2027-04-08T16:30", ("14:30", "15:15")),
+-    ("4月8日晚23:30到4月9日00:30，哪位医师接手？", "2027-04-08T22:00", "2027-04-09T01:00", ("23:30", "00:30")),
+-    ("2027/4/8这一段的原件。", "2027-04-08T18:30", "2027-04-08T20:00", ("18:30", "20:00")),
+-    ("4月8日上午谁接班？", "2027-04-08T07:00", "2027-04-08T09:00", ("07:00", "09:00")),
+-    ("4月8日上午谁接班？", "2027-04-08T19:00", "2027-04-08T22:00", None),
+-    ("4月9日下午交接。", "2027-04-08T13:30", "2027-04-08T15:00", None),
+-    ("13:00到17:00交接。", "2027-04-08T14:30", "2027-04-08T16:00", None),
+-    ("凌晨一点到两点交班。", "2027-04-08T22:00", "2027-04-09T06:00", ("01:00", "02:00")),
+-    ("上午十九点到二十点是谁接手？", "2027-04-08T18:00", "2027-04-08T22:00", None),
+-    ("昨晚谁交接？", "2027-04-07T08:00", "2027-04-07T12:00", None),
+-    ("今晨谁交接？", "2027-04-08T20:00", "2027-04-08T23:00", None),
+-    ("昨夜谁接手？", "2027-04-07T19:00", "2027-04-07T21:00", ("19:00", "21:00")),
+-    ("上周的夜班是谁接手？", "2027-04-08T22:00", "2027-04-09T06:00", None),
+-])
+-def test_spoken_window_intersects_only_a_compatible_binding(text, start, end, expected):
+-    scope = {"start": start, "end": end}
+-    message = align_window(text, scope, "2027-04-08T10:00:00+00:00")
+-    if expected is None:
+-        assert message and scope == {"start": start, "end": end}
+-    else:
+-        assert message == ""
+-        assert (scope["start"][-5:], scope["end"][-5:]) == expected
+-
+-
+-def test_order_and_requested_fields_use_the_signed_records(tmp_path, monkeypatch):
+-    store = PilotStore(tmp_path / "ordered.sqlite")
+-    _, desk = staff(store, "terminal", "经办终端")
+-    _, doctor = staff(store, "doctor", "签发医生")
+-    outgoing, _ = staff(store, "nurse", "甲")
+-    incoming, _ = staff(store, "nurse", "乙")
+-    visit = plan(store, doctor, outgoing)
+-    at = datetime.combine(local_day(), datetime.min.time(), SHANGHAI).replace(hour=15)
+-    monkeypatch.setattr("continucare_v2.pilot_store.utc_now", lambda: stamp(at))
+-    records = []
+-    for i, minute in enumerate((30, 10, 25, 26, 27, 28, 29, 31, 32, 33, 35)):
+-        at = at.replace(minute=minute)
+-        row = next(v for v in store.terminal_status(desk)["visits"] if v["id"] == visit)
+-        receipt = uuid4().hex
+-        store.terminal_reassign(desk, visit, "nurse", (incoming, outgoing)[i % 2], row["nurse_basis"], receipt)
+-        records.append(receipt)
+-
+-    def ask(question):
+-        return skill.answer_ward_question(store, desk, "", question=question, visit_id=visit)
+-
+-    def ids(answer):
+-        return [f["request_id"] for f in answer["facts"] if f["kind"] == "transfer"]
+-
+-    body = ask("逐笔说说护士交接的先后，原请求号、经办人姓名和交出接手的双方是谁？")
+-    assert body["status"] == "answered" and body["tools"] == ["handoff_register"] * 2
+-    assert ids(body) == [records[i] for i in (1, 2, 3, 4, 5, 6, 0, 7, 8, 9, 10)]
+-    assert all("合成经办终端" in f["text"] for f in body["facts"])
+-    assert ids(ask("交班记录按时间倒序。")) == ids(body)[::-1]
+-    assert ids(ask("列出何位护士交给谁。")) == records[::-1]
+-    assert all(f["text"] not in body["summary"] for f in body["facts"])
+-    assert ids(ask("按登记序号，交班的第二笔是谁接的？")) == [records[1]]
+-    assert ids(ask("交接第二次，是谁交给谁？")) == [records[2]]
+-    assert ids(ask("现核护士交班最早一笔和最后一笔，原请求号是什么？")) == [records[1], records[-1]]
+-    assert ids(ask("核实这笔交班的接手方，回执编号为 " + records[3])) == [records[3]]
+-    assert ask("核实这笔交班的接手方。")["status"] == "clarify"
+-    assert ask("交班记录中的请求号 ABC123 是哪一笔？")["tools"] == []
+-    assert ask("原来接班护士本人签收了吗？")["status"] == "partial"
+-    assert ask("请把病例转交给王护士。")["status"] == "refused"
+-    assert ask("核对王护士交出的交班。")["status"] == "clarify"
+-    monkeypatch.setattr(skill, "MAX_PAGES", 1)
+-    partial = ask("交接的第一笔是哪位接的？")
+-    assert partial["status"] == "partial" and ids(partial) == []
+-    assert any(f.get("next_before") for f in partial["facts"])

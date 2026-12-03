@@ -1,0 +1,68 @@
+{
+  "baseline": "5082f4f12aaeb3ce9010df65c301697fc54a2033",
+  "candidate_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "a9d2c0e87f2c68887426d0f1778f5ca9878987f6d98a1d9d3e05eda69e4844aa",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "bf16a4cc3a2ae8c152ad070e938af066acdf45e7e9ad00071f7f49f095376d22"
+  },
+  "old_register_status": 404,
+  "same_sqlite_file": true,
+  "distinct_service_processes": 3,
+  "terminal_account_preserved": true,
+  "legacy_signature_table_exists": false,
+  "signature_columns_after_upgrade": [
+    "transfer_sequence",
+    "assigned_at",
+    "actor_label",
+    "previous_owner_label",
+    "new_owner_label"
+  ],
+  "signature_rows_after_upgrade_before_new_write": 0,
+  "before_and_after_transfer_counts": [
+    2,
+    3
+  ],
+  "before_and_after_callback_counts": [
+    1,
+    2
+  ],
+  "final_signature_count": 1,
+  "case_results_newest_first": [
+    {
+      "request_id": "739c064328a65f859073620df29420d0",
+      "role": "nurse",
+      "time_source": "transfer",
+      "assigned_at": "2026-12-02T23:41:52.000+00:00"
+    },
+    {
+      "request_id": "0b4571ee3ccc5750b1eb69f86906a94f",
+      "role": "doctor",
+      "time_source": "unknown",
+      "assigned_at": null
+    },
+    {
+      "request_id": "22bbcce70aa05c02988553b42e2ae600",
+      "role": "nurse",
+      "time_source": "callback_handoff",
+      "assigned_at": "2026-12-02T23:32:14.000+00:00"
+    }
+  ],
+  "narrow_window_beijing": [
+    "2026-12-03T07:30",
+    "2026-12-03T07:36"
+  ],
+  "narrow_window_requests": [
+    "22bbcce70aa05c02988553b42e2ae600"
+  ],
+  "narrow_window_unknown_time_count": 1,
+  "requests_retried_after_restart": [
+    "22bbcce70aa05c02988553b42e2ae600",
+    "739c064328a65f859073620df29420d0"
+  ],
+  "retained_receipts_unchanged_after_retry": true
+}

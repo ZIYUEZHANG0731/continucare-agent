@@ -1,0 +1,75 @@
+--- a/continucare_v2/pilot_handoff_register.py
++++ b/continucare_v2/pilot_handoff_register.py
+@@ -41,7 +41,7 @@
+                   "first": first, "last": last, "limit": PAGE_SIZE + 1}
+         # The saved basis preserves the signing revision even before signatures existed.
+         # Link to that specific plan as well as today's source to avoid crossing a changed patient binding.
+-        scope = """
++        scope = f"""
+             FROM followup_staff_transfers t
+             JOIN visits v ON v.id=t.visit_id
+             JOIN plans p ON p.visit_id=t.visit_id
+@@ -49,8 +49,8 @@
+                 AND substr(t.basis,1,instr(t.basis,':')-1)=CAST(p.revision AS TEXT)
+             LEFT JOIN hospital_plan_sources original ON original.visit_id=p.visit_id AND original.revision=p.revision
+             LEFT JOIN hospital_plan_sources current ON current.visit_id=v.id AND current.revision=v.revision
+-        """
+-        visibility = f"""
++            LEFT JOIN followup_handoff_signatures sig ON sig.transfer_sequence=t.sequence
++            LEFT JOIN followup_callback_handoffs cb ON cb.transfer_sequence=t.sequence
+             WHERE t.previous_owner<>t.new_owner
+               AND ((current.visit_id IS NULL AND original.visit_id IS NULL)
+                    OR (current.namespace=:namespace AND original.namespace=current.namespace
+@@ -58,19 +58,8 @@
+               {"AND t.visit_id=:visit" if case else ""}
+         """
+         unknown = db.execute(
+-            f"""SELECT count(*) {scope} {visibility}
+-                AND NOT EXISTS (SELECT 1 FROM followup_handoff_signatures sig WHERE sig.transfer_sequence=t.sequence)
+-                AND NOT EXISTS (SELECT 1 FROM followup_callback_handoffs cb WHERE cb.transfer_sequence=t.sequence)""", params,
++            f"SELECT count(*) {scope} AND sig.transfer_sequence IS NULL AND cb.transfer_sequence IS NULL", params,
+         ).fetchone()[0]
+-        # Each source has its own time index. Legacy callback times only apply without a signed receipt.
+-        window_filter = """
+-            AND t.sequence IN (
+-                SELECT transfer_sequence FROM followup_handoff_signatures WHERE assigned_at>=:first AND assigned_at<:last
+-                UNION ALL
+-                SELECT cb.transfer_sequence FROM followup_callback_handoffs cb WHERE cb.assigned_at>=:first AND cb.assigned_at<:last
+-                    AND NOT EXISTS (SELECT 1 FROM followup_handoff_signatures s WHERE s.transfer_sequence=cb.transfer_sequence)
+-            )
+-        """ if first else ""
+         rows = db.execute(
+             f"""SELECT t.sequence,t.visit_id,t.request_id,t.role,t.actor_id,sig.actor_label,
+                        t.previous_owner,sig.previous_owner_label,t.new_owner,sig.new_owner_label,
+@@ -80,9 +69,7 @@
+                        v.withdrawn,EXISTS(SELECT 1 FROM followup_backup_current b WHERE v.withdrawn
+                            AND b.visit_id=v.id AND b.revision=v.revision) AS backup_stopped
+                 {scope}
+-                LEFT JOIN followup_handoff_signatures sig ON sig.transfer_sequence=t.sequence
+-                LEFT JOIN followup_callback_handoffs cb ON cb.transfer_sequence=t.sequence
+-                {visibility} {window_filter}
++                {"AND coalesce(sig.assigned_at,cb.assigned_at)>=:first AND coalesce(sig.assigned_at,cb.assigned_at)<:last" if first else ""}
+                 {"AND t.sequence<:before" if cursor is not None else ""}
+                 ORDER BY t.sequence DESC LIMIT :limit""", params,
+         ).fetchall()
+--- a/continucare_v2/pilot_team.sql
++++ b/continucare_v2/pilot_team.sql
+@@ -32,8 +32,6 @@
+     previous_owner_label TEXT NOT NULL,
+     new_owner_label TEXT NOT NULL
+ );
+-
+-CREATE INDEX IF NOT EXISTS handoff_signatures_by_time ON followup_handoff_signatures(assigned_at);
+
+ CREATE VIEW IF NOT EXISTS followup_staffing_current AS
+ SELECT v.id,v.revision,v.withdrawn,v.created_at,v.coordinator_id AS doctor_id,
+--- a/continucare_v2/pilot_cadence.sql
++++ b/continucare_v2/pilot_cadence.sql
+@@ -164,7 +164,6 @@
+     assigned_at TEXT NOT NULL
+ );
+
+-CREATE INDEX IF NOT EXISTS callback_handoffs_by_time ON followup_callback_handoffs(assigned_at);
+ CREATE TABLE IF NOT EXISTS followup_callback_handoff_work (
+     transfer_sequence INTEGER PRIMARY KEY REFERENCES followup_callback_handoffs(transfer_sequence),
+     attempt_id TEXT UNIQUE REFERENCES followup_cadence_actions(id),

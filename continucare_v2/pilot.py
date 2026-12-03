@@ -117,6 +117,7 @@ from .pilot_callback_register import read_callback_register
 from .pilot_desk_search import DeskSearch, project_page, search_page
 from .pilot_evidence import EvidenceContinuationChanged, EvidenceTarget, PilotEvidence
 from .pilot_evidence_planning import EvidencePlanning
+from .pilot_handoff_register import read_handoff_register
 from .pilot_learning import (
     GuideLearning,
     GuideLearningChanged,
@@ -159,6 +160,7 @@ from .reply_draft import (
 from .server import CSP, WEB, _bounded_body, _fields, _uuid
 from .store import WorkflowError, utc_now
 from .voice import MAX_AUDIO, VoiceProvider, read_audio
+from .ward_handoff_skill import answer_ward_question
 
 if TYPE_CHECKING:
     from .pilot_passkeys import PasskeyPurpose
@@ -1621,6 +1623,14 @@ def create_pilot_app(
         )
         return JSONResponse(result)
 
+    async def handoff_register(request: Request) -> Response:
+        query = request.query_params
+        result = await run_in_threadpool(
+            read_handoff_register, store, token(request), namespace, visit=query.get("visit", ""),
+            start=query.get("start", ""), end=query.get("end", ""), before=query.get("before", ""),
+        )
+        return JSONResponse(result)
+
     async def team_terminal(request: Request) -> Response:
         condition = ",".join(request.headers.getlist("if-none-match"))
         value = token(request)
@@ -1633,6 +1643,14 @@ def create_pilot_app(
             return terminal_content_encoding(response, accept_encoding, terminal_gzip_level)
 
         return await run_in_threadpool(encode)
+
+    async def terminal_handoff_question(request: Request) -> Response:
+        fields = await _fields(request, {"question": 400, "visit": 32, "start": 16, "end": 16},
+                               omittable=("visit", "start", "end"))
+        answer = await run_in_threadpool(answer_ward_question, store, token(request), namespace,
+                                         question=fields["question"], visit_id=fields["visit"],
+                                         start=fields["start"], end=fields["end"])
+        return JSONResponse(answer)
 
     async def terminal_shift_window(request: Request) -> Response:
         query = request.query_params
@@ -2611,6 +2629,7 @@ def create_pilot_app(
         Route("/api/team/desk-search", desk_search, methods=["POST"]),
         Route("/api/team/plan-register", plan_register),
         Route("/api/team/callback-register", callback_register),
+        Route("/api/team/handoff-register", handoff_register),
         Route("/api/terminal", team_terminal),
         Route("/api/terminal/previsit-skill", review_previsit_skill, methods=["GET", "POST"]),
         Route("/api/terminal/guide-improvements", review_guide_improvements, methods=["GET", "POST"]),
@@ -2622,6 +2641,7 @@ def create_pilot_app(
         Route("/api/terminal/reassign-receipt", terminal_handoff_receipt, methods=["GET"]),
         Route("/api/terminal/revoke", terminal_revoke, methods=["POST"]),
         Route("/api/terminal/shift-window", terminal_shift_window, methods=["GET"]),
+        Route("/api/terminal/handoff-question", terminal_handoff_question, methods=["POST"]),
         Route("/api/terminal/recovery", terminal_recovery, methods=["POST"]),
         Route("/api/studio", studio),
         Route("/api/studio/{visit}", studio_case),

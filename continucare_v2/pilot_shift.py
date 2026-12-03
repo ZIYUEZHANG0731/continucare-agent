@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from .pilot_cadence import SHANGHAI, stamp
+from .pilot_plan_register import register_visit
 from .store import WorkflowError, utc_now
 
 if TYPE_CHECKING:
@@ -21,10 +22,30 @@ def _window_time(value: str) -> str:
         raise WorkflowError(400, "请选择有效的交班时间。") from None
 
 
-def _elapsed_checkins(db: sqlite3.Connection, first: str, last: str, observed: str) -> dict:
+def _visible_schedules(visit: str) -> str:
+    # A still-open contact can span plan revisions. Its actions have no independent
+    # subject stamp, so every binding since the originating schedule must agree.
+    return f"""visible_schedules AS (
+        SELECT c.id FROM followup_cadences c JOIN visits v ON v.id=c.visit_id
+        LEFT JOIN hospital_plan_sources current ON current.visit_id=v.id AND current.revision=v.revision
+        WHERE (current.visit_id IS NULL OR current.namespace=:namespace)
+          {"AND v.id=:visit" if visit else ""}
+          AND NOT EXISTS (
+              SELECT 1 FROM plans p LEFT JOIN hospital_plan_sources prior
+                 ON prior.visit_id=p.visit_id AND prior.revision=p.revision
+              WHERE p.visit_id=v.id AND p.revision BETWEEN c.revision AND v.revision
+                AND (prior.namespace IS NOT current.namespace OR prior.subject IS NOT current.subject))
+    ),"""
+
+
+def _elapsed_checkins(
+    db: sqlite3.Connection, first: str, last: str, observed: str, namespace: str | None, visit: str,
+) -> dict:
     days = [datetime.fromisoformat(value).astimezone(SHANGHAI).date().isoformat() for value in (first, last)]
+    scoped = _visible_schedules(visit) if namespace is not None else ""
+    schedule_filter = "AND c.cadence_id IN (SELECT id FROM visible_schedules)" if scoped else ""
     totals = db.execute(
-        """WITH candidates AS (
+        f"""WITH {scoped} candidates AS (
                SELECT c.visit_id,s.day,s.cadence_id,s.cutoff_at,s.skipped_at,s.report_id,0 AS provisional
                FROM followup_cadence_slots s JOIN followup_cadences c ON c.id=s.cadence_id
                WHERE s.day BETWEEN :first_day AND :last_day
@@ -42,7 +63,7 @@ def _elapsed_checkins(db: sqlite3.Connection, first: str, last: str, observed: s
                JOIN visits v ON v.id=c.visit_id
                LEFT JOIN followup_backup_current recovery
                   ON recovery.visit_id=v.id AND recovery.revision=v.revision AND v.withdrawn
-               WHERE recovery.visit_id IS NULL
+               WHERE recovery.visit_id IS NULL {schedule_filter}
            )
            SELECT count(*) AS total,
                   count(*) FILTER (WHERE skipped_at IS NULL AND reported_at<cutoff_at) AS on_time,
@@ -50,25 +71,45 @@ def _elapsed_checkins(db: sqlite3.Connection, first: str, last: str, observed: s
                   count(*) FILTER (WHERE skipped_at IS NOT NULL) AS skipped,
                   count(*) FILTER (WHERE skipped_at IS NULL AND reported_at IS NULL) AS unreported
            FROM canonical WHERE occurrence=1 AND cutoff_at>=:start AND cutoff_at<:end AND cutoff_at<=:observed""",
-        {"start": first, "end": last, "observed": observed, "first_day": days[0], "last_day": days[1]},
+        {"start": first, "end": last, "observed": observed, "first_day": days[0], "last_day": days[1],
+         "namespace": namespace, "visit": visit},
     ).fetchone()
     return dict(totals)
 
 
-def read_shift_window(store: "PilotStore", token: str, start: str, end: str) -> dict:
+def read_shift_window(
+    store: "PilotStore", token: str, start: str, end: str, *, namespace: str | None = None, visit: str = "",
+) -> dict:
     with store.tx() as db:
-        store._actor(db, token, "terminal")
+        actor = store._actor(db, token, "terminal")
+        if visit:
+            if namespace is None or not re.fullmatch(r"(?:[0-9a-f]{12}|[0-9a-f]{32})", visit):
+                raise WorkflowError(400, "请输入 12 位随访编号或完整编号。")
+            visit = register_visit(store, db, actor, namespace, visit)["id"]
         first, last = _window_time(start), _window_time(end)
         if first >= last:
             raise WorkflowError(400, "结束时间需要晚于开始时间。")
         observed = utc_now()
-        totals = _elapsed_checkins(db, first, last, observed)
+        totals = _elapsed_checkins(db, first, last, observed, namespace, visit)
+        scoped = ""
+        contacts = "followup_cadence_contact_state"
+        slot_filter = pending_filter = ""
+        if namespace is not None:
+            scoped = _visible_schedules(visit) + """
+                visible_contacts AS (
+                    SELECT c.* FROM followup_cadence_contact_state c
+                    JOIN followup_cadence_tasks t ON t.id=c.id
+                    WHERE t.cadence_id IN (SELECT id FROM visible_schedules)
+                ),"""
+            contacts = "visible_contacts"
+            slot_filter = "AND s.cadence_id IN (SELECT id FROM visible_schedules)"
+            pending_filter = "AND cadence_id IN (SELECT id FROM visible_schedules)"
         rows = db.execute(
-            """WITH original_contact_cutoffs AS (
+            f"""WITH {scoped} original_contact_cutoffs AS (
                    SELECT t.id AS task_id,s.cutoff_at,
                           row_number() OVER (PARTITION BY t.id,s.day ORDER BY s.cadence_id) AS occurrence
                    FROM followup_cadence_tasks t JOIN followup_cadence_slots s ON s.contact_task=t.id
-                   WHERE t.kind='contact' AND t.closed_at IS NULL AND s.report_id IS NULL AND s.skipped_at IS NULL
+                   WHERE t.kind='contact' AND t.closed_at IS NULL AND s.report_id IS NULL AND s.skipped_at IS NULL {slot_filter}
                ), contact_cutoffs AS (
                    SELECT task_id,min(cutoff_at) AS cutoff FROM original_contact_cutoffs
                    WHERE occurrence=1 AND cutoff_at>=:start AND cutoff_at<:end GROUP BY task_id
@@ -76,21 +117,21 @@ def read_shift_window(store: "PilotStore", token: str, start: str, end: str) -> 
                    SELECT visit_id,CASE WHEN next_callback<:start THEN 'carried_callback' ELSE 'callback' END,
                           next_callback,NULL,NULL,
                           CASE WHEN last_attempt_outcome='no_answer' THEN last_attempt END
-                   FROM followup_cadence_contact_state
+                   FROM {contacts}
                    WHERE closed_at IS NULL AND next_callback<:end
                      AND (next_callback>=:start OR next_callback<=:observed)
                    UNION ALL
                    SELECT visit_id,'cutoff',cutoff_at,NULL,NULL,NULL FROM followup_cadence_pending_slots
-                   WHERE cutoff_at>=:start AND cutoff_at<:end
+                   WHERE cutoff_at>=:start AND cutoff_at<:end {pending_filter}
                    UNION ALL
                    SELECT c.visit_id,'unscheduled',NULL,NULL,NULL,
                           CASE WHEN c.last_attempt_outcome='no_answer' THEN c.last_attempt END
-                   FROM followup_cadence_contact_state c
+                   FROM {contacts} c
                    WHERE c.closed_at IS NULL AND c.next_callback IS NULL AND c.last_attempt_outcome IN ('reached','no_answer')
                      AND NOT EXISTS (SELECT 1 FROM contact_cutoffs s WHERE s.task_id=c.id)
                    UNION ALL
                    SELECT c.visit_id,'carried_contact',min(s.cutoff_at),NULL,NULL,NULL
-                   FROM followup_cadence_contact_state c JOIN original_contact_cutoffs s ON s.task_id=c.id
+                   FROM {contacts} c JOIN original_contact_cutoffs s ON s.task_id=c.id
                    WHERE c.closed_at IS NULL AND c.next_callback IS NULL AND c.last_attempt_outcome IS NULL
                      AND s.occurrence=1 AND s.cutoff_at<:start AND s.cutoff_at<=:observed
                      AND NOT EXISTS (SELECT 1 FROM contact_cutoffs current WHERE current.task_id=c.id)
@@ -102,7 +143,7 @@ def read_shift_window(store: "PilotStore", token: str, start: str, end: str) -> 
                                WHEN c.last_attempt_outcome='no_answer' THEN 'not_reached' ELSE 'new' END,
                           CASE WHEN c.next_callback<:start OR c.next_callback>=:end THEN c.next_callback END,
                           CASE WHEN c.last_attempt_outcome='no_answer' THEN c.last_attempt END
-                   FROM contact_cutoffs s JOIN followup_cadence_contact_state c ON c.id=s.task_id
+                   FROM contact_cutoffs s JOIN {contacts} c ON c.id=s.task_id
                    WHERE c.closed_at IS NULL
                )
                SELECT v.id,v.nurse_id,a.label AS nurse,p.revoked_at IS NOT NULL AS patient_entry_stopped,e.kind,e.at,
@@ -121,7 +162,7 @@ def read_shift_window(store: "PilotStore", token: str, start: str, end: str) -> 
                LEFT JOIN followup_backup_current recovery ON recovery.visit_id=v.id AND recovery.revision=v.revision AND v.withdrawn
                WHERE recovery.visit_id IS NULL
                ORDER BY e.at IS NULL,e.at,v.id,e.kind""",
-            {"start": first, "end": last, "observed": observed},
+            {"start": first, "end": last, "observed": observed, "namespace": namespace, "visit": visit},
         ).fetchall()
     cases: dict[str, dict] = {}
     for row in rows:

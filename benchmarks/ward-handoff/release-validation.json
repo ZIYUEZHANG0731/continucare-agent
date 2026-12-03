@@ -1,0 +1,63 @@
+{
+  "tested_application_tree": "68334f38ae4d22ba00a904b9ca00bdafd5c5abf9",
+  "tested_tree_with_tests": "5404a288114385757f9cdb079ef3ff0d92d88983",
+  "os": "Darwin",
+  "architecture": "arm64",
+  "python": "3.13.3",
+  "sqlite": "3.49.1",
+  "pytest": "8.4.2",
+  "playwright": "1.65.2",
+  "unique_tests": 1235,
+  "ordered_collection_sha256": "a152a9d8e6eb626bfd3e30ed5881d503a96bdbfa8329d2a324f441ede379167a",
+  "groups": {
+    "backend": {
+      "selected": 882,
+      "passed": 882,
+      "skipped_nodes": [],
+      "ordered_nodes_sha256": "8e1e775713c77a65d92e44e3c8ec39877edcd363dfb246232721d95e40b414a7"
+    },
+    "chromium-0": {
+      "selected": 118,
+      "passed": 118,
+      "skipped_nodes": [],
+      "ordered_nodes_sha256": "4900fe175374cfb8e498ac1ebc39a52b53f20604536135db23cf9906ad2904fe"
+    },
+    "chromium-1": {
+      "selected": 118,
+      "passed": 118,
+      "skipped_nodes": [],
+      "ordered_nodes_sha256": "8ebfad2de10e72a681f3b4cce2c1ebf07ee1f7cf1e8cdc19a0dd4d55ce752e3c"
+    },
+    "chromium-2": {
+      "selected": 117,
+      "passed": 117,
+      "skipped_nodes": [],
+      "ordered_nodes_sha256": "0be1c8149dd61dac01a880a5b1c0e5975f42a289d6e8a4713e0a1e0426672b2a"
+    },
+    "webkit-0": {
+      "selected": 118,
+      "passed": 116,
+      "skipped_nodes": [
+        "tests_v2/test_bedside_pairing.py::test_bedside_scan_in_mobile_browser_with_real_tls[plan-withdrawn]",
+        "tests_v2/test_patient_entry.py::test_passkey_real_browser_ceremony_on_the_next_reminder"
+      ],
+      "ordered_nodes_sha256": "4900fe175374cfb8e498ac1ebc39a52b53f20604536135db23cf9906ad2904fe"
+    },
+    "webkit-1": {
+      "selected": 118,
+      "passed": 117,
+      "skipped_nodes": [
+        "tests_v2/test_bedside_pairing.py::test_bedside_scan_in_mobile_browser_with_real_tls[nurse-fallback]"
+      ],
+      "ordered_nodes_sha256": "8ebfad2de10e72a681f3b4cce2c1ebf07ee1f7cf1e8cdc19a0dd4d55ce752e3c"
+    },
+    "webkit-2": {
+      "selected": 117,
+      "passed": 116,
+      "skipped_nodes": [
+        "tests_v2/test_bedside_pairing.py::test_bedside_scan_in_mobile_browser_with_real_tls[device-verification]"
+      ],
+      "ordered_nodes_sha256": "0be1c8149dd61dac01a880a5b1c0e5975f42a289d6e8a4713e0a1e0426672b2a"
+    }
+  }
+}

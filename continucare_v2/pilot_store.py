@@ -267,7 +267,7 @@ class PilotStore:
                           "orthopedic_chart_links", "orthopedic_chart_unlinks",
                           "followup_cadence_actions", "followup_cadence_evidence", "followup_cadence_callbacks",
                           "followup_cadence_contact_notes",
-                          "followup_callback_handoffs", "followup_callback_handoff_work",
+                          "followup_callback_handoffs", "followup_callback_handoff_work", "followup_handoff_signatures",
                           "followup_cadence_evidence_provenance",
                           "followup_cadence_preferences", "followup_cadence_routine_optins", "followup_checkin_amendments", "followup_amendment_actions",
                           "followup_cadence_amendment_evidence", "followup_cadence_review_basis",
@@ -1932,8 +1932,16 @@ class PilotStore:
                    VALUES (?,?,?,?,?,?,?) RETURNING sequence""",
                 (request_id, visit, role, actor["id"], previous, recipient, basis),
             ).fetchone()["sequence"]
-            if role == "nurse" and previous != recipient:
-                at = utc_now()
+            if previous == recipient:
+                return
+            at = utc_now()
+            db.execute(
+                """INSERT INTO followup_handoff_signatures
+                   (transfer_sequence,assigned_at,actor_label,previous_owner_label,new_owner_label)
+                   SELECT ?,?,?,p.label,n.label FROM accounts p JOIN accounts n ON n.id=? WHERE p.id=?""",
+                (transfer, at, actor["label"], recipient, previous),
+            )
+            if role == "nurse":
                 # Include callbacks whose cutoff elapsed before the worker could open them.
                 FollowupCadence.advance_slots(db, at, elapsed_visit=visit)
                 db.execute(

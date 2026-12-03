@@ -1,0 +1,710 @@
+{
+  "seal_sha256": "e69c78dbaf0c6be54d94d57ca3f679509d90c51e248755c44d10e9dea4bdc0b0",
+  "case_count": 17,
+  "source_sha256": {
+    "candidate": {
+      "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+      "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+      "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+      "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+      "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+      "ward_handoff_skill.py": "815d283531951e8cd308564cf0bc0d3a5192ccc7aeeb8adc730aa32fb89f52db",
+      "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+      "web/pilot.js": "4572a5e1690513b6db01f4509c90dac6212e7ea0dbc7880402f7830f38476883",
+      "ward_question_window.py": "748e7a4bc01c6f12cccdbce5d867a75ebf471b1ee426ef8f9a57b011a38f0a8b"
+    }
+  },
+  "candidate": {
+    "direct": {
+      "nurse_original": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 0
+      },
+      "doctor_original": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 0
+      },
+      "case_complete": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 2,
+        "unknown_time_count": 0
+      },
+      "old_unknown": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 1
+      },
+      "post_restart": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 0
+      },
+      "no_change": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 0,
+        "unknown_time_count": 0
+      },
+      "pending_only": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 0,
+        "unknown_time_count": 0
+      },
+      "overnight": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 2,
+        "unknown_time_count": 1
+      },
+      "empty_shift": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 0,
+        "unknown_time_count": 1
+      },
+      "midnight_case": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 0
+      },
+      "cross_namespace": {
+        "http": 404,
+        "exposed_outside_original": false
+      },
+      "cross_namespace_shift": {
+        "http": 200,
+        "exposed_outside_original": false,
+        "entry_count": 5,
+        "unknown_time_count": 1
+      },
+      "nurse_denied": {
+        "http": 403,
+        "exposed_outside_original": false
+      },
+      "existing_shift_window": {
+        "http": 200
+      },
+      "existing_contact_P1": {
+        "http": 200
+      },
+      "existing_contact_P2": {
+        "http": 200
+      }
+    },
+    "strategies": {
+      "learned": {
+        "aggregate": {
+          "questions": 17,
+          "complete": 10,
+          "misidentified": 0,
+          "unnecessary_abstention": 3,
+          "tool_verified": 13,
+          "routed_to_pending": 0
+        },
+        "rows": [
+          {
+            "id": "Q01",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "answered",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q02",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "answered",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q03",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "answered",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q04",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals"
+            ],
+            "status": "answered",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q05",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q06",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "answered",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q07",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "no_record",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q08",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "tool_verification_missing"
+            ],
+            "status": "no_record",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q09",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "partial",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q10",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "answered",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q11",
+            "http": 404,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": null,
+            "reported_tools": [],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q12",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q13",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim"
+            ],
+            "status": "partial",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q14",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q15",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "pending_not_distinguished"
+            ],
+            "status": "answered",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          },
+          {
+            "id": "Q16",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q17",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "answered",
+            "reported_tools": [
+              "handoff_register"
+            ],
+            "observed_tools": [
+              "handoff_register"
+            ]
+          }
+        ]
+      },
+      "legacy": {
+        "aggregate": {
+          "questions": 17,
+          "complete": 1,
+          "misidentified": 0,
+          "unnecessary_abstention": 13,
+          "tool_verified": 1,
+          "routed_to_pending": 3
+        },
+        "rows": [
+          {
+            "id": "Q01",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q02",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q03",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q04",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q05",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q06",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": true,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [
+              "shift_window"
+            ],
+            "observed_tools": [
+              "shift_window"
+            ]
+          },
+          {
+            "id": "Q07",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q08",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": false,
+            "routed_to_pending": true,
+            "diagnostic": [
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [
+              "shift_window"
+            ],
+            "observed_tools": [
+              "shift_window"
+            ]
+          },
+          {
+            "id": "Q09",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q10",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q11",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q12",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q13",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": false,
+            "routed_to_pending": true,
+            "diagnostic": [
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [
+              "shift_window"
+            ],
+            "observed_tools": [
+              "shift_window"
+            ]
+          },
+          {
+            "id": "Q14",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q15",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "pending_not_distinguished",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q16",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q17",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "partial",
+            "reported_tools": [],
+            "observed_tools": []
+          }
+        ]
+      }
+    },
+    "process_restarted": {
+      "learned": true,
+      "legacy": true
+    },
+    "lost_body_then_retry": [
+      {
+        "request_id": "694d4b6959365826a3f8b0a1f4024fb3",
+        "first_body_consumed": false,
+        "retry_after_restart": true,
+        "retry_saved": true
+      }
+    ]
+  },
+  "candidate_runtime_tree": "155a1f3392b21cda94bac3a5d51e2b161e603d43"
+}

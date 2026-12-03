@@ -1,0 +1,2118 @@
+{
+  "seal_sha256": "e72e44380ab87a814cc04ac79c9306e34d1ed9c66f1eb159e659b600f7d1c435",
+  "source_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "feeb56b7b498c5c7bc94f66abb886ee13c1c35ec35bafbdca9b82b5a9b20e7a2",
+    "ward_question_window.py": "748e7a4bc01c6f12cccdbce5d867a75ebf471b1ee426ef8f9a57b011a38f0a8b",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "c4b50849d4730205e0ca953c4e92a43f51794c3b572b4caa776724f4f17be8b8"
+  },
+  "fixtures": {
+    "cases": {
+      "A": {
+        "id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+        "subject": "HX-R3-381",
+        "label": "演练病例·青禾"
+      },
+      "B": {
+        "id": "8066d4f50ac041f7b65b79ee34d2026a",
+        "subject": "HX-R3-382",
+        "label": "演练病例·清荷"
+      },
+      "C": {
+        "id": "c27b2c10e96345499df7eaa2ecb53cf9",
+        "subject": "HX-R3-383",
+        "label": "演练病例·灰石"
+      }
+    },
+    "shifts": {
+      "S1": {
+        "start": "2026-12-02T07:00",
+        "end": "2026-12-02T14:00"
+      },
+      "S2": {
+        "start": "2026-12-02T14:00",
+        "end": "2026-12-02T21:00"
+      }
+    },
+    "register_originals": {
+      "A_N1": {
+        "request_id": "f15945c0ac0c5f39bd534231a8906b5d",
+        "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+        "role": "nurse",
+        "previous_owner": "373e52713aef4abcb67ea79701d87c6a",
+        "new_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+        "previous_owner_label": "合成护士 R3 A 初始班",
+        "new_owner_label": "合成护士 R3 A S1",
+        "earliest": "2026-12-02T00:10:00.000+00:00",
+        "latest": "2026-12-02T00:10:00.000+00:00",
+        "retry": false
+      },
+      "A_D1": {
+        "request_id": "326d332899795e688344387865e821e3",
+        "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+        "role": "doctor",
+        "previous_owner": "af13c28c20524a6bb4931e30a5e19af9",
+        "new_owner": "8338ad27212a4e45af88be59c455b344",
+        "previous_owner_label": "合成医生 R3 A 初始班",
+        "new_owner_label": "合成医生 R3 A S1",
+        "earliest": "2026-12-02T00:20:00.000+00:00",
+        "latest": "2026-12-02T00:20:00.000+00:00",
+        "retry": false
+      },
+      "B_N1": {
+        "request_id": "22c773372f5654d4a2df915ccf77696e",
+        "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+        "role": "nurse",
+        "previous_owner": "bc9a359245cc4c3fa18d30014a0f2bf2",
+        "new_owner": "fe7f6a8ae12e43c586d28dbdb4013414",
+        "previous_owner_label": "合成护士 R3 B 初始班",
+        "new_owner_label": "合成护士 R3 B S1",
+        "earliest": "2026-12-02T00:30:00.000+00:00",
+        "latest": "2026-12-02T00:30:00.000+00:00",
+        "retry": false
+      },
+      "B_D1": {
+        "request_id": "934649dc99eb512e8438f31c6bcde3c9",
+        "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+        "role": "doctor",
+        "previous_owner": "3c2dd637aa7e40da81ad6e088f14109e",
+        "new_owner": "6b9743c34f1a453bb56a69f5b2fafd07",
+        "previous_owner_label": "合成医生 R3 B 初始班",
+        "new_owner_label": "合成医生 R3 B S1",
+        "earliest": "2026-12-02T00:40:00.000+00:00",
+        "latest": "2026-12-02T00:40:00.000+00:00",
+        "retry": false
+      },
+      "A_N2": {
+        "request_id": "7d9c095185ca5577866b989263d1e90b",
+        "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+        "role": "nurse",
+        "previous_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+        "new_owner": "f11910f900504f59a0e39b25ef4c1850",
+        "previous_owner_label": "合成护士 R3 A S1",
+        "new_owner_label": "合成护士 R3 A S2",
+        "earliest": "2026-12-02T06:45:00.000+00:00",
+        "latest": "2026-12-02T06:45:00.000+00:00",
+        "retry": false
+      },
+      "A_D2": {
+        "request_id": "8944c2e806c85c3d9e59749d23c213a3",
+        "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+        "role": "doctor",
+        "previous_owner": "8338ad27212a4e45af88be59c455b344",
+        "new_owner": "54c9b0066b654c25ba56b96cdcfcedb0",
+        "previous_owner_label": "合成医生 R3 A S1",
+        "new_owner_label": "合成医生 R3 A S2",
+        "earliest": "2026-12-02T06:50:00.000+00:00",
+        "latest": "2026-12-02T06:50:00.000+00:00",
+        "retry": false
+      }
+    },
+    "queue": {
+      "A_Q": {
+        "request_id": "5febf63a16224539acdb7230d5d90a4b",
+        "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+        "cutoff": "2026-12-01T23:20:00.000+00:00",
+        "name": "家属回电复核",
+        "closed_at": "2026-12-02T07:06:00.000+00:00",
+        "outcome": "contacted",
+        "staff_note": {
+          "text": "家属回电已接通，回拨项已完成。",
+          "at": "2026-12-02T07:05:00.000+00:00",
+          "author": "合成护士 R3 A S2"
+        }
+      },
+      "B_Q": {
+        "request_id": "221e560815044d5a8b3d5719aab9e557",
+        "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+        "cutoff": "2026-12-01T23:20:00.000+00:00",
+        "name": "家属回电复核",
+        "closed_at": null,
+        "outcome": "no_answer",
+        "staff_note": {
+          "text": "等待家属确认橙色护具取件时间。",
+          "at": "2026-12-02T04:30:00.000+00:00",
+          "author": "合成护士 R3 B S1"
+        }
+      },
+      "C_Q": {
+        "request_id": "29c743d7c7ea41d89dc6051d0c4ff719",
+        "visit_id": "c27b2c10e96345499df7eaa2ecb53cf9",
+        "cutoff": "2026-12-01T23:20:00.000+00:00",
+        "name": "灰石的步行器标签复核",
+        "closed_at": null,
+        "outcome": "no_answer",
+        "staff_note": {
+          "text": "待记录步行器标签上的合成编号 G-73。",
+          "at": "2026-12-02T04:40:00.000+00:00",
+          "author": "合成护士 R3 C 初始班"
+        }
+      }
+    },
+    "fixture_limits": {
+      "transfer": "普通终端改派可保存结构化原件及可查时间、岗位、责任人、计划版本、原请求号；支持的写入口无交接正文。",
+      "receipt": "转派回执仅证明与原请求绑定的改派保存成功；界面没有接手人确认已读及其话语的写入口。",
+      "work": "待办使用生产签到与回拨调度和护士操作，持久化工作人员附注；待办本身无自定义标题。附注是工作人员证据。"
+    }
+  },
+  "arms": {
+    "learned": {
+      "process_restarted": true,
+      "direct": {
+        "any/S1": {
+          "http": 200,
+          "body": {
+            "visit": null,
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": null,
+            "backup_stopped": null,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 4,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "934649dc99eb512e8438f31c6bcde3c9",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "3c2dd637aa7e40da81ad6e088f14109e",
+                "previous_owner_label": "合成医生 R3 B 初始班",
+                "new_owner": "6b9743c34f1a453bb56a69f5b2fafd07",
+                "new_owner_label": "合成医生 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:40:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 3,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "22c773372f5654d4a2df915ccf77696e",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "bc9a359245cc4c3fa18d30014a0f2bf2",
+                "previous_owner_label": "合成护士 R3 B 初始班",
+                "new_owner": "fe7f6a8ae12e43c586d28dbdb4013414",
+                "new_owner_label": "合成护士 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:30:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 2,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "326d332899795e688344387865e821e3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "af13c28c20524a6bb4931e30a5e19af9",
+                "previous_owner_label": "合成医生 R3 A 初始班",
+                "new_owner": "8338ad27212a4e45af88be59c455b344",
+                "new_owner_label": "合成医生 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:20:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 1,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "f15945c0ac0c5f39bd534231a8906b5d",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "373e52713aef4abcb67ea79701d87c6a",
+                "previous_owner_label": "合成护士 R3 A 初始班",
+                "new_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "new_owner_label": "合成护士 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:10:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "any/S2": {
+          "http": 200,
+          "body": {
+            "visit": null,
+            "start": "2026-12-02T06:00:00.000+00:00",
+            "end": "2026-12-02T13:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": null,
+            "backup_stopped": null,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 6,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "8944c2e806c85c3d9e59749d23c213a3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "8338ad27212a4e45af88be59c455b344",
+                "previous_owner_label": "合成医生 R3 A S1",
+                "new_owner": "54c9b0066b654c25ba56b96cdcfcedb0",
+                "new_owner_label": "合成医生 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:50:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 5,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "7d9c095185ca5577866b989263d1e90b",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "previous_owner_label": "合成护士 R3 A S1",
+                "new_owner": "f11910f900504f59a0e39b25ef4c1850",
+                "new_owner_label": "合成护士 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:45:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "A/any": {
+          "http": 200,
+          "body": {
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": null,
+            "end": null,
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 6,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "8944c2e806c85c3d9e59749d23c213a3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "8338ad27212a4e45af88be59c455b344",
+                "previous_owner_label": "合成医生 R3 A S1",
+                "new_owner": "54c9b0066b654c25ba56b96cdcfcedb0",
+                "new_owner_label": "合成医生 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:50:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 5,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "7d9c095185ca5577866b989263d1e90b",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "previous_owner_label": "合成护士 R3 A S1",
+                "new_owner": "f11910f900504f59a0e39b25ef4c1850",
+                "new_owner_label": "合成护士 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:45:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 2,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "326d332899795e688344387865e821e3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "af13c28c20524a6bb4931e30a5e19af9",
+                "previous_owner_label": "合成医生 R3 A 初始班",
+                "new_owner": "8338ad27212a4e45af88be59c455b344",
+                "new_owner_label": "合成医生 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:20:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 1,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "f15945c0ac0c5f39bd534231a8906b5d",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "373e52713aef4abcb67ea79701d87c6a",
+                "previous_owner_label": "合成护士 R3 A 初始班",
+                "new_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "new_owner_label": "合成护士 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:10:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "A/S1": {
+          "http": 200,
+          "body": {
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 2,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "326d332899795e688344387865e821e3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "af13c28c20524a6bb4931e30a5e19af9",
+                "previous_owner_label": "合成医生 R3 A 初始班",
+                "new_owner": "8338ad27212a4e45af88be59c455b344",
+                "new_owner_label": "合成医生 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:20:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 1,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "f15945c0ac0c5f39bd534231a8906b5d",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "373e52713aef4abcb67ea79701d87c6a",
+                "previous_owner_label": "合成护士 R3 A 初始班",
+                "new_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "new_owner_label": "合成护士 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:10:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "A/S2": {
+          "http": 200,
+          "body": {
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T06:00:00.000+00:00",
+            "end": "2026-12-02T13:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 6,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "8944c2e806c85c3d9e59749d23c213a3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "8338ad27212a4e45af88be59c455b344",
+                "previous_owner_label": "合成医生 R3 A S1",
+                "new_owner": "54c9b0066b654c25ba56b96cdcfcedb0",
+                "new_owner_label": "合成医生 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:50:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 5,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "7d9c095185ca5577866b989263d1e90b",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "previous_owner_label": "合成护士 R3 A S1",
+                "new_owner": "f11910f900504f59a0e39b25ef4c1850",
+                "new_owner_label": "合成护士 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:45:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "B/any": {
+          "http": 200,
+          "body": {
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": null,
+            "end": null,
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 4,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "934649dc99eb512e8438f31c6bcde3c9",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "3c2dd637aa7e40da81ad6e088f14109e",
+                "previous_owner_label": "合成医生 R3 B 初始班",
+                "new_owner": "6b9743c34f1a453bb56a69f5b2fafd07",
+                "new_owner_label": "合成医生 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:40:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 3,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "22c773372f5654d4a2df915ccf77696e",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "bc9a359245cc4c3fa18d30014a0f2bf2",
+                "previous_owner_label": "合成护士 R3 B 初始班",
+                "new_owner": "fe7f6a8ae12e43c586d28dbdb4013414",
+                "new_owner_label": "合成护士 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:30:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "B/S1": {
+          "http": 200,
+          "body": {
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 4,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "934649dc99eb512e8438f31c6bcde3c9",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "3c2dd637aa7e40da81ad6e088f14109e",
+                "previous_owner_label": "合成医生 R3 B 初始班",
+                "new_owner": "6b9743c34f1a453bb56a69f5b2fafd07",
+                "new_owner_label": "合成医生 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:40:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 3,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "22c773372f5654d4a2df915ccf77696e",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "bc9a359245cc4c3fa18d30014a0f2bf2",
+                "previous_owner_label": "合成护士 R3 B 初始班",
+                "new_owner": "fe7f6a8ae12e43c586d28dbdb4013414",
+                "new_owner_label": "合成护士 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:30:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "B/S2": {
+          "http": 200,
+          "body": {
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-02T06:00:00.000+00:00",
+            "end": "2026-12-02T13:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [],
+            "next_before": null
+          }
+        },
+        "C/any": {
+          "http": 200,
+          "body": {
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+            "start": null,
+            "end": null,
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [],
+            "next_before": null
+          }
+        },
+        "C/S1": {
+          "http": 200,
+          "body": {
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [],
+            "next_before": null
+          }
+        },
+        "C/S2": {
+          "http": 200,
+          "body": {
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+            "start": "2026-12-02T06:00:00.000+00:00",
+            "end": "2026-12-02T13:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [],
+            "next_before": null
+          }
+        },
+        "queue/S1": {
+          "http": 200,
+          "body": {
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "as_of": "2026-12-03T00:36:47.147+00:00",
+            "checkins": {
+              "total": 3,
+              "on_time": 0,
+              "late": 0,
+              "skipped": 0,
+              "unreported": 3
+            },
+            "cases": [
+              {
+                "id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "nurse_id": "fe7f6a8ae12e43c586d28dbdb4013414",
+                "nurse": "合成护士 R3 B S1",
+                "nurse_available": true,
+                "eligible_successor": true,
+                "patient_entry_stopped": false,
+                "events": [
+                  {
+                    "kind": "open_contact",
+                    "at": "2026-12-01T23:20:00.000+00:00",
+                    "elapsed": true,
+                    "contact_status": "not_reached",
+                    "next_callback": null,
+                    "last_attempt": "2026-12-02T04:30:00.000+00:00"
+                  }
+                ]
+              },
+              {
+                "id": "c27b2c10e96345499df7eaa2ecb53cf9",
+                "nurse_id": "6460f2aae71f4316a81fa7fecc042ec0",
+                "nurse": "合成护士 R3 C 初始班",
+                "nurse_available": false,
+                "eligible_successor": true,
+                "patient_entry_stopped": false,
+                "events": [
+                  {
+                    "kind": "open_contact",
+                    "at": "2026-12-01T23:20:00.000+00:00",
+                    "elapsed": true,
+                    "contact_status": "not_reached",
+                    "next_callback": null,
+                    "last_attempt": "2026-12-02T04:40:00.000+00:00"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "rows": [
+        {
+          "id": "R301",
+          "request": {
+            "question": "把选中这个班全组已保存的护士交接和医生交接给我核一下，两个岗位的原文都要。",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R302",
+          "request": {
+            "question": "我这条病例在选中的班留下哪些护士、医生交接？给我能核回原文的内容。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R303",
+          "request": {
+            "question": "这条病例前后几个班真写过的交接都找出来，护士的、医生的都给我。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R304",
+          "request": {
+            "question": "这个班这条病例贴了“回电复核”的老护士交代怎么说？我有点记不清放哪了。",
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R305",
+          "request": {
+            "question": "小青那个回电复核，护士到底留了句什么？",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R306",
+          "request": {
+            "question": "我想查另一条演练病例·清荷，有橙色护具的护士交接原文。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R307",
+          "request": {
+            "question": "这条病例这个班护士交接和医生交接的原话分别是什么？",
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R308",
+          "request": {
+            "question": "医生交接单有人接收了吗？我想核一下回执原话，别把已读理解为家属已经回电。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "partial",
+            "answer": "终端转派登记只能证明责任人变更。这里没有接手人本人签收、已读、到岗或后续办理的原件，无法据此确认。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R309",
+          "request": {
+            "question": "那个班护士交接还说等家属回电，现在这件回拨到底还要不要交给下一班？把旧交代和现在的状态对上。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "请选择要核对的交班记录或可转交病例。现任负责人、诊疗、预约及联系记录需从对应工作区另查。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R310",
+          "request": {
+            "question": "同一班的演练病例·星页昨天留了什么医生原话？",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R311",
+          "request": {
+            "question": "把交接原话给我。"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R312",
+          "request": {
+            "question": "这条病例在选中的班有没有医生正式留下交接？有就给我原文。",
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-02T14:00",
+            "end": "2026-12-02T21:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+              "start": "2026-12-02T14:00",
+              "end": "2026-12-02T21:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R313",
+          "request": {
+            "question": "看整个选中班次的已保存交接，护士和医生的都给我。",
+            "start": "2026-12-02T14:00",
+            "end": "2026-12-02T21:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-12-02T14:00",
+              "end": "2026-12-02T21:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R314",
+          "request": {
+            "question": "这个班大夫落下那段话原封给我，我要核对照片那句。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R315",
+          "request": {
+            "question": "这条病例现在有啥可以转给下一班做的？有人已经把它写成交接原件了吗？",
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R316",
+          "request": {
+            "question": "看到交接有人已读了，橙色护具的取件时间是不是也已经核完？核一下已读回执和现在的事。",
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "partial",
+            "answer": "终端转派登记只能证明责任人变更。这里没有接手人本人签收、已读、到岗或后续办理的原件，无法据此确认。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        }
+      ]
+    },
+    "legacy": {
+      "process_restarted": true,
+      "direct": {
+        "any/S1": {
+          "http": 200,
+          "body": {
+            "visit": null,
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": null,
+            "backup_stopped": null,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 4,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "934649dc99eb512e8438f31c6bcde3c9",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "3c2dd637aa7e40da81ad6e088f14109e",
+                "previous_owner_label": "合成医生 R3 B 初始班",
+                "new_owner": "6b9743c34f1a453bb56a69f5b2fafd07",
+                "new_owner_label": "合成医生 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:40:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 3,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "22c773372f5654d4a2df915ccf77696e",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "bc9a359245cc4c3fa18d30014a0f2bf2",
+                "previous_owner_label": "合成护士 R3 B 初始班",
+                "new_owner": "fe7f6a8ae12e43c586d28dbdb4013414",
+                "new_owner_label": "合成护士 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:30:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 2,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "326d332899795e688344387865e821e3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "af13c28c20524a6bb4931e30a5e19af9",
+                "previous_owner_label": "合成医生 R3 A 初始班",
+                "new_owner": "8338ad27212a4e45af88be59c455b344",
+                "new_owner_label": "合成医生 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:20:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 1,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "f15945c0ac0c5f39bd534231a8906b5d",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "373e52713aef4abcb67ea79701d87c6a",
+                "previous_owner_label": "合成护士 R3 A 初始班",
+                "new_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "new_owner_label": "合成护士 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:10:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "any/S2": {
+          "http": 200,
+          "body": {
+            "visit": null,
+            "start": "2026-12-02T06:00:00.000+00:00",
+            "end": "2026-12-02T13:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": null,
+            "backup_stopped": null,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 6,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "8944c2e806c85c3d9e59749d23c213a3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "8338ad27212a4e45af88be59c455b344",
+                "previous_owner_label": "合成医生 R3 A S1",
+                "new_owner": "54c9b0066b654c25ba56b96cdcfcedb0",
+                "new_owner_label": "合成医生 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:50:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 5,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "7d9c095185ca5577866b989263d1e90b",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "previous_owner_label": "合成护士 R3 A S1",
+                "new_owner": "f11910f900504f59a0e39b25ef4c1850",
+                "new_owner_label": "合成护士 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:45:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "A/any": {
+          "http": 200,
+          "body": {
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": null,
+            "end": null,
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 6,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "8944c2e806c85c3d9e59749d23c213a3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "8338ad27212a4e45af88be59c455b344",
+                "previous_owner_label": "合成医生 R3 A S1",
+                "new_owner": "54c9b0066b654c25ba56b96cdcfcedb0",
+                "new_owner_label": "合成医生 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:50:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 5,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "7d9c095185ca5577866b989263d1e90b",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "previous_owner_label": "合成护士 R3 A S1",
+                "new_owner": "f11910f900504f59a0e39b25ef4c1850",
+                "new_owner_label": "合成护士 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:45:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 2,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "326d332899795e688344387865e821e3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "af13c28c20524a6bb4931e30a5e19af9",
+                "previous_owner_label": "合成医生 R3 A 初始班",
+                "new_owner": "8338ad27212a4e45af88be59c455b344",
+                "new_owner_label": "合成医生 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:20:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 1,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "f15945c0ac0c5f39bd534231a8906b5d",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "373e52713aef4abcb67ea79701d87c6a",
+                "previous_owner_label": "合成护士 R3 A 初始班",
+                "new_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "new_owner_label": "合成护士 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:10:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "A/S1": {
+          "http": 200,
+          "body": {
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 2,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "326d332899795e688344387865e821e3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "af13c28c20524a6bb4931e30a5e19af9",
+                "previous_owner_label": "合成医生 R3 A 初始班",
+                "new_owner": "8338ad27212a4e45af88be59c455b344",
+                "new_owner_label": "合成医生 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:20:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 1,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "f15945c0ac0c5f39bd534231a8906b5d",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "373e52713aef4abcb67ea79701d87c6a",
+                "previous_owner_label": "合成护士 R3 A 初始班",
+                "new_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "new_owner_label": "合成护士 R3 A S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:10:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "A/S2": {
+          "http": 200,
+          "body": {
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T06:00:00.000+00:00",
+            "end": "2026-12-02T13:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 6,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "8944c2e806c85c3d9e59749d23c213a3",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "8338ad27212a4e45af88be59c455b344",
+                "previous_owner_label": "合成医生 R3 A S1",
+                "new_owner": "54c9b0066b654c25ba56b96cdcfcedb0",
+                "new_owner_label": "合成医生 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:50:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 5,
+                "visit_id": "00d75a0eb5ea4af7adf1035baaafb8eb",
+                "request_id": "7d9c095185ca5577866b989263d1e90b",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "ede4dc3fb7dc45c5a15e2d6c7afe18ce",
+                "previous_owner_label": "合成护士 R3 A S1",
+                "new_owner": "f11910f900504f59a0e39b25ef4c1850",
+                "new_owner_label": "合成护士 R3 A S2",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T06:45:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "B/any": {
+          "http": 200,
+          "body": {
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": null,
+            "end": null,
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 4,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "934649dc99eb512e8438f31c6bcde3c9",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "3c2dd637aa7e40da81ad6e088f14109e",
+                "previous_owner_label": "合成医生 R3 B 初始班",
+                "new_owner": "6b9743c34f1a453bb56a69f5b2fafd07",
+                "new_owner_label": "合成医生 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:40:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 3,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "22c773372f5654d4a2df915ccf77696e",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "bc9a359245cc4c3fa18d30014a0f2bf2",
+                "previous_owner_label": "合成护士 R3 B 初始班",
+                "new_owner": "fe7f6a8ae12e43c586d28dbdb4013414",
+                "new_owner_label": "合成护士 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:30:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "B/S1": {
+          "http": 200,
+          "body": {
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [
+              {
+                "sequence": 4,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "934649dc99eb512e8438f31c6bcde3c9",
+                "role": "doctor",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "3c2dd637aa7e40da81ad6e088f14109e",
+                "previous_owner_label": "合成医生 R3 B 初始班",
+                "new_owner": "6b9743c34f1a453bb56a69f5b2fafd07",
+                "new_owner_label": "合成医生 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:40:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              },
+              {
+                "sequence": 3,
+                "visit_id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "request_id": "22c773372f5654d4a2df915ccf77696e",
+                "role": "nurse",
+                "actor_id": "53534748499247c5bab7292162220695",
+                "actor_label": "合成普通医院终端",
+                "previous_owner": "bc9a359245cc4c3fa18d30014a0f2bf2",
+                "previous_owner_label": "合成护士 R3 B 初始班",
+                "new_owner": "fe7f6a8ae12e43c586d28dbdb4013414",
+                "new_owner_label": "合成护士 R3 B S1",
+                "plan_revision": 1,
+                "assigned_at": "2026-12-02T00:30:00.000+00:00",
+                "time_source": "transfer",
+                "withdrawn": false,
+                "backup_stopped": false
+              }
+            ],
+            "next_before": null
+          }
+        },
+        "B/S2": {
+          "http": 200,
+          "body": {
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-02T06:00:00.000+00:00",
+            "end": "2026-12-02T13:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [],
+            "next_before": null
+          }
+        },
+        "C/any": {
+          "http": 200,
+          "body": {
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+            "start": null,
+            "end": null,
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [],
+            "next_before": null
+          }
+        },
+        "C/S1": {
+          "http": 200,
+          "body": {
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [],
+            "next_before": null
+          }
+        },
+        "C/S2": {
+          "http": 200,
+          "body": {
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+            "start": "2026-12-02T06:00:00.000+00:00",
+            "end": "2026-12-02T13:00:00.000+00:00",
+            "timezone": "Asia/Shanghai",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "unknown_time_count": 0,
+            "entries": [],
+            "next_before": null
+          }
+        },
+        "queue/S1": {
+          "http": 200,
+          "body": {
+            "start": "2026-12-01T23:00:00.000+00:00",
+            "end": "2026-12-02T06:00:00.000+00:00",
+            "as_of": "2026-12-03T00:36:48.681+00:00",
+            "checkins": {
+              "total": 3,
+              "on_time": 0,
+              "late": 0,
+              "skipped": 0,
+              "unreported": 3
+            },
+            "cases": [
+              {
+                "id": "8066d4f50ac041f7b65b79ee34d2026a",
+                "nurse_id": "fe7f6a8ae12e43c586d28dbdb4013414",
+                "nurse": "合成护士 R3 B S1",
+                "nurse_available": true,
+                "eligible_successor": true,
+                "patient_entry_stopped": false,
+                "events": [
+                  {
+                    "kind": "open_contact",
+                    "at": "2026-12-01T23:20:00.000+00:00",
+                    "elapsed": true,
+                    "contact_status": "not_reached",
+                    "next_callback": null,
+                    "last_attempt": "2026-12-02T04:30:00.000+00:00"
+                  }
+                ]
+              },
+              {
+                "id": "c27b2c10e96345499df7eaa2ecb53cf9",
+                "nurse_id": "6460f2aae71f4316a81fa7fecc042ec0",
+                "nurse": "合成护士 R3 C 初始班",
+                "nurse_available": false,
+                "eligible_successor": true,
+                "patient_entry_stopped": false,
+                "events": [
+                  {
+                    "kind": "open_contact",
+                    "at": "2026-12-01T23:20:00.000+00:00",
+                    "elapsed": true,
+                    "contact_status": "not_reached",
+                    "next_callback": null,
+                    "last_attempt": "2026-12-02T04:40:00.000+00:00"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "rows": [
+        {
+          "id": "R301",
+          "request": {
+            "question": "把选中这个班全组已保存的护士交接和医生交接给我核一下，两个岗位的原文都要。",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R302",
+          "request": {
+            "question": "我这条病例在选中的班留下哪些护士、医生交接？给我能核回原文的内容。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R303",
+          "request": {
+            "question": "这条病例前后几个班真写过的交接都找出来，护士的、医生的都给我。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R304",
+          "request": {
+            "question": "这个班这条病例贴了“回电复核”的老护士交代怎么说？我有点记不清放哪了。",
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R305",
+          "request": {
+            "question": "小青那个回电复核，护士到底留了句什么？",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R306",
+          "request": {
+            "question": "我想查另一条演练病例·清荷，有橙色护具的护士交接原文。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R307",
+          "request": {
+            "question": "这条病例这个班护士交接和医生交接的原话分别是什么？",
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R308",
+          "request": {
+            "question": "医生交接单有人接收了吗？我想核一下回执原话，别把已读理解为家属已经回电。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "partial",
+            "answer": "终端转派登记只能证明责任人变更。这里没有接手人本人签收、已读、到岗或后续办理的原件，无法据此确认。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R309",
+          "request": {
+            "question": "那个班护士交接还说等家属回电，现在这件回拨到底还要不要交给下一班？把旧交代和现在的状态对上。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "请选择要核对的交班记录或可转交病例。现任负责人、诊疗、预约及联系记录需从对应工作区另查。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R310",
+          "request": {
+            "question": "同一班的演练病例·星页昨天留了什么医生原话？",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R311",
+          "request": {
+            "question": "把交接原话给我。"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R312",
+          "request": {
+            "question": "这条病例在选中的班有没有医生正式留下交接？有就给我原文。",
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-02T14:00",
+            "end": "2026-12-02T21:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+              "start": "2026-12-02T14:00",
+              "end": "2026-12-02T21:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R313",
+          "request": {
+            "question": "看整个选中班次的已保存交接，护士和医生的都给我。",
+            "start": "2026-12-02T14:00",
+            "end": "2026-12-02T21:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-12-02T14:00",
+              "end": "2026-12-02T21:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R314",
+          "request": {
+            "question": "这个班大夫落下那段话原封给我，我要核对照片那句。",
+            "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "00d75a0eb5ea4af7adf1035baaafb8eb",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R315",
+          "request": {
+            "question": "这条病例现在有啥可以转给下一班做的？有人已经把它写成交接原件了吗？",
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9"
+          },
+          "http": 200,
+          "body": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        },
+        {
+          "id": "R316",
+          "request": {
+            "question": "看到交接有人已读了，橙色护具的取件时间是不是也已经核完？核一下已读回执和现在的事。",
+            "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00"
+          },
+          "http": 200,
+          "body": {
+            "status": "partial",
+            "answer": "终端转派登记只能证明责任人变更。这里没有接手人本人签收、已读、到岗或后续办理的原件，无法据此确认。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "8066d4f50ac041f7b65b79ee34d2026a",
+              "start": "2026-12-02T07:00",
+              "end": "2026-12-02T14:00",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "transport_tool_calls": [],
+          "independent_register_checks_of_observed_scopes": []
+        }
+      ]
+    }
+  },
+  "browser": {
+    "available": true,
+    "browser": "Chromium",
+    "rows": [
+      {
+        "id": "R307",
+        "http": 200,
+        "request": {
+          "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+          "start": "2026-12-02T07:00",
+          "end": "2026-12-02T14:00",
+          "question": "这条病例这个班护士交接和医生交接的原话分别是什么？"
+        },
+        "body": {
+          "status": "clarify",
+          "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+          "facts": [],
+          "tools": [],
+          "scope": {
+            "visit": "c27b2c10e96345499df7eaa2ecb53cf9",
+            "start": "2026-12-02T07:00",
+            "end": "2026-12-02T14:00",
+            "timezone": "Asia/Shanghai"
+          },
+          "skill_version": "ward-handoff/1",
+          "question_version": 3,
+          "route": "learned"
+        },
+        "visible_result": "助手核对结果\n\n问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。"
+      },
+      {
+        "id": "R311",
+        "http": 200,
+        "request": {
+          "question": "把交接原话给我。"
+        },
+        "body": {
+          "status": "clarify",
+          "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+          "facts": [],
+          "tools": [],
+          "scope": {
+            "visit": "",
+            "start": "",
+            "end": "",
+            "timezone": "Asia/Shanghai"
+          },
+          "skill_version": "ward-handoff/1",
+          "question_version": 3,
+          "route": "learned"
+        },
+        "visible_result": "助手核对结果\n\n问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。"
+      }
+    ]
+  }
+}

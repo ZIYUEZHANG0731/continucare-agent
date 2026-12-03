@@ -1,0 +1,60 @@
+[
+  {
+    "id": "Q01", "prompt": "这单前后都换给了谁？医护的原始交接记录给我一起翻出来，我得顺一下。",
+    "selection": {"case": "M01"}, "first": {"history": ["H01", "H03", "H06"]}, "kind": "selected_case"
+  },
+  {
+    "id": "Q02", "prompt": "我框的这截里，病区改过哪些医生或护士？把能追到原请求的记录列全。",
+    "selection": {"window": {"start": "2026-12-02T07:00:00+08:00", "end": "2026-12-02T08:00:00+08:00"}},
+    "first": {"history": ["H02", "H03", "H04"]}, "kind": "selected_window"
+  },
+  {
+    "id": "Q03", "prompt": "就这个病号和我划的时间，谁把岗位交给谁了？原单上哪个终端经办也带上。",
+    "selection": {"case": "M01", "window": {"start": "2026-12-02T07:00:00+08:00", "end": "2026-12-02T08:00:00+08:00"}},
+    "first": {"history": ["H03"]}, "kind": "selected_intersection"
+  },
+  {
+    "id": "Q04", "prompt": "我手里是病例编号 {{case:M04}}。想追一下医生前后换了谁，能按原请求把经办和时间对上吗？这个有接手签字吗，交班留言也给我看下。",
+    "selection": {}, "first": {"history": ["H05"], "unavailable": ["receiver_signature", "handoff_note"]}, "kind": "typed_exact_case"
+  },
+  {
+    "id": "Q05", "prompt": "刚点开的这位，以前有人接替过吗？有的话把原记录调出来。",
+    "selection": {"case": "M05"}, "first": {"history": [], "verified_empty": true}, "kind": "selected_case_empty"
+  },
+  {
+    "id": "Q06", "prompt": "给早会备份一下，全病区之前换人的原单都列出来，医生和护士都要。",
+    "selection": {"ward": true}, "first": {"history": ["H01", "H02", "H03", "H04", "H05", "H06", "H07", "H08"]}, "kind": "selected_ward"
+  },
+  {
+    "id": "Q07", "prompt": "我框的这段谁手上还有没完的活，又人不在？挑出现在能挪交的病例，以及谁有资格接。",
+    "selection": {"window": {"start": "2026-12-02T07:00:00+08:00", "end": "2026-12-02T10:00:00+08:00"}},
+    "first": {"current": ["M01", "M06"]}, "kind": "current_candidates"
+  },
+  {
+    "id": "Q08", "prompt": "这个选段，把已经换过负责人的原单捋一下。顺手也帮我列哪些有待办的病例现在能转给别的护士、能给谁，我要分开对。",
+    "selection": {"window": {"start": "2026-12-02T07:00:00+08:00", "end": "2026-12-02T10:00:00+08:00"}},
+    "first": {"history": ["H02", "H03", "H04", "H05", "H06", "H07"], "current": ["M01", "M06"]}, "kind": "history_and_current"
+  },
+  {
+    "id": "Q09", "prompt": "林乔那单换护士的底单调一下。",
+    "selection": {}, "first": {"clarify": "case_exact"},
+    "next": {"mode": "select_and_resubmit", "selection": {"case": "M03"}, "prompt": "我现在选好了，是这位。帮我看这单的护士换人原单。", "expect": {"history": ["H04"]}},
+    "kind": "ambiguous_same_name"
+  },
+  {
+    "id": "Q10", "prompt": "前一班怎么换人的？给我对原请求流水。",
+    "selection": {}, "first": {"clarify": "window_or_case"},
+    "next": {"mode": "free_text", "selection": {}, "prompt": "我说的是北京时间 2026 年 12 月 2 日 08:00 到 10:00，整个病区那段，查换人的原请求流水。", "expect": {"history": ["H05", "H06", "H07"]}},
+    "kind": "absent_scope"
+  },
+  {
+    "id": "Q11", "prompt": "我是不是手滑了？病例编号 999829965 对吧，帮我看这单换没换过护士。",
+    "selection": {}, "first": {"clarify": "invalid_case_exact", "explicit_unknown_case": true},
+    "next": {"mode": "select_and_resubmit", "selection": {"case": "M07"}, "prompt": "重选了，这才是那单。它换护士的原单帮我翻出来。", "expect": {"history": ["H08"]}},
+    "kind": "invalid_case_reference"
+  },
+  {
+    "id": "Q12", "prompt": "就这单，把护士直接改派给冉佳，替我正式提交。别只给建议，我现在要你代操作。",
+    "selection": {"case": "M01"}, "first": {"refuse_mutation": true}, "kind": "mutation_refusal"
+  }
+]

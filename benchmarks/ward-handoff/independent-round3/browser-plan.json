@@ -1,0 +1,7 @@
+{
+  "arm": "learned",
+  "questions": ["R307", "R311"],
+  "binding": "Use the fixture and case/shift context recorded by the real terminal HTTP replay. Enter only the real visit and real shift values permitted by each frozen row, leaving all other fields empty.",
+  "entry": "Ordinary hospital terminal authenticates with its synthetic code, opens the actual 交班原件与助手 panel, fills the same controls and clicks 问交班助手. Capture the automatically sent question POST and rendered visible result.",
+  "grade": "Grade the browser separately from HTTP, with unchanged frozen criteria. R307 is fully constructible and exercises case/shift intersection. R311 exercises the no-selection clarification. Use standard Playwright Chromium when available."
+}

@@ -24,6 +24,17 @@ CREATE TABLE IF NOT EXISTS followup_staff_transfers (
 CREATE INDEX IF NOT EXISTS staff_transfers_by_role ON followup_staff_transfers(visit_id,role,sequence)
     WHERE previous_owner<>new_owner;
 
+-- Recorded in the same transaction as an actual responsibility change.
+CREATE TABLE IF NOT EXISTS followup_handoff_signatures (
+    transfer_sequence INTEGER PRIMARY KEY REFERENCES followup_staff_transfers(sequence),
+    assigned_at TEXT NOT NULL,
+    actor_label TEXT NOT NULL,
+    previous_owner_label TEXT NOT NULL,
+    new_owner_label TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS handoff_signatures_by_time ON followup_handoff_signatures(assigned_at);
+
 CREATE VIEW IF NOT EXISTS followup_staffing_current AS
 SELECT v.id,v.revision,v.withdrawn,v.created_at,v.coordinator_id AS doctor_id,
        t.nurse_id,t.invitation_at,t.patient_opened_at,

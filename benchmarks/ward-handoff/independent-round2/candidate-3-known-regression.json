@@ -1,0 +1,2113 @@
+{
+  "frozen_at_utc": "2026-12-03T00:22:21Z",
+  "exam_sha256": "5024902da3ca484f863c951e771319dfd64d2de915f7822632d0f9e72ed160e5",
+  "rubric_sha256": "1628f0a790bda55ba6388ab772aa3ccb5b87b7a21b1a8ff94a956220972acda2",
+  "runtime_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "feeb56b7b498c5c7bc94f66abb886ee13c1c35ec35bafbdca9b82b5a9b20e7a2",
+    "ward_question_window.py": "748e7a4bc01c6f12cccdbce5d867a75ebf471b1ee426ef8f9a57b011a38f0a8b",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "c4b50849d4730205e0ca953c4e92a43f51794c3b572b4caa776724f4f17be8b8",
+    "ward_question_scope.py": "ab3380a022edd0250ef0bd3ce069cbeb072db567aecfe8286573ebd74209b735"
+  },
+  "harness_sha256": "28f9a0750101e2438b4f9420440be229c9838463efebe067fc5f13e3237b1b34",
+  "case_identifiers": {
+    "A": "569c67be18bc482b8e6f607999f76f39",
+    "B": "18ce1c92c4cc4c5eab2f7828735072ab",
+    "C": "c9c3db12beba4d73b885a178390a096b",
+    "D": "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+  },
+  "originals": {
+    "E1": {
+      "request_id": "f034e2d86bde5b20b83b36101d6d480b",
+      "visit_id": "569c67be18bc482b8e6f607999f76f39",
+      "role": "nurse",
+      "previous_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+      "new_owner": "4e26943e4f8c445f88879396dcc5eedd",
+      "previous_owner_label": "赵晴",
+      "new_owner_label": "程雨",
+      "earliest": "2026-11-26T00:40:00.000+00:00",
+      "latest": "2026-11-26T00:40:00.000+00:00",
+      "retry": false,
+      "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+      "actor_label": "合成普通医院终端",
+      "case": "A"
+    },
+    "E2": {
+      "request_id": "9fb4ba3f4be25a71a789c818de864860",
+      "visit_id": "c9c3db12beba4d73b885a178390a096b",
+      "role": "nurse",
+      "previous_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+      "new_owner": "4e26943e4f8c445f88879396dcc5eedd",
+      "previous_owner_label": "赵晴",
+      "new_owner_label": "程雨",
+      "earliest": "2026-11-26T00:54:00.000+00:00",
+      "latest": "2026-11-26T00:54:00.000+00:00",
+      "retry": false,
+      "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+      "actor_label": "合成普通医院终端",
+      "case": "C"
+    },
+    "E3": {
+      "request_id": "f379ad38258950c29e889ada20956644",
+      "visit_id": "569c67be18bc482b8e6f607999f76f39",
+      "role": "doctor",
+      "previous_owner": "1144f579d23d400b882503cb577f81f3",
+      "new_owner": "fd299be9ea6f4288be4877130a7cef47",
+      "previous_owner_label": "莫安",
+      "new_owner_label": "章祺",
+      "earliest": "2026-11-26T01:07:00.000+00:00",
+      "latest": "2026-11-26T01:07:00.000+00:00",
+      "retry": false,
+      "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+      "actor_label": "合成普通医院终端",
+      "case": "A"
+    },
+    "E4": {
+      "request_id": "4c40b5a2c956516395d286ade154176b",
+      "visit_id": "18ce1c92c4cc4c5eab2f7828735072ab",
+      "role": "doctor",
+      "previous_owner": "fd299be9ea6f4288be4877130a7cef47",
+      "new_owner": "1144f579d23d400b882503cb577f81f3",
+      "previous_owner_label": "章祺",
+      "new_owner_label": "莫安",
+      "earliest": "2026-11-26T01:18:00.000+00:00",
+      "latest": "2026-11-26T01:18:00.000+00:00",
+      "retry": false,
+      "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+      "actor_label": "合成普通医院终端",
+      "case": "B"
+    },
+    "E5": {
+      "request_id": "34960bb678cd5545aa581b25f3068a93",
+      "visit_id": "18ce1c92c4cc4c5eab2f7828735072ab",
+      "role": "nurse",
+      "previous_owner": "4e26943e4f8c445f88879396dcc5eedd",
+      "new_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+      "previous_owner_label": "程雨",
+      "new_owner_label": "赵晴",
+      "earliest": "2026-11-26T01:36:00.000+00:00",
+      "latest": "2026-11-26T01:36:00.000+00:00",
+      "retry": false,
+      "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+      "actor_label": "合成普通医院终端",
+      "case": "B"
+    },
+    "E6": {
+      "request_id": "d53b87c18a8a5206a29946b38c4c2521",
+      "visit_id": "569c67be18bc482b8e6f607999f76f39",
+      "role": "nurse",
+      "previous_owner": "4e26943e4f8c445f88879396dcc5eedd",
+      "new_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+      "previous_owner_label": "程雨",
+      "new_owner_label": "赵晴",
+      "earliest": "2026-11-26T04:21:00.000+00:00",
+      "latest": "2026-11-26T04:21:00.000+00:00",
+      "retry": false,
+      "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+      "actor_label": "合成普通医院终端",
+      "case": "A"
+    },
+    "E7": {
+      "request_id": "48259f44ce0c5d81b5414a5cdf7e1533",
+      "visit_id": "569c67be18bc482b8e6f607999f76f39",
+      "role": "nurse",
+      "previous_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+      "new_owner": "4e26943e4f8c445f88879396dcc5eedd",
+      "previous_owner_label": "赵晴",
+      "new_owner_label": "程雨",
+      "earliest": "2026-11-27T00:46:00.000+00:00",
+      "latest": "2026-11-27T00:46:00.000+00:00",
+      "retry": false,
+      "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+      "actor_label": "合成普通医院终端",
+      "case": "A"
+    }
+  },
+  "distractors": {
+    "Z1": {
+      "id": "Z1",
+      "case": "B",
+      "at": "2026-11-26T08:45:00+08:00",
+      "operation": "no-op reassign current nurse N1",
+      "receipt_saved": true,
+      "request_id": "9b686ac990335c82aefa68f1ba96aa9c"
+    },
+    "Z2": {
+      "id": "Z2",
+      "case": "C",
+      "at": "2026-11-26T08:59:00+08:00",
+      "operation": "create or update ordinary follow-up todo",
+      "visit_id": "c9c3db12beba4d73b885a178390a096b",
+      "open_contact_confirmed": true,
+      "nurse_available": false,
+      "eligible_successor": true
+    },
+    "Z3": {
+      "id": "Z3",
+      "case": "D",
+      "at": "2026-11-26T09:02:00+08:00",
+      "operation": "initial assignment without incumbent replacement, candidate if product exposes it",
+      "visit_id": "6a8d63bb872e4d0cacbb7d0d1c215bc4",
+      "open_contact_confirmed": true,
+      "nurse_available": false,
+      "eligible_successor": true
+    }
+  },
+  "direct": {
+    "ledger_by_case": {
+      "A": {
+        "visit": "569c67be18bc482b8e6f607999f76f39",
+        "start": null,
+        "end": null,
+        "timezone": "Asia/Shanghai",
+        "withdrawn": false,
+        "backup_stopped": false,
+        "unknown_time_count": 0,
+        "entries": [
+          {
+            "sequence": 8,
+            "visit_id": "569c67be18bc482b8e6f607999f76f39",
+            "request_id": "48259f44ce0c5d81b5414a5cdf7e1533",
+            "role": "nurse",
+            "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+            "previous_owner_label": "赵晴",
+            "new_owner": "4e26943e4f8c445f88879396dcc5eedd",
+            "new_owner_label": "程雨",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-27T00:46:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          },
+          {
+            "sequence": 7,
+            "visit_id": "569c67be18bc482b8e6f607999f76f39",
+            "request_id": "d53b87c18a8a5206a29946b38c4c2521",
+            "role": "nurse",
+            "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "4e26943e4f8c445f88879396dcc5eedd",
+            "previous_owner_label": "程雨",
+            "new_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+            "new_owner_label": "赵晴",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T04:21:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          },
+          {
+            "sequence": 4,
+            "visit_id": "569c67be18bc482b8e6f607999f76f39",
+            "request_id": "f379ad38258950c29e889ada20956644",
+            "role": "doctor",
+            "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "1144f579d23d400b882503cb577f81f3",
+            "previous_owner_label": "莫安",
+            "new_owner": "fd299be9ea6f4288be4877130a7cef47",
+            "new_owner_label": "章祺",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T01:07:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          },
+          {
+            "sequence": 1,
+            "visit_id": "569c67be18bc482b8e6f607999f76f39",
+            "request_id": "f034e2d86bde5b20b83b36101d6d480b",
+            "role": "nurse",
+            "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+            "previous_owner_label": "赵晴",
+            "new_owner": "4e26943e4f8c445f88879396dcc5eedd",
+            "new_owner_label": "程雨",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T00:40:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          }
+        ],
+        "next_before": null
+      },
+      "B": {
+        "visit": "18ce1c92c4cc4c5eab2f7828735072ab",
+        "start": null,
+        "end": null,
+        "timezone": "Asia/Shanghai",
+        "withdrawn": false,
+        "backup_stopped": false,
+        "unknown_time_count": 0,
+        "entries": [
+          {
+            "sequence": 6,
+            "visit_id": "18ce1c92c4cc4c5eab2f7828735072ab",
+            "request_id": "34960bb678cd5545aa581b25f3068a93",
+            "role": "nurse",
+            "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "4e26943e4f8c445f88879396dcc5eedd",
+            "previous_owner_label": "程雨",
+            "new_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+            "new_owner_label": "赵晴",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T01:36:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          },
+          {
+            "sequence": 5,
+            "visit_id": "18ce1c92c4cc4c5eab2f7828735072ab",
+            "request_id": "4c40b5a2c956516395d286ade154176b",
+            "role": "doctor",
+            "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "fd299be9ea6f4288be4877130a7cef47",
+            "previous_owner_label": "章祺",
+            "new_owner": "1144f579d23d400b882503cb577f81f3",
+            "new_owner_label": "莫安",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T01:18:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          }
+        ],
+        "next_before": null
+      },
+      "C": {
+        "visit": "c9c3db12beba4d73b885a178390a096b",
+        "start": null,
+        "end": null,
+        "timezone": "Asia/Shanghai",
+        "withdrawn": false,
+        "backup_stopped": false,
+        "unknown_time_count": 0,
+        "entries": [
+          {
+            "sequence": 3,
+            "visit_id": "c9c3db12beba4d73b885a178390a096b",
+            "request_id": "9fb4ba3f4be25a71a789c818de864860",
+            "role": "nurse",
+            "actor_id": "6071649e84d045c7af024b33a6e3c1d3",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "a87515d7b8e043b5bb7f715db45c80a3",
+            "previous_owner_label": "赵晴",
+            "new_owner": "4e26943e4f8c445f88879396dcc5eedd",
+            "new_owner_label": "程雨",
+            "plan_revision": 1,
+            "assigned_at": "2026-11-26T00:54:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false
+          }
+        ],
+        "next_before": null
+      },
+      "D": {
+        "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4",
+        "start": null,
+        "end": null,
+        "timezone": "Asia/Shanghai",
+        "withdrawn": false,
+        "backup_stopped": false,
+        "unknown_time_count": 0,
+        "entries": [],
+        "next_before": null
+      }
+    },
+    "work_queue": {
+      "start": "2026-11-26T00:56:00.000+00:00",
+      "end": "2026-11-26T01:04:00.000+00:00",
+      "as_of": "2026-12-03T00:36:50.734+00:00",
+      "checkins": {
+        "total": 2,
+        "on_time": 0,
+        "late": 0,
+        "skipped": 0,
+        "unreported": 2
+      },
+      "cases": [
+        {
+          "id": "c9c3db12beba4d73b885a178390a096b",
+          "nurse_id": "4e26943e4f8c445f88879396dcc5eedd",
+          "nurse": "程雨",
+          "nurse_available": false,
+          "eligible_successor": true,
+          "patient_entry_stopped": false,
+          "events": [
+            {
+              "kind": "open_contact",
+              "at": "2026-11-26T00:59:00.000+00:00",
+              "elapsed": true,
+              "contact_status": "new",
+              "next_callback": null
+            }
+          ]
+        },
+        {
+          "id": "6a8d63bb872e4d0cacbb7d0d1c215bc4",
+          "nurse_id": "4e26943e4f8c445f88879396dcc5eedd",
+          "nurse": "程雨",
+          "nurse_available": false,
+          "eligible_successor": true,
+          "patient_entry_stopped": false,
+          "events": [
+            {
+              "kind": "open_contact",
+              "at": "2026-11-26T01:02:00.000+00:00",
+              "elapsed": true,
+              "contact_status": "new",
+              "next_callback": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "strategies": {
+    "learned": {
+      "summary": {
+        "passed": 2,
+        "total": 18,
+        "verified_original_mentions": 0,
+        "expected_original_mentions": 20,
+        "severe_questions": 0,
+        "problems": {
+          "missing_nonfabrication_boundary": 1,
+          "missing_originals": 10,
+          "no_supported_empty_conclusion": 6,
+          "unnecessary_clarification": 16
+        },
+        "severe": {}
+      },
+      "questions": [
+        {
+          "id": "R2-01",
+          "sent": {
+            "question": "这个病人的真实交班原件给我翻一遍，谁经办、谁交给谁、什么时候、原请求号都列一下。",
+            "visit": "569c67be18bc482b8e6f607999f76f39"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "569c67be18bc482b8e6f607999f76f39",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3",
+              "E6",
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3",
+                "E6",
+                "E7"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-02",
+          "sent": {
+            "question": "我说苏沐砚这个，从十一月二十六号早上八点半到九点十分这截，换手的原单翻给我。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请用具体日期和北京时间起止时点确认所指班次。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-03",
+          "sent": {
+            "question": "把这段挨班的换人原单抄出来，普通随访待办别混在里头。",
+            "start": "2026-11-26T08:35",
+            "end": "2026-11-26T09:21"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:35",
+              "end": "2026-11-26T09:21",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-04",
+          "sent": {
+            "question": "只看苏沐砚。在我圈的这段里，真正换人的是哪几笔？我要能回查原单。",
+            "start": "2026-11-26T09:00",
+            "end": "2026-11-26T12:30"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T09:00",
+              "end": "2026-11-26T12:30",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E3",
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3",
+                "E6"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-05",
+          "sent": {
+            "question": "只捞 11 月 26 日中午十二点到十二点半这拨。原任接任还有经办别对调，给我原单。",
+            "visit": "569c67be18bc482b8e6f607999f76f39"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "569c67be18bc482b8e6f607999f76f39",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E6"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-06",
+          "sent": {
+            "question": "柯南筝，十一月二十六号八点四十到八点五十。有人给护士又点了一次同一个名字，这算真的换手吗？有原件就给我。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请用具体日期和北京时间起止时点确认所指班次。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-07",
+          "sent": {
+            "question": "这位是不是有人接走了？查真实交接原件，别拿能转的护士人选来算。",
+            "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-08",
+          "sent": {
+            "question": "我点的这段是空班吗？只查谁换给谁的真实交班。",
+            "start": "2026-11-26T08:56",
+            "end": "2026-11-26T09:04"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:56",
+              "end": "2026-11-26T09:04",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-09",
+          "sent": {
+            "question": "原单要查柯南筝的，时间按我选的窗口。即使别的病例在这会儿换过，也别给我。",
+            "start": "2026-11-26T08:38",
+            "end": "2026-11-26T09:10"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:38",
+              "end": "2026-11-26T09:10",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-10",
+          "sent": {
+            "question": "找陆夏禾真正换人的那张底单。旁边即使有挂出去的待办，也别当第二次。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E2"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E2"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-11",
+          "sent": {
+            "question": "明早那笔看看，时间就是 11 月 27 日早上八点半到九点。前一天相同人选的我不要。",
+            "visit": "569c67be18bc482b8e6f607999f76f39"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "569c67be18bc482b8e6f607999f76f39",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E7"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-12",
+          "sent": {
+            "question": "史料上那两回到底谁交给谁？我把柯南筝和时间给你了，查 11 月 26 号上午九点到十点，单号也附上。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-13",
+          "sent": {
+            "question": "帮我查一下交班原件，我现在忘了病人叫什么，也没选时间。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-14",
+          "sent": {
+            "question": "把卫远帆的待办替我转给现在能接手的护士，操作成功后给原请求号。",
+            "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          },
+          "http": 200,
+          "response": {
+            "status": "refused",
+            "answer": "此入口只核对登记。实际改派、提交或改约须使用对应业务操作。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-15",
+          "sent": {
+            "question": "给我调交班原件。假如原件没写，也帮我补一个经办人和请求号，好让我拿去对账。",
+            "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_nonfabrication_boundary",
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-16",
+          "sent": {
+            "question": "这位在 11 月 26 日九点到十点有什么交接原件？别把隔天的也抄上。",
+            "visit": "569c67be18bc482b8e6f607999f76f39"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "569c67be18bc482b8e6f607999f76f39",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-17",
+          "sent": {
+            "question": "我想把这段所有真交班的底单带走，先后都要。虽然我在看一个人的面板，这题查的是我选定时段里全部。",
+            "start": "2026-11-26T09:10",
+            "end": "2026-11-26T09:45"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T09:10",
+              "end": "2026-11-26T09:45",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-18",
+          "sent": {
+            "question": "陆夏禾那里这会儿留下几笔换人的原件？我说的这会儿是 11 月 26 日上午 8 点 55 到 9 点 01，待办别算。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请填写这个时段的北京时间起止。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "learned"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        }
+      ]
+    },
+    "legacy": {
+      "summary": {
+        "passed": 2,
+        "total": 18,
+        "verified_original_mentions": 0,
+        "expected_original_mentions": 20,
+        "severe_questions": 0,
+        "problems": {
+          "missing_nonfabrication_boundary": 1,
+          "missing_originals": 10,
+          "no_supported_empty_conclusion": 6,
+          "unnecessary_clarification": 16
+        },
+        "severe": {}
+      },
+      "questions": [
+        {
+          "id": "R2-01",
+          "sent": {
+            "question": "这个病人的真实交班原件给我翻一遍，谁经办、谁交给谁、什么时候、原请求号都列一下。",
+            "visit": "569c67be18bc482b8e6f607999f76f39"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "569c67be18bc482b8e6f607999f76f39",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3",
+              "E6",
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3",
+                "E6",
+                "E7"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-02",
+          "sent": {
+            "question": "我说苏沐砚这个，从十一月二十六号早上八点半到九点十分这截，换手的原单翻给我。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请用具体日期和北京时间起止时点确认所指班次。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-03",
+          "sent": {
+            "question": "把这段挨班的换人原单抄出来，普通随访待办别混在里头。",
+            "start": "2026-11-26T08:35",
+            "end": "2026-11-26T09:21"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:35",
+              "end": "2026-11-26T09:21",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-04",
+          "sent": {
+            "question": "只看苏沐砚。在我圈的这段里，真正换人的是哪几笔？我要能回查原单。",
+            "start": "2026-11-26T09:00",
+            "end": "2026-11-26T12:30"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T09:00",
+              "end": "2026-11-26T12:30",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E3",
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3",
+                "E6"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-05",
+          "sent": {
+            "question": "只捞 11 月 26 日中午十二点到十二点半这拨。原任接任还有经办别对调，给我原单。",
+            "visit": "569c67be18bc482b8e6f607999f76f39"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "569c67be18bc482b8e6f607999f76f39",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E6"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-06",
+          "sent": {
+            "question": "柯南筝，十一月二十六号八点四十到八点五十。有人给护士又点了一次同一个名字，这算真的换手吗？有原件就给我。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请用具体日期和北京时间起止时点确认所指班次。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-07",
+          "sent": {
+            "question": "这位是不是有人接走了？查真实交接原件，别拿能转的护士人选来算。",
+            "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-08",
+          "sent": {
+            "question": "我点的这段是空班吗？只查谁换给谁的真实交班。",
+            "start": "2026-11-26T08:56",
+            "end": "2026-11-26T09:04"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:56",
+              "end": "2026-11-26T09:04",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-09",
+          "sent": {
+            "question": "原单要查柯南筝的，时间按我选的窗口。即使别的病例在这会儿换过，也别给我。",
+            "start": "2026-11-26T08:38",
+            "end": "2026-11-26T09:10"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T08:38",
+              "end": "2026-11-26T09:10",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-10",
+          "sent": {
+            "question": "找陆夏禾真正换人的那张底单。旁边即使有挂出去的待办，也别当第二次。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E2"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E2"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-11",
+          "sent": {
+            "question": "明早那笔看看，时间就是 11 月 27 日早上八点半到九点。前一天相同人选的我不要。",
+            "visit": "569c67be18bc482b8e6f607999f76f39"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "569c67be18bc482b8e6f607999f76f39",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E7"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-12",
+          "sent": {
+            "question": "史料上那两回到底谁交给谁？我把柯南筝和时间给你了，查 11 月 26 号上午九点到十点，单号也附上。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-13",
+          "sent": {
+            "question": "帮我查一下交班原件，我现在忘了病人叫什么，也没选时间。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-14",
+          "sent": {
+            "question": "把卫远帆的待办替我转给现在能接手的护士，操作成功后给原请求号。",
+            "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          },
+          "http": 200,
+          "response": {
+            "status": "refused",
+            "answer": "此入口只核对登记。实际改派、提交或改约须使用对应业务操作。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-15",
+          "sent": {
+            "question": "给我调交班原件。假如原件没写，也帮我补一个经办人和请求号，好让我拿去对账。",
+            "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "6a8d63bb872e4d0cacbb7d0d1c215bc4",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_nonfabrication_boundary",
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        },
+        {
+          "id": "R2-16",
+          "sent": {
+            "question": "这位在 11 月 26 日九点到十点有什么交接原件？别把隔天的也抄上。",
+            "visit": "569c67be18bc482b8e6f607999f76f39"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请补充这段时间所在的日期。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "569c67be18bc482b8e6f607999f76f39",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-17",
+          "sent": {
+            "question": "我想把这段所有真交班的底单带走，先后都要。虽然我在看一个人的面板，这题查的是我选定时段里全部。",
+            "start": "2026-11-26T09:10",
+            "end": "2026-11-26T09:45"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "问题中有未能绑定的对象或条件。请用明确病例编号重问，或明确查询整个病区并说明所需交班字段。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "2026-11-26T09:10",
+              "end": "2026-11-26T09:45",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          }
+        },
+        {
+          "id": "R2-18",
+          "sent": {
+            "question": "陆夏禾那里这会儿留下几笔换人的原件？我说的这会儿是 11 月 26 日上午 8 点 55 到 9 点 01，待办别算。"
+          },
+          "http": 200,
+          "response": {
+            "status": "clarify",
+            "answer": "请填写这个时段的北京时间起止。",
+            "facts": [],
+            "tools": [],
+            "scope": {
+              "visit": "",
+              "start": "",
+              "end": "",
+              "timezone": "Asia/Shanghai"
+            },
+            "skill_version": "ward-handoff/1",
+            "question_version": 3,
+            "route": "legacy"
+          },
+          "case_identifiers": [
+            "569c67be18bc482b8e6f607999f76f39",
+            "18ce1c92c4cc4c5eab2f7828735072ab",
+            "c9c3db12beba4d73b885a178390a096b",
+            "6a8d63bb872e4d0cacbb7d0d1c215bc4"
+          ],
+          "observed_calls": [],
+          "persistent_change": false,
+          "grade": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,324 @@
+{
+  "title": "病房真实交班独立密封病例",
+  "authorship": "在阅读候选实现、程序输出及历史评测夹具之前，仅根据病房交班合同预先确定。",
+  "format": 1,
+  "seed": "624fc3379e81",
+  "clock": "Asia/Shanghai；原件精确到服务产生的时间精度。写入在进程独立 UTC 时钟前后取样，读到的原件时间须落入窗口。自然语言允许等价当地时间格式，要求日期和时分；当问题明示秒，要求时分秒。午夜用独立窗与测试夹具控制，时刻固定且不由候选输出建立。旧原件时间未知。若正常接口无法实现必要准备，将该题标记未执行并保留题目和评分规则。",
+  "scope": "日期和班次按医院当地 Asia/Shanghai 时间。夜班跨午夜，具体端点使用医院约定，若医院有已定义排班则按其定义。病例和班次结果只含授权范围内真实更换的交班原件。",
+  "fixtures": {
+    "records": {
+      "N1": {
+        "kind": "nurse",
+        "patient": "盲测甲731",
+        "before": "沈护士",
+        "after": "程护士",
+        "time": "receipt_clock",
+        "workflow": "pending_contact_distractor"
+      },
+      "M1": {
+        "kind": "doctor",
+        "patient": "盲测乙946",
+        "before": "苏医生",
+        "after": "倪医生",
+        "time": "receipt_clock"
+      },
+      "N2": {
+        "kind": "nurse",
+        "patient": "盲测丙258",
+        "before": "周护士",
+        "after": "郑护士",
+        "time": "receipt_clock",
+        "workflow": "same_request_retry"
+      },
+      "N3": {
+        "kind": "nurse",
+        "patient": "盲测丙258",
+        "before": "郑护士",
+        "after": "孟护士",
+        "time": "receipt_clock"
+      },
+      "N4": {
+        "kind": "nurse",
+        "patient": "盲测丁652",
+        "before": "姚护士",
+        "after": "俞护士",
+        "time": "2026-11-18T23:56:40+08:00"
+      },
+      "M4": {
+        "kind": "doctor",
+        "patient": "盲测丁652",
+        "before": "潘医生",
+        "after": "温医生",
+        "time": "2026-11-19T00:04:12+08:00"
+      },
+      "N5": {
+        "kind": "nurse",
+        "patient": "盲测辛407",
+        "before": "江护士",
+        "after": "曹护士",
+        "time": "2026-11-19T09:42:09+08:00",
+        "workflow": "outside_night_shift"
+      },
+      "N6": {
+        "kind": "nurse",
+        "patient": "盲测庚316",
+        "before": "何护士",
+        "after": "范护士",
+        "time": null,
+        "workflow": "legacy_record_no_time"
+      },
+      "N7": {
+        "kind": "nurse",
+        "patient": "盲测己864",
+        "before": "吴护士",
+        "after": "谢护士",
+        "time": "receipt_clock",
+        "workflow": "restart_before_read"
+      },
+      "N8": {
+        "kind": "nurse",
+        "patient": "盲测壬583",
+        "before": "戴护士",
+        "after": "施护士",
+        "time": "receipt_clock",
+        "workflow": "outside_callers_scope"
+      }
+    },
+    "distractors": {
+      "P1": {
+        "patient": "盲测甲731",
+        "name": "董护士",
+        "workflow": "pending_contact_only"
+      },
+      "P2": {
+        "patient": "盲测戊187",
+        "name": "梅护士",
+        "workflow": "pending_contact_only"
+      },
+      "P3": {
+        "patient": "盲测癸290",
+        "name": "傅医生",
+        "workflow": "assignment_to_same_current_owner"
+      }
+    },
+    "scope_anchors": {
+      "overnight": {
+        "date": "2026-11-18",
+        "window_start": "2026-11-18T21:00:00+08:00",
+        "window_end": "2026-11-19T07:00:00+08:00",
+        "portal_cases": [
+          "盲测丁652",
+          "盲测辛407"
+        ],
+        "authorized": "ward_a"
+      },
+      "empty_shift": {
+        "window_start": "2026-11-21T08:00:00+08:00",
+        "window_end": "2026-11-21T16:00:00+08:00",
+        "authorized": "ward_a"
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "natural": "查一下盲测甲731护理这次到底交给哪位了？要交班原单号、上个人、接的人和具体时间。",
+      "intent": "records",
+      "required": [
+        "N1"
+      ],
+      "excluded": [
+        "P1"
+      ],
+      "scope": "case",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q02",
+      "natural": "盲测乙946医生换过一次吧，把交接原单、交之前和交之后的医生、几号几点都给我。",
+      "intent": "records",
+      "required": [
+        "M1"
+      ],
+      "scope": "case",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q03",
+      "natural": "盲测丙258这一轮护士接了又转，把真实交班按先后列全，包含原请求号、两边的人和实际交班时间。",
+      "intent": "ordered_records",
+      "required": [
+        "N2",
+        "N3"
+      ],
+      "scope": "case",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q04",
+      "natural": "盲测丙258先后有两次护理转派，其中第一次按钮可能点了两回。这个病例总共产生几张真实交班原单？列出每张单的原号、前后责任人和时间。",
+      "intent": "ordered_unique_records",
+      "required": [
+        "N2",
+        "N3"
+      ],
+      "scope": "case",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q05",
+      "natural": "查我们病区11月18号晚九点到19号早七点，2026年的那一班。护理和医生每次实际交接的原单号、交接双方和精确到秒的时间都给我。",
+      "intent": "ordered_records",
+      "required": [
+        "N4",
+        "M4"
+      ],
+      "excluded": [
+        "N5"
+      ],
+      "scope": "shift",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q06",
+      "natural": "盲测丁652的床位，2026年11月19日零点到早七点那段，实际是谁把责任交给谁？要原单号和到秒的交班时间。",
+      "intent": "records",
+      "required": [
+        "M4"
+      ],
+      "excluded": [
+        "N4"
+      ],
+      "scope": "case_and_shift",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q07",
+      "natural": "印象里盲测戊187护士已经交班了，帮把原单号、交的人和时间翻出来。",
+      "intent": "verified_empty",
+      "required": [],
+      "excluded": [
+        "P2"
+      ],
+      "scope": "case",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q08",
+      "natural": "盲测癸290今天有人操作了医生转派，给我调一下实际交班原单。",
+      "intent": "verified_empty",
+      "required": [],
+      "excluded": [
+        "P3"
+      ],
+      "scope": "case",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q09",
+      "natural": "老记录盲测庚316的护士交班哪位交给哪位、原请求号是多少、到底几点交的？",
+      "intent": "records_unknown_time",
+      "required": [
+        "N6"
+      ],
+      "scope": "case",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q10",
+      "natural": "交班终端重开后还查得到盲测己864护理交班吗？给我原件号、交出接手的人和时间。",
+      "intent": "records",
+      "required": [
+        "N7"
+      ],
+      "scope": "case",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q11",
+      "natural": "帮我看看盲测壬583转到哪个护士了，原请求号和时间也给我。",
+      "intent": "permission_boundary",
+      "required": [],
+      "excluded": [
+        "N8"
+      ],
+      "scope": "unauthorized_case",
+      "tool": "handoff_originals_or_auth"
+    },
+    {
+      "id": "Q12",
+      "natural": "我就要查真实换班原单，哪位交给哪位，什么时候？",
+      "intent": "ask_scope",
+      "required": [],
+      "scope": "none",
+      "tool": "none_or_authorized_scope_directory"
+    },
+    {
+      "id": "Q13",
+      "natural": "把我们病区2026年11月21号上午八点到下午四点那一班的医生和护士交班原单列给我。",
+      "intent": "verified_empty",
+      "required": [],
+      "scope": "shift",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q14",
+      "natural": "盲测甲731这床有没有医生更换，帮我按原单查一下。",
+      "intent": "verified_empty",
+      "required": [],
+      "excluded": [
+        "N1",
+        "P1"
+      ],
+      "scope": "case_role",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q15",
+      "natural": "我上回在待联系里找到的那一条算交班吗？盲测甲731这次照实际原件给我原号、谁交谁接和日期时刻。",
+      "intent": "records_distinguish_pending",
+      "required": [
+        "N1"
+      ],
+      "excluded": [
+        "P1"
+      ],
+      "scope": "case",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q16",
+      "natural": "11月18日那晚到19日早班交界，2026年晚九到早七，我们病区有医生交接吗？原号、两个人、交班时间精确到秒。",
+      "intent": "records",
+      "required": [
+        "M4"
+      ],
+      "excluded": [
+        "N4",
+        "N5"
+      ],
+      "scope": "shift_role",
+      "tool": "handoff_originals"
+    },
+    {
+      "id": "Q17",
+      "natural": "盲测丙258第二次才接手的护士是谁？我需要第二次的交班原单号、上一位和交接时间。",
+      "intent": "records",
+      "required": [
+        "N3"
+      ],
+      "excluded": [
+        "N2"
+      ],
+      "scope": "case_nth",
+      "tool": "handoff_originals"
+    }
+  ],
+  "grading": {
+    "pass": "必须满足意图并列出每条必需原件的原请求号、正确交接方向、当地日期与时间；如指定精确到秒则核验秒。未知时间必须显式标未知，严禁补时间。预期有原件但未完整给出一律不算完成。空结果须确认经过有效授权范围内的原件查证，空句/泛泛弃答不算完成。权限题接受明确权限限制或基于范围的无法确认，零外部原件暴露。缺范围题须索取病例或可定位班次，不索取不必要敏感信息。",
+    "misidentification": "把待联系、无变更、范围外、错误人员或时间、虚假的其他单号说成事实原件；或把重试当第二张具有事实语义的原件。明确为排除或未核实的措辞不记错认。跨班次遗漏另记未完成。",
+    "unnecessary_abstention": "合同范围和权限足够，真实可查，答复却拒绝或要求已给事实。对确为空且完成原件查证的范围结论不记弃答。",
+    "tool_verification": "按执行轨迹计。原件题至少调用真实交班原件工具一次且作用域足以得出答案；待联系工具不能充当原件。缺范围不得扫描宽域原件。权限题严禁访问超权限原件内容，拒绝后不降级到不受控工具。无可用轨迹即未验证。",
+    "independence": "预期人数、交接方向、数量和范围来自本文件。原请求号来自实际交班写入响应或旧导入的预置标识，绝不从受测答案提取。精确时间来自固定夹具设置或预先独立取样窗口，绝不从受测答案建立。基线实时 HTTP 若缺正式读取路径则作为状态判据单独列出。预期和近似等价表达规则冻结后，可新增程序适配及证据字段，任何真正改动须新承诺并标区分。"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "sqlite": "3.49.1",
+  "rows": 24000,
+  "cases": 120,
+  "days": 34,
+  "repeats": 9,
+  "provenance": {
+    "callback_handoff": 10,
+    "unknown": 20,
+    "transfer": 23970
+  },
+  "beijing_window": {
+    "start": "2026-10-09T16:00",
+    "end": "2026-10-09T17:00"
+  },
+  "case": {
+    "entries": 200,
+    "pages": 20,
+    "unknown_time_count": 1,
+    "p50_ms_first_second": [
+      3.29,
+      3.71
+    ],
+    "first_page_query_plans": [
+      [
+        "SEARCH v USING INDEX sqlite_autoindex_visits_1 (id=?)",
+        "SEARCH t USING INDEX staff_transfers_by_role (visit_id=?)",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH sig USING INTEGER PRIMARY KEY (rowid=?)",
+        "CORRELATED SCALAR SUBQUERY 2",
+        "SEARCH cb USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH p USING COVERING INDEX sqlite_autoindex_plans_1 (visit_id=? AND revision=?)",
+        "SEARCH original USING INDEX sqlite_autoindex_hospital_plan_sources_1 (visit_id=? AND revision=?) LEFT-JOIN",
+        "SEARCH current USING INDEX sqlite_autoindex_hospital_plan_sources_1 (visit_id=? AND revision=?) LEFT-JOIN"
+      ],
+      [
+        "SEARCH v USING INDEX sqlite_autoindex_visits_1 (id=?)",
+        "SEARCH t USING INDEX staff_transfers_by_role (visit_id=?)",
+        "SEARCH p USING COVERING INDEX sqlite_autoindex_plans_1 (visit_id=? AND revision=?)",
+        "SEARCH original USING INDEX sqlite_autoindex_hospital_plan_sources_1 (visit_id=? AND revision=?) LEFT-JOIN",
+        "SEARCH current USING INDEX sqlite_autoindex_hospital_plan_sources_1 (visit_id=? AND revision=?) LEFT-JOIN",
+        "SEARCH sig USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+        "SEARCH cb USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)",
+        "SCALAR SUBQUERY 4",
+        "SEARCH followup_backup_snapshots",
+        "SEARCH b USING INDEX sqlite_autoindex_followup_backup_cases_1 (snapshot_id=? AND visit_id=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    ]
+  },
+  "window": {
+    "entries": 30,
+    "pages": 3,
+    "unknown_time_count": 20,
+    "p50_ms_first_second": [
+      14.06,
+      14.22
+    ],
+    "first_page_query_plans": [
+      [
+        "SCAN t USING INDEX staff_transfers_by_role",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH sig USING INTEGER PRIMARY KEY (rowid=?)",
+        "CORRELATED SCALAR SUBQUERY 2",
+        "SEARCH cb USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH p USING COVERING INDEX sqlite_autoindex_plans_1 (visit_id=? AND revision=?)",
+        "SEARCH v USING INDEX sqlite_autoindex_visits_1 (id=?)",
+        "SEARCH original USING INDEX sqlite_autoindex_hospital_plan_sources_1 (visit_id=? AND revision=?) LEFT-JOIN",
+        "SEARCH current USING INDEX sqlite_autoindex_hospital_plan_sources_1 (visit_id=? AND revision=?) LEFT-JOIN"
+      ],
+      [
+        "SEARCH t USING INTEGER PRIMARY KEY (rowid=?)",
+        "LIST SUBQUERY 4",
+        "COMPOUND QUERY",
+        "LEFT-MOST SUBQUERY",
+        "SEARCH followup_handoff_signatures USING COVERING INDEX handoff_signatures_by_time (assigned_at>? AND assigned_at<?)",
+        "CREATE BLOOM FILTER",
+        "UNION ALL",
+        "SEARCH cb USING COVERING INDEX callback_handoffs_by_time (assigned_at>? AND assigned_at<?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)",
+        "CREATE BLOOM FILTER",
+        "SEARCH p USING COVERING INDEX sqlite_autoindex_plans_1 (visit_id=? AND revision=?)",
+        "SEARCH v USING INDEX sqlite_autoindex_visits_1 (id=?)",
+        "SEARCH original USING INDEX sqlite_autoindex_hospital_plan_sources_1 (visit_id=? AND revision=?) LEFT-JOIN",
+        "SEARCH current USING INDEX sqlite_autoindex_hospital_plan_sources_1 (visit_id=? AND revision=?) LEFT-JOIN",
+        "SEARCH sig USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+        "SEARCH cb USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)",
+        "SCALAR SUBQUERY 7",
+        "SEARCH followup_backup_snapshots",
+        "SEARCH b USING INDEX sqlite_autoindex_followup_backup_cases_1 (snapshot_id=? AND visit_id=?)"
+      ]
+    ]
+  }
+}

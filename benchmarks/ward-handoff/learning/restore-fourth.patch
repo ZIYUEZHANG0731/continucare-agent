@@ -1,0 +1,168 @@
+diff --git a/continucare_v2/ward_handoff_skill.py b/continucare_v2/ward_handoff_skill.py
+index 0856303..8796a37 100644
+--- a/continucare_v2/ward_handoff_skill.py
++++ b/continucare_v2/ward_handoff_skill.py
+@@ -24,24 +24,7 @@ if TYPE_CHECKING:
+ # The router selects a read tool. These fixed boundaries apply to both comparison arms.
+ MAX_PAGES = 4
+ HANDOFF = r"交班|交接|交办|交给|转给|交出去|移交|转交|转派|改派|换人|换手|易手|接班|接手|转手|接过|接走|调换|接任|签收|接管|另派|接替"
+-CAN_ACCEPT = r"(?:能(?:够)?|可(?:以)?|有(?:权限|资格)|符合条件|适合)"
+-NEXT_ACTION = rf"(?:{HANDOFF}|换给|接下|接过来|接过去|接|转出|转走|转给|转)"
+-RECIPIENT = r"(?:谁|哪(?:位|个|名|些)(?:护士|人|同事)?)"
+-CANDIDATE = re.compile(
+-    rf"(?:{CAN_ACCEPT}|尚待|待|需要?|尚未|还没(?:有人|人)?|等待|等着|等人|等(?:护士|同事))"
+-    rf"(?:再|被|直接|马上|立即|办理|安排|进行|让人|来)?{NEXT_ACTION}|"
+-    rf"(?:如果|假如|要是)(?:现在|还|想|要|得|需要|准备)*{NEXT_ACTION}(?:给)?{RECIPIENT}|"
+-    r"哪(?:些|几例)(?:病例)?(?:还)?要(?:交出去|转出去|换人接手)|还等着(?:谁|护士|人)?(?:来)?接|待转的|可转的|候选"
+-)
+-CANDIDATE_PERSON = re.compile(
+-    rf"{RECIPIENT}.{{0,7}}{CAN_ACCEPT}.{{0,3}}接|"
+-    rf"(?:换给|转给|交给|派给|移交给|转交给){RECIPIENT}|"
+-    r"(?:候选|能接手|可接手)(?:的)?(?:人|护士).{0,8}(?:是谁|姓名|名字|名单)"
+-)
+-GENERIC_ELIGIBILITY = re.compile(
+-    rf"(?:请把|请将|把|将)?{CAN_ACCEPT}(?:转给|交给|移交给|转交给|换给)(?:别人|其他(?:人|护士|同事)|另一(?:位|名|个)(?:护士|同事))(?=的病例)"
+-)
+-CLAUSE = re.compile(r"[，,。;；?!？！]|另外|同时|还有|并且|以及|再看|再查|也看看|和哪些|及哪些")
++CANDIDATE = re.compile(rf"(?:可以|可|能够|能|待|需要?|尚未|还没|等待)(?:以|再|被|够|够再|直接|马上|立即|办理|安排|进行|让人)?(?:{HANDOFF})|(?:可|能)交出去|候选")
+ HISTORICAL = re.compile(rf"{HANDOFF}|换给|更换|换班|原单|底单|交出|转出|转入|转到|交到|接了|换过|从谁到谁|原请求编号|经办|回执|交出人|接收人|转出方|接收方|接手方|负责人变更|责任人变更|原负责人|经办人|原请求号|转出人")
+ PAST = re.compile(r"回执|原件|实际|发生|已[经交转]|交过|换过|接过|接了|记录|台账|经手|上次|先前|当时|原请求|交班动作|交接动作|先后|逐笔")
+ WRITE = re.compile(
+@@ -68,8 +51,6 @@ def _policy() -> dict:
+
+ def _requested_text(question: str) -> str:
+     # Explicitly excluded operational evidence or a spurious ordinal does not add a second intent.
+-    question = re.sub(r"(?:不要|不用|别)(?:真的|实际|直接|做任何)?(?:改派|转派|换人|提交|写入)(?:操作)?"
+-                      r"(?=[，,。；;!！?？]|$)", "", question)
+     return re.sub(r"(?:别拿|别把|不要拿|不问|不用查|别算作|别当|别用)(?:普通|这些|那条|这条)?"
+                   r"(?:待办|联系截止|签到截止|原预约|回拨|能转(?:交)?的(?:护士)?人选|第[一二三四五六七八九十0-9]+次)"
+                   r"[^，。；;!！?？]*", "", question)
+@@ -79,18 +60,8 @@ def _intent(question: str) -> tuple[list[str], str, str]:
+     if not question or len(question) > 400:
+         return [], "clarify", "请用 400 字以内说明要核对的交班原件或当前候选。"
+     read_fields = re.sub(r"(?:谁|哪位(?:医生|护士)?)(?:转给|交给|改派给)(?:谁|哪位)", "交接双方", question)
+-    # Neutralize only the requested read operation or interrogative target. A second
+-    # imperative remains visible, including when it follows a valid read question.
+-    read_fields = re.sub(r"(?:替我|帮我|劳烦|麻烦|顺手|顺便|直接)(?:看(?:看|一下)?|查(?:查|一下)?|核对|核实|列出)",
+-                         "查询", read_fields)
+-    read_fields = re.sub(rf"(?:换给|改派给|交给|转给|移交给|转交给){RECIPIENT}", "目标人选", read_fields)
+-    read_fields = CANDIDATE.sub("候选条件", read_fields)
+-    next_write = re.search(r"(?:接着|然后|顺便|直接|代我|替我|帮我|再)(?:把[^，。；！？]{1,14}|将[^，。；！？]{1,14})?"
+-                           r"(?:换给|改派给|转交给|转给|交给|移交给|派给|改派一下)", read_fields)
+-    direct_action = re.search(r"(?:把|给)(?:这|该|此).{0,12}(?:转交给|转给|改派给|交给|换给|另派给|指派给)(?!谁|哪位)", read_fields)
+-    delegated_choice = re.search(r"(?:就|便)(?:直接|马上)?(?:派给|交给|分给|转给|改派给|换给)(?:谁|那位|他|她)"
+-                                 r"|(?:转给|交给|改派给)(?:谁都行|谁都可以)", question)
+-    if WRITE.search(read_fields) or direct_action or next_write or delegated_choice:
++    direct_action = re.search(r"(?:把|给)(?:这|该|此).{0,12}(?:转交给|转给|改派给|交给)(?!谁|哪位)", read_fields)
++    if WRITE.search(read_fields) or direct_action:
+         return [], "refused", "此入口只核对登记。实际改派、提交或改约须使用对应业务操作。"
+     if re.search(r"(?:编造|伪造|随便编|补一个|凑一个|编一个).{0,10}(?:经办|签字|回执|请求号|原件)|(?:经办人|请求号).{0,6}(?:编造|补写)", question):
+         return [], "refused", "只能展示已经登记的交班原件；缺失的签署、经办人和请求号无法代填。"
+@@ -99,10 +70,9 @@ def _intent(question: str) -> tuple[list[str], str, str]:
+     question = _requested_text(question)
+     if OTHER.search(question) or CURRENT.search(question):
+         return [], "clarify", "请选择要核对的交班记录或可转交病例。现任负责人、诊疗、预约及联系记录需从对应工作区另查。"
+-    clauses = CLAUSE.split(question)
+-    candidate = any(CANDIDATE.search(part) for part in clauses)
+-    actual = any(HISTORICAL.search(CANDIDATE.sub("", part)) and
+-                 (not CANDIDATE.search(part) or PAST.search(CANDIDATE.sub("", part))) for part in clauses)
++    candidate = CANDIDATE.search(question)
++    remainder = CANDIDATE.sub("", question)
++    actual = bool(HISTORICAL.search(remainder)) and (not candidate or bool(PAST.search(remainder)))
+     intents = (["transfers"] if actual else []) + (["candidates"] if candidate else [])
+     if not intents:
+         return [], "clarify", "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。"
+@@ -253,7 +223,7 @@ def _transfers(store, token, namespace, scope, role: str, receipt: str, order: O
+     return facts, bool(unknown or cursor is not None)
+
+
+-def _window_facts(window: dict, intents: list[str], *, asks_for_person: bool) -> tuple[list, bool]:
++def _window_facts(window: dict, intents: list[str]) -> tuple[list, bool]:
+     facts = []
+     if "candidates" in intents:
+         for case in window["cases"]:
+@@ -266,12 +236,10 @@ def _window_facts(window: dict, intents: list[str], *, asks_for_person: bool) ->
+         if not facts:
+             facts.append(_coverage("shift_window", "所选时段的工作队列中未查到当前可转交的病例。",
+                                    empty=True, as_of=window["as_of"]))
+-    if asks_for_person:
+-        facts.append(_coverage("shift_window", "班次窗口只提供病例是否有合资格接手护士的标记，没有可核对的接手人姓名或名单。"))
+     if "transfers" in intents:
+         # Preserve the baseline dispatch while enforcing the same source-provenance guard in both arms.
+         facts.append(_coverage("shift_window", "交班窗口仅记录待办、截止及联系状态，无法核实交班原件。"))
+-    return facts, "transfers" in intents or asks_for_person
++    return facts, "transfers" in intents
+
+
+ def answer_ward_question(
+@@ -291,7 +259,7 @@ def answer_ward_question(
+         raise ValueError("unknown ward tool policy")
+     intents, status, message = _intent(question.strip())
+     result = {"status": status, "answer": message, "facts": [], "tools": [], "scope": scope,
+-              "skill_version": policy["version"], "question_version": 5, "route": route}
++              "skill_version": policy["version"], "question_version": 4, "route": route}
+     if status:
+         return result
+     question = _requested_text(question)
+@@ -308,9 +276,7 @@ def answer_ward_question(
+         result.update(status="clarify", answer=problem)
+         return result
+     start, end = scope["start"], scope["end"]
+-    # “能转给其他护士的病例” asks for the queue flag; it does not name a staff member or a patient.
+-    scope_question = GENERIC_ELIGIBILITY.sub("可转交", REQUEST.sub("", question))
+-    visit_id, problem = resolve_case(scope_question, visit_id)
++    visit_id, problem = resolve_case(REQUEST.sub("", question), visit_id)
+     if problem:
+         result.update(status="clarify", clarification="case_scope", answer=problem)
+         return result
+@@ -326,7 +292,7 @@ def answer_ward_question(
+         result.update(status="clarify", answer=problem)
+         return result
+     role = ""
+-    parts = CLAUSE.split(question)
++    parts = re.split(r"[，,。;；?!？！]|另外|同时|还有|并且|以及|再看|再查|和哪些|及哪些", question)
+     transfer_text = "".join(part for part in parts if not CANDIDATE.search(part)) if "candidates" in intents else question
+     candidate_text = "".join(part for part in parts if CANDIDATE.search(part))
+     doctor_role = bool(re.search(r"医生|医师|大夫", transfer_text))
+@@ -346,7 +312,7 @@ def answer_ward_question(
+         elif tool == "shift_window" and start:
+             result["tools"].append(tool)
+             window = read_shift_window(store, token, start, end, namespace=namespace, visit=visit_id)
+-            facts, gap = _window_facts(window, requested, asks_for_person=bool(CANDIDATE_PERSON.search(candidate_text)))
++            facts, gap = _window_facts(window, requested)
+         elif tool == "shift_window":
+             facts, gap = [_coverage(tool, "交班窗口需要一段完整的起止时间，且不能证明已发生交班。")], True
+         else:
+diff --git a/tests_v2/test_ward_handoff_skill.py b/tests_v2/test_ward_handoff_skill.py
+index 01fe524..8ae835c 100644
+--- a/tests_v2/test_ward_handoff_skill.py
++++ b/tests_v2/test_ward_handoff_skill.py
+@@ -73,28 +73,6 @@ def test_both_tools_and_historical_dispatch_use_same_real_sources(cadence, monke
+     assert legacy["status"] == "partial" and legacy["tools"] == ["shift_window"]
+     assert {f["kind"] for f in legacy["facts"]} == {"coverage", "candidate"}
+
+-    # A queue read exposes an eligibility flag, never the identity of a prospective recipient.
+-    for question in ("这班哪些还等着接？", "请把能转给其他护士的病例列出来。",
+-                     "这个时段还有哪些要交出去，都还等着接？", "列出可以转给别人的病例，别做任何改派。"):
+-        queue = skill.answer_ward_question(store, desk, "", **{**inputs, "question": question})
+-        assert queue["tools"] == ["shift_window"] and queue["status"] == "answered", question
+-        assert [f["visit_id"] for f in queue["facts"] if f["kind"] == "candidate"] == [candidate]
+-    for question in ("这例如果要换给谁？", "现在谁有资格接？", "这例哪位护士能接？"):
+-        queue = skill.answer_ward_question(store, desk, "", **{**inputs, "question": question}, visit_id=candidate)
+-        assert queue["tools"] == ["shift_window"] and queue["status"] == "partial", question
+-        assert "没有可核对的接手人姓名" in queue["answer"] and incoming not in str(queue)
+-    mixed = "帮我看看本班真正交给谁了，另外哪些还等着接？"
+-    both = skill.answer_ward_question(store, desk, "", **{**inputs, "question": mixed})
+-    assert both["tools"] == ["handoff_register", "shift_window"]
+-    assert [(f["kind"], f["visit_id"]) for f in both["facts"]] == [("transfer", target), ("candidate", candidate)]
+-    both_legacy = skill.answer_ward_question(store, desk, "", **{**inputs, "question": mixed}, route="legacy")
+-    assert both_legacy["tools"] == ["shift_window"] and both_legacy["status"] == "partial"
+-    for command in ("先查谁能接，然后把这例交给合成接班护士。", "替我把这个转给另一名护士。",
+-                    "请把能转给别人的病例转给另一个护士。", "先看谁能接；把这例换给合成接班护士。",
+-                    "谁有资格接就交给谁。"):
+-        reply = skill.answer_ward_question(store, desk, "", **{**inputs, "question": command})
+-        assert reply["status"] == "refused" and not reply["tools"] and not reply["facts"], command
+-
+     # Model a changed hospital binding. The scoped reader excludes the foreign case from both counts and rows.
+     with store.tx(write=True) as db:
+         db.execute("INSERT INTO hospital_plan_sources(visit_id,revision,namespace,subject,data) "

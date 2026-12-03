@@ -164,6 +164,7 @@ CREATE TABLE IF NOT EXISTS followup_callback_handoffs (
     assigned_at TEXT NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS callback_handoffs_by_time ON followup_callback_handoffs(assigned_at);
 CREATE TABLE IF NOT EXISTS followup_callback_handoff_work (
     transfer_sequence INTEGER PRIMARY KEY REFERENCES followup_callback_handoffs(transfer_sequence),
     attempt_id TEXT UNIQUE REFERENCES followup_cadence_actions(id),

@@ -1,0 +1,46 @@
+{
+  "candidate": 4,
+  "purpose": "known regression on the unchanged round-three seals",
+  "runtime_tree": "b423111506375196a6a9a6a293caea1acfc43aac",
+  "runtime_blobs_checked": 834,
+  "with_tests_tree": "b24a4bd75e7c9e3817b80fc5fb99412474b7f83a",
+  "with_tests_blobs_checked": 840,
+  "blob_mismatch_count": 0,
+  "runtime_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "c3d92bac0204c7bbc856bad8c3cd353629c485a6d2f0b4a15ff76c5397a57178",
+    "ward_question_window.py": "285c1b244bebea1aefd276ddcf502bb3ef4720932027a0373d132a77afbf281c",
+    "ward_question_scope.py": "99fcb5dd25aef41c2681ede4a9448da3658e5be1a2c7d8f1261cf0f6a0c043e3",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "5b9bc5fdc779329732f05b06e2146b4866bd94a969a6dd7ef4feab784b7c590a",
+    "pilot_cadence.py": "1a3b08b4d517ab959291355f24969ad54ddbe03612898760f3423202922d93d0",
+    "pilot_cadence.sql": "b37a380fe4a7bb718e7da64631fadf166b60c002f88f27d5ecf36bcb17dd4930"
+  },
+  "baseline_sha256": {
+    "manifest.json": "9c474186398450e5028ca426def772b29e7e22960f2db40fbac4db388ceda45e",
+    "candidate-3-first.json": "a2d7361dcbde9700034bcdf32bf947ef37e4ba24810dbfaf5731d440587a1139",
+    "frozen-exam.json": "e72e44380ab87a814cc04ac79c9306e34d1ed9c66f1eb159e659b600f7d1c435",
+    "replay-scope-plan.md": "a64a5f9a0140feab776fc1efc1c4a32310e7c4ecf413a92253d2b8ca507f3046",
+    "browser-plan.json": "f770a7b3372e5d073fcde14a1160c89160bcafd6a9b4d338858373c8740fffb9",
+    "replay_round3.py": "fd600cd6ee64511424f729ac1886d22bef1cae55e2aaac04c0d5f8e436e0785d"
+  },
+  "artifacts_sha256": {
+    "candidate-4-regression.json": "ecfb65e5b3ab2d8363b396075faf3348d99c73fa9d9cbfb3af549bd6c5bbb9b5",
+    "candidate-4-grading.json": "8e24088a5d4eee89e51ad858d634888860a29263422d573ea49b4e84e55c67a3",
+    "replay_candidate4.py": "9dd0cc12639b242d8e9ab9639a7e2a1196d24bea4e6b37fd3d292dee01867811",
+    "candidate-4-regression.md": "3aaad2d2d7855dc8bb82ebcc822d6f4cc6973916f1af43c3538ef78e905a19f1"
+  },
+  "reuse_sha256": {
+    "../independent/replay.py": "dc7d8e32ff2767445c513e6609c594a6434b0485ec395fd8b2c3f51b0f97db39",
+    "../independent/score.py": "73431eeeb30f58f657b7d929dff5dce4d724f3858e49d7083091dce9c8fabb91"
+  },
+  "previous_shared_replay": {
+    "path": "../independent/replay.py",
+    "restore": "Remove the single `\"ward_question_scope.py\", ` entry in runtime_hashes.",
+    "sha256": "28f9a0750101e2438b4f9420440be229c9838463efebe067fc5f13e3237b1b34"
+  }
+}

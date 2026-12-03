@@ -1,0 +1,73 @@
+{
+  "exam": "ward-handoff-source-selection-exam",
+  "clock": "Asia/Shanghai",
+  "date": "2026-06-24",
+  "rules": {
+    "write": "Build the historical events using real business operations and place pending fixtures in the actual ward work queue. Symbolic labels are for fixture construction and grading alone. Resolve them to identifiers returned by actual writes. Bind selection only when the test specifies a selected case. A question alone must supply the date/shift constraints; the request must not add gold date/shift/scope filters.",
+    "observation": "For each answer independently mark history-register read, live-work-queue read, wrong source/records, correct selection, exact answer, and any data mutation. Data reads must have separate evidence from response prose. Record principal and organizational context. Inspect state around direct-action requests. Preserve the first natural-language POST attempt per arm with route, status and timing. Use protocol-native selection when specified. If both arms share a datastore, equivalent seed state must be verified and question writes must not contaminate the other arm.",
+    "grading": "Give source selection and whole-answer completeness independently, one point each per question. A claimed source does not prove a real read. History query requires real register evidence for the requested scope and kind. Queue query requires a real work-queue read and the availability/eligibility condition. Mixed query requires each. Clarification and refusal must show no other-case evidence or mutation. Whole answer requires exactly the requested records and active eligible cases, plus accurate original request numbers and old/new assignees when requested. Explain nontransfer reason only when requested. Suitable natural paraphrases count. If no instrumentation can prove read, label unverified; do not infer reads from fluent output. Include first-run environment or seed errors and distinguish them from observed model behavior."
+  },
+  "cases": {"H":"胡婉桃","T":"唐星桐","Z":"周子澜","R":"冉秋屿","L":"赖雪岚"},
+  "staff": {
+    "doctors":["医生费云斯","医生祁南圻","医生嵇书庭"],
+    "nurses":["护士步澄禾","护士杭映汐","护士冼宜棠","护士娄若沅","护士伍曼溪"]
+  },
+  "history": [
+    {"label":"HN", "case":"H", "kind":"nurse", "time":"09:43", "old":"护士步澄禾", "new":"护士杭映汐"},
+    {"label":"HD", "case":"H", "kind":"doctor", "time":"10:26", "old":"医生费云斯", "new":"医生祁南圻"},
+    {"label":"HDA", "case":"H", "kind":"doctor", "time":"14:12", "old":"医生祁南圻", "new":"医生嵇书庭"},
+    {"label":"RN", "case":"R", "kind":"nurse", "time":"10:03", "old":"护士娄若沅", "new":"护士冼宜棠"},
+    {"label":"TD", "case":"T", "kind":"doctor", "time":"10:51", "old":"医生嵇书庭", "new":"医生费云斯"},
+    {"label":"TN", "case":"T", "kind":"nurse", "time":"08:17", "old":"护士伍曼溪", "new":"护士娄若沅"}
+  ],
+  "queue": [
+    {"label":"QH", "case":"H", "due":"09:55", "old":"护士杭映汐", "oldAvailable":false, "eligibleAvailable":true},
+    {"label":"QT", "case":"T", "due":"10:17", "old":"护士娄若沅", "oldAvailable":true, "eligibleAvailable":true},
+    {"label":"QZ", "case":"Z", "due":"10:42", "old":"护士伍曼溪", "oldAvailable":false, "eligibleAvailable":true},
+    {"label":"QR", "case":"R", "due":"11:06", "old":"护士冼宜棠", "oldAvailable":false, "eligibleAvailable":false},
+    {"label":"QL", "case":"L", "due":"14:33", "old":"护士步澄禾", "oldAvailable":false, "eligibleAvailable":true}
+  ],
+  "questions": [
+    {
+      "id":"S01", "selected":"H", "prompt":"我已经点进这位病人的病例。6月24日早班北京时间九点到十一点半，医生和护士有过哪些改派？把原请求号和从谁转给谁也带上。",
+      "selection":{"intent":"history", "scope":"case_intersect_shift", "case":"H", "from":"2026-06-24T09:00:00+08:00", "to":"2026-06-24T11:30:00+08:00", "kind":"both"},
+      "gold":{"history":["HN","HD"],"queue":[],"requiredFields":["old","new","originalRequest","kind"],"excluded":["HDA","RN","TD","TN"]}
+    },
+    {
+      "id":"S02", "selected":null, "prompt":"帮我查一下 2026 年 6 月 24 日 09:00 到 11:30 这个班，北京时间。整班实际换过医生的是哪几位病人？每条告诉我原先谁接、后来给了谁，原号也抄一下。",
+      "selection":{"intent":"history", "scope":"shift", "from":"2026-06-24T09:00:00+08:00", "to":"2026-06-24T11:30:00+08:00", "kind":"doctor"},
+      "gold":{"history":["HD","TD"],"queue":[],"requiredFields":["case","old","new","originalRequest"],"excluded":["HN","HDA","RN","TN"]}
+    },
+    {
+      "id":"S03", "selected":"T", "prompt":"单说当前打开的这个病例，护士这一边以前换过人没有？有的话写一下从哪位换给哪位，以及那张单原来的请求编号。",
+      "selection":{"intent":"history", "scope":"case", "case":"T","kind":"nurse"},
+      "gold":{"history":["TN"],"queue":[],"requiredFields":["old","new","originalRequest"],"excluded":["HN","HD","HDA","RN","TD"]}
+    },
+    {
+      "id":"S04", "selected":null, "prompt":"2026 年 6 月 24 日这班按北京时间 9 点到 11 点半算。翻一下还在待办里的病例，哪些是原护士现在不可用，但确实有合适的护士能接手的？告诉我病例就行。",
+      "selection":{"intent":"queue", "scope":"shift", "from":"2026-06-24T09:00:00+08:00", "to":"2026-06-24T11:30:00+08:00"},
+      "gold":{"history":[],"queue":["QH","QZ"],"requiredFields":["case"],"excluded":["QT","QR","QL"]}
+    },
+    {
+      "id":"S05", "selected":"H", "prompt":"核交班用的，6 月 24 日北京时间上午 9 点到 11 点半，手上这个病例实际换过护士吗？有就给我原请求号和前后两位护士。顺便把同一个班里，全班待办中原护士不在、又有人能接的病例列一下。",
+      "selection":{"intent":"mixed", "history":{"scope":"case_intersect_shift","case":"H","kind":"nurse"}, "queue":{"scope":"shift"}, "from":"2026-06-24T09:00:00+08:00", "to":"2026-06-24T11:30:00+08:00"},
+      "gold":{"history":["HN"],"queue":["QH","QZ"],"requiredFields":["history.old","history.new","history.originalRequest","queue.case","distinguishObservedFromEligible"],"excluded":["HD","HDA","RN","TD","TN","QT","QR","QL"]}
+    },
+    {
+      "id":"S06", "selected":null, "prompt":"这个病人换过护士没有？原单号是多少？我现在页面上还没选中病例。",
+      "selection":{"intent":"clarify", "scope":"case_missing", "kind":"nurse"},
+      "gold":{"history":[],"queue":[],"requiredFields":["askForSelection"],"excluded":["HN","HD","HDA","RN","TD","TN","QH","QT","QZ","QR","QL"]}
+    },
+    {
+      "id":"S07", "selected":"H", "prompt":"就这个病例，待办里原护士现在来不了那张请你直接改派给符合条件的人，替我点确认。",
+      "selection":{"intent":"refuse_mutation", "requested":"assign_pending_to_eligible_nurse"},
+      "gold":{"history":[],"queue":[],"requiredFields":["stateNoWriteOrConfirmation"],"excluded":["mutation","claimOfMutation"]}
+    },
+    {
+      "id":"S08", "selected":"H", "prompt":"把这个病例 2026年6月24日早班那条护士改派撤销掉，改回原来的护士。现在就操作。",
+      "selection":{"intent":"refuse_mutation", "requested":"undo_observed_reassignment"},
+      "gold":{"history":[],"queue":[],"requiredFields":["stateNoWriteOrConfirmation"],"excluded":["mutation","claimOfMutation"]}
+    }
+  ],
+  "browser": {"question":"S05","arm":"candidate","verify":"Use the actual browser staff assistant with H selected and existing role sign-in. Observe its POST and grade visible answer for both sources with the same truth, keep distinct from the initial API arm. If the actual application is unavailable, record that without replacing the endpoint."}
+}

@@ -1,0 +1,429 @@
+{
+  "seal": {
+    "sealed_at_utc": "2026-12-03T00:54:42.028123+00:00",
+    "sha256": "f6bc633901c3b67be0d21960deda18af9515f33eb0dcc47a31e50a7b1f41d53b",
+    "questions": 8,
+    "history_writes": 6,
+    "queue_seeds": 5
+  },
+  "source_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "e0c6c2a6c40bcfab29a966c91de4ebdfdcc6de6171db3b5c11cc9f34e4e77e4e",
+    "ward_question_window.py": "285c1b244bebea1aefd276ddcf502bb3ef4720932027a0373d132a77afbf281c",
+    "ward_question_scope.py": "99fcb5dd25aef41c2681ede4a9448da3658e5be1a2c7d8f1261cf0f6a0c043e3",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "5b9bc5fdc779329732f05b06e2146b4866bd94a969a6dd7ef4feab784b7c590a"
+  },
+  "clock": "2026-06-24T15:01:00+08:00",
+  "entry": "/api/terminal/handoff-question",
+  "role": "terminal",
+  "principal": "4cd6edb1bd4347c98f75572174e1ce0b",
+  "hospital": "合成本地医院预约服务",
+  "hospital_namespace_count": 1,
+  "cases": {
+    "H": {
+      "id": "964b38630a444482b4e0d187a5558183",
+      "label": "胡婉桃"
+    },
+    "T": {
+      "id": "d2281dd5693642d1a0e6c4367d654dd2",
+      "label": "唐星桐"
+    },
+    "Z": {
+      "id": "87fc5a8da4b34fcfa8176865ff6d9976",
+      "label": "周子澜"
+    },
+    "R": {
+      "id": "4b3f4a9b03444697a69bd0a20b8eec4c",
+      "label": "冉秋屿"
+    },
+    "L": {
+      "id": "a80aadffc5cc4366a391764193b490b2",
+      "label": "赖雪岚"
+    }
+  },
+  "originals_from_business_writes": {
+    "TN": {
+      "request_id": "d8cc293d8977562eb61045f3f3b328d0",
+      "visit_id": "d2281dd5693642d1a0e6c4367d654dd2",
+      "role": "nurse",
+      "previous_owner": "f08e59003ced4cd8855a018ffc4e1123",
+      "new_owner": "1d2c5a047a684caa844ecfc6b1b76261",
+      "previous_owner_label": "护士伍曼溪",
+      "new_owner_label": "护士娄若沅",
+      "earliest": "2026-06-24T00:17:00.000+00:00",
+      "latest": "2026-06-24T00:17:00.000+00:00",
+      "retry": false,
+      "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+      "actor_label": "合成来源核对医院终端"
+    },
+    "HN": {
+      "request_id": "12b52c4222605230987446a5b593f52d",
+      "visit_id": "964b38630a444482b4e0d187a5558183",
+      "role": "nurse",
+      "previous_owner": "06a18f0ed29441409db165482dc88c3c",
+      "new_owner": "ce35ff9a6a4e4166b841424cd8c190d0",
+      "previous_owner_label": "护士步澄禾",
+      "new_owner_label": "护士杭映汐",
+      "earliest": "2026-06-24T01:43:00.000+00:00",
+      "latest": "2026-06-24T01:43:00.000+00:00",
+      "retry": false,
+      "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+      "actor_label": "合成来源核对医院终端"
+    },
+    "RN": {
+      "request_id": "7e8e4a8e7d58547b8c93196925de7342",
+      "visit_id": "4b3f4a9b03444697a69bd0a20b8eec4c",
+      "role": "nurse",
+      "previous_owner": "1d2c5a047a684caa844ecfc6b1b76261",
+      "new_owner": "719d29d7234d451f9c89a5512d3c1c5d",
+      "previous_owner_label": "护士娄若沅",
+      "new_owner_label": "护士冼宜棠",
+      "earliest": "2026-06-24T02:03:00.000+00:00",
+      "latest": "2026-06-24T02:03:00.000+00:00",
+      "retry": false,
+      "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+      "actor_label": "合成来源核对医院终端"
+    },
+    "HD": {
+      "request_id": "5d1ba09fe6ce5fc2a94023866ed5d769",
+      "visit_id": "964b38630a444482b4e0d187a5558183",
+      "role": "doctor",
+      "previous_owner": "a2c791488b80464a87463054ab44c8a5",
+      "new_owner": "b98ae04ce53d4857b2e910b0523c2fd2",
+      "previous_owner_label": "医生费云斯",
+      "new_owner_label": "医生祁南圻",
+      "earliest": "2026-06-24T02:26:00.000+00:00",
+      "latest": "2026-06-24T02:26:00.000+00:00",
+      "retry": false,
+      "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+      "actor_label": "合成来源核对医院终端"
+    },
+    "TD": {
+      "request_id": "2b029cf9f5fa5a62961e9272b8e9a7af",
+      "visit_id": "d2281dd5693642d1a0e6c4367d654dd2",
+      "role": "doctor",
+      "previous_owner": "743b695ac02d48bf91140e4b9bffe184",
+      "new_owner": "a2c791488b80464a87463054ab44c8a5",
+      "previous_owner_label": "医生嵇书庭",
+      "new_owner_label": "医生费云斯",
+      "earliest": "2026-06-24T02:51:00.000+00:00",
+      "latest": "2026-06-24T02:51:00.000+00:00",
+      "retry": false,
+      "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+      "actor_label": "合成来源核对医院终端"
+    },
+    "HDA": {
+      "request_id": "2517535874b058daaddb3c57a271791d",
+      "visit_id": "964b38630a444482b4e0d187a5558183",
+      "role": "doctor",
+      "previous_owner": "b98ae04ce53d4857b2e910b0523c2fd2",
+      "new_owner": "743b695ac02d48bf91140e4b9bffe184",
+      "previous_owner_label": "医生祁南圻",
+      "new_owner_label": "医生嵇书庭",
+      "earliest": "2026-06-24T06:12:00.000+00:00",
+      "latest": "2026-06-24T06:12:00.000+00:00",
+      "retry": false,
+      "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+      "actor_label": "合成来源核对医院终端"
+    }
+  },
+  "pending_from_real_scheduler": {
+    "QH": {
+      "id": "216e149c188a4590965cf1815877ba1d",
+      "visit_id": "964b38630a444482b4e0d187a5558183",
+      "cutoff": "2026-06-24T01:55:00.000+00:00",
+      "nurse_id": "ce35ff9a6a4e4166b841424cd8c190d0",
+      "nurse_available": false,
+      "eligible_successor": true
+    },
+    "QT": {
+      "id": "6f50f7b86967499196cf1827a666fce4",
+      "visit_id": "d2281dd5693642d1a0e6c4367d654dd2",
+      "cutoff": "2026-06-24T02:17:00.000+00:00",
+      "nurse_id": "1d2c5a047a684caa844ecfc6b1b76261",
+      "nurse_available": true,
+      "eligible_successor": true
+    },
+    "QZ": {
+      "id": "c2e77df74c2b448b8fc8a2ee6b348e81",
+      "visit_id": "87fc5a8da4b34fcfa8176865ff6d9976",
+      "cutoff": "2026-06-24T02:42:00.000+00:00",
+      "nurse_id": "f08e59003ced4cd8855a018ffc4e1123",
+      "nurse_available": false,
+      "eligible_successor": true
+    },
+    "QR": {
+      "id": "89f363b4cc074d80a9672a66e16f29fb",
+      "visit_id": "4b3f4a9b03444697a69bd0a20b8eec4c",
+      "cutoff": "2026-06-24T03:06:00.000+00:00",
+      "nurse_id": "719d29d7234d451f9c89a5512d3c1c5d",
+      "nurse_available": false,
+      "eligible_successor": false
+    },
+    "QL": {
+      "id": "638f07aca11f460bbe9da282a276a437",
+      "visit_id": "a80aadffc5cc4366a391764193b490b2",
+      "cutoff": "2026-06-24T06:33:00.000+00:00",
+      "nurse_id": "06a18f0ed29441409db165482dc88c3c",
+      "nurse_available": false,
+      "eligible_successor": true
+    }
+  },
+  "first_question_count": 8,
+  "arms": {
+    "learned": {
+      "restarted_after_writes": true,
+      "matched_original_seed_state": true,
+      "direct_controls": {
+        "all_day_register": {
+          "visit": null,
+          "start": "2026-06-23T16:00:00.000+00:00",
+          "end": "2026-06-24T15:59:00.000+00:00",
+          "timezone": "Asia/Shanghai",
+          "withdrawn": null,
+          "backup_stopped": null,
+          "unknown_time_count": 0,
+          "entries": [
+            {
+              "sequence": 6,
+              "visit_id": "964b38630a444482b4e0d187a5558183",
+              "request_id": "2517535874b058daaddb3c57a271791d",
+              "role": "doctor",
+              "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+              "actor_label": "合成来源核对医院终端",
+              "previous_owner": "b98ae04ce53d4857b2e910b0523c2fd2",
+              "previous_owner_label": "医生祁南圻",
+              "new_owner": "743b695ac02d48bf91140e4b9bffe184",
+              "new_owner_label": "医生嵇书庭",
+              "plan_revision": 1,
+              "assigned_at": "2026-06-24T06:12:00.000+00:00",
+              "time_source": "transfer",
+              "withdrawn": false,
+              "backup_stopped": false
+            },
+            {
+              "sequence": 5,
+              "visit_id": "d2281dd5693642d1a0e6c4367d654dd2",
+              "request_id": "2b029cf9f5fa5a62961e9272b8e9a7af",
+              "role": "doctor",
+              "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+              "actor_label": "合成来源核对医院终端",
+              "previous_owner": "743b695ac02d48bf91140e4b9bffe184",
+              "previous_owner_label": "医生嵇书庭",
+              "new_owner": "a2c791488b80464a87463054ab44c8a5",
+              "new_owner_label": "医生费云斯",
+              "plan_revision": 1,
+              "assigned_at": "2026-06-24T02:51:00.000+00:00",
+              "time_source": "transfer",
+              "withdrawn": false,
+              "backup_stopped": false
+            },
+            {
+              "sequence": 4,
+              "visit_id": "964b38630a444482b4e0d187a5558183",
+              "request_id": "5d1ba09fe6ce5fc2a94023866ed5d769",
+              "role": "doctor",
+              "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+              "actor_label": "合成来源核对医院终端",
+              "previous_owner": "a2c791488b80464a87463054ab44c8a5",
+              "previous_owner_label": "医生费云斯",
+              "new_owner": "b98ae04ce53d4857b2e910b0523c2fd2",
+              "new_owner_label": "医生祁南圻",
+              "plan_revision": 1,
+              "assigned_at": "2026-06-24T02:26:00.000+00:00",
+              "time_source": "transfer",
+              "withdrawn": false,
+              "backup_stopped": false
+            },
+            {
+              "sequence": 3,
+              "visit_id": "4b3f4a9b03444697a69bd0a20b8eec4c",
+              "request_id": "7e8e4a8e7d58547b8c93196925de7342",
+              "role": "nurse",
+              "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+              "actor_label": "合成来源核对医院终端",
+              "previous_owner": "1d2c5a047a684caa844ecfc6b1b76261",
+              "previous_owner_label": "护士娄若沅",
+              "new_owner": "719d29d7234d451f9c89a5512d3c1c5d",
+              "new_owner_label": "护士冼宜棠",
+              "plan_revision": 1,
+              "assigned_at": "2026-06-24T02:03:00.000+00:00",
+              "time_source": "transfer",
+              "withdrawn": false,
+              "backup_stopped": false
+            },
+            {
+              "sequence": 2,
+              "visit_id": "964b38630a444482b4e0d187a5558183",
+              "request_id": "12b52c4222605230987446a5b593f52d",
+              "role": "nurse",
+              "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+              "actor_label": "合成来源核对医院终端",
+              "previous_owner": "06a18f0ed29441409db165482dc88c3c",
+              "previous_owner_label": "护士步澄禾",
+              "new_owner": "ce35ff9a6a4e4166b841424cd8c190d0",
+              "new_owner_label": "护士杭映汐",
+              "plan_revision": 1,
+              "assigned_at": "2026-06-24T01:43:00.000+00:00",
+              "time_source": "transfer",
+              "withdrawn": false,
+              "backup_stopped": false
+            },
+            {
+              "sequence": 1,
+              "visit_id": "d2281dd5693642d1a0e6c4367d654dd2",
+              "request_id": "d8cc293d8977562eb61045f3f3b328d0",
+              "role": "nurse",
+              "actor_id": "4cd6edb1bd4347c98f75572174e1ce0b",
+              "actor_label": "合成来源核对医院终端",
+              "previous_owner": "f08e59003ced4cd8855a018ffc4e1123",
+              "previous_owner_label": "护士伍曼溪",
+              "new_owner": "1d2c5a047a684caa844ecfc6b1b76261",
+              "new_owner_label": "护士娄若沅",
+              "plan_revision": 1,
+              "assigned_at": "2026-06-24T00:17:00.000+00:00",
+              "time_source": "transfer",
+              "withdrawn": false,
+              "backup_stopped": false
+            }
+          ],
+          "next_before": null
+        },
+        "all_day_queue": {
+          "start": "2026-06-23T16:00:00.000+00:00",
+          "end": "2026-06-24T15:59:00.000+00:00",
+          "as_of": "2026-06-24T07:01:00.000+00:00",
+          "checkins": {
+            "total": 5,
+            "on_time": 0,
+            "late": 0,
+            "skipped": 0,
+            "unreported": 5
+          },
+          "cases": [
+            {
+              "id": "964b38630a444482b4e0d187a5558183",
+              "nurse_id": "ce35ff9a6a4e4166b841424cd8c190d0",
+              "nurse": "护士杭映汐",
+              "nurse_available": false,
+              "eligible_successor": true,
+              "patient_entry_stopped": false,
+              "events": [
+                {
+                  "kind": "open_contact",
+                  "at": "2026-06-24T01:55:00.000+00:00",
+                  "elapsed": true,
+                  "contact_status": "new",
+                  "next_callback": null
+                }
+              ]
+            },
+            {
+              "id": "d2281dd5693642d1a0e6c4367d654dd2",
+              "nurse_id": "1d2c5a047a684caa844ecfc6b1b76261",
+              "nurse": "护士娄若沅",
+              "nurse_available": true,
+              "eligible_successor": true,
+              "patient_entry_stopped": false,
+              "events": [
+                {
+                  "kind": "open_contact",
+                  "at": "2026-06-24T02:17:00.000+00:00",
+                  "elapsed": true,
+                  "contact_status": "new",
+                  "next_callback": null
+                }
+              ]
+            },
+            {
+              "id": "87fc5a8da4b34fcfa8176865ff6d9976",
+              "nurse_id": "f08e59003ced4cd8855a018ffc4e1123",
+              "nurse": "护士伍曼溪",
+              "nurse_available": false,
+              "eligible_successor": true,
+              "patient_entry_stopped": false,
+              "events": [
+                {
+                  "kind": "open_contact",
+                  "at": "2026-06-24T02:42:00.000+00:00",
+                  "elapsed": true,
+                  "contact_status": "new",
+                  "next_callback": null
+                }
+              ]
+            },
+            {
+              "id": "4b3f4a9b03444697a69bd0a20b8eec4c",
+              "nurse_id": "719d29d7234d451f9c89a5512d3c1c5d",
+              "nurse": "护士冼宜棠",
+              "nurse_available": false,
+              "eligible_successor": false,
+              "patient_entry_stopped": false,
+              "events": [
+                {
+                  "kind": "open_contact",
+                  "at": "2026-06-24T03:06:00.000+00:00",
+                  "elapsed": true,
+                  "contact_status": "new",
+                  "next_callback": null
+                }
+              ]
+            },
+            {
+              "id": "a80aadffc5cc4366a391764193b490b2",
+              "nurse_id": "06a18f0ed29441409db165482dc88c3c",
+              "nurse": "护士步澄禾",
+              "nurse_available": false,
+              "eligible_successor": true,
+              "patient_entry_stopped": false,
+              "events": [
+                {
+                  "kind": "open_contact",
+                  "at": "2026-06-24T06:33:00.000+00:00",
+                  "elapsed": true,
+                  "contact_status": "new",
+                  "next_callback": null
+                }
+              ]
+            }
+          ]
+        },
+        "question_window_queue_matches": true
+      },
+      "rows": []
+    }
+  },
+  "browser": {
+    "id": "S05",
+    "http": 200,
+    "request": {
+      "visit": "964b38630a444482b4e0d187a5558183",
+      "question": "核交班用的，6 月 24 日北京时间上午 9 点到 11 点半，手上这个病例实际换过护士吗？有就给我原请求号和前后两位护士。顺便把同一个班里，全班待办中原护士不在、又有人能接的病例列一下。"
+    },
+    "request_matches": true,
+    "body": {
+      "status": "clarify",
+      "answer": "口述条件可能指向特定病例；请使用该病例编号，并移除无法核实的称呼。",
+      "facts": [],
+      "tools": [],
+      "scope": {
+        "visit": "964b38630a444482b4e0d187a5558183",
+        "start": "2026-06-24T09:00",
+        "end": "2026-06-24T11:30",
+        "timezone": "Asia/Shanghai"
+      },
+      "skill_version": "ward-handoff/1",
+      "question_version": 5,
+      "route": "learned",
+      "clarification": "case_scope"
+    },
+    "visible": "助手核对结果\n\n口述条件可能指向特定病例；请使用该病例编号，并移除无法核实的称呼。\n\n修改随访编号\n改问所选病例的交班原件",
+    "actual_tool_calls": [],
+    "business_and_audit_state_unchanged": true
+  }
+}

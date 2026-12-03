@@ -1,0 +1,143 @@
+diff --git a/continucare_v2/web/pilot.js b/continucare_v2/web/pilot.js
+index 51fea56..1b094da 100644
+--- a/continucare_v2/web/pilot.js
++++ b/continucare_v2/web/pilot.js
+@@ -11979,26 +11979,11 @@ function terminalHandoffRegister(selectedVisit) {
+   const results = h("section", { "aria-label": "交班核对结果", "aria-live": "polite" });
+   const ledger = h("button", { type: "submit", class: "primary" }, "查交班原件");
+   const ask = h("button", { type: "submit", class: "secondary" }, "问交班助手");
+-  const role = h("select", { id: "handoff-question-role" },
+-    h("option", { value: "" }, "护士和医生"), h("option", { value: "护士" }, "护士"), h("option", { value: "医生" }, "医生"));
+-  const help = h("p", { class: "helper", role: "status" });
+-  const common = h("div", { id: "handoff-common-questions", role: "group", "aria-label": "常用问题", hidden: true },
+-    h("p", { class: "helper" }, "按上方的编号和班次填写问题。核对后可修改，再点「问交班助手」。"),
+-    h("div", { class: "pilot-field" }, h("label", { for: role.id, class: "field-label" }, "历史交班人员类别"), role),
+-    h("div", { class: "care-actions" },
+-      button("已发生的交班", "secondary", () => fillQuestion("history")),
+-      button("当前可转交的病例", "secondary", () => fillQuestion("candidates")),
+-      button("同时核对两项", "secondary", () => fillQuestion("both"))), help);
+-  const showCommon = button("选择常用问题", "subtle", control => {
+-    common.hidden = !common.hidden;
+-    control.setAttribute("aria-expanded", String(!common.hidden));
+-  }, { "aria-controls": common.id, "aria-expanded": "false" });
+   const form = h("form", { class: "care-form pilot-form" },
+     field("visit", "交班查询编号（12 位或完整编号）", selectedVisit?.toUpperCase() || "",
+       { id: "handoff-ledger-visit", required: false, maxlength: 32 }),
+     field("start", "班次开始（北京时间）", "", { id: "handoff-ledger-start", type: "datetime-local", required: false }),
+     field("end", "班次结束（北京时间）", "", { id: "handoff-ledger-end", type: "datetime-local", required: false }),
+-    showCommon, common,
+     field("question", "向助手提问", "", { id: "handoff-ledger-question", required: false, maxlength: 400,
+       placeholder: "例如：这个班次实际交接了哪些病例？" }),
+     h("div", { class: "care-actions" }, ledger, ask));
+@@ -12010,36 +11995,6 @@ function terminalHandoffRegister(selectedVisit) {
+     generation += 1;
+     results.replaceChildren();
+   }
+-  let generatedWording;
+-  function fillQuestion(kind) {
+-    const { visit, start, end, question } = form.elements;
+-    const number = visit.value.trim();
+-    function missing(input, message) {
+-      if (question.value === generatedWording) question.value = "";
+-      generatedWording = undefined;
+-      help.textContent = message;
+-      input.focus();
+-    }
+-    if (number && !/^(?:[a-f0-9]{12}|[a-f0-9]{32})$/i.test(number)) {
+-      return missing(visit, "请核对 12 位或完整随访编号。");
+-    }
+-    if (!number && !start.value && !end.value && kind === "history") {
+-      return missing(visit, "请填写随访编号，或选择完整的班次起止时间。");
+-    }
+-    if (kind !== "history" || start.value || end.value) {
+-      if (!start.value) return missing(start, "请填写要核对的班次开始时间。");
+-      if (!end.value || end.value <= start.value) return missing(end, "请填写晚于开始时间的班次结束时间。");
+-    }
+-    const history = number ? "请列出所选病例的" + role.value + "交班原件。"
+-      : role.value ? "这个班次实际发生了哪些" + role.value + "交接？" : "这个班次实际交接了哪些病例？";
+-    const candidates = number ? "所选病例在这个班次现在可以转交护士吗？" : "这个班次哪些病例现在可以转交护士？";
+-    generatedWording = kind === "both" ? history + "同时，" + candidates : kind === "history" ? history : candidates;
+-    question.value = generatedWording;
+-    clear();
+-    help.textContent = "";
+-    question.focus();
+-    question.setSelectionRange(0, 0);
+-  }
+   async function lookup(query, question, before) {
+     const pending = ++generation;
+     const current = () => generation === pending && panel.isConnected && panel.open;
+@@ -12078,11 +12033,6 @@ function terminalHandoffRegister(selectedVisit) {
+     results.replaceChildren(...content);
+     heading.focus();
+   }
+-  form.elements.question.addEventListener("keydown", event => {
+-    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+-    event.preventDefault();
+-    form.requestSubmit(ask);
+-  });
+   form.addEventListener("submit", event => {
+     event.preventDefault();
+     const values = new FormData(form);
+@@ -12097,12 +12047,7 @@ function terminalHandoffRegister(selectedVisit) {
+     clear();
+     void run(event.submitter || ledger, () => lookup(query, question));
+   });
+-  form.addEventListener("input", event => {
+-    if (event.target === form.elements.question) generatedWording = undefined;
+-    help.textContent = "";
+-    form.elements.question.setCustomValidity("");
+-    clear();
+-  });
++  form.addEventListener("input", () => { form.elements.question.setCustomValidity(""); clear(); });
+   panel.addEventListener("toggle", () => { if (!panel.open) clear(); });
+   return panel;
+ }
+diff --git a/tests_v2/test_handoff_register_browser.py b/tests_v2/test_handoff_register_browser.py
+index d59f997..6566092 100644
+--- a/tests_v2/test_handoff_register_browser.py
++++ b/tests_v2/test_handoff_register_browser.py
+@@ -88,44 +88,6 @@ def test_terminal_finds_two_transfers_and_checks_evidence_after_restart(cadence,
+         expect(results.get_by_role("heading", name="交班原件")).to_be_visible()
+         expect(results.get_by_role("listitem")).to_have_count(1)
+
+-        questions_sent = []
+-        desk.on("request", lambda req: questions_sent.append(req.post_data_json)
+-                if req.url.endswith("/api/terminal/handoff-question") else None)
+-        panel.get_by_text("选择常用问题", exact=True).click()
+-        panel.get_by_label("历史交班人员类别").select_option(label="护士")
+-        end = panel.get_by_label("班次结束（北京时间）")
+-        end_value = end.input_value()
+-        end.fill("")
+-        both = panel.get_by_role("button", name="同时核对两项")
+-        both.click()
+-        expect(end).to_be_focused()
+-        expect(panel.get_by_label("向助手提问")).to_have_value("")
+-        expect(panel.get_by_text("请填写晚于开始时间的班次结束时间。")).to_be_visible()
+-        end.fill(end_value)
+-        both.click()
+-        wording = "请列出所选病例的护士交班原件。同时，所选病例在这个班次现在可以转交护士吗？"
+-        expect(panel.get_by_label("向助手提问")).to_have_value(wording)
+-        assert questions_sent == []
+-        with desk.expect_response("**/api/terminal/handoff-question") as guided:
+-            panel.get_by_label("向助手提问").press("Enter")
+-        assert len(questions_sent) == 1 and set(questions_sent[0]) == {"visit", "start", "end", "question"}
+-        assert questions_sent[0]["question"] == wording
+-        response = guided.value.json()
+-        assert response["tools"] == ["handoff_register", "shift_window"]
+-        assert [fact["request_id"] for fact in response["facts"] if fact["kind"] == "transfer"] == [first["request_id"]]
+-        expect(results).to_contain_text("未查到当前可转交的病例")
+-
+-        # A failed regeneration clears an obsolete preset, while preserving a clinician's manual wording.
+-        end.fill("")
+-        both.click()
+-        field = panel.get_by_label("向助手提问")
+-        expect(field).to_have_value("")
+-        panel.get_by_role("button", name="问交班助手").click()
+-        assert len(questions_sent) == 1
+-        field.fill("这条问题我还在核对")
+-        both.click()
+-        expect(field).to_have_value("这条问题我还在核对")
+-
+
+ def test_older_page_cannot_replace_another_cases_result(cadence, browser):
+     _, move, scheduler = cadence

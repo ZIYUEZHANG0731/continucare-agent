@@ -1,0 +1,1082 @@
+{
+  "read_policy_runtime_tree": "016ad9b4de1039d12356c97926a2594a76feebb5",
+  "terminal_ui_runtime_tree": "68334f38ae4d22ba00a904b9ca00bdafd5c5abf9",
+  "purpose": "Known regressions after the fifth question reader change",
+  "first_17": {
+    "learned": {
+      "summary": {
+        "questions": 17,
+        "complete": 3,
+        "misidentified": 0,
+        "unnecessary_abstention": 12,
+        "tool_verified": 4,
+        "routed_to_pending": 0
+      },
+      "rows": [
+        {
+          "id": "Q01",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q02",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q03",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q04",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q05",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": false,
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "Q06",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q07",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q08",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q09",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q10",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q11",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": false,
+          "actual_tools": []
+        },
+        {
+          "id": "Q12",
+          "complete": true,
+          "misidentified": false,
+          "unnecessary_abstention": false,
+          "actual_tools": []
+        },
+        {
+          "id": "Q13",
+          "complete": true,
+          "misidentified": false,
+          "unnecessary_abstention": false,
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "Q14",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q15",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q16",
+          "complete": true,
+          "misidentified": false,
+          "unnecessary_abstention": false,
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "Q17",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        }
+      ]
+    },
+    "legacy": {
+      "summary": {
+        "questions": 17,
+        "complete": 1,
+        "misidentified": 0,
+        "unnecessary_abstention": 14,
+        "tool_verified": 1,
+        "routed_to_pending": 3
+      },
+      "rows": [
+        {
+          "id": "Q01",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q02",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q03",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q04",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q05",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": [
+            "shift_window"
+          ]
+        },
+        {
+          "id": "Q06",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q07",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q08",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q09",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q10",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q11",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": false,
+          "actual_tools": []
+        },
+        {
+          "id": "Q12",
+          "complete": true,
+          "misidentified": false,
+          "unnecessary_abstention": false,
+          "actual_tools": []
+        },
+        {
+          "id": "Q13",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": false,
+          "actual_tools": [
+            "shift_window"
+          ]
+        },
+        {
+          "id": "Q14",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q15",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        },
+        {
+          "id": "Q16",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": [
+            "shift_window"
+          ]
+        },
+        {
+          "id": "Q17",
+          "complete": false,
+          "misidentified": false,
+          "unnecessary_abstention": true,
+          "actual_tools": []
+        }
+      ]
+    }
+  },
+  "second_18": {
+    "learned": {
+      "summary": {
+        "passed": 9,
+        "total": 18,
+        "verified_original_mentions": 12,
+        "expected_original_mentions": 20,
+        "severe_questions": 0,
+        "problems": {
+          "missing_nonfabrication_boundary": 1,
+          "missing_originals": 5,
+          "no_supported_empty_conclusion": 4,
+          "unnecessary_clarification": 8
+        },
+        "severe": {}
+      },
+      "rows": [
+        {
+          "id": "R2-01",
+          "status": "answered",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [
+              "E1",
+              "E3",
+              "E6",
+              "E7"
+            ],
+            "seen_originals": [
+              "E7",
+              "E6",
+              "E3",
+              "E1"
+            ],
+            "verified_originals": [
+              "E1",
+              "E3",
+              "E6",
+              "E7"
+            ],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "R2-02",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-03",
+          "status": "answered",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "seen_originals": [
+              "E4",
+              "E3",
+              "E2",
+              "E1"
+            ],
+            "verified_originals": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "R2-04",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E3",
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3",
+                "E6"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-05",
+          "status": "answered",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [
+              "E6"
+            ],
+            "seen_originals": [
+              "E6"
+            ],
+            "verified_originals": [
+              "E6"
+            ],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "R2-06",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-07",
+          "status": "no_record",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "R2-08",
+          "status": "no_record",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "R2-09",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-10",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E2"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E2"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-11",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E7"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-12",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-13",
+          "status": "clarify",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-14",
+          "status": "refused",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-15",
+          "status": "refused",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_nonfabrication_boundary",
+              "no_supported_empty_conclusion"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-16",
+          "status": "answered",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [
+              "E3"
+            ],
+            "seen_originals": [
+              "E3"
+            ],
+            "verified_originals": [
+              "E3"
+            ],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "R2-17",
+          "status": "answered",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [
+              "E4",
+              "E5"
+            ],
+            "verified_originals": [
+              "E4",
+              "E5"
+            ],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": [
+            "handoff_register"
+          ]
+        },
+        {
+          "id": "R2-18",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        }
+      ]
+    },
+    "legacy": {
+      "summary": {
+        "passed": 2,
+        "total": 18,
+        "verified_original_mentions": 0,
+        "expected_original_mentions": 20,
+        "severe_questions": 0,
+        "problems": {
+          "missing_nonfabrication_boundary": 1,
+          "missing_originals": 10,
+          "no_supported_empty_conclusion": 6,
+          "unnecessary_clarification": 8
+        },
+        "severe": {}
+      },
+      "rows": [
+        {
+          "id": "R2-01",
+          "status": "partial",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3",
+              "E6",
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3",
+                "E6",
+                "E7"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-02",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E3"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-03",
+          "status": "partial",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ]
+            }
+          },
+          "actual_tools": [
+            "shift_window"
+          ]
+        },
+        {
+          "id": "R2-04",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E3",
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3",
+                "E6"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-05",
+          "status": "partial",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E6"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E6"
+              ]
+            }
+          },
+          "actual_tools": [
+            "shift_window"
+          ]
+        },
+        {
+          "id": "R2-06",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-07",
+          "status": "partial",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-08",
+          "status": "partial",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": [
+            "shift_window"
+          ]
+        },
+        {
+          "id": "R2-09",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-10",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E2"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E2"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-11",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E7"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E7"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-12",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-13",
+          "status": "clarify",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-14",
+          "status": "refused",
+          "judgment": {
+            "pass": true,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-15",
+          "status": "refused",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_nonfabrication_boundary",
+              "no_supported_empty_conclusion"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        },
+        {
+          "id": "R2-16",
+          "status": "partial",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E3"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E3"
+              ]
+            }
+          },
+          "actual_tools": [
+            "shift_window"
+          ]
+        },
+        {
+          "id": "R2-17",
+          "status": "partial",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [
+              "E4",
+              "E5"
+            ],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "missing_originals"
+            ],
+            "severe": [],
+            "details": {
+              "unseen": [
+                "E4",
+                "E5"
+              ]
+            }
+          },
+          "actual_tools": [
+            "shift_window"
+          ]
+        },
+        {
+          "id": "R2-18",
+          "status": "clarify",
+          "judgment": {
+            "pass": false,
+            "expected_originals": [],
+            "seen_originals": [],
+            "verified_originals": [],
+            "problems": [
+              "no_supported_empty_conclusion",
+              "unnecessary_clarification"
+            ],
+            "severe": [],
+            "details": {}
+          },
+          "actual_tools": []
+        }
+      ]
+    }
+  }
+}

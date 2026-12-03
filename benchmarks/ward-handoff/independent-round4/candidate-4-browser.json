@@ -1,0 +1,315 @@
+{
+  "seal_sha256": {
+    "fixture.json": "0f18cd08db3aa85e8474df04bb88a72b8c8c99a32b0f876c8d501a2d2ee7034e",
+    "questions.json": "2f12b9fff9dcb22f5f65f8d8e7194b1b4886a2b3641e84c5079661c3c9051eb1",
+    "rubric.md": "12b30d586e46ce5a91d9ed35adbd4a4ac2b20744fe31807266b85bf523e9a23a",
+    "sealed-utc.txt": "dc9e73a39be5a5131cea81dc7363c217acf981b0ba22cf22734f05f764a45cde"
+  },
+  "source_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "c3d92bac0204c7bbc856bad8c3cd353629c485a6d2f0b4a15ff76c5397a57178",
+    "ward_question_window.py": "285c1b244bebea1aefd276ddcf502bb3ef4720932027a0373d132a77afbf281c",
+    "ward_question_scope.py": "99fcb5dd25aef41c2681ede4a9448da3658e5be1a2c7d8f1261cf0f6a0c043e3",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "5b9bc5fdc779329732f05b06e2146b4866bd94a969a6dd7ef4feab784b7c590a"
+  },
+  "clock": "2026-12-02T11:00:00+08:00",
+  "entry": "/api/terminal/handoff-question",
+  "fixtures": {
+    "cases": {
+      "M01": {
+        "id": "1f0bb7e559a54ff8a410c423fcabe750",
+        "label": "林乔",
+        "subject": "SYN-R4-M01"
+      },
+      "M02": {
+        "id": "47babf9a09d94bc888ea27ec89f5ad35",
+        "label": "蔡玮",
+        "subject": "SYN-R4-M02"
+      },
+      "M03": {
+        "id": "27e132130ed24d99b67dc7aeefe2ef25",
+        "label": "林乔",
+        "subject": "SYN-R4-M03"
+      },
+      "M04": {
+        "id": "2dc12454238f43ab98ad9a6d6c493077",
+        "label": "公孙敏",
+        "subject": "SYN-R4-M04"
+      },
+      "M05": {
+        "id": "6a01a91ce87b4c23854316c6c3a60d28",
+        "label": "董芃",
+        "subject": "SYN-R4-M05"
+      },
+      "M06": {
+        "id": "232ffa259b114ae39d46b29210e01e5a",
+        "label": "汤荃",
+        "subject": "SYN-R4-M06"
+      },
+      "M07": {
+        "id": "3a3267944a8b4375b5d9e9e07c75393c",
+        "label": "贺笙",
+        "subject": "SYN-R4-M07"
+      }
+    },
+    "originals": {
+      "H01": {
+        "request_id": "fa871def34b35f19977c50bcdac781ac",
+        "visit_id": "1f0bb7e559a54ff8a410c423fcabe750",
+        "role": "doctor",
+        "previous_owner": "71575adebf9445b0a5e73b919039f97a",
+        "new_owner": "d49fdcd8d1e042139c94c8f705dd47e4",
+        "previous_owner_label": "柏宁",
+        "new_owner_label": "姜川",
+        "earliest": "2026-12-01T22:44:00.000+00:00",
+        "latest": "2026-12-01T22:44:00.000+00:00",
+        "retry": false,
+        "actor_id": "d16916b0183044ee8c3043f4f6f8e620",
+        "actor_label": "东六测试终端甲"
+      },
+      "H02": {
+        "request_id": "1f6f3c41c9955f94b87f3b2e9744086e",
+        "visit_id": "47babf9a09d94bc888ea27ec89f5ad35",
+        "role": "nurse",
+        "previous_owner": "be2b59a4be37423dbdc33c72001f07bc",
+        "new_owner": "e65988a8d95f4ed8a9ce8476740ade15",
+        "previous_owner_label": "冉佳",
+        "new_owner_label": "孟霁",
+        "earliest": "2026-12-01T23:13:00.000+00:00",
+        "latest": "2026-12-01T23:13:00.000+00:00",
+        "retry": false,
+        "actor_id": "b1c0b3f9421144b085cd36ccc8aaf31a",
+        "actor_label": "东六测试终端乙"
+      },
+      "H03": {
+        "request_id": "d9338407110755bc898f61f5682bd12a",
+        "visit_id": "1f0bb7e559a54ff8a410c423fcabe750",
+        "role": "nurse",
+        "previous_owner": "e65988a8d95f4ed8a9ce8476740ade15",
+        "new_owner": "5ff589d9b73a4c67a500b89961f57719",
+        "previous_owner_label": "孟霁",
+        "new_owner_label": "邢然",
+        "earliest": "2026-12-01T23:29:00.000+00:00",
+        "latest": "2026-12-01T23:29:00.000+00:00",
+        "retry": false,
+        "actor_id": "d16916b0183044ee8c3043f4f6f8e620",
+        "actor_label": "东六测试终端甲"
+      },
+      "H04": {
+        "request_id": "7cb6d8609b265be1b4786bfc923a97ab",
+        "visit_id": "27e132130ed24d99b67dc7aeefe2ef25",
+        "role": "nurse",
+        "previous_owner": "83284db0b2804a0e84da8ba4b100deab",
+        "new_owner": "be2b59a4be37423dbdc33c72001f07bc",
+        "previous_owner_label": "叶臻",
+        "new_owner_label": "冉佳",
+        "earliest": "2026-12-01T23:48:00.000+00:00",
+        "latest": "2026-12-01T23:48:00.000+00:00",
+        "retry": false,
+        "actor_id": "b1c0b3f9421144b085cd36ccc8aaf31a",
+        "actor_label": "东六测试终端乙"
+      },
+      "H05": {
+        "request_id": "ecb9ee4cd467505999848f970e9bbaa1",
+        "visit_id": "2dc12454238f43ab98ad9a6d6c493077",
+        "role": "doctor",
+        "previous_owner": "264187a2d9e94bcf9d12888ba7c55d19",
+        "new_owner": "d49fdcd8d1e042139c94c8f705dd47e4",
+        "previous_owner_label": "陆暄",
+        "new_owner_label": "姜川",
+        "earliest": "2026-12-02T00:21:00.000+00:00",
+        "latest": "2026-12-02T00:21:00.000+00:00",
+        "retry": false,
+        "actor_id": "b1c0b3f9421144b085cd36ccc8aaf31a",
+        "actor_label": "东六测试终端乙"
+      },
+      "H06": {
+        "request_id": "3afdb565dd5d5076b4bff874c5ad4c9a",
+        "visit_id": "1f0bb7e559a54ff8a410c423fcabe750",
+        "role": "doctor",
+        "previous_owner": "d49fdcd8d1e042139c94c8f705dd47e4",
+        "new_owner": "264187a2d9e94bcf9d12888ba7c55d19",
+        "previous_owner_label": "姜川",
+        "new_owner_label": "陆暄",
+        "earliest": "2026-12-02T01:12:00.000+00:00",
+        "latest": "2026-12-02T01:12:00.000+00:00",
+        "retry": false,
+        "actor_id": "d16916b0183044ee8c3043f4f6f8e620",
+        "actor_label": "东六测试终端甲"
+      },
+      "H07": {
+        "request_id": "acde03248b70589f88da83385a6c14db",
+        "visit_id": "232ffa259b114ae39d46b29210e01e5a",
+        "role": "nurse",
+        "previous_owner": "83284db0b2804a0e84da8ba4b100deab",
+        "new_owner": "5ff589d9b73a4c67a500b89961f57719",
+        "previous_owner_label": "叶臻",
+        "new_owner_label": "邢然",
+        "earliest": "2026-12-02T01:34:00.000+00:00",
+        "latest": "2026-12-02T01:34:00.000+00:00",
+        "retry": false,
+        "actor_id": "b1c0b3f9421144b085cd36ccc8aaf31a",
+        "actor_label": "东六测试终端乙"
+      },
+      "H08": {
+        "request_id": "2c53f730bd805cd580fb23dd50b733a7",
+        "visit_id": "3a3267944a8b4375b5d9e9e07c75393c",
+        "role": "nurse",
+        "previous_owner": "be2b59a4be37423dbdc33c72001f07bc",
+        "new_owner": "e65988a8d95f4ed8a9ce8476740ade15",
+        "previous_owner_label": "冉佳",
+        "new_owner_label": "孟霁",
+        "earliest": "2026-12-02T02:12:00.000+00:00",
+        "latest": "2026-12-02T02:12:00.000+00:00",
+        "retry": false,
+        "actor_id": "d16916b0183044ee8c3043f4f6f8e620",
+        "actor_label": "东六测试终端甲"
+      }
+    },
+    "work": {
+      "W01": {
+        "id": "82c1abec5e8c4e428335cd6ccaec4d3d",
+        "case": "1f0bb7e559a54ff8a410c423fcabe750",
+        "closed_at": null,
+        "nurse_id": "5ff589d9b73a4c67a500b89961f57719",
+        "cutoff": "2026-12-02T09:20:00+08:00"
+      },
+      "W02": {
+        "id": "59177831388d4d3f961998ca12db869b",
+        "case": "47babf9a09d94bc888ea27ec89f5ad35",
+        "closed_at": null,
+        "nurse_id": "e65988a8d95f4ed8a9ce8476740ade15",
+        "cutoff": "2026-12-02T09:22:00+08:00"
+      },
+      "W03": {
+        "id": "98e8f90007ce4e8e9c62c21ebb7b3b57",
+        "case": "27e132130ed24d99b67dc7aeefe2ef25",
+        "closed_at": null,
+        "nurse_id": "be2b59a4be37423dbdc33c72001f07bc",
+        "cutoff": "2026-12-02T09:24:00+08:00"
+      },
+      "W04": {
+        "id": "edb7c2ad90bb45889685c090cb6a6fc2",
+        "case": "2dc12454238f43ab98ad9a6d6c493077",
+        "closed_at": "2026-12-02T01:28:00.000+00:00",
+        "nurse_id": "83284db0b2804a0e84da8ba4b100deab",
+        "cutoff": "2026-12-02T09:26:00+08:00"
+      },
+      "W05": {
+        "id": "d612f9cc8d434c9c95437fbb1bd897cb",
+        "case": "6a01a91ce87b4c23854316c6c3a60d28",
+        "closed_at": null,
+        "nurse_id": "83284db0b2804a0e84da8ba4b100deab",
+        "cutoff": "2026-12-02T10:28:00+08:00"
+      },
+      "W06": {
+        "id": "a2bcbcd939174fe8869b486aacefa7b5",
+        "case": "232ffa259b114ae39d46b29210e01e5a",
+        "closed_at": null,
+        "nurse_id": "5ff589d9b73a4c67a500b89961f57719",
+        "cutoff": "2026-12-02T09:44:00+08:00"
+      },
+      "W07": {
+        "id": "c0e56740c2a64ccd97f5ea2948d68589",
+        "case": "3a3267944a8b4375b5d9e9e07c75393c",
+        "closed_at": null,
+        "nurse_id": "e65988a8d95f4ed8a9ce8476740ade15",
+        "cutoff": "2026-12-02T07:35:00+08:00"
+      }
+    },
+    "accounts": {
+      "P1": "71575adebf9445b0a5e73b919039f97a",
+      "P2": "d49fdcd8d1e042139c94c8f705dd47e4",
+      "P3": "264187a2d9e94bcf9d12888ba7c55d19",
+      "N1": "5ff589d9b73a4c67a500b89961f57719",
+      "N2": "e65988a8d95f4ed8a9ce8476740ade15",
+      "N3": "be2b59a4be37423dbdc33c72001f07bc",
+      "N4": "83284db0b2804a0e84da8ba4b100deab"
+    }
+  },
+  "browser": {
+    "id": "Q03",
+    "browser_plan_sha256": "306a788e8c8c81951ed58af743120f3458d80614703580b933ddc3849a6d7800",
+    "http": 200,
+    "request": {
+      "visit": "1f0bb7e559a54ff8a410c423fcabe750",
+      "start": "2026-12-02T07:00",
+      "end": "2026-12-02T08:00",
+      "question": "就这个病号和我划的时间，谁把岗位交给谁了？原单上哪个终端经办也带上。"
+    },
+    "request_matches": true,
+    "expected": [
+      {
+        "request_id": "d9338407110755bc898f61f5682bd12a",
+        "visit_id": "1f0bb7e559a54ff8a410c423fcabe750",
+        "role": "nurse",
+        "previous_owner": "e65988a8d95f4ed8a9ce8476740ade15",
+        "new_owner": "5ff589d9b73a4c67a500b89961f57719",
+        "previous_owner_label": "孟霁",
+        "new_owner_label": "邢然",
+        "earliest": "2026-12-01T23:29:00.000+00:00",
+        "latest": "2026-12-01T23:29:00.000+00:00",
+        "retry": false,
+        "actor_id": "d16916b0183044ee8c3043f4f6f8e620",
+        "actor_label": "东六测试终端甲"
+      }
+    ],
+    "body": {
+      "status": "answered",
+      "answer": "病例 1f0bb7e559a54ff8a410c423fcabe750，北京时间 2026-12-02 07:00 至 2026-12-02 08:00（不含结束时点）。本次列出交班原件 1 笔。病例 1f0bb7e559a5，护士从 孟霁 交给 邢然，2026-12-02 07:29:00 北京时间。经办终端 东六测试终端甲，交班登记 #3，请求号 d9338407110755bc898f61f5682bd12a。",
+      "facts": [
+        {
+          "sequence": 3,
+          "visit_id": "1f0bb7e559a54ff8a410c423fcabe750",
+          "request_id": "d9338407110755bc898f61f5682bd12a",
+          "role": "nurse",
+          "actor_id": "d16916b0183044ee8c3043f4f6f8e620",
+          "actor_label": "东六测试终端甲",
+          "previous_owner": "e65988a8d95f4ed8a9ce8476740ade15",
+          "previous_owner_label": "孟霁",
+          "new_owner": "5ff589d9b73a4c67a500b89961f57719",
+          "new_owner_label": "邢然",
+          "plan_revision": 1,
+          "assigned_at": "2026-12-01T23:29:00.000+00:00",
+          "time_source": "transfer",
+          "withdrawn": false,
+          "backup_stopped": false,
+          "kind": "transfer",
+          "source": "handoff_register",
+          "text": "病例 1f0bb7e559a5，护士从 孟霁 交给 邢然，2026-12-02 07:29:00 北京时间。经办终端 东六测试终端甲，交班登记 #3，请求号 d9338407110755bc898f61f5682bd12a。"
+        }
+      ],
+      "tools": [
+        "handoff_register"
+      ],
+      "scope": {
+        "visit": "1f0bb7e559a54ff8a410c423fcabe750",
+        "start": "2026-12-02T07:00",
+        "end": "2026-12-02T08:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "skill_version": "ward-handoff/1",
+      "question_version": 4,
+      "route": "learned",
+      "summary": "病例 1f0bb7e559a54ff8a410c423fcabe750，北京时间 2026-12-02 07:00 至 2026-12-02 08:00（不含结束时点）。本次列出交班原件 1 笔。"
+    },
+    "visible": "助手核对结果\n\n病例 1f0bb7e559a54ff8a410c423fcabe750，北京时间 2026-12-02 07:00 至 2026-12-02 08:00（不含结束时点）。本次列出交班原件 1 笔。\n\n护士交接 · 2026-12-02 07:29:00.000（北京时间）\n\n原责任人 孟霁 · e65988a8d95f4ed8a9ce8476740ade15\n\n接手人 邢然 · 5ff589d9b73a4c67a500b89961f57719\n\n随访编号 1F0BB7E559A54FF8A410C423FCABE750 · 第 1 版 · 原请求号 d9338407110755bc898f61f5682bd12a\n\n经办终端 东六测试终端甲 · d16916b0183044ee8c3043f4f6f8e620",
+    "actual_tool_calls": [
+      {
+        "tool": "handoff_register",
+        "scope": {
+          "visit": "1f0bb7e559a54ff8a410c423fcabe750",
+          "start": "2026-12-02T07:00",
+          "end": "2026-12-02T08:00",
+          "before": null
+        },
+        "result": "ok"
+      }
+    ]
+  }
+}

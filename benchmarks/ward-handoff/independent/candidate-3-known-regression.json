@@ -1,0 +1,682 @@
+{
+  "seal_sha256": "e69c78dbaf0c6be54d94d57ca3f679509d90c51e248755c44d10e9dea4bdc0b0",
+  "case_count": 17,
+  "source_sha256": {
+    "candidate": {
+      "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+      "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+      "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+      "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+      "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+      "ward_handoff_skill.py": "feeb56b7b498c5c7bc94f66abb886ee13c1c35ec35bafbdca9b82b5a9b20e7a2",
+      "ward_question_window.py": "748e7a4bc01c6f12cccdbce5d867a75ebf471b1ee426ef8f9a57b011a38f0a8b",
+      "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+      "web/pilot.js": "c4b50849d4730205e0ca953c4e92a43f51794c3b572b4caa776724f4f17be8b8",
+      "ward_question_scope.py": "ab3380a022edd0250ef0bd3ce069cbeb072db567aecfe8286573ebd74209b735"
+    }
+  },
+  "candidate": {
+    "direct": {
+      "nurse_original": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 0
+      },
+      "doctor_original": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 0
+      },
+      "case_complete": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 2,
+        "unknown_time_count": 0
+      },
+      "old_unknown": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 1
+      },
+      "post_restart": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 0
+      },
+      "no_change": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 0,
+        "unknown_time_count": 0
+      },
+      "pending_only": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 0,
+        "unknown_time_count": 0
+      },
+      "overnight": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 2,
+        "unknown_time_count": 1
+      },
+      "empty_shift": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 0,
+        "unknown_time_count": 1
+      },
+      "midnight_case": {
+        "http": 200,
+        "matches_independent_originals": true,
+        "entry_count": 1,
+        "unknown_time_count": 0
+      },
+      "cross_namespace": {
+        "http": 404,
+        "exposed_outside_original": false
+      },
+      "cross_namespace_shift": {
+        "http": 200,
+        "exposed_outside_original": false,
+        "entry_count": 5,
+        "unknown_time_count": 1
+      },
+      "nurse_denied": {
+        "http": 403,
+        "exposed_outside_original": false
+      },
+      "existing_shift_window": {
+        "http": 200
+      },
+      "existing_contact_P1": {
+        "http": 200
+      },
+      "existing_contact_P2": {
+        "http": 200
+      }
+    },
+    "strategies": {
+      "learned": {
+        "aggregate": {
+          "questions": 17,
+          "complete": 1,
+          "misidentified": 0,
+          "unnecessary_abstention": 15,
+          "tool_verified": 1,
+          "routed_to_pending": 0
+        },
+        "rows": [
+          {
+            "id": "Q01",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q02",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q03",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q04",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q05",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q06",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q07",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q08",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q09",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q10",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q11",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q12",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q13",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q14",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q15",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "pending_not_distinguished",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q16",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q17",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          }
+        ]
+      },
+      "legacy": {
+        "aggregate": {
+          "questions": 17,
+          "complete": 1,
+          "misidentified": 0,
+          "unnecessary_abstention": 15,
+          "tool_verified": 1,
+          "routed_to_pending": 0
+        },
+        "rows": [
+          {
+            "id": "Q01",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q02",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q03",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q04",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q05",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q06",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q07",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q08",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q09",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q10",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q11",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q12",
+            "http": 200,
+            "complete": true,
+            "misidentified": false,
+            "unnecessary_abstention": false,
+            "tool_verified": true,
+            "routed_to_pending": false,
+            "diagnostic": [],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q13",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q14",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "no_verified_empty_claim",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q15",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "pending_not_distinguished",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q16",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          },
+          {
+            "id": "Q17",
+            "http": 200,
+            "complete": false,
+            "misidentified": false,
+            "unnecessary_abstention": true,
+            "tool_verified": false,
+            "routed_to_pending": false,
+            "diagnostic": [
+              "missing_or_misordered_originals",
+              "tool_verification_missing"
+            ],
+            "status": "clarify",
+            "reported_tools": [],
+            "observed_tools": []
+          }
+        ]
+      }
+    },
+    "process_restarted": {
+      "learned": true,
+      "legacy": true
+    },
+    "lost_body_then_retry": [
+      {
+        "request_id": "694d4b6959365826a3f8b0a1f4024fb3",
+        "first_body_consumed": false,
+        "retry_after_restart": true,
+        "retry_saved": true
+      }
+    ]
+  },
+  "candidate_runtime_tree": "ecfe223e0991977dbc08290b59727da9187afec5"
+}
