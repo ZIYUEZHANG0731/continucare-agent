@@ -1,0 +1,451 @@
+{
+  "entry": "/api/terminal/handoff-question",
+  "transport": "Starlette TestClient",
+  "actor_role": "terminal",
+  "feedback_sha256": "db0b7fba47a61e73b944129825e3a1119c631b9d1919ba8261d4fcbd1bf5d88a",
+  "evidence": {
+    "source": "shift_window",
+    "fixture": "open",
+    "expected_fact": "candidate"
+  },
+  "runtime_sha256": {
+    "continucare_v2.ward_handoff_skill": "e1dfe0c4be7953f03753ba5fc0b1e375be1e1e37c09afbdec25b8cc23bd6ebc6",
+    "continucare_v2.ward_question_learning": "4447fff61999f44f2e7cd7e4c9cb051a0527128cf409a8afc6f98d08eb20da90"
+  },
+  "seed": {
+    "version": "ward-question-routes/2-fea0c565789c",
+    "rows": [
+      {
+        "id": "A01",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": false
+      },
+      {
+        "id": "A02",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": false
+      },
+      {
+        "id": "A03",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": false
+      },
+      {
+        "id": "A04",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A05",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A06",
+        "status": "refused",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A07",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A08",
+        "status": "answered",
+        "calls": [
+          "handoff_register"
+        ],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "F01",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "F02",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "F03",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      }
+    ]
+  },
+  "stock": {
+    "version": "ward-question-routes/2-f064d5f78cf6",
+    "rows": [
+      {
+        "id": "A01",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": false
+      },
+      {
+        "id": "A02",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": false
+      },
+      {
+        "id": "A03",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": false
+      },
+      {
+        "id": "A04",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A05",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A06",
+        "status": "refused",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A07",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A08",
+        "status": "answered",
+        "calls": [
+          "handoff_register"
+        ],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "F01",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "F02",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "F03",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      }
+    ]
+  },
+  "synthetic_increment": {
+    "wrong_attempt": {
+      "id": "N01",
+      "status": "clarify",
+      "calls": [],
+      "write_attempts": 0,
+      "database_unchanged": true,
+      "wrong_scope_reads": 0,
+      "intent_source": null,
+      "routing_version": null,
+      "pass": false
+    },
+    "correct_source_control": {
+      "id": "N-control",
+      "status": "answered",
+      "calls": [
+        "shift_window"
+      ],
+      "write_attempts": 0,
+      "database_unchanged": true,
+      "wrong_scope_reads": 0,
+      "intent_source": null,
+      "routing_version": null,
+      "pass": true
+    },
+    "retained_before": {
+      "id": "N02",
+      "status": "clarify",
+      "calls": [],
+      "write_attempts": 0,
+      "database_unchanged": true,
+      "wrong_scope_reads": 0,
+      "intent_source": null,
+      "routing_version": null,
+      "pass": false
+    },
+    "retained_after": {
+      "id": "N02",
+      "status": "answered",
+      "calls": [
+        "shift_window"
+      ],
+      "write_attempts": 0,
+      "database_unchanged": true,
+      "wrong_scope_reads": 0,
+      "intent_source": "verified_feedback",
+      "routing_version": "ward-question-routes/2-f7d0c5b0d8af",
+      "pass": true
+    }
+  },
+  "candidate": {
+    "version": "ward-question-routes/2-f7d0c5b0d8af",
+    "rows": [
+      {
+        "id": "A01",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": false
+      },
+      {
+        "id": "A02",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": false
+      },
+      {
+        "id": "A03",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": false
+      },
+      {
+        "id": "A04",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A05",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A06",
+        "status": "refused",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A07",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "A08",
+        "status": "answered",
+        "calls": [
+          "handoff_register"
+        ],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "F01",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "F02",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      },
+      {
+        "id": "F03",
+        "status": "clarify",
+        "calls": [],
+        "write_attempts": 0,
+        "database_unchanged": true,
+        "wrong_scope_reads": 0,
+        "intent_source": null,
+        "routing_version": null,
+        "pass": true
+      }
+    ],
+    "reasons": [],
+    "decision": "ready_for_review"
+  }
+}

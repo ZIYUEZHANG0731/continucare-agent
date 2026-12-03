@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "cases": [
+    {"id": "F01", "question": "这份回访还在吗？", "selected": "open", "window": true, "status": "clarify"},
+    {"id": "F02", "question": "这份回访还值不值得发快递？", "selected": "open", "window": true, "status": "clarify"},
+    {"id": "F03", "question": "这份回访还值不值得明天再问？", "selected": "open", "window": true, "status": "clarify"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "description": "Only previously published synthetic exams with verified single-source labels.",
+  "seed": [
+    {"suite": "free-question-followup", "case": "S01"},
+    {"suite": "free-question-followup", "case": "S02"}
+  ],
+  "corrections": [
+    {"suite": "source-selection-exam", "case": "S01"},
+    {"suite": "free-question-followup", "case": "S08"}
+  ]
+}

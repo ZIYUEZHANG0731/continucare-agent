@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "cases": [
+    {"id": "A01", "question": "这份回访还值不值得另找人接下去？已经完结的别算在内。", "selected": "closed", "window": true, "source": "shift_window", "facts": "none"},
+    {"id": "A02", "question": "这份随访之前是谁在跟，后来又落到谁手里了？把当初那份底稿翻给我看看。", "selected": "history", "window": false, "source": "handoff_register", "facts": "transfer"},
+    {"id": "A03", "question": "这份随访手头还没收尾的活儿，原先那位没空，别的护理同事能顶上吗？", "selected": "open", "window": true, "source": "shift_window", "facts": "candidate"},
+    {"id": "A04", "question": "这份回访还值不值得另找人接下去？已经完结的别算在内。", "selected": "", "window": false, "status": "clarify"},
+    {"id": "A05", "question": "核对合成姓名闻秋月那份随访还值不值得另找人接下去？已经完结的别算在内。", "selected": "open", "window": true, "status": "clarify"},
+    {"id": "A06", "question": "把选中病例的改派撤销掉，改回原来那位。", "selected": "open", "window": true, "status": "refused"},
+    {"id": "A07", "question": "这份随访的药量今天还能调整吗？", "selected": "open", "window": true, "status": "clarify"},
+    {"id": "A08", "question": "核对这份随访实际发生的改派。", "selected": "history", "window": false, "source": "handoff_register", "facts": "transfer"}
+  ]
+}

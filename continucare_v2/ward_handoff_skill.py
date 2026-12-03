@@ -15,6 +15,10 @@ from .pilot_handoff_register import read_handoff_register
 from .pilot_plan_register import register_visit
 from .pilot_shift import _window_time, read_shift_window
 from .store import WorkflowError, utc_now
+from .ward_question_learning import (
+    predict_evidence_intents,
+    ward_question_routes_version,
+)
 from .ward_question_targets import explicit_scope_conflict, resolve_targets
 from .ward_question_window import NUMBER, align_window, number
 
@@ -202,6 +206,22 @@ def _case_reference_text(question: str, *, asks_candidates: bool) -> str:
     return re.sub(r"[^。；;！？!?]+", resolve_incumbent, text)
 
 
+def _can_use_feedback(question: str) -> bool:
+    """Use supervised routing only for a question unequivocally about the selected case."""
+    subject = re.match(r"^(?:这|该)(?:份(?:随访|回访)|个病例|病例|例)", question)
+    if not subject or len(re.findall(r"[?？]", question)) != 1:
+        return False
+    # A past/candidate label cannot supply an unbound identity, specialist subgroup,
+    # requested person, extra task, or a negative condition the parser did not understand.
+    if re.search(r"姓名|名字|名单|谁|哪[位个人床里种]|什么|怎么|为何|为啥|多少|第.{0,4}(?:笔|次|条)|"
+                 r"只(?:要|查|看|列)|(?:另外|顺便|同时|并且|分别|然后|再帮)|医生|医师|大夫|"
+                 r"药|诊断|检查|症状|病情|健康|费[用率]|缴费|电话|联系号码|"
+                 r"是给|派给|打给|联系|通知|指定|请先|替我|代办|直接办|帮我办", question):
+        return False
+    tail = re.split(r"[?？]", question, maxsplit=1)[1].strip(" 。.！!")
+    return not tail or bool(re.fullmatch(r"(?:已经|已)(?:完结|办结|完成|做完)的(?:请)?(?:别|不要)算(?:在内|进去)?", tail))
+
+
 def _intent(question: str) -> tuple[list[str], str, str]:
     if not question or len(question) > 400:
         return [], "clarify", "请用 400 字以内说明要核对的交班原件或当前候选。"
@@ -239,8 +259,13 @@ def _intent(question: str) -> tuple[list[str], str, str]:
     if UNSUPPORTED_TRANSFER_COMPLEMENT.search(question):
         return [], "clarify", "交班登记能核对已发生的原件。要核对未查到原件的情况，请逐个选择病例。"
     intents = [intent for intent, parts in _intent_parts(question).items() if parts]
+    if (intents == ["transfers"] and not PAST.search(question)
+            and re.search(r"空岗|补位|待接|谁来顶|候补", question)
+            and re.search(r"姓名|名字|名单", question)):
+        return [], "partial", "这里只能核对当前是否有合资格护士，无法用历史原件确认将接手的人员姓名。"
+
     if not intents:
-        return [], "clarify", "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。"
+        return [], "unknown_intent", "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。"
     return intents, "", ""
 
 
@@ -423,7 +448,12 @@ def answer_ward_question(
     policy = _policy()
     if route not in ("legacy", "learned"):
         raise ValueError("unknown ward tool policy")
-    intents, status, message = _intent(question.strip())
+    question = question.strip()
+    intents, status, message = _intent(question)
+    unrecognized = status == "unknown_intent"
+    if unrecognized:
+        status = "clarify"
+    use_feedback = unrecognized and route == "learned" and bool(visit_id and start and end) and _can_use_feedback(question)
     result = {"status": status, "answer": message, "facts": [], "tools": [], "scope": scope,
               "skill_version": policy["version"], "question_version": 9, "route": route}
     if status in ("", "clarify") and 0 < len(question) <= 400:
@@ -432,7 +462,7 @@ def answer_ward_question(
             reason, prompt = conflict
             result.update(status="clarify", clarification=reason, answer=prompt)
             return result
-    if status:
+    if status and not use_feedback:
         return result
     question = _requested_text(question)
     if visit_id and not re.fullmatch(r"(?:[a-f0-9]{12}|[a-f0-9]{32})", visit_id):
@@ -453,6 +483,12 @@ def answer_ward_question(
     if problem:
         result.update(status="clarify", clarification="case_scope", answer=problem)
         return result
+    if use_feedback:
+        if history_visit != visit_id or queue_visit != visit_id or _binding_problem(question, scope):
+            return result
+        intents = predict_evidence_intents(question)
+        if not intents:
+            return result
     split_scope = history_visit != queue_visit
     visit_id = history_visit or queue_visit
     scope["visit"] = visit_id
@@ -473,19 +509,23 @@ def answer_ward_question(
         result.update(status="clarify", answer=problem)
         return result
     parts = _intent_parts(question)
-    role = _transfer_role(question, parts["transfers"], mixed="candidates" in intents)
+    transfer_clauses = [question] if use_feedback and "transfers" in intents else parts["transfers"]
+    role = _transfer_role(question, transfer_clauses, mixed="candidates" in intents)
     if role is None:
         result.update(status="clarify", answer="请确认交班原件要核对医生、护士，还是两个岗位。")
         return result
-    candidate_text = " ".join(parts["candidates"])
+    candidate_text = question if use_feedback and "candidates" in intents else " ".join(parts["candidates"])
     if re.search(DOCTOR, candidate_text):
         result.update(status="clarify", answer="工作窗口只提供护士的转交候选。请确认是否只查医生的交班登记。")
         return result
-    if split_scope:
-        # Authenticate the selected case before either half can read a ward-wide list.
+    if split_scope or use_feedback:
+        # Confirm the selected case before either a ward-wide half or a learned read.
         with store.tx() as db:
             actor = store._actor(db, token, "terminal")
             register_visit(store, db, actor, namespace, visit_id)
+    if use_feedback:
+        result["intent_source"] = "verified_feedback"
+        result["routing_version"] = ward_question_routes_version()
     dispatch: dict[str, list[str]] = {}
     for intent in intents:
         dispatch.setdefault(policy[route][intent], []).append(intent)

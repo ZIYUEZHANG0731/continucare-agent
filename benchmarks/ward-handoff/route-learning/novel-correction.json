@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "observed": "这份回访还有积压，空岗补位排得进吗？",
+  "independent": "这份回访还在积压，问问能排进空岗补位么？",
+  "source": "shift_window"
+}

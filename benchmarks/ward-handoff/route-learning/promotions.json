@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "promotions": [
+    {"feedback": "novel-correction.json", "report": "novel-correction-review.json"}
+  ]
+}
