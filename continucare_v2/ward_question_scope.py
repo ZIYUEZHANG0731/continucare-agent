@@ -35,6 +35,8 @@ RECORD_LOOKUP = re.compile(
     r"^(?:请|麻烦|劳烦|帮我|替我|我想|想|顺便|顺手|再|先){0,3}"
     r"(?:查一下|找一下|看一下|核对一下|核一下|对一下|查询|核对|复核|核实|查看|翻一下|翻翻|看看|找找|查|找|看|翻)"
 )
+HISTORY_ONLY = re.compile(r"(?<![不别])(?<!不要)(?<!不用)(?<!不必)(?:只|仅)(?:查|查看|核对|看)"
+                          r"(?:历史|既往)(?:交班|交接|改派|转派)(?:记录|原件|登记|回执)")
 SLOTS = (
     # A qualifier attached to a patient or to a particular entry in the register.
     re.compile(rf"({NOUN})(?:的)(?=(?:真实|实际|真正|原来|护士|医生|护理|历史|所有|全部|每次){{0,3}}{EVIDENCE})"),
@@ -79,6 +81,15 @@ QUEUE_SUBJECT = re.compile(
     r"(?:能(?:够)?|可(?:以)?|有资格)(?:来)?(?:接手|接班|接管|接)|"
     r"(?:现在|当前|此刻|眼下)?(?:能(?:够)?|可(?:以)?|待|适合)(?:转交|转派|转出|移交|挪交|接班|接手)"
     r"(?:给)?(?:护士|护理人员)?)的?"
+)
+DEICTIC_QUEUE_QUALIFIER = re.compile(
+    rf"(?:{LEAD.pattern}){{0,3}}(?:{DEICTIC.pattern})(?:现在|当前|此刻|眼下)?"
+    r"(?:能(?:够)?|可(?:以)?)(?:转交|转派|移交)(?:给)?(?:护士|护理人员)"
+)
+BOUND_HISTORY_CLAUSE = re.compile(
+    rf"(?:请|我想|我)?(?:{DEICTIC.pattern})?{HISTORY_ONLY.pattern}(?:就好|就行)?|"
+    rf"(?:请问|想问|想知道)?(?:{DEICTIC.pattern})(?:以前|之前|曾经|先前|过去)(?:是否)?(?:有没有|没有|有|没)人"
+    r"(?:来)?(?:顶班|替班|代班|兜底|补位){1,2}(?:过)?(?:吗|么|没有|没|了吗|了)?"
 )
 TRANSFER_QUALIFIER = re.compile(TRANSFER_SUBJECT)
 QUEUE_QUALIFIER = re.compile(r"(?:但|且|又|也)?(?:还|仍|确实|真的)?(?:有没有|有)(?:合适|合格|符合条件|有资格)")
@@ -136,9 +147,17 @@ def _unbound_noun(text: str) -> bool:
                 continue
             if pattern is SLOTS[0] and QUEUE_QUALIFIER.fullmatch(operand):
                 continue
+            if (pattern is SLOTS[0] and text.startswith("的待办", match.end(1))
+                    and DEICTIC_QUEUE_QUALIFIER.fullmatch(phrase)):
+                continue
             if pattern is RECORD_REFERENCE and RECORD_QUALIFIER.fullmatch(operand):
                 continue
             if pattern is SLOTS[2] and operand in ("一下", "一遍"):
+                continue
+            # An explicit source does not resolve the subject of another clause.
+            if (pattern is SLOTS[2] and HISTORY_ONLY.fullmatch(text, *match.span())
+                    and all(BOUND_HISTORY_CLAUSE.fullmatch(clause) for clause in re.split(r"[，,。;；?!？！]\s*", text.strip())
+                            if clause)):
                 continue
             if pattern is SLOTS[4] and re.fullmatch(r"(?:但|而|至于)(?:护士|护理|医生|医师|医护)", operand):
                 continue

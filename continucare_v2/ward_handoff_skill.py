@@ -16,9 +16,11 @@ from .pilot_plan_register import register_visit
 from .pilot_shift import _window_time, read_shift_window
 from .store import WorkflowError, utc_now
 from .ward_question_learning import (
+    READ_ONLY_TAIL,
     predict_evidence_intents,
     ward_question_routes_version,
 )
+from .ward_question_scope import HISTORY_ONLY
 from .ward_question_targets import explicit_scope_conflict, resolve_targets
 from .ward_question_window import NUMBER, align_window, number
 
@@ -211,15 +213,21 @@ def _can_use_feedback(question: str) -> bool:
     subject = re.match(r"^(?:这|该)(?:份(?:随访|回访)|个病例|病例|例)", question)
     if not subject or len(re.findall(r"[?？]", question)) != 1:
         return False
+    body, tail = re.split(r"[?？]", question, maxsplit=1)
+    tail = tail.strip(" 。.！!")
+    # A standalone read-only courtesy phrase adds neither a new subject nor a second task.
+    if (tail and not READ_ONLY_TAIL.fullmatch(tail) and not re.fullmatch(
+        r"(?:已经|已)(?:完结|办结|完成|做完)的(?:请)?(?:别|不要)算(?:在内|进去)?", tail,
+    )):
+        return False
     # A past/candidate label cannot supply an unbound identity, specialist subgroup,
     # requested person, extra task, or a negative condition the parser did not understand.
-    if re.search(r"姓名|名字|名单|谁|哪[位个人床里种]|什么|怎么|为何|为啥|多少|第.{0,4}(?:笔|次|条)|"
-                 r"只(?:要|查|看|列)|(?:另外|顺便|同时|并且|分别|然后|再帮)|医生|医师|大夫|"
-                 r"药|诊断|检查|症状|病情|健康|费[用率]|缴费|电话|联系号码|"
-                 r"是给|派给|打给|联系|通知|指定|请先|替我|代办|直接办|帮我办", question):
-        return False
-    tail = re.split(r"[?？]", question, maxsplit=1)[1].strip(" 。.！!")
-    return not tail or bool(re.fullmatch(r"(?:已经|已)(?:完结|办结|完成|做完)的(?:请)?(?:别|不要)算(?:在内|进去)?", tail))
+    return not re.search(
+        r"姓名|名字|名单|谁|哪[位个人床里种]|什么|怎么|为何|为啥|多少|第.{0,4}(?:笔|次|条)|"
+        r"只(?:要|查|看|列)|(?:另外|顺便|同时|并且|分别|然后|再帮)|医生|医师|大夫|"
+        r"药|诊断|检查|症状|病情|健康|费[用率]|缴费|电话|联系号码|"
+        r"是给|派给|打给|联系|通知|指定|请先|替我|代办|直接办|帮我办", body,
+    )
 
 
 def _intent(question: str) -> tuple[list[str], str, str]:
@@ -259,6 +267,8 @@ def _intent(question: str) -> tuple[list[str], str, str]:
     if UNSUPPORTED_TRANSFER_COMPLEMENT.search(question):
         return [], "clarify", "交班登记能核对已发生的原件。要核对未查到原件的情况，请逐个选择病例。"
     intents = [intent for intent, parts in _intent_parts(question).items() if parts]
+    if "candidates" in intents and HISTORY_ONLY.search(question):
+        return [], "clarify", "历史交接记录无法核对当前待办。请确认只查历史原件，还是要另查当前可转交的病例。"
     if (intents == ["transfers"] and not PAST.search(question)
             and re.search(r"空岗|补位|待接|谁来顶|候补", question)
             and re.search(r"姓名|名字|名单", question)):

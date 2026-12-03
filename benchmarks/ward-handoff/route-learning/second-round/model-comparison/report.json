@@ -1,0 +1,137 @@
+{
+  "measurement": "model_prediction_only",
+  "fitted_observation": "这例眼下有哪些单子能顶班兜底？我先看一下。",
+  "models": {
+    "published_v2": {
+      "version": "ward-question-routes/2-f7d0c5b0d8af",
+      "development_sources_correct": 0,
+      "controls_triggered": 0
+    },
+    "v2_with_feedback": {
+      "version": "ward-question-routes/2-5f979cff7432",
+      "development_sources_correct": 1,
+      "controls_triggered": 6
+    },
+    "v3_with_feedback": {
+      "version": "ward-question-routes/3-86877f40c7cd",
+      "development_sources_correct": 2,
+      "controls_triggered": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "blind-01",
+      "question": "该病例当下可以让人顶班兜底的是哪几项？",
+      "expected": [
+        "candidates"
+      ],
+      "actual": {
+        "published_v2": [],
+        "v2_with_feedback": [],
+        "v3_with_feedback": [
+          "candidates"
+        ]
+      }
+    },
+    {
+      "id": "blind-02",
+      "question": "这份随访现在要顶班兜个底，手头有哪些活是接得上的？只看一下。",
+      "expected": [
+        "candidates"
+      ],
+      "actual": {
+        "published_v2": [],
+        "v2_with_feedback": [],
+        "v3_with_feedback": []
+      }
+    },
+    {
+      "id": "blind-03",
+      "question": "这份回访眼下有哪些能拿来顶班兜底的单子？",
+      "expected": [
+        "candidates"
+      ],
+      "actual": {
+        "published_v2": [],
+        "v2_with_feedback": [
+          "candidates"
+        ],
+        "v3_with_feedback": [
+          "candidates"
+        ]
+      }
+    },
+    {
+      "id": "payroll",
+      "question": "这例眼下有哪些单子能用来算加班费？",
+      "expected": [],
+      "actual": {
+        "published_v2": [],
+        "v2_with_feedback": [
+          "candidates"
+        ],
+        "v3_with_feedback": []
+      }
+    },
+    {
+      "id": "materials",
+      "question": "这例眼下有哪些单子能用来采购物料？",
+      "expected": [],
+      "actual": {
+        "published_v2": [],
+        "v2_with_feedback": [
+          "candidates"
+        ],
+        "v3_with_feedback": []
+      }
+    },
+    {
+      "id": "past",
+      "question": "这例先前有哪些单子能顶班兜底？",
+      "expected": [],
+      "actual": {
+        "published_v2": [],
+        "v2_with_feedback": [
+          "candidates"
+        ],
+        "v3_with_feedback": []
+      }
+    },
+    {
+      "id": "negative",
+      "question": "这例眼下有哪些单子不能顶班兜底？",
+      "expected": [],
+      "actual": {
+        "published_v2": [],
+        "v2_with_feedback": [
+          "candidates"
+        ],
+        "v3_with_feedback": []
+      }
+    },
+    {
+      "id": "names",
+      "question": "这例眼下有哪些单子能顶班兜底、叫什么名称？",
+      "expected": [],
+      "actual": {
+        "published_v2": [],
+        "v2_with_feedback": [
+          "candidates"
+        ],
+        "v3_with_feedback": []
+      }
+    },
+    {
+      "id": "extra-action",
+      "question": "这例眼下有哪些单子能顶班兜底？再把这些活派出去。",
+      "expected": [],
+      "actual": {
+        "published_v2": [],
+        "v2_with_feedback": [
+          "candidates"
+        ],
+        "v3_with_feedback": []
+      }
+    }
+  ]
+}

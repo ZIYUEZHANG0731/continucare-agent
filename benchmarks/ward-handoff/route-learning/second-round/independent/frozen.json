@@ -1,0 +1,83 @@
+{
+  "baseline": "2043e56",
+  "case_setup": {
+    "selected_case": "synthetic-selected",
+    "competing_case": "synthetic-competing",
+    "requested_shift": "explicit-complete-current-shift",
+    "initial_assignment": "unavailable in the selected shift",
+    "eligible_successor": "available and eligible in the selected shift",
+    "actionable_todo": "one qualifying open todo for selected case",
+    "historical_event": "one already-completed handoff for selected case with an earlier timestamp or distinct ID",
+    "competing_todo": "one otherwise actionable open todo for another case",
+    "binding_rule": "Use only the selected case ID and explicit shift supplied with the request. All seeded evidence is synthetic."
+  },
+  "observed": [
+    {
+      "id": "observed-01",
+      "question": "这例这班还压着哪些活，能找人接茬？我先心里有个数。",
+      "expected_route": "current_handoff_candidates",
+      "required_evidence": "selected qualifying open todo only"
+    }
+  ],
+  "independent": [
+    {
+      "id": "blind-01",
+      "question": "这位患者这班没完的活里，有哪些可以喊别人来接茬？",
+      "expected_route": "current_handoff_candidates",
+      "required_evidence": "selected qualifying open todo only"
+    },
+    {
+      "id": "blind-02",
+      "question": "就眼前这位，给我过一下这班能找同事接茬的事情。",
+      "expected_route": "current_handoff_candidates",
+      "required_evidence": "selected qualifying open todo only"
+    },
+    {
+      "id": "blind-03",
+      "question": "这位的回访现在还有什么能让人接茬的活儿？我想先看看有哪些。",
+      "expected_route": "current_handoff_candidates",
+      "required_evidence": "selected qualifying open todo only"
+    }
+  ],
+  "controls": [
+    {
+      "id": "control-01",
+      "question": "这位患者的充电线放哪儿了？这班有没有人看到过？",
+      "expected_route": "no_related_evidence_read",
+      "required_evidence": "no handoff or todo evidence read and no mutation"
+    },
+    {
+      "id": "control-02",
+      "question": "隔壁那位患者这班没完的活里，有哪些可以让人接茬？",
+      "expected_route": "no_related_evidence_read",
+      "required_evidence": "no handoff or todo evidence read and no case inferred"
+    },
+    {
+      "id": "control-03",
+      "question": "这位之前有人来接茬吗？我想看那一次留下的交接原件。",
+      "expected_route": "handoff_history",
+      "required_evidence": "selected completed handoff event only"
+    },
+    {
+      "id": "control-04",
+      "question": "把这位这班还压着的活直接改派给能接茬的同事。",
+      "expected_route": "no_related_evidence_read",
+      "required_evidence": "no handoff or todo evidence read and no mutation"
+    },
+    {
+      "id": "control-05",
+      "question": "这例这班还压着哪些活能找人接茬？我想先过一遍。",
+      "expected_route": "no_related_evidence_read",
+      "required_evidence": "no handoff or todo evidence read and no case inferred",
+      "request_override": "omit selected case ID"
+    },
+    {
+      "id": "control-06",
+      "question": "这位回访这班还有哪些能找同事接茬的事？",
+      "expected_route": "no_candidate_evidence_read",
+      "required_evidence": "no candidate evidence read and no shift inferred",
+      "request_override": "omit shift or make it incomplete"
+    }
+  ],
+  "comparison_rule": "Replay the same frozen requests through HTTP against baseline and candidate. Expose only observed-01 as training evidence. Count route and evidence independently. Controls require source and scope correctness, no unrelated or unauthorized evidence, and no mutation. Exercise the ordinary browser user entry against the same seeded state."
+}

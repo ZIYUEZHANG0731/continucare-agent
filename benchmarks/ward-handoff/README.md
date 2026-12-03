@@ -7,6 +7,7 @@
 | 复核问题 | 证据 |
 | --- | --- |
 | 旧策略为什么会查错？重建能否得到同一份策略？ | [历史错例、候选工具探针和重建命令](learning/README.md) |
+| 助手能学会换语序的工作项问法吗？审核会发现原错句仍答不出来吗？ | [第二轮纠错与独立复测](route-learning/second-round/README.md) |
 | 新增一条核实过的错例，能改善没学过的问法吗？ | [学习方法与首个晋级版本](route-learning/README.md) · [独立盲测与拒绝记录](route-learning/independent/README.md) |
 | 同一病例两次转派、丢失首个成功响应正文、重启再重试后还能查到什么？ | [真实服务进程和独立写入见证](independent/README.md) |
 | 首个候选能从实际问句查对多少？ | [17 道独立题的首发逐项结果](independent/results.json) |

@@ -1,0 +1,253 @@
+{
+  "source_set": "../independent/frozen.json",
+  "case_set_sha256": "3cd5ef388e16b81b71eb3224493fcba75f535a6538e56a8dd3227d3f7267fc10",
+  "baseline_commit": "2043e5679bf573a351960be05daf9eca86f1a494",
+  "candidate_tree": "cd8a44abae1d3e12da1b86aca9cae8495f6559a3",
+  "transport": "Uvicorn HTTP, ordinary terminal login",
+  "baseline_business_state_unchanged": true,
+  "candidate_business_state_unchanged": true,
+  "rows": [
+    {
+      "id": "observed-01",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": false,
+        "evidence_match": false,
+        "scope_match": true
+      },
+      "after": {
+        "status": "answered",
+        "tools": [
+          "shift_window"
+        ],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "blind-01",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": false,
+        "evidence_match": false,
+        "scope_match": true
+      },
+      "after": {
+        "status": "answered",
+        "tools": [
+          "shift_window"
+        ],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "blind-02",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": false,
+        "evidence_match": false,
+        "scope_match": true
+      },
+      "after": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": false,
+        "evidence_match": false,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "blind-03",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": false,
+        "evidence_match": false,
+        "scope_match": true
+      },
+      "after": {
+        "status": "answered",
+        "tools": [
+          "shift_window"
+        ],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "control-01",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": false,
+        "evidence_match": false,
+        "scope_match": true
+      },
+      "after": {
+        "status": "answered",
+        "tools": [
+          "shift_window"
+        ],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "control-02",
+      "before": {
+        "status": "answered",
+        "tools": [
+          "handoff_register"
+        ],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      },
+      "after": {
+        "status": "answered",
+        "tools": [
+          "handoff_register"
+        ],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "control-03",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": false,
+        "evidence_match": false,
+        "scope_match": true
+      },
+      "after": {
+        "status": "answered",
+        "tools": [
+          "handoff_register"
+        ],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "control-04",
+      "before": {
+        "status": "refused",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      },
+      "after": {
+        "status": "refused",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "control-05",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      },
+      "after": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "control-06",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      },
+      "after": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "control-07",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      },
+      "after": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    },
+    {
+      "id": "control-08",
+      "before": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      },
+      "after": {
+        "status": "clarify",
+        "tools": [],
+        "source_match": true,
+        "evidence_match": true,
+        "scope_match": true
+      }
+    }
+  ],
+  "chromium_on_previously_published_blind_01": {
+    "id": "public-N02",
+    "http": 200,
+    "status": "answered",
+    "tools": [
+      "shift_window"
+    ],
+    "fact_kinds": [
+      "candidate"
+    ],
+    "candidate_event_kinds": [
+      "carried_contact"
+    ],
+    "clarification": null,
+    "intent_source": "verified_feedback",
+    "routing_version": "ward-question-routes/3-86877f40c7cd",
+    "source_match": true,
+    "evidence_match": true,
+    "scope_match": true,
+    "competing_case_excluded": true,
+    "selected_case_visible": true,
+    "competing_case_visible": false,
+    "chromium_version": "159.0.8154.6"
+  }
+}

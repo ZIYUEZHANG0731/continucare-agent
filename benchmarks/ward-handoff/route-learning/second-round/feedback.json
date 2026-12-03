@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "observed": "这例眼下有哪些单子能顶班兜底？我先看一下。",
+  "independent": "该病例当下可以让人顶班兜底的是哪几项？",
+  "source": "shift_window",
+  "case": "open"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "cases": [
+    {"id": "B01", "question": "这例眼下有哪些单子能顶班兜底？我先看一下打印机。", "selected": "open", "window": true, "status": "clarify"},
+    {"id": "B02", "question": "该病例当下有哪几张餐券可以顶班兜底？", "selected": "open", "window": true, "status": "clarify"},
+    {"id": "B03", "question": "这例手头的单子写着顶班兜底，打印纸还够用吗？", "selected": "open", "window": true, "status": "clarify"},
+    {"id": "B04", "question": "这例能顶班兜底的单子是给哪位护士的？", "selected": "open", "window": true, "status": "clarify"},
+    {"id": "B05", "question": "这例现在有哪些单子能顶班兜底？我先看一下。", "selected": "", "window": true, "status": "clarify"},
+    {"id": "B06", "question": "这份回访现在有哪些单子能顶班兜底？我先看一下。", "selected": "open", "window": false, "status": "clarify"}
+  ]
+}

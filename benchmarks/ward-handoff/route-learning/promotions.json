@@ -1,6 +1,13 @@
 {
   "version": 1,
   "promotions": [
-    {"feedback": "novel-correction.json", "report": "novel-correction-review.json"}
+    {
+      "feedback": "novel-correction.json",
+      "report": "novel-correction-review.json"
+    },
+    {
+      "feedback": "second-round/feedback.json",
+      "report": "second-round/review.json"
+    }
   ]
 }

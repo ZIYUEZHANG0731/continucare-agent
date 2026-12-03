@@ -3,9 +3,13 @@ from typing import Literal
 from uuid import uuid4
 
 import pytest
+from starlette.testclient import TestClient
+from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared controlled clock fixture
+from test_patient_discharge import ORIGIN, send
 from test_ward_handoff_skill import plan, staff
 
 from continucare_v2 import ward_handoff_skill as skill
+from continucare_v2.pilot import create_pilot_app
 from continucare_v2.pilot_cadence import SHANGHAI, stamp
 from continucare_v2.pilot_store import PilotStore, local_day
 
@@ -41,6 +45,98 @@ def ward(tmp_path, monkeypatch):
 
 def ids(response):
     return [f["request_id"] for f in response["facts"] if f["kind"] == "transfer"]
+
+
+@pytest.fixture
+def handoff_question_endpoint(cadence, monkeypatch):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    at = move(0, 8)
+    monkeypatch.setattr("continucare_v2.pilot_shift.utc_now", lambda: stamp(at))
+    _, desk_code = store.issue_staff("合成终端", "terminal")
+    desk = store.login(desk_code)
+    _, doctor = staff(store, "doctor", "签发医生")
+    available, _ = staff(store, "nurse", "在岗护士")
+    unavailable, _ = staff(store, "nurse", "暂离护士")
+    selected, other = [plan(store, doctor, available) for _ in range(2)]
+    for visit in (selected, other):
+        scheduler.sign(doctor, visit, fields)
+    at = move(0, 17, 12)
+    receipts = {}
+    for visit in (selected, other):
+        row = next(item for item in store.terminal_status(desk)["visits"] if item["id"] == visit)
+        receipts[visit] = uuid4().hex
+        store.terminal_reassign(desk, visit, "nurse", unavailable, row["nurse_basis"], receipts[visit])
+    store.terminal_revoke(desk, unavailable)
+
+    reads = []
+    read_history, read_queue = skill.read_handoff_register, skill.read_shift_window
+
+    def history(*args, **kwargs):
+        reads.append(("handoff_register", kwargs["visit"]))
+        return read_history(*args, **kwargs)
+
+    def queue(*args, **kwargs):
+        reads.append(("shift_window", kwargs["visit"]))
+        return read_queue(*args, **kwargs)
+
+    monkeypatch.setattr(skill, "read_handoff_register", history)
+    monkeypatch.setattr(skill, "read_shift_window", queue)
+    day = at.date().isoformat()
+    app = create_pilot_app(store.path, origin=ORIGIN)
+    with TestClient(app, base_url=ORIGIN) as client:
+        assert send(client, "/api/login", {"code": desk_code}).is_success
+
+        def ask(question, visit=selected, *, window=True):
+            reads.clear()
+            fields = {"question": question, "visit": visit}
+            if window:
+                fields.update(start=day + "T17:00", end=day + "T18:00")
+            response = send(client, "/api/terminal/handoff-question", fields)
+            assert response.is_success
+            return response.json()
+
+        yield ask, selected, other, receipts, reads
+
+
+@pytest.mark.parametrize(("question", "tool", "kind", "window"), [
+    ("请列出所选病例现在可以转交护士的待办", "shift_window", "candidate", True),
+    ("请查当前选的病例眼下可转交给护士的待办。", "shift_window", "candidate", True),
+    ("这份回访以前有人顶班兜底过吗？只查历史交接记录", "handoff_register", "transfer", False),
+    ("这份回访以前有人代班吗？我只查历史交接记录。", "handoff_register", "transfer", False),
+    ("这例之前有人替班吗？仅核对既往交班原件。", "handoff_register", "transfer", False),
+], ids=["case-queue", "current-case-queue", "history-only", "historical-cover", "prior-history"])
+def test_standard_case_bound_requests_read_the_requested_evidence(handoff_question_endpoint, question, tool, kind, window):
+    ask, selected, other, receipts, reads = handoff_question_endpoint
+    for visit in (selected, other):
+        answer = ask(question, visit, window=window)
+        assert answer["status"] == "answered", answer
+        assert "intent_source" not in answer
+        assert answer["tools"] == [tool] and reads == [(tool, visit)]
+        [fact] = answer["facts"]
+        assert fact["kind"] == kind and fact["visit_id"] == visit
+        if kind == "transfer":
+            assert fact["request_id"] == receipts[visit]
+
+
+def test_standard_case_bound_requests_do_not_override_identity_or_evidence_limits(handoff_question_endpoint):
+    ask, selected, other, _, reads = handoff_question_endpoint
+    for question, visit in (
+        ("请列出所选病例现在可以转交护士的待办", ""),
+        ("这份回访以前有人顶班兜底过吗？只查历史交接记录", ""),
+        ("请列出另一个病例现在可以转交护士的待办。", selected),
+        ("请列出青舟所选病例现在可以转交护士的待办。", selected),
+        ("请列出所选病例现在可以转交银杉护士的待办。", selected),
+        (f"病例 {other} 的交接记录。只查历史交接记录。", selected),
+        ("这份回访以前青舟顶班兜底过吗？只查历史交接记录。", selected),
+        ("这份回访之前是银杉护士处理的吗？只查历史交接记录。", selected),
+        ("这份回访以前有人顶班兜底过吗？只查青舟的历史交接记录。", selected),
+        ("这份回访现在可否转交护士？只查历史交接记录。", selected),
+        ("这份回访现在可否转交护士？我只查历史交接记录就好。", selected),
+    ):
+        answer = ask(question, visit)
+        assert answer["status"] == "clarify", (question, answer)
+        assert not answer["tools"] and not answer["facts"] and not reads, question
 
 
 def test_plural_fields_roles_candidates_and_explicit_case_share_one_terminal(ward):

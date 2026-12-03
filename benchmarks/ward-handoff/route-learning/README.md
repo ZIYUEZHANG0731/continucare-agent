@@ -1,6 +1,8 @@
 # 病区口语选源的离线监督学习
 
-普通终端的只读问答可以用经过复核的合成反馈选择交班登记或当前工作窗口。模型沿用病例指代识别，先去掉指代与通用问句框架，再提取三字、四字片段。两个来源共有的特征不参与匹配。至少有三个相同特征、最高余弦相似度达到 0.20，且比另一来源高至少 0.08 时，模型才会给出来源。病例指代和「值不值得」等句式本身不能触发读取。模型资产缺失或版本校验失败时自动弃权。
+普通终端的只读问答可以用经过复核的合成反馈选择交班登记或当前工作窗口。第一版评分沿用病例指代识别，先去掉指代与通用问句框架，再提取三字、四字片段。两个来源共有的特征不参与匹配。至少有三个相同特征、最高余弦相似度达到 0.20，且比另一来源高至少 0.08 时，模型才会给出来源。病例指代和「值不值得」等句式本身不能触发读取。模型资产缺失或版本校验失败时自动弃权。
+
+目前随库的第六条样本用另一种可复核的方式学习。对于明确询问当前哪些工作项可办理的句式，程序提取动作里的连续四字片段，在不同语序中匹配同一动作。时间、事项或动作改变时可以弃权。原五条样本继续使用原评分。[第二次纠错的实读和独立结果](second-round/README.md)
 
 应用继续核对病例范围、时段、人员、岗位和只读权限。模型只提供单个证据来源意图。训练不接收线上问题。资产包含合成出处编号、标签和特征哈希。短文本哈希可枚举，训练资料仍须是可公开的合成数据。
 
@@ -33,7 +35,8 @@ python benchmarks/ward-handoff/route-learning/ablate.py \
   --base-model "${base_model}" \
   --feedback benchmarks/ward-handoff/route-learning/novel-correction.json \
   --output "${report}" --candidate-model "${candidate_model}"
-cmp "${candidate_model}" continucare_v2/data/ward_question_routes.json
+git show 2043e56:continucare_v2/data/ward_question_routes.json > "${previous_model}"
+cmp "${candidate_model}" "${previous_model}"
 
 # 使用归档报告复原已晋级版本
 python benchmarks/ward-handoff/route-learning/fit.py \
@@ -42,8 +45,8 @@ cmp "${restored_model}" continucare_v2/data/ward_question_routes.json
 python -m pytest -q tests_v2/test_ward_question_learning.py
 ```
 
-后续离线反馈文件字段包括 `version: 1`、`observed`、`independent`、`source` 和可选的 `case`。病例可选 `open`（有候选）、`closed`（无候选）或 `history`（有原件），默认是 `open`。用 `ablate.py --feedback` 处理新反馈。省略 `--base-model` 时，真实入口读取已安装版本。指定时，比较使用该资产，可接着上一候选重复迭代。已晋级模型的保留问法会加入回归。已进入当前模型的原问法会被拒绝重复学习。
+后续离线反馈文件字段包括 `version: 1`、`observed`、`independent`、`source` 和可选的 `case`。病例可选 `open`（有候选）、`closed`（无候选）或 `history`（有原件），默认是 `open`。用 `ablate.py --feedback` 处理新反馈。省略 `--base-model` 时，真实入口读取已安装版本。指定时，比较使用该资产，可接着上一候选重复迭代。已晋级的原错句和保留问法都会加入回归。已进入当前模型的原问法会被拒绝重复学习。
 
-候选通过新保留问法、保留已有通过项和范围守卫，且无错范围读取与写入时，才输出新的资产并标记 `ready_for_review`。失败退出码为 1，保留拒绝理由，既有资产不变。人工复核通过后再晋级资产并归档反馈和报告。该过程是离线监督更新。
+原错句及未参与拟合的新问法都能在普通终端从正确来源取证、已有通过项与范围检查继续通过，且未新增错源读取、未越范围或写入时，才输出新的资产并标记 `ready_for_review`。失败退出码为 1，保留拒绝理由，既有资产不变。人工复核通过后再晋级资产并归档反馈和报告。该过程是离线监督更新。
 
-独立考官随后封存了新错例、三条相近问法和八条对照。发行版在三条问法上均要求澄清，新候选在第一条晋级题上也未能取到证据，未生成可发布资产。另在普通 Chromium 终端复现了已晋级的 N02，并在三组已公开问答上核对了原有读法。[新一批独立验收](independent/README.md) · [82 次旧题 HTTP 回放](terminal-regression.md)
+第一次晋级后，独立考官封存了新错例、三条相近问法和八条对照。当时的五例发行版在三条问法上均要求澄清，新候选在第一条晋级题上也未能取到证据，未生成可发布资产。另在普通 Chromium 终端复现了已晋级的 N02，并在三组已公开问答上核对了原有读法。[新一批独立验收](independent/README.md) · [82 次旧题 HTTP 回放](terminal-regression.md)

@@ -1,0 +1,13 @@
+{
+  "source_tree_sha1": "cd8a44abae1d3e12da1b86aca9cae8495f6559a3",
+  "default_route_asset_version": "ward-question-routes/3-86877f40c7cd",
+  "default_route_asset_sha256": "34122d85694ad9559a200c3e9330bb694a940fa5fcef9fc76abd66d9ea413c14",
+  "pre_gate_report_sha256": "ef66f5c1407d1e630cf86eb15a660864eeffa81b94cecb0b44d1d20c32d81757",
+  "post_rejection_report_sha256": "ef66f5c1407d1e630cf86eb15a660864eeffa81b94cecb0b44d1d20c32d81757",
+  "reports_byte_identical": true,
+  "gate_exit_code": 1,
+  "gate_decision": "reject",
+  "learned_asset_written": false,
+  "http_cases": 11,
+  "browser_cases": 11
+}

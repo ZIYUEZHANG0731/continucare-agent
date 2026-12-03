@@ -29,7 +29,6 @@ def test_published_feedback_rebuilds_the_shipped_model_and_uses_evidence_feature
         for example in document["examples"]
     )
 
-
     corrected, intent = fitter.accepted_feedback("free-question-followup", "S08", correction=True)
     assert intent == "candidates" and learning.predict_evidence_intents(corrected) == ["candidates"]
 
@@ -88,3 +87,64 @@ def test_route_model_abstains_on_conflicting_examples_and_invalid_assets(monkeyp
     monkeypatch.setattr(learning, "_load_default_model", lambda: None)
     assert learning.predict_evidence_intents(phrase) == []
     assert learning.ward_question_routes_version() is None
+
+
+@pytest.fixture
+def local_route_feedback():
+    observed = "这份回访眼下有哪些待办能协防补岗？我先看一下。"
+    independent = "这例当下可以由同事协防补岗的是哪几项？"
+    base = fitter.fit()
+    feedback = json.dumps({"observed": observed, "source": "shift_window"}).encode()
+    updated = fitter.extend_model(base, feedback, schema_version=learning.ROUTES_SCHEMA_VERSION)
+    return base, updated, observed, independent
+
+
+def test_local_action_transfers_across_work_question_forms(local_route_feedback):
+    base, updated, observed, independent = local_route_feedback
+    before = learning.WardQuestionRoutes.parse(base)
+    after = learning.WardQuestionRoutes.parse(updated)
+    assert learning.question_features(observed) != learning.question_features(independent)
+    assert learning.local_question_features(observed) == learning.local_question_features(independent)
+    for question in (
+        independent,
+        "这份随访现在有哪几件工作能协防补岗？",
+        "这份随访目前有哪些可用来协防补岗的任务？",
+    ):
+        assert before.predict(question) == []
+        assert after.predict(question) == ["candidates"]
+
+
+@pytest.mark.parametrize("question", [
+    "这份随访现在有哪些物料能协防补岗？",
+    "这份随访现在能协防补岗的是哪几笔费用？",
+    "这份随访目前有哪些可用来协防补岗的设备？",
+    "该病例现在有哪些待办不能协防补岗？",
+    "该病例之前有哪些待办能协防补岗？",
+    "这份回访目前有哪些待办已经协防补岗？",
+    "这例当下可以由同事协防补岗以后取消的是哪几项？",
+    "这例当下可以由同事协防补岗的是哪几项？接着要落实交班。",
+    "这例当下有哪几项工作能核算加班？",
+])
+def test_local_action_abstains_on_another_object_action_or_time(local_route_feedback, question):
+    _, updated, _, _ = local_route_feedback
+    assert learning.WardQuestionRoutes.parse(updated).predict(question) == []
+
+
+def test_local_action_abstains_when_shared_with_contrary_feedback(local_route_feedback):
+    _, updated, _, independent = local_route_feedback
+    contrary = fitter.feature_example(
+        "上个月登记表附了一条说明，提到由值班人员协防补岗的历史情况。",
+        "transfers",
+        "synthetic/local-action-conflict",
+    )
+    conflict = fitter.fitted_document([*updated["examples"], contrary], learning.ROUTES_SCHEMA_VERSION)
+    assert learning.WardQuestionRoutes.parse(conflict).predict(independent) == []
+
+
+def test_legacy_schema_and_unbound_local_features_are_rejected(local_route_feedback):
+    _, updated, _, _ = local_route_feedback
+    with pytest.raises(ValueError, match="invalid ward question local feature"):
+        learning.WardQuestionRoutes.parse({**updated, "schema_version": learning.LEGACY_ROUTES_SCHEMA_VERSION})
+    invalid = {**updated["examples"][-1], "local_features": ["f" * 16]}
+    with pytest.raises(ValueError, match="invalid ward question local feature"):
+        learning.WardQuestionRoutes.parse({**updated, "examples": [*updated["examples"][:-1], invalid]})

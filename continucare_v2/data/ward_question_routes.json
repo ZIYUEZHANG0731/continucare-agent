@@ -1,6 +1,6 @@
 {
-  "schema_version": 2,
-  "version": "ward-question-routes/2-f7d0c5b0d8af",
+  "schema_version": 3,
+  "version": "ward-question-routes/3-86877f40c7cd",
   "examples": [
     {
       "evidence": "free-question-followup/S01",
@@ -203,6 +203,39 @@
         "bbaaaacb54d94c8c",
         "cd930cdbb18b2906",
         "ee3429584284b78f"
+      ]
+    },
+    {
+      "evidence": "synthetic-replay/2dd2eea7013d12321e1d33f0512df6a2b50c3264514756a705b0b33be26c5ed8/N01",
+      "intent": "candidates",
+      "features": [
+        "019ad59923918e33",
+        "18ecc093654a6076",
+        "25384aebae837336",
+        "2b56f89ae80b306f",
+        "339108716a276779",
+        "3570999b0f74de7c",
+        "35ba7019816e1e2c",
+        "3c411848457a29f5",
+        "438079210d9581a6",
+        "4c76779cbcb64ca8",
+        "4d1d978426285f9a",
+        "562379722dddba0e",
+        "89aabdbd1e375803",
+        "8ac35f35a752d640",
+        "8e5096f76da75a76",
+        "941eba692cf00506",
+        "aacf1578f3258c9f",
+        "b023cd2826f017b1",
+        "b12eb2ef067b0bee",
+        "bb252a108141dc6d",
+        "da4207777cfb85fe",
+        "dabd627c9a064901",
+        "f4dcc19e3169f128",
+        "f854c2a263f1f9d9"
+      ],
+      "local_features": [
+        "b12eb2ef067b0bee"
       ]
     }
   ]

@@ -13,8 +13,10 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
 
 from continucare_v2.ward_question_learning import (
+    LEGACY_ROUTES_SCHEMA_VERSION,
     ROUTES_SCHEMA_VERSION,
     WardQuestionRoutes,
+    local_question_features,
     question_features,
 )
 
@@ -76,10 +78,10 @@ def accepted_feedback(suite: str, case: str, *, correction: bool) -> tuple[str, 
     return prompt["prompt"], SOURCES[gold]
 
 
-def fitted_document(examples: list[dict]) -> dict:
+def fitted_document(examples: list[dict], schema_version: int = LEGACY_ROUTES_SCHEMA_VERSION) -> dict:
     digest = hashlib.sha256(json.dumps(examples, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:12]
-    document = {"schema_version": ROUTES_SCHEMA_VERSION,
-                "version": f"ward-question-routes/{ROUTES_SCHEMA_VERSION}-{digest}", "examples": examples}
+    document = {"schema_version": schema_version,
+                "version": f"ward-question-routes/{schema_version}-{digest}", "examples": examples}
     WardQuestionRoutes.parse(document)
     return document
 
@@ -104,14 +106,23 @@ def fit(*, include_corrections: bool = True, manifest: Path = HERE / "feedback.j
     return fitted_document(examples)
 
 
-def extend_model(base: dict, feedback_bytes: bytes) -> dict:
+def extend_model(base: dict, feedback_bytes: bytes, *, schema_version: int | None = None) -> dict:
     """Append the observed question only. The retained probe is never fitted."""
     feedback = json.loads(feedback_bytes)
     digest = hashlib.sha256(feedback_bytes).hexdigest()
     example = feature_example(feedback["observed"], SOURCES[feedback["source"]], f"synthetic-replay/{digest}/N01")
     if any(row["features"] == example["features"] for row in base["examples"]):
         raise ValueError("the feedback question is already in the base model")
-    return fitted_document([*base["examples"], example])
+    # Historical receipts must rebuild the exact scoring method that was reviewed.
+    schema = base["schema_version"] if schema_version is None else schema_version
+    if schema < base["schema_version"] or schema not in (LEGACY_ROUTES_SCHEMA_VERSION, ROUTES_SCHEMA_VERSION):
+        raise ValueError("unsupported route schema transition")
+    if schema_version != LEGACY_ROUTES_SCHEMA_VERSION:
+        anchors = local_question_features(feedback["observed"])
+        if anchors:
+            schema = ROUTES_SCHEMA_VERSION
+            example["local_features"] = sorted(anchors)
+    return fitted_document([*base["examples"], example], schema)
 
 
 def restore_promotions(base: dict, manifest: Path) -> dict:
@@ -138,7 +149,17 @@ def restore_promotions(base: dict, manifest: Path) -> dict:
                 or observed["correct_source_control"]["calls"] != expected
                 or observed["retained_after"]["calls"] != expected):
             raise ValueError("the replay receipt does not approve this base and feedback")
-        base = extend_model(base, feedback)
+        gate_version = receipt.get("gate_version", 1)
+        schema = verdict.get("schema_version", LEGACY_ROUTES_SCHEMA_VERSION)
+        if gate_version not in (1, 2) or (schema != LEGACY_ROUTES_SCHEMA_VERSION and gate_version < 2):
+            raise ValueError("unsupported route replay receipt")
+        if gate_version == 2:
+            corrected = observed["corrected_after"]
+            if (not corrected["pass"] or corrected["calls"] != expected
+                    or corrected["routing_version"] != verdict["version"]
+                    or corrected["intent_source"] != "verified_feedback"):
+                raise ValueError("the candidate did not correct the observed failure")
+        base = extend_model(base, feedback, schema_version=schema)
         if base["version"] != verdict["version"]:
             raise ValueError("the rebuilt candidate does not match the replay receipt")
     return base

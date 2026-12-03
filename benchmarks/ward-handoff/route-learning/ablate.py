@@ -24,6 +24,7 @@ from starlette.testclient import TestClient
 
 from continucare_v2 import ward_handoff_skill as skill
 from continucare_v2 import ward_question_learning as learning
+from continucare_v2 import ward_question_scope, ward_question_targets
 from continucare_v2.pilot import create_pilot_app
 from continucare_v2.pilot_cadence import SHANGHAI, FollowupCadence, stamp
 from continucare_v2.pilot_store import PilotStore, local_day
@@ -123,6 +124,7 @@ def promoted_regression(base):
             feedback = json.loads(feedback_bytes)
             case, _ = evidence_case(feedback)
             yield {**case, "id": f"P{index:02}", "question": feedback["independent"]}
+            yield {**case, "id": f"T{index:02}", "question": feedback["observed"], "previously_fitted": True}
 
 
 def compare(database: Path, feedback: Path = FEEDBACK,
@@ -132,6 +134,7 @@ def compare(database: Path, feedback: Path = FEEDBACK,
     observation = morning.replace(hour=17, minute=12)
     app = create_pilot_app(database, origin=ORIGIN)
     cases = read_json(HERE / "ablation-cases.json")["cases"] + read_json(HERE / "route-abstention.json")["cases"]
+    cases += read_json(HERE / "second-round/boundary-cases.json")["cases"]
     feedback_bytes = feedback.read_bytes()
     feedback_digest = hashlib.sha256(feedback_bytes).hexdigest()
     novel = json.loads(feedback_bytes)
@@ -152,7 +155,7 @@ def compare(database: Path, feedback: Path = FEEDBACK,
     if question_features(novel["observed"]) in fitted_questions:
         reason = "the feedback question is already in the base model"
     elif any(question_features(question) in fitted_questions
-             for question in [*(case["question"] for case in cases), novel["independent"]]):
+             for question in [*(c["question"] for c in cases if not c.get("previously_fitted")), novel["independent"]]):
         reason = "a retained or regression question was already fitted in the base model"
     else:
         reason = ""
@@ -224,17 +227,18 @@ def compare(database: Path, feedback: Path = FEEDBACK,
         stock_context = patch.object(learning, "_load_default_model", return_value=stock_model) if base_model else nullcontext()
         with stock_context:
             stock = [evaluate(case) for case in cases]
-            original = evaluate({**want, "id": "N01", "question": novel["observed"]})
+            observed = {**want, "id": "N01", "question": novel["observed"]}
+            original = evaluate(observed)
             retained = {**want, "id": "N02", "question": novel["independent"]}
             retained_before = evaluate(retained)
             control = evaluate({**want, "id": "N-control", "question": control_question})
         report = {
-            "entry": ENTRY, "transport": "Starlette TestClient", "actor_role": "terminal",
+            "gate_version": 2, "entry": ENTRY, "transport": "Starlette TestClient", "actor_role": "terminal",
             "feedback_sha256": feedback_digest,
             "evidence": {"source": source, "fixture": want["selected"], "expected_fact": want["facts"]},
             "runtime_sha256": {
                 module.__name__: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
-                for module in (skill, learning)
+                for module in (skill, learning, ward_question_scope, ward_question_targets)
             },
             "seed": {"version": seed_document["version"], "rows": before},
             "stock": {"version": stock_document["version"], "rows": stock},
@@ -261,22 +265,34 @@ def compare(database: Path, feedback: Path = FEEDBACK,
         update = WardQuestionRoutes.parse(candidate)
         with patch.object(learning, "_load_default_model", return_value=update):
             updated_regression = [evaluate(case) for case in cases]
+            corrected_after = evaluate(observed)
             retained_after = evaluate(retained)
+        evidence["corrected_after"] = corrected_after
         evidence["retained_after"] = retained_after
         regressed = [old["id"] for old, new in zip(stock, updated_regression) if old["pass"] and not new["pass"]]
         if regressed:
             rejected.append(f"regression in previously passing cases: {', '.join(regressed)}")
+        new_wrong_sources = [
+            case["id"] for case, old, new in zip(cases, stock, updated_regression)
+            if set(new["calls"]) - set(old["calls"]) - {case.get("source")}
+        ]
+        if new_wrong_sources:
+            rejected.append(f"previously unseen wrong-source reads: {', '.join(new_wrong_sources)}")
         guard_failures = [case["id"] for case, row in zip(cases, updated_regression)
                           if "status" in case and not row["pass"]]
         if guard_failures:
             rejected.append(f"boundary case failed: {', '.join(guard_failures)}")
+        if (not corrected_after["pass"] or corrected_after["intent_source"] != "verified_feedback"
+                or corrected_after["routing_version"] != update.version):
+            rejected.append("candidate did not correct the observed failure through the terminal")
         if (not retained_after["pass"] or retained_after["intent_source"] != "verified_feedback"
                 or retained_after["routing_version"] != update.version):
             rejected.append("retained probe did not return verified evidence from this candidate model")
-        if any(not row_is_read_only(row) for row in [*updated_regression, retained_after]):
+        if any(not row_is_read_only(row) for row in [*updated_regression, corrected_after, retained_after]):
             rejected.append("candidate scope mismatch or write detected")
         report["candidate"] = {
-            "version": update.version, "rows": updated_regression, "reasons": rejected,
+            "version": update.version, "schema_version": candidate["schema_version"],
+            "rows": updated_regression, "reasons": rejected,
             "decision": "reject" if rejected else "ready_for_review",
         }
     return report, None if rejected else candidate
