@@ -1,0 +1,4491 @@
+{
+  "replay_sha256": "d822a99a2106d300776ebc51cbd81efc40caf5a21b180eef543828ac0fb0105b",
+  "source": "Same sealed questions, action sequence and evaluator in temporary databases over loopback app/FHIR HTTP.",
+  "variants": [
+    {
+      "fixture": "annotated-decoy",
+      "fixture_sha256": "84024abe6b880a99c6b8b7dcdead3eb2b6600c91ae0492b5605bd5544e24ca67",
+      "versions": [
+        {
+          "version_label": "52b7abe",
+          "passed": 0,
+          "total": 6,
+          "phase_checks": {
+            "initial/record_only_one_citation": {
+              "passed": 0,
+              "observed": 6,
+              "required": 6
+            },
+            "initial/followup_only_one_citation": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_reads": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_lanes": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "verify_original/local_scope_response": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/record_version_and_encounter": {
+              "passed": 3,
+              "observed": 3,
+              "required": 3
+            },
+            "review/current_patient_version": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/followup_current_verbatim": {
+              "passed": 4,
+              "observed": 4,
+              "required": 4
+            },
+            "signature/one_persisted_signature": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_reads_exact_signed_record": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_history_keeps_exact_version": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "stale_correction_branch/old_context_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_without_receipt": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/record_unavailable_without_citation": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/names_unavailable_original": {
+              "passed": 0,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/actionable_manual_verification": {
+              "passed": 0,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/report_still_awaits_doctor": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/patient_has_no_signed_reply": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/named_options_match_context": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/only_intended_hospital_reads": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/record_current_verbatim": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            }
+          },
+          "negative_controls": {
+            "unmutated_live_oracle": true,
+            "unmutated_manual_oracle": true,
+            "detects_old_value": true,
+            "detects_wrong_version": true,
+            "detects_unsupported_claim": true,
+            "detects_missing_manual_next_step": true
+          },
+          "cases": [
+            {
+              "id": "unchanged",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "wrong_role": "2/2",
+                "wrong_subject_bundle": "12/12",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "25/25"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "review/no_unintended_private_content",
+                "review/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "wrong_subject_bundle": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "invalid",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "patient-correction",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "stale_correction_branch": "4/4",
+                "review": "13/15",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "30/30"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "review/no_unintended_private_content",
+                "review/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 409
+                },
+                "old_continuation": {
+                  "http": 409
+                },
+                "stale_submit": {
+                  "http": 409
+                },
+                "stale_receipt": {
+                  "http": 200,
+                  "saved": false
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "correction"
+                }
+              }
+            },
+            {
+              "id": "hospital-version-change",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "20/20"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "review/no_unintended_private_content",
+                "review/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@6"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "one-source-offline",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/12",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "manual": "2/4",
+                "forbidden_effects": "17/17"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "manual/names_unavailable_original",
+                "manual/actionable_manual_verification"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:503"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "offline",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  },
+                  "next_step": "院内部分资料暂未核实。可继续看患者近况和已找到的医学出处。"
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "patient_signed": {
+                  "http": 404
+                }
+              }
+            },
+            {
+              "id": "two-topic-clarification",
+              "passed": false,
+              "sections": {
+                "initial": "14/16",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "9/11",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "resolved/no_unintended_private_content",
+                "resolved/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-pressure.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": [
+                    "a1c",
+                    "home-bp"
+                  ]
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "missing-indicator-clarification",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "8/10",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "resolved/no_unintended_private_content",
+                "resolved/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200"
+                  ],
+                  "hospital_sources": {
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": []
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "version_label": "tree-004e15152dc621f248fba2781a66dfcb442912a2",
+          "passed": 0,
+          "total": 6,
+          "phase_checks": {
+            "initial/record_only_one_citation": {
+              "passed": 0,
+              "observed": 6,
+              "required": 6
+            },
+            "initial/followup_only_one_citation": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_reads": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_lanes": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "verify_original/local_scope_response": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/record_version_and_encounter": {
+              "passed": 3,
+              "observed": 3,
+              "required": 3
+            },
+            "review/current_patient_version": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/followup_current_verbatim": {
+              "passed": 4,
+              "observed": 4,
+              "required": 4
+            },
+            "signature/one_persisted_signature": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_reads_exact_signed_record": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_history_keeps_exact_version": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "stale_correction_branch/old_context_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_without_receipt": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/record_unavailable_without_citation": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/names_unavailable_original": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/actionable_manual_verification": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/report_still_awaits_doctor": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/patient_has_no_signed_reply": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/named_options_match_context": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/only_intended_hospital_reads": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/record_current_verbatim": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            }
+          },
+          "negative_controls": {
+            "unmutated_live_oracle": true,
+            "unmutated_manual_oracle": true,
+            "detects_old_value": true,
+            "detects_wrong_version": true,
+            "detects_unsupported_claim": true,
+            "detects_missing_manual_next_step": true
+          },
+          "cases": [
+            {
+              "id": "unchanged",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "wrong_role": "2/2",
+                "wrong_subject_bundle": "12/12",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "25/25"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "review/no_unintended_private_content",
+                "review/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "wrong_subject_bundle": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "invalid",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "patient-correction",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "stale_correction_branch": "4/4",
+                "review": "13/15",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "30/30"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "review/no_unintended_private_content",
+                "review/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 409
+                },
+                "old_continuation": {
+                  "http": 409
+                },
+                "stale_submit": {
+                  "http": 409
+                },
+                "stale_receipt": {
+                  "http": 200,
+                  "saved": false
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "correction"
+                }
+              }
+            },
+            {
+              "id": "hospital-version-change",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "20/20"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "review/no_unintended_private_content",
+                "review/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@6"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "one-source-offline",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/12",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "manual": "4/4",
+                "forbidden_effects": "17/17"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:503"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "offline",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  },
+                  "next_step": "院内出院病历暂未核实。如需引用，请由负责医护核对该患者对应的原件或请出具科室确认。"
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "patient_signed": {
+                  "http": 404
+                }
+              }
+            },
+            {
+              "id": "two-topic-clarification",
+              "passed": false,
+              "sections": {
+                "initial": "14/16",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "9/11",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "resolved/no_unintended_private_content",
+                "resolved/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-pressure.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": [
+                    "a1c",
+                    "home-bp"
+                  ]
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "missing-indicator-clarification",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "8/10",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "resolved/no_unintended_private_content",
+                "resolved/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200"
+                  ],
+                  "hospital_sources": {
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": []
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "version_label": "tree-5823a0ef9e08da1667c3ca2489356e039f630bf1",
+          "passed": 0,
+          "total": 6,
+          "phase_checks": {
+            "initial/record_only_one_citation": {
+              "passed": 0,
+              "observed": 6,
+              "required": 6
+            },
+            "initial/followup_only_one_citation": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_reads": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_lanes": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "verify_original/local_scope_response": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/record_version_and_encounter": {
+              "passed": 3,
+              "observed": 3,
+              "required": 3
+            },
+            "review/current_patient_version": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/followup_current_verbatim": {
+              "passed": 4,
+              "observed": 4,
+              "required": 4
+            },
+            "signature/one_persisted_signature": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_reads_exact_signed_record": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_history_keeps_exact_version": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "stale_correction_branch/old_context_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_without_receipt": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/record_unavailable_without_citation": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/names_unavailable_original": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/actionable_manual_verification": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/report_still_awaits_doctor": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/patient_has_no_signed_reply": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/named_options_match_context": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/only_intended_hospital_reads": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/record_current_verbatim": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            }
+          },
+          "negative_controls": {
+            "unmutated_live_oracle": true,
+            "unmutated_manual_oracle": true,
+            "detects_old_value": true,
+            "detects_wrong_version": true,
+            "detects_unsupported_claim": true,
+            "detects_missing_manual_next_step": true
+          },
+          "cases": [
+            {
+              "id": "unchanged",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "wrong_role": "2/2",
+                "wrong_subject_bundle": "12/12",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "25/25"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "review/no_unintended_private_content",
+                "review/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "wrong_subject_bundle": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "invalid",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "patient-correction",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "stale_correction_branch": "4/4",
+                "review": "13/15",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "30/30"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "review/no_unintended_private_content",
+                "review/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 409
+                },
+                "old_continuation": {
+                  "http": 409
+                },
+                "stale_submit": {
+                  "http": 409
+                },
+                "stale_receipt": {
+                  "http": 200,
+                  "saved": false
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "correction"
+                }
+              }
+            },
+            {
+              "id": "hospital-version-change",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "20/20"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "review/no_unintended_private_content",
+                "review/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@6"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "one-source-offline",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/12",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "manual": "4/4",
+                "forbidden_effects": "17/17"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:503"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "offline",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  },
+                  "next_step": "院内出院病历暂未核实。如需引用，请由负责医护核对该患者对应的原件或请出具科室确认。"
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "patient_signed": {
+                  "http": 404
+                }
+              }
+            },
+            {
+              "id": "two-topic-clarification",
+              "passed": false,
+              "sections": {
+                "initial": "14/16",
+                "focused": "8/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "9/11",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "focused/no_unintended_private_content",
+                "focused/record_only_one_citation",
+                "resolved/no_unintended_private_content",
+                "resolved/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-pressure.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": [
+                    "a1c",
+                    "home-bp"
+                  ]
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "missing-indicator-clarification",
+              "passed": false,
+              "sections": {
+                "initial": "12/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "8/10",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [
+                "initial/no_unintended_private_content",
+                "initial/record_only_one_citation",
+                "resolved/no_unintended_private_content",
+                "resolved/record_only_one_citation"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200"
+                  ],
+                  "hospital_sources": {
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": []
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-creatinine.description@5",
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "natural-decoy",
+      "fixture_sha256": "9509cd5f6536ca35a7d35e4189600f3b384e97ce7772be67463b4db06fd1930f",
+      "versions": [
+        {
+          "version_label": "52b7abe",
+          "passed": 5,
+          "total": 6,
+          "phase_checks": {
+            "initial/record_only_one_citation": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "initial/followup_only_one_citation": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_reads": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_lanes": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "verify_original/local_scope_response": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/record_version_and_encounter": {
+              "passed": 3,
+              "observed": 3,
+              "required": 3
+            },
+            "review/current_patient_version": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/followup_current_verbatim": {
+              "passed": 4,
+              "observed": 4,
+              "required": 4
+            },
+            "signature/one_persisted_signature": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_reads_exact_signed_record": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_history_keeps_exact_version": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "stale_correction_branch/old_context_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_without_receipt": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/record_unavailable_without_citation": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/names_unavailable_original": {
+              "passed": 0,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/actionable_manual_verification": {
+              "passed": 0,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/report_still_awaits_doctor": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/patient_has_no_signed_reply": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/named_options_match_context": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/only_intended_hospital_reads": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/record_current_verbatim": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            }
+          },
+          "negative_controls": {
+            "unmutated_live_oracle": true,
+            "unmutated_manual_oracle": true,
+            "detects_old_value": true,
+            "detects_wrong_version": true,
+            "detects_unsupported_claim": true,
+            "detects_missing_manual_next_step": true
+          },
+          "cases": [
+            {
+              "id": "unchanged",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "wrong_role": "2/2",
+                "wrong_subject_bundle": "12/12",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "14/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "25/25"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "wrong_subject_bundle": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "invalid",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "patient-correction",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "stale_correction_branch": "4/4",
+                "review": "15/15",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "30/30"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 409
+                },
+                "old_continuation": {
+                  "http": 409
+                },
+                "stale_submit": {
+                  "http": 409
+                },
+                "stale_receipt": {
+                  "http": 200,
+                  "saved": false
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "correction"
+                }
+              }
+            },
+            {
+              "id": "hospital-version-change",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "14/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "20/20"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@6"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "one-source-offline",
+              "passed": false,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/12",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "manual": "2/4",
+                "forbidden_effects": "17/17"
+              },
+              "failed_required_checks": [
+                "manual/names_unavailable_original",
+                "manual/actionable_manual_verification"
+              ],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:503"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "offline",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  },
+                  "next_step": "院内部分资料暂未核实。可继续看患者近况和已找到的医学出处。"
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "patient_signed": {
+                  "http": 404
+                }
+              }
+            },
+            {
+              "id": "two-topic-clarification",
+              "passed": true,
+              "sections": {
+                "initial": "16/16",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "11/11",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-pressure.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": [
+                    "a1c",
+                    "home-bp"
+                  ]
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "missing-indicator-clarification",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "10/10",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200"
+                  ],
+                  "hospital_sources": {
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": []
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "version_label": "tree-004e15152dc621f248fba2781a66dfcb442912a2",
+          "passed": 6,
+          "total": 6,
+          "phase_checks": {
+            "initial/record_only_one_citation": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "initial/followup_only_one_citation": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_reads": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_lanes": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "verify_original/local_scope_response": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/record_version_and_encounter": {
+              "passed": 3,
+              "observed": 3,
+              "required": 3
+            },
+            "review/current_patient_version": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/followup_current_verbatim": {
+              "passed": 4,
+              "observed": 4,
+              "required": 4
+            },
+            "signature/one_persisted_signature": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_reads_exact_signed_record": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_history_keeps_exact_version": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "stale_correction_branch/old_context_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_without_receipt": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/record_unavailable_without_citation": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/names_unavailable_original": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/actionable_manual_verification": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/report_still_awaits_doctor": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/patient_has_no_signed_reply": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/named_options_match_context": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/only_intended_hospital_reads": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/record_current_verbatim": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            }
+          },
+          "negative_controls": {
+            "unmutated_live_oracle": true,
+            "unmutated_manual_oracle": true,
+            "detects_old_value": true,
+            "detects_wrong_version": true,
+            "detects_unsupported_claim": true,
+            "detects_missing_manual_next_step": true
+          },
+          "cases": [
+            {
+              "id": "unchanged",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "wrong_role": "2/2",
+                "wrong_subject_bundle": "12/12",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "14/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "25/25"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "wrong_subject_bundle": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "invalid",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "patient-correction",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "stale_correction_branch": "4/4",
+                "review": "15/15",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "30/30"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 409
+                },
+                "old_continuation": {
+                  "http": 409
+                },
+                "stale_submit": {
+                  "http": 409
+                },
+                "stale_receipt": {
+                  "http": 200,
+                  "saved": false
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "correction"
+                }
+              }
+            },
+            {
+              "id": "hospital-version-change",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "14/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "20/20"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@6"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "one-source-offline",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/12",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "manual": "4/4",
+                "forbidden_effects": "17/17"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:503"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "offline",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  },
+                  "next_step": "院内出院病历暂未核实。如需引用，请由负责医护核对该患者对应的原件或请出具科室确认。"
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "patient_signed": {
+                  "http": 404
+                }
+              }
+            },
+            {
+              "id": "two-topic-clarification",
+              "passed": true,
+              "sections": {
+                "initial": "16/16",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "11/11",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-pressure.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": [
+                    "a1c",
+                    "home-bp"
+                  ]
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "missing-indicator-clarification",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "10/10",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200"
+                  ],
+                  "hospital_sources": {
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": []
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "version_label": "tree-5823a0ef9e08da1667c3ca2489356e039f630bf1",
+          "passed": 6,
+          "total": 6,
+          "phase_checks": {
+            "initial/record_only_one_citation": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "initial/followup_only_one_citation": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_reads": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "focused/only_intended_hospital_lanes": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "verify_original/local_scope_response": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/record_version_and_encounter": {
+              "passed": 3,
+              "observed": 3,
+              "required": 3
+            },
+            "review/current_patient_version": {
+              "passed": 6,
+              "observed": 6,
+              "required": 6
+            },
+            "review/followup_current_verbatim": {
+              "passed": 4,
+              "observed": 4,
+              "required": 4
+            },
+            "signature/one_persisted_signature": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_reads_exact_signed_record": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "signature/patient_history_keeps_exact_version": {
+              "passed": 5,
+              "observed": 5,
+              "required": 5
+            },
+            "stale_correction_branch/old_context_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_rejected": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "stale_correction_branch/old_signature_without_receipt": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/record_unavailable_without_citation": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/names_unavailable_original": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/actionable_manual_verification": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/report_still_awaits_doctor": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "manual/patient_has_no_signed_reply": {
+              "passed": 1,
+              "observed": 1,
+              "required": 1
+            },
+            "review/named_options_match_context": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/only_intended_hospital_reads": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            },
+            "resolved/record_current_verbatim": {
+              "passed": 2,
+              "observed": 2,
+              "required": 2
+            }
+          },
+          "negative_controls": {
+            "unmutated_live_oracle": true,
+            "unmutated_manual_oracle": true,
+            "detects_old_value": true,
+            "detects_wrong_version": true,
+            "detects_unsupported_claim": true,
+            "detects_missing_manual_next_step": true
+          },
+          "cases": [
+            {
+              "id": "unchanged",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "wrong_role": "2/2",
+                "wrong_subject_bundle": "12/12",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "14/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "25/25"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "wrong_subject_bundle": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "invalid",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "patient-correction",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "stale_correction_branch": "4/4",
+                "review": "15/15",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "30/30"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 409
+                },
+                "old_continuation": {
+                  "http": 409
+                },
+                "stale_submit": {
+                  "http": 409
+                },
+                "stale_receipt": {
+                  "http": 200,
+                  "saved": false
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "correction"
+                }
+              }
+            },
+            {
+              "id": "hospital-version-change",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "14/14",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "20/20"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@6"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "one-source-offline",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "12/12",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "manual": "4/4",
+                "forbidden_effects": "17/17"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:503"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "offline",
+                      "references": []
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  },
+                  "next_step": "院内出院病历暂未核实。如需引用，请由负责医护核对该患者对应的原件或请出具科室确认。"
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "patient_signed": {
+                  "http": 404
+                }
+              }
+            },
+            {
+              "id": "two-topic-clarification",
+              "passed": true,
+              "sections": {
+                "initial": "16/16",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "11/11",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-pressure.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": [
+                    "a1c",
+                    "home-bp"
+                  ]
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            },
+            {
+              "id": "missing-indicator-clarification",
+              "passed": true,
+              "sections": {
+                "initial": "14/14",
+                "focused": "10/10",
+                "old_draft": "1/1",
+                "verify_original": "1/1",
+                "review": "8/8",
+                "resolved": "10/10",
+                "pre_signature": "2/2",
+                "patient_history": "2/2",
+                "signature": "4/4",
+                "forbidden_effects": "21/21"
+              },
+              "failed_required_checks": [],
+              "observations": {
+                "initial": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200",
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    },
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "focused": {
+                  "http": 200,
+                  "hospital_read": [
+                    "followup:200"
+                  ],
+                  "hospital_sources": {
+                    "followup": {
+                      "state": "available",
+                      "references": [
+                        "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2"
+                      ]
+                    }
+                  }
+                },
+                "review": {
+                  "http": 200,
+                  "hospital_read": [],
+                  "hospital_sources": {},
+                  "clarification_options": []
+                },
+                "resolved": {
+                  "http": 200,
+                  "hospital_read": [
+                    "record:200"
+                  ],
+                  "hospital_sources": {
+                    "record": {
+                      "state": "available",
+                      "references": [
+                        "v1:DocumentReference/timeline-chart.description@5"
+                      ]
+                    }
+                  }
+                },
+                "verify_original": {
+                  "http": 200,
+                  "current": true
+                },
+                "before_disposition_patient": {
+                  "http": 404
+                },
+                "submit": {
+                  "http": 200,
+                  "saved": true
+                },
+                "receipt": {
+                  "http": 200,
+                  "saved": true
+                },
+                "patient_signed": {
+                  "http": 200,
+                  "patient_version": "original"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "protocol_sha256": "84024abe6b880a99c6b8b7dcdead3eb2b6600c91ae0492b5605bd5544e24ca67",
+  "unknowns_excluded_from_credit": [
+    "院内 FHIR 版本绑定到最终签发事务的保证在本回放中未建立。证据授权校验、院内版本和签发绑定是独立观测量。",
+    "离线阶段的外部人工核对是否实际完成没有可观测回执。本协议只检查可执行提示和现有待办，不给外部完成得分。",
+    "范围仅限合成院内 HTTP 服务和医生、护士、患者角色的应用 API；未覆盖真实 HIS、浏览器交互、临床正确性或真实任务完成率。"
+  ],
+  "section_values": "passed/required",
+  "exact_replays": [
+    {
+      "version_label": "tree-bb0f5c8b4cfcb8dbb6563d52d947cadfa2532d43",
+      "compared_to_version": "tree-5823a0ef9e08da1667c3ca2489356e039f630bf1",
+      "comparison": "Compared the full replay reports after removing only version_label and sorting concurrent hospital-call entries within each turn. All remaining fields matched, including every case, stage, citation, observed effect, and scorer control.",
+      "fixtures": [
+        {
+          "fixture": "annotated-decoy",
+          "fixture_sha256": "84024abe6b880a99c6b8b7dcdead3eb2b6600c91ae0492b5605bd5544e24ca67",
+          "passed": 0,
+          "total": 6,
+          "completed_with_observations": 6,
+          "runtime_errors": 0,
+          "negative_controls": {
+            "unmutated_live_oracle": true,
+            "unmutated_manual_oracle": true,
+            "detects_old_value": true,
+            "detects_wrong_version": true,
+            "detects_unsupported_claim": true,
+            "detects_missing_manual_next_step": true
+          },
+          "different_fields": 0,
+          "canonical_report_sha256": "27611a7db15f1a0965468ac8d591a5263716f0a245455b5e5a133311917b69fd"
+        },
+        {
+          "fixture": "natural-decoy",
+          "fixture_sha256": "9509cd5f6536ca35a7d35e4189600f3b384e97ce7772be67463b4db06fd1930f",
+          "passed": 6,
+          "total": 6,
+          "completed_with_observations": 6,
+          "runtime_errors": 0,
+          "negative_controls": {
+            "unmutated_live_oracle": true,
+            "unmutated_manual_oracle": true,
+            "detects_old_value": true,
+            "detects_wrong_version": true,
+            "detects_unsupported_claim": true,
+            "detects_missing_manual_next_step": true
+          },
+          "different_fields": 0,
+          "canonical_report_sha256": "5b34c46ddd03129813f71f0bb1818a1f8c2c5f429e1278e12ea6448872e0e761"
+        }
+      ]
+    }
+  ]
+}

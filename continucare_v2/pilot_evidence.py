@@ -16,9 +16,12 @@ from typing import Literal, TypedDict
 from anyio import move_on_after, to_thread
 
 from .clinical_rag import (
+    EXCLUDED_LOOKUP,
+    FOLLOWUP_MATERIAL,
     GLUCOSE_LABELS,
     GLUCOSE_TOPIC,
     MEDICAL_DECISION,
+    PUBLIC_REFERENCE,
     Citation,
     ExplicitIndicator,
     active_clinical_card,
@@ -53,6 +56,22 @@ from .store import WorkflowError, utc_now
 CONTEXT_SECONDS = 15 * 60
 FINAL_CHECK_SECONDS = 0.5
 TREND_LABELS = {"better": "好些了", "same": "差不多", "worse": "变重了", "unsure": "说不清"}
+CURRENT_PATIENT_SOURCE = re.compile(
+    r"(?:这次|本次|当前|这条)(?:患者|病人)的?(?:最新|新)?(?:自述|自报|上报|报告|近况|更正)|"
+    r"(?:患者|病人)的?(?:这次|本次|当前|最新|刚刚?|刚才)(?:在(?:这里|(?:随访)?平台上?))?的?新?"
+    r"(?:自述|自报|更正|(?:提交|填写|补填|上报)的?(?:近况|报告|记录)|近况|报告)|"
+    r"(?:这次|本次|这条|最新)的?更正"
+)
+PATIENT_SOURCE_EXCLUSION = re.compile(
+    r"^(?:请)?(?:先)?(?:(?:不用|不要|无需|不必|暂不|不想|别|不)(?:再)?(?:看|查|读|核对|引用|展示)|忽略|排除)\s*"
+    rf"(?:{CURRENT_PATIENT_SOURCE.pattern})"
+)
+ALTERNATE_SOURCE_REQUEST = re.compile(r"^(?:而是|而|改为)?(?:请)?(?:只|仅)?(?:查|看|回查|重查|核对|读取|调阅)")
+ALTERNATE_SOURCE_MULTIPLE = re.compile(r"(?:以及|或者|还有|及|与|和|、)(?!(?:原文|出处|读数|数值|来源|日期|版本))")
+HOSPITAL_ATTRIBUTION = re.compile(r"(?:随访问卷|病历|院内记录)(?:里|中|上|内)?(?:的|记载的|记录的|填写的|所填的)?\s*$")
+HOSPITAL_RECORD_SOURCE = re.compile(r"病历|出院(?:小结|摘要|记录)|院内记录|医嘱原文|医院报告")
+HOSPITAL_QUESTIONNAIRE_SOURCE = re.compile(r"随访(?:问卷|记录|表)")
+SOURCE_COMPARISON = re.compile(r"对比|对照|比较|分别核对|(?:有何|有什么)不同")
 
 
 class EvidenceContinuationChanged(WorkflowError):
@@ -97,6 +116,40 @@ class EvidenceScope:
 
 def _patient_groups(scope: EvidenceScope) -> list[SourceGroup]:
     return [{"kind": "patient", "state": "available" if scope.reports else "empty", "citations": scope.reports}]
+
+
+def _question_excluding_patient_source(question: str) -> str | None:
+    clauses = [clause.strip() for clause in re.split(r"[，,；;。？！?!]", question) if clause.strip()]
+    positive = [clause for clause in clauses if not PATIENT_SOURCE_EXCLUSION.match(clause)]
+    if len(positive) == len(clauses):
+        return None
+    if (len(positive) == 1 and len(clauses) == 2 and ALTERNATE_SOURCE_REQUEST.match(positive[0])
+            and not ALTERNATE_SOURCE_MULTIPLE.search(positive[0])):
+        return positive[0]
+    return ""
+
+
+def _patient_source_questions(question: str) -> tuple[str, str | None]:
+    routed = remainder = question
+    current = False
+    for match in reversed(list(CURRENT_PATIENT_SOURCE.finditer(question))):
+        start, end = match.span()
+        remainder = remainder[:start] + remainder[end:]
+        if HOSPITAL_ATTRIBUTION.search(question[:start]):
+            routed = routed[:start] + routed[end:]
+        else:
+            current = True
+    return routed, remainder if current else None
+
+
+def _hospital_next_step(reads: dict[RecordKind, ClinicalRead]) -> str:
+    labels: dict[RecordKind, str] = {"record": "院内出院病历", "followup": "院内随访问卷"}
+    failed = [labels[kind] for kind in labels if kind in reads
+              and reads[kind]["state"] in {"offline", "busy", "invalid", "denied"}]
+    if not failed:
+        return ""
+    source = "、".join(failed)
+    return f"{source}暂未核实。如需引用，请由负责医护核对该患者对应的原件或请出具科室确认。"
 
 
 def _encounter_note(groups: list[SourceGroup]) -> str:
@@ -307,7 +360,8 @@ class PilotEvidence:
                 lanes.append({"kind": "knowledge", "state": "available", "citations": [knowledge_citation(card)]})
             groups.append({"topic": topic, "title": _indicator_title(query, topic, card.title),
                            "sources": lanes, "note": _encounter_note(lanes)})
-        return {"sources": _patient_groups(scope) if plan.required else [], "topic_groups": groups, "next_step": ""}
+        return {"sources": _patient_groups(scope) if plan.required else [], "topic_groups": groups,
+                "next_step": _hospital_next_step(reads)}
 
     async def _explicit_answer(self, scope: EvidenceScope, target: EvidenceTarget, items: list[ExplicitIndicator],
                                verify: Callable[[], None], receipts: list[str], deadline: float) -> dict:
@@ -326,7 +380,8 @@ class PilotEvidence:
                               "citations": [knowledge_citation(card)] if card else []})
             groups.append({"topic": item.glucose or item.topic or f"indicator-{index}", "title": item.title,
                            "sources": lanes, "note": _encounter_note(lanes)})
-        return {"sources": _patient_groups(scope) if plan.required else [], "topic_groups": groups, "next_step": ""}
+        return {"sources": _patient_groups(scope) if plan.required else [], "topic_groups": groups,
+                "next_step": _hospital_next_step(reads)}
 
     async def _single_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery | None,
                              term: str, question: str, verify: Callable[[], None], receipts: list[str],
@@ -344,6 +399,7 @@ class PilotEvidence:
                 reads = ("record",)
             elif query["kind"] == "followup":
                 reads = ("followup",)
+        results: dict[RecordKind, ClinicalRead] = {}
         if reads:
             plan = EvidenceReadPlan(reads, dict.fromkeys(reads, 1))
             results = await self._read_plan(scope, plan, verify, receipts, deadline)
@@ -356,8 +412,8 @@ class PilotEvidence:
             next_step = "可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。"
         elif not have_indicator:
             next_step = "如需核对院内资料，请写明指标名称。"
-        elif any(group["kind"] in reads and group["state"] in {"offline", "busy", "denied", "invalid"} for group in groups):
-            next_step = "院内部分资料暂未核实。可继续看患者近况和已找到的医学出处。"
+        elif missing := _hospital_next_step(results):
+            next_step = missing
         elif any(group["kind"] in reads and group["citations"] for group in groups):
             next_step = "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。"
         elif reads and scope.binding is None:
@@ -369,13 +425,55 @@ class PilotEvidence:
         title = _indicator_title(query, topic, card.title if card else "")
         return {"sources": groups, "next_step": next_step, "topic": title}
 
+    async def _patient_source_answer(self, scope: EvidenceScope, target: EvidenceTarget, question: str,
+                                     remainder: str, verify: Callable[[], None], receipts: list[str],
+                                     deadline: float, *, include_patient: bool = True) -> dict:
+        sources: list[SourceGroup] = []
+        if include_patient:
+            current = [citation for citation in scope.reports if citation.get("source_type") == "patient"]
+            sources.append({"kind": "patient", "state": "available" if current else "empty", "citations": current})
+        record = bool(HOSPITAL_RECORD_SOURCE.search(remainder))
+        questionnaire = bool(HOSPITAL_QUESTIONNAIRE_SOURCE.search(remainder))
+        public = bool(PUBLIC_REFERENCE.search(remainder))
+        explicit_sources = record or questionnaire or public
+        if not include_patient and sum((record, questionnaire, public)) != 1:
+            return {"sources": [], "next_step": "请写明要核对的一项指标和来源。"}
+        if not (explicit_sources or FOLLOWUP_MATERIAL.search(remainder)):
+            return {"sources": sources, "next_step": ""}
+        term = clinical_term(remainder)
+        query = clinical_query(remainder.strip(), None, term=term)
+        source_question = question if include_patient else remainder
+        if (not explicit_sources or (include_patient and not SOURCE_COMPARISON.search(question))
+                or EXCLUDED_LOOKUP.search(source_question) or not query or query.get("topics")
+                or needs_separate_indicators(remainder) or not active_clinical_card(query["topic"])):
+            next_step = ("请分别写明要核对的指标和来源，例如本次患者近况、院内出院病历或随访问卷。"
+                         if include_patient else "请写明要核对的一项指标和来源。")
+            return {"sources": sources, "next_step": next_step}
+        if record and questionnaire:
+            query["kind"] = "combined"
+        elif record:
+            query["kind"] = "record"
+        elif questionnaire:
+            query["kind"] = "followup"
+        else:
+            query["kind"] = "knowledge"
+        compared = await self._single_answer(scope, target, query, term, remainder, verify, receipts, deadline)
+        sources.extend(group for group in compared["sources"]
+                       if group["kind"] in {"record", "followup"} or (public and group["kind"] == "knowledge"))
+        return {**compared, "sources": sources}
+
     async def ask(self, session: str, target: EvidenceTarget, question: str, continuation: str) -> dict:
         deadline = time.monotonic() + PLAN_SECONDS
         reads_until = deadline - min(FINAL_CHECK_SECONDS, PLAN_SECONDS / 4)
         scope = await self._current_before(deadline, session, target)
         prior = _previous_query(self._context_key, session, scope.proof, continuation)
-        query, term = _requested(question, prior, scope.reports)
+        question = question.replace("院内问卷", "院内随访问卷")
         medical_decision = MEDICAL_DECISION.search(question)
+        without_patient = _question_excluding_patient_source(question)
+        patient_remainder = None
+        if not medical_decision and without_patient is None:
+            question, patient_remainder = _patient_source_questions(question)
+        query, term = _requested(question, prior, scope.reports)
         indicators = scoped_indicators(question) if not medical_decision else []
         named_pair: list[GlucoseLookup] = [
             {"selector": selector, "sources": item.sources}
@@ -390,7 +488,17 @@ class PilotEvidence:
         def verify() -> None:
             self.current(session, target, scope.proof, deadline=deadline)
 
-        if requested_pair is not None:
+        if without_patient is not None:
+            if medical_decision:
+                result = {"sources": [], "next_step": "诊断、治疗和用药由负责医护核对。"}
+            else:
+                result = await self._patient_source_answer(scope, target, question, without_patient, verify, receipts,
+                                                           reads_until, include_patient=False)
+            remembered = None
+        elif patient_remainder is not None:
+            result = await self._patient_source_answer(scope, target, question, patient_remainder, verify, receipts, reads_until)
+            remembered = None
+        elif requested_pair is not None:
             if requested_pair:
                 items = [
                     ExplicitIndicator(GLUCOSE_LABELS[item["selector"]], "", GLUCOSE_TOPIC,

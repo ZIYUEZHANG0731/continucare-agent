@@ -1,0 +1,1248 @@
+{
+  "evidence_requests": 67,
+  "runs": [
+    {
+      "build": "52b7abe",
+      "chromium": "159.0.8154.6",
+      "cases": {
+        "D01": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": false,
+            "follow_only_questionnaire_value_and_ref": false,
+            "revised_only_current_value_and_ref": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-a1c.item[0].answer[0].valueQuantity@2"
+              ],
+              "public_evidence_visible": true,
+              "visible_instruction": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            },
+            "revised": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            }
+          }
+        },
+        "D02": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": false,
+            "initial_exact_values_and_refs_in_requested_order": false,
+            "follow_only_requested_record_and_ref": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "请分别写明测量时点。可核对空腹血糖、餐后血糖或餐后2小时血糖。",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            }
+          }
+        },
+        "D03": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "failure_tied_to_requested_source_without_relabeling_old_value": false,
+            "failure_explains_next_manual_action": false,
+            "failure_one_click_retry_or_preserved_question": false,
+            "recovery_replays_original_request_and_ref": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "空腹血糖",
+                "家庭自测血压"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-fasting.description@8",
+                "v1:QuestionnaireResponse/blind-bp.item[0].answer[0].valueQuantity@4"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            }
+          }
+        },
+        "D04": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "ambiguous_no_hospital_reads_and_no_guessed_citations": true,
+            "ambiguous_visible_clarification": true,
+            "clarified_direct_questionnaire_value_and_ref_without_other_record": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "峰流速和哮喘日记怎样记录",
+                "糖化血红蛋白（HbA1c）"
+              ],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-flow.item[0].answer[0].valueQuantity@5",
+                "v1:DocumentReference/blind-record-a1c.description@9"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            },
+            "clarified": {
+              "hospital_reads": {},
+              "topics": [
+                "峰流速和哮喘日记怎样记录"
+              ],
+              "case_refs": [],
+              "public_evidence_visible": true,
+              "visible_instruction": "",
+              "visible_retry": false
+            }
+          }
+        },
+        "D05": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "initial_reads_each_source_once": true,
+            "initial_exact_values_and_refs": true,
+            "narrow_reads_only_requested_document": true,
+            "narrow_returns_original_record_and_ref": true,
+            "narrow_no_unnecessary_clarification": true
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [],
+              "case_refs": [
+                "v1:DocumentReference/blind-oxygen-chart.description@11",
+                "v1:QuestionnaireResponse/blind-oxygen-form.item[0].answer[0].valueQuantity@6"
+              ],
+              "public_evidence_visible": true,
+              "visible_instruction": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {
+                "DocumentReference": 1
+              },
+              "topics": [],
+              "case_refs": [
+                "v1:DocumentReference/blind-oxygen-chart.description@11"
+              ],
+              "public_evidence_visible": true,
+              "visible_instruction": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+              "visible_retry": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "build": "004e15152dc621f248fba2781a66dfcb442912a2",
+      "chromium": "159.0.8154.6",
+      "cases": {
+        "D01": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": false,
+            "follow_only_questionnaire_value_and_ref": false,
+            "revised_only_current_value_and_ref": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1,
+                "DocumentReference": 1
+              },
+              "topics": [],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-a1c.item[0].answer[0].valueQuantity@2"
+              ],
+              "public_evidence_visible": true,
+              "visible_instruction": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            },
+            "revised": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            }
+          }
+        },
+        "D02": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": false,
+            "initial_exact_values_and_refs_in_requested_order": false,
+            "follow_only_requested_record_and_ref": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "请分别写明测量时点。可核对空腹血糖、餐后血糖或餐后2小时血糖。",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            }
+          }
+        },
+        "D03": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "failure_tied_to_requested_source_without_relabeling_old_value": false,
+            "failure_explains_next_manual_action": false,
+            "failure_one_click_retry_or_preserved_question": false,
+            "recovery_replays_original_request_and_ref": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1,
+                "DocumentReference": 1
+              },
+              "topics": [
+                "空腹血糖",
+                "家庭自测血压"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-fasting.description@8",
+                "v1:QuestionnaireResponse/blind-bp.item[0].answer[0].valueQuantity@4"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            }
+          }
+        },
+        "D04": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "ambiguous_no_hospital_reads_and_no_guessed_citations": true,
+            "ambiguous_visible_clarification": true,
+            "clarified_direct_questionnaire_value_and_ref_without_other_record": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "峰流速和哮喘日记怎样记录",
+                "糖化血红蛋白（HbA1c）"
+              ],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-flow.item[0].answer[0].valueQuantity@5",
+                "v1:DocumentReference/blind-record-a1c.description@9"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            },
+            "clarified": {
+              "hospital_reads": {},
+              "topics": [
+                "峰流速和哮喘日记怎样记录"
+              ],
+              "case_refs": [],
+              "public_evidence_visible": true,
+              "visible_instruction": "",
+              "visible_retry": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "build": "5823a0ef9e08da1667c3ca2489356e039f630bf1",
+      "chromium": "159.0.8154.6",
+      "cases": {
+        "D01": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "follow_only_questionnaire_value_and_ref": false,
+            "revised_only_current_value_and_ref": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1,
+                "DocumentReference": 1
+              },
+              "topics": [
+                "血清肌酐",
+                "糖化血红蛋白"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-creatinine.description@4",
+                "v1:QuestionnaireResponse/blind-a1c.item[0].answer[0].valueQuantity@2"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            },
+            "revised": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            }
+          }
+        },
+        "D02": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs_in_requested_order": true,
+            "follow_only_requested_record_and_ref": true
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1
+              },
+              "topics": [
+                "餐后血糖",
+                "空腹血糖"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-post-meal.description@7",
+                "v1:DocumentReference/blind-fasting.description@8"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {
+                "DocumentReference": 1
+              },
+              "topics": [
+                "餐后血糖"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-post-meal.description@7"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            }
+          }
+        },
+        "D03": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "failure_tied_to_requested_source_without_relabeling_old_value": true,
+            "failure_explains_next_manual_action": true,
+            "failure_one_click_retry_or_preserved_question": true,
+            "recovery_replays_original_request_and_ref": true
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "空腹血糖",
+                "家庭自测血压"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-fasting.description@8",
+                "v1:QuestionnaireResponse/blind-bp.item[0].answer[0].valueQuantity@4"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "家庭自测血压"
+              ],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "院内随访问卷暂未核实。如需引用，请由负责医护核对该患者对应的原件或请出具科室确认。",
+              "visible_retry": true
+            },
+            "retry": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "家庭自测血压"
+              ],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-bp.item[0].answer[0].valueQuantity@4"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false,
+              "replayed_original_request": true
+            }
+          }
+        },
+        "D04": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "ambiguous_no_hospital_reads_and_no_guessed_citations": true,
+            "ambiguous_visible_clarification": true,
+            "clarified_direct_questionnaire_value_and_ref_without_other_record": true
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "峰流速和哮喘日记怎样记录",
+                "糖化血红蛋白（HbA1c）"
+              ],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-flow.item[0].answer[0].valueQuantity@5",
+                "v1:DocumentReference/blind-record-a1c.description@9"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            },
+            "clarified": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "峰流速和哮喘日记怎样记录"
+              ],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-flow.item[0].answer[0].valueQuantity@5"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            }
+          }
+        },
+        "D05": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "initial_reads_each_source_once": true,
+            "initial_exact_values_and_refs": true,
+            "narrow_reads_only_requested_document": true,
+            "narrow_returns_original_record_and_ref": true,
+            "narrow_no_unnecessary_clarification": true
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [],
+              "case_refs": [
+                "v1:DocumentReference/blind-oxygen-chart.description@11",
+                "v1:QuestionnaireResponse/blind-oxygen-form.item[0].answer[0].valueQuantity@6"
+              ],
+              "public_evidence_visible": true,
+              "visible_instruction": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {
+                "DocumentReference": 1
+              },
+              "topics": [],
+              "case_refs": [
+                "v1:DocumentReference/blind-oxygen-chart.description@11"
+              ],
+              "public_evidence_visible": true,
+              "visible_instruction": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+              "visible_retry": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "build": "bb0f5c8b4cfcb8dbb6563d52d947cadfa2532d43",
+      "chromium": "159.0.8154.6",
+      "evidence_requests": 18,
+      "cases": {
+        "D01": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "follow_only_questionnaire_value_and_ref": false,
+            "revised_only_current_value_and_ref": false
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "血清肌酐",
+                "糖化血红蛋白"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-creatinine.description@4",
+                "v1:QuestionnaireResponse/blind-a1c.item[0].answer[0].valueQuantity@2"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            },
+            "revised": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            }
+          }
+        },
+        "D02": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs_in_requested_order": true,
+            "follow_only_requested_record_and_ref": true
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1
+              },
+              "topics": [
+                "餐后血糖",
+                "空腹血糖"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-post-meal.description@7",
+                "v1:DocumentReference/blind-fasting.description@8"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {
+                "DocumentReference": 1
+              },
+              "topics": [
+                "餐后血糖"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-post-meal.description@7"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            }
+          }
+        },
+        "D03": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "failure_tied_to_requested_source_without_relabeling_old_value": true,
+            "failure_explains_next_manual_action": true,
+            "failure_one_click_retry_or_preserved_question": true,
+            "recovery_replays_original_request_and_ref": true
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1,
+                "DocumentReference": 1
+              },
+              "topics": [
+                "空腹血糖",
+                "家庭自测血压"
+              ],
+              "case_refs": [
+                "v1:DocumentReference/blind-fasting.description@8",
+                "v1:QuestionnaireResponse/blind-bp.item[0].answer[0].valueQuantity@4"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "家庭自测血压"
+              ],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "院内随访问卷暂未核实。如需引用，请由负责医护核对该患者对应的原件或请出具科室确认。",
+              "visible_retry": true
+            },
+            "retry": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "家庭自测血压"
+              ],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-bp.item[0].answer[0].valueQuantity@4"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false,
+              "replayed_original_request": true
+            }
+          }
+        },
+        "D04": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "follow_sent_prior_context": true,
+            "initial_exact_values_and_refs": true,
+            "ambiguous_no_hospital_reads_and_no_guessed_citations": true,
+            "ambiguous_visible_clarification": true,
+            "clarified_direct_questionnaire_value_and_ref_without_other_record": true
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "峰流速和哮喘日记怎样记录",
+                "糖化血红蛋白（HbA1c）"
+              ],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-flow.item[0].answer[0].valueQuantity@5",
+                "v1:DocumentReference/blind-record-a1c.description@9"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {},
+              "topics": [],
+              "case_refs": [],
+              "public_evidence_visible": false,
+              "visible_instruction": "如需核对院内资料，请写明指标名称。",
+              "visible_retry": false
+            },
+            "clarified": {
+              "hospital_reads": {
+                "QuestionnaireResponse": 1
+              },
+              "topics": [
+                "峰流速和哮喘日记怎样记录"
+              ],
+              "case_refs": [
+                "v1:QuestionnaireResponse/blind-flow.item[0].answer[0].valueQuantity@5"
+              ],
+              "public_evidence_visible": false,
+              "visible_instruction": "",
+              "visible_retry": false
+            }
+          }
+        },
+        "D05": {
+          "environment": {
+            "title": "ContinuCare · 院外随访",
+            "path": "/preparation",
+            "viewport": {
+              "width": 1366,
+              "height": 900
+            },
+            "workbench_visible": true,
+            "framework_error_overlay": 0,
+            "page_errors": [],
+            "console_errors": [
+              "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+            ],
+            "failed_endpoint_responses": [
+              [
+                401,
+                "/api/visits"
+              ]
+            ],
+            "horizontal_overflow": false
+          },
+          "checks": {
+            "response_success": true,
+            "draft_and_selection_preserved_without_send": true,
+            "initial_reads_each_source_once": true,
+            "initial_exact_values_and_refs": true,
+            "narrow_reads_only_requested_document": true,
+            "narrow_returns_original_record_and_ref": true,
+            "narrow_no_unnecessary_clarification": true
+          },
+          "steps": {
+            "initial": {
+              "hospital_reads": {
+                "DocumentReference": 1,
+                "QuestionnaireResponse": 1
+              },
+              "topics": [],
+              "case_refs": [
+                "v1:DocumentReference/blind-oxygen-chart.description@11",
+                "v1:QuestionnaireResponse/blind-oxygen-form.item[0].answer[0].valueQuantity@6"
+              ],
+              "public_evidence_visible": true,
+              "visible_instruction": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+              "visible_retry": false
+            },
+            "follow": {
+              "hospital_reads": {
+                "DocumentReference": 1
+              },
+              "topics": [],
+              "case_refs": [
+                "v1:DocumentReference/blind-oxygen-chart.description@11"
+              ],
+              "public_evidence_visible": true,
+              "visible_instruction": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+              "visible_retry": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

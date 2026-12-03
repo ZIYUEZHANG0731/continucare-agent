@@ -4,6 +4,7 @@ import hashlib
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import Literal, NotRequired, TypedDict
 
 from .clinical_records import ClinicalRead, RecordExcerpt, RecordKind, record_timestamp
@@ -53,6 +54,10 @@ NAMED_TERM = r"([\u3400-\u9fffA-Za-z][\u3400-\u9fffA-Za-z0-9·-]{1,23}?)"
 SCOPED_TERM = re.compile(
     r"(?:关于|有关(?!于))\s*" + NAMED_TERM + r"\s*的(?:记录|原文|数据|检查结果|检查|化验|结果|数值|资料)",
 )
+SOURCE_NOUN_PHRASE = re.compile(
+    r"(?:请|麻烦)?(?:再查|再看|核对|查看|查|看)?(?:院内)?(?:出院病历|出院小结|病历|随访问卷|随访记录)"
+    r"(?:里|中)(?:的)?(?:关于)?" + NAMED_TERM + r"(?:的(?:记录|原文|数据|数值|出处))?"
+)
 DEFINITION_TERM = re.compile(r"^(?:那么?|请问)?\s*" + NAMED_TERM + r"\s*(?:是什么|什么意思|代表什么)[。？！?!]?$")
 CONTEXT_TERM = re.compile(r"^(?:这个|那个|该项|该指标|这项|那项|这份|那份|两份|这两份|刚才|上次|出处|依据|原文)")
 RECORD_SCOPE = re.compile(r"病历|出院(?:小结|摘要|记录)|院内记录|医嘱原文|检查结果|医院报告")
@@ -62,6 +67,19 @@ TOPIC_SEPARATOR = r"\s*(?:、|，|,|以及|和|与|及)\s*"
 TOPIC_ALIASES = {compact(word): card.id for card in CLINICAL_RELEASE.cards for word in card.terms}
 TOPIC_WORD = "(?:" + "|".join(re.escape(word) for word in sorted(TOPIC_ALIASES, key=len, reverse=True)) + ")"
 TOPIC_LIST = re.compile(rf"{TOPIC_WORD}(?:{TOPIC_SEPARATOR}{TOPIC_WORD})+")
+# A source-only follow-up can identify a prior topic if that source belonged
+# to exactly one of the topics. Keep the grammar closed to other requested data.
+READBACK_FIELD = r"(?:原文|(?:原始|实际)?(?:读数|数值|记录|结果)|出处|来源)"
+READBACK_FIELDS = rf"{READBACK_FIELD}(?:(?:和|及|、){READBACK_FIELD})?"
+SOURCE_RECHECK = re.compile(
+    r"(?:请|只|再|先|重新|这次|本次|刚才|之前|上一轮|那份|那条|那项|看一下|查一下|看看|核对|回查|重查|查|看|把|的){0,8}"
+    r"(?P<source>出院病历|出院小结|出院摘要|病历|(?:院内)?随访问卷|院内问卷|问卷)"
+    r"(?:里|中|上|里的|中的|上的)?(?:的)?(?:[这那]一?(?:项|条|份|个))?(?:的)?"
+    rf"(?P<indicator>{TOPIC_WORD}|{NAMED_TERM})??(?:的)?(?:{READBACK_FIELDS})?"
+    r"(?:再|重新)?(?:核对|看看|重查|查|看)?(?:一下|一遍)?(?:呢|吧)?"
+    rf"(?:[，,](?:请)?(?:把|抄(?:一下)?|列出|给我看)?(?:实际(?:写|记)(?:的)?)?{READBACK_FIELDS}"
+    r"(?:发给我(?:看)?|给我看)?)?[？?。！!]*"
+)
 TOPIC_ORDINAL = re.compile(r"前者|后者|第[一二三123]项")
 ORDINAL_INDEX = {"前者": 0, "后者": 1, "第一项": 0, "第1项": 0, "第二项": 1, "第2项": 1, "第三项": 2, "第3项": 2}
 TOPIC_PLURAL = re.compile(r"这[两三几]项|那[两三几]项|刚才的?[两三几]项|上一轮的?[两三几]项")
@@ -81,8 +99,44 @@ TIMED_AFTER_MEAL = re.compile(
     AFTER_MEAL + r"(?:[0-9]+(?:[.－–至-][0-9]+)?|[一二两三四五六七八九十半]+)(?:个?小时|h|分钟|min)(?:的)?血糖",
 )
 NEGATED_GLUCOSE = re.compile(r"(?:非|不是)(?:空腹(?:静脉)?|餐后|饭后)(?:的)?血糖")
+GLUCOSE_PAIR_NAMES = re.compile("|".join(pattern.pattern for pattern in GLUCOSE_PATTERNS.values()))
+GLUCOSE_PAIR_SEPARATOR = re.compile(TOPIC_SEPARATOR)
+GLUCOSE_PAIR_RECORD = r"(?:出院病历|出院小结|出院摘要|出院记录|院内病历|院内记录|医院报告|病历)"
+GLUCOSE_PAIR_FOLLOWUP = r"(?:(?:院内)?随访(?:问卷|记录|表)|院内问卷|随访(?=[里中]))"
+GLUCOSE_PAIR_SOURCE = re.compile(rf"(?P<record>{GLUCOSE_PAIR_RECORD})|(?P<followup>{GLUCOSE_PAIR_FOLLOWUP})")
+GLUCOSE_PAIR_LOCATION = rf"(?:(?:从|在)?(?:{GLUCOSE_PAIR_RECORD}|{GLUCOSE_PAIR_FOLLOWUP})(?:里|中|上)?的?)"
+GLUCOSE_PAIR_POLITE = r"(?:请帮我|请|麻烦|帮我|帮忙)?"
+GLUCOSE_PAIR_ACTION = (
+    r"(?:(?:分别|各自|再|重新|只)?(?:找出来|找出|列出|核对|调阅|给我看|查看|看看|查|找|看)(?:一下|一遍)?)"
+)
+GLUCOSE_PAIR_FIELD = (
+    r"(?:原话|原文|原值|出处|来源|位置|(?:实际|原始)?(?:读数|数值|记录|结果)"
+    r"|(?:落在|在)哪(?:份|条|个)(?:记录|原件)(?:里|中|上)?)"
+)
+GLUCOSE_PAIR_FIELD_JOIN = r"(?:以及|和|与|及|、|,)"
+GLUCOSE_PAIR_TERMINAL = r"(?:呢|吧|吗)?[。?!]*"
+GLUCOSE_PAIR_INITIAL_FRAME = re.compile(
+    rf"{GLUCOSE_PAIR_POLITE}{GLUCOSE_PAIR_ACTION}?(?:{GLUCOSE_PAIR_LOCATION})?把?{GLUCOSE_PAIR_ACTION}?@"
+    rf"(?:的?{GLUCOSE_PAIR_FIELD})?,?{GLUCOSE_PAIR_POLITE}(?:{GLUCOSE_PAIR_LOCATION})?{GLUCOSE_PAIR_ACTION}?"
+    rf"(?:的?{GLUCOSE_PAIR_FIELD}(?:{GLUCOSE_PAIR_FIELD_JOIN}{GLUCOSE_PAIR_FIELD})?)?{GLUCOSE_PAIR_TERMINAL}"
+)
+GLUCOSE_PAIR_FOLLOWUP_FIELD = rf"(?:{GLUCOSE_PAIR_FIELD}|{PUBLIC_REFERENCE.pattern})"
+GLUCOSE_PAIR_FOLLOWUP_FRAME = re.compile(
+    rf"{GLUCOSE_PAIR_POLITE}{GLUCOSE_PAIR_ACTION}?(?:{GLUCOSE_PAIR_LOCATION})?把?{GLUCOSE_PAIR_ACTION}?@"
+    rf",?(?:的|也)?{GLUCOSE_PAIR_POLITE}(?:{GLUCOSE_PAIR_LOCATION})?{GLUCOSE_PAIR_ACTION}?"
+    rf"(?:的?{GLUCOSE_PAIR_FOLLOWUP_FIELD}(?:{GLUCOSE_PAIR_FIELD_JOIN}{GLUCOSE_PAIR_FOLLOWUP_FIELD})?)?"
+    rf"{GLUCOSE_PAIR_ACTION}?{GLUCOSE_PAIR_TERMINAL}"
+)
+GLUCOSE_PAIR_EXCLUSION = re.compile(
+    r"不(?:要|用|必|需要|想|包括)|无需|暂不|不是|并非|非(?=空腹|餐后|饭后)|除外"
+    r"|[别莫](?=把|在|从|先|只|查|核对|看|读|引用)"
+)
+GLUCOSE_PAIR_POSITION = re.compile(
+    r"(?P<first>前(?:面(?:的)?(?:[这那]一?)?|一)项)"
+    r"|(?P<second>后(?:面(?:的)?(?:[这那]一?)?|一)项)"
+)
 TOPIC_CLAUSES = re.compile(
-    r"[，,、；;。？！?!]|以及|并(?:请)?核对|(?:(?<=的(?:记录|原文|数据|检查|化验|结果|数值|资料))|(?<=的检查结果))"
+    r"[，,、；;。？！?!]|以及|并(?:请)?核对|还有(?=(?:院内|出院|病历|随访))|(?:(?<=的(?:记录|原文|数据|检查|化验|结果|数值|资料))|(?<=的检查结果))"
     r"(?:和|与)(?=病历|随访|院内|出院)",
 )
 
@@ -194,7 +248,35 @@ def _separate_topics(question: str) -> dict[str, list[ClinicalSource]]:
     return groups
 
 
+def _paired_glucose_sources(frame: str) -> list[ClinicalSource]:
+    return ["record" if match.lastgroup == "record" else "followup"
+            for match in GLUCOSE_PAIR_SOURCE.finditer(frame)]
+
+
+def _shared_glucose_indicators(question: str) -> list[ExplicitIndicator] | None:
+    normalized = _glucose_text(question)
+    matches = list(GLUCOSE_PAIR_NAMES.finditer(normalized))
+    adjacent = [(left, right) for left, right in pairwise(matches)
+                if GLUCOSE_PAIR_SEPARATOR.fullmatch(normalized[left.end():right.start()])]
+    if not adjacent:
+        return None
+    if len(matches) != 2:
+        return []
+    [(first, second)] = adjacent
+    frame = normalized[:first.start()] + "@" + normalized[second.end():]
+    if not GLUCOSE_PAIR_INITIAL_FRAME.fullmatch(frame) or len(sources := _paired_glucose_sources(frame)) != 1:
+        return []
+
+    pair: list[GlucoseSelector | None] = [explicit_glucose_selector(match[0], exact=True) for match in matches]
+    if None in pair or len(set(pair)) != 2 or "fasting" not in pair:
+        return []
+    return [ExplicitIndicator(GLUCOSE_LABELS[selector], "", GLUCOSE_TOPIC, sources, selector)
+            for selector in pair if selector is not None]
+
+
 def scoped_indicators(question: str) -> list[ExplicitIndicator]:
+    if (shared := _shared_glucose_indicators(question)) is not None:
+        return shared
     clauses = [clause.strip() for clause in TOPIC_CLAUSES.split(question) if clause.strip()]
     if len(clauses) != 2 or EXCLUDED_LOOKUP.search(question):
         return []
@@ -205,9 +287,12 @@ def scoped_indicators(question: str) -> list[ExplicitIndicator]:
         sources = _requested_sources(text)
         if not sources or len(terms) > 1:
             return []
-        if terms:
-            title = terms[0][1].strip()
-            if CONTEXT_TERM.match(title):
+        # In a two-source request, each source may introduce its literal search
+        # term directly. Free-text lookup terms stay out of the continuation.
+        named = terms[0] if terms else SOURCE_NOUN_PHRASE.fullmatch(clause)
+        if named:
+            title = named[1].strip()
+            if CONTEXT_TERM.match(title) or (not terms and re.search(r"还有|以及|并且|应不应|能否|是否|多少|怎么|什么|为何|谁", title)):
                 return []
             term = compact(title)
             items.append(ExplicitIndicator(title, term, _known_term(term), sources))
@@ -219,27 +304,37 @@ def scoped_indicators(question: str) -> list[ExplicitIndicator]:
         return []
     if all(item.topic for item in items):
         pair = [explicit_glucose_selector(item.title, exact=True) for item in items]
-        if None in pair or len(set(pair)) != 2 or "fasting" not in pair:
+        if None in pair or len(set(pair)) != 2 or "fasting" not in pair or GLUCOSE_PAIR_EXCLUSION.search(question):
             return []
     return items
 
 
 def glucose_pair_followup(question: str, pair: list[GlucoseLookup]) -> list[GlucoseLookup] | None:
-    if SCOPED_TERM.search(question) or base_topic(question):
-        return None
-    requested = _requested_sources(question)
-    ordinals = {ORDINAL_INDEX[match[0]] for match in TOPIC_ORDINAL.finditer(question)}
-    if not ordinals:
-        if TOPIC_PLURAL.search(question):
-            return [{**item, "sources": requested or item["sources"]} for item in pair]
+    normalized = _glucose_text(question)
+    references: list[tuple[re.Match[str], int | None]] = [
+        (match, ORDINAL_INDEX[match[0]]) for match in TOPIC_ORDINAL.finditer(normalized)
+    ]
+    references.extend((match, 0 if match.lastgroup == "first" else 1)
+                      for match in GLUCOSE_PAIR_POSITION.finditer(normalized))
+    references.extend((match, None) for match in TOPIC_PLURAL.finditer(normalized))
+    if not references:
+        if SCOPED_TERM.search(question) or base_topic(question):
+            return None
         return [] if FROM_HISTORY.search(question) else None
-    if len(ordinals) != 1:
+    if len(references) != 1:
         return []
-    index = ordinals.pop()
-    if index >= len(pair):
+    [(reference, index)] = references
+    frame = normalized[:reference.start()] + "@" + normalized[reference.end():]
+    if not GLUCOSE_PAIR_FOLLOWUP_FRAME.fullmatch(frame):
         return []
-    item = pair[index]
-    return [{**item, "sources": requested or item["sources"]}]
+
+    requested = _paired_glucose_sources(frame)
+    if PUBLIC_REFERENCE.search(frame):
+        requested.append("knowledge")
+    if len(requested) > 1 or (index is not None and index >= len(pair)):
+        return []
+    selected = pair if index is None else [pair[index]]
+    return [{**item, "sources": requested or item["sources"]} for item in selected]
 
 
 def needs_separate_indicators(question: str) -> bool:
@@ -285,7 +380,32 @@ def _selected_glucose(question: str, continued: bool, prior: ClinicalQuery | Non
 def _topic_query(question: str, prior: ClinicalQuery | None) -> ClinicalQuery | None:
     topic_sources = _separate_topics(question)
     topics = list(dict.fromkeys([*_named_topics(question), *topic_sources]))
+    if topic_sources and EXCLUDED_LOOKUP.search(question):
+        clauses = [part.strip() for part in TOPIC_CLAUSES.split(question) if part.strip()]
+        positive = [part for part in clauses if not EXCLUDED_LOOKUP.search(part)]
+        if (len(clauses) == 2 and len(positive) == 1
+                and any(EXCLUDED_LOOKUP.match(part.removeprefix("请")) for part in clauses)
+                and base_topic(positive[0]) in topic_sources):
+            return clinical_query(positive[0], None)
+        return {"kind": "knowledge", "topic": "", "carry": "", "topics": topics, "choose_topic": True}
     previous = prior.get("topics", []) if prior else []
+    if previous and prior:
+        normalized = re.sub(r"\s+", "", unicodedata.normalize("NFKC", question).casefold())
+        if recheck := SOURCE_RECHECK.fullmatch(normalized):
+            indicator = recheck["indicator"]
+            source_name = recheck["source"]
+            topic = TOPIC_ALIASES.get(indicator, "") if indicator else ""
+            if not indicator or source_name == "问卷" or (not topic and not clinical_term(question)):
+                source: ClinicalSource = "followup" if "问卷" in source_name else "record"
+                scoped = [item for item in previous if not prior.get("choose_topic")
+                          and source in sources_for_topic(prior, item) and (not indicator or item == topic)]
+                followup: ClinicalQuery = {
+                    "kind": source, "topic": "", "carry": source, "topics": scoped or previous,
+                    "sources": [source], "choose_topic": len(scoped) != 1,
+                }
+                if selector := glucose_selector_for(prior, GLUCOSE_TOPIC):
+                    followup["glucose_selector"] = selector
+                return followup
     ordinals = list(TOPIC_ORDINAL.finditer(question)) if previous else []
     ordinal = ordinals[0] if ordinals else None
     multiple_ordinals = len({ORDINAL_INDEX[match[0]] for match in ordinals}) > 1

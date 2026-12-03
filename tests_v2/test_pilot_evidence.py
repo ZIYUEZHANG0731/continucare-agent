@@ -192,6 +192,8 @@ def test_doctor_multi_topic_evidence_preserves_sources_and_discards_failed_read(
     pressure, glucose = map(sources, recovered["topic_groups"])
     assert pressure["record"] == {"kind": "record", "state": "offline", "citations": []}
     assert glucose["followup"]["citations"][0]["text"] == followup_glucose
+    assert "院内出院病历暂未核实" in recovered["next_step"] and "核对" in recovered["next_step"]
+    assert "原件" in recovered["next_step"] and "院内随访问卷" not in recovered["next_step"]
     assert chart_pressure not in str(recovered)
     assert sorted(calls[-2:]) == ["followup", "record"]
     assert patient.get(path + "/checkins").json()["entries"][0]["reply"] is None
@@ -534,6 +536,28 @@ def test_independently_scoped_indicator_without_a_card_keeps_its_exact_source(ev
     assert "指标" in referent.json()["next_step"]
 
 
+def test_source_named_before_literal_metric_keeps_both_originals(evidence_case):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    enzyme = "肌酸激酶 84 U/L（合成病历原文）"
+    pressure = "家庭血压 118/76 mmHg（合成随访问卷原文）"
+    values["record"] = (200, bundle(doc(enzyme, subject="TEST-A", identifier="enzyme")))
+    values["followup"] = (200, bundle(followup(pressure, subject="TEST-A", identifier="pressure")))
+    response = send(doctor, path + "/evidence", {
+        **fields, "question": "请查出院小结里的肌酸激酶，还有院内随访问卷中的家庭血压。",
+    })
+    assert response.is_success, response.text
+    payload = response.json()
+    chart, survey = payload["topic_groups"]
+    assert [chart["title"], survey["title"]] == ["肌酸激酶", "家庭血压"]
+    assert list(sources(chart)) == ["record"] and list(sources(survey)) == ["followup"]
+    assert [item["text"] for item in sources(chart)["record"]["citations"]] == [enzyme]
+    assert [item["text"] for item in sources(survey)["followup"]["citations"]] == [pressure]
+    assert sorted(calls) == ["followup", "record"]
+    encoded = payload["continuation"].split(".", 1)[0]
+    context = json.loads(urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+    assert context["query"] == {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True}
+
+
 def test_one_chart_and_one_public_reference_keep_their_independent_results(evidence_case):
     (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
     values["record"] = (503, {})
@@ -619,7 +643,7 @@ def test_one_his_failure_preserves_other_sources_without_stale_private_text(evid
     lanes = sources(payload)
     assert lanes["record"] == {"kind": "record", "state": state, "citations": []}
     assert HOSPITAL_QUOTE not in str(payload) and wrong_subject not in str(payload)
-    assert "暂未核实" in payload["next_step"]
+    assert "院内出院病历暂未核实" in payload["next_step"] and "出具科室" in payload["next_step"]
     assert [lanes[key]["state"] for key in ("patient", "followup", "knowledge")] == ["available"] * 3
     assert len(calls) == 4
 
@@ -709,3 +733,38 @@ def test_his_evidence_needs_enabled_clinical_reads_and_open_plan(evidence_case, 
     stopped = send(doctor, url, fields).json()
     assert sources(stopped)["record"]["state"] == "stopped" and len(calls) == 2
     assert sources(stopped)["knowledge"]["state"] == "available"
+
+
+def test_doctor_rechecks_a_unique_source_without_switching_topics(evidence_case):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    chart = "合成病历原文，家庭血压登记在出院日。"
+    before = "合成问卷原文，糖化血红蛋白报告核对编号为银页。"
+    after = "合成更正的问卷原文，糖化血红蛋白报告核对编号为绿页。"
+    values["record"] = (200, bundle(doc(chart, subject="TEST-A")))
+    values["followup"] = (200, bundle(followup(before, subject="TEST-A")))
+
+    def ask(question, prior=""):
+        response = send(doctor, path + "/evidence", {**fields, "question": question, "continuation": prior})
+        assert response.is_success
+        return response.json()
+
+    first = ask("核对出院病历里的家庭血压还有随访问卷里的糖化血红蛋白。")
+    assert [group["topic"] for group in first["topic_groups"]] == ["home-bp", "a1c"]
+    assert sorted(calls) == ["followup", "record"]
+    calls.clear()
+    values["followup"] = (200, bundle(followup(after, subject="TEST-A")))
+    narrow = ask("别查病历里的家庭血压，只查随访问卷里的糖化血红蛋白。")
+    assert calls == ["followup"] and "record" not in sources(narrow)
+    calls.clear()
+    updated = ask("只看随访问卷那项的原文。", first["continuation"])
+    [item] = updated["topic_groups"]
+    assert item["topic"] == "a1c" and calls == ["followup"]
+    assert [c["text"] for c in sources(item)["followup"]["citations"]] == [after]
+    assert before not in str(updated)
+    calls.clear()
+    multiple = ask("病历里的家庭血压以及病历里的糖化血红蛋白。")
+    assert calls == ["record"]
+    calls.clear()
+    choice = ask("再查病历里的那项。", multiple["continuation"])
+    assert not calls and choice["topic_groups"] == []
+    assert {item["topic"] for item in choice["topic_choices"]} == {"home-bp", "a1c"}

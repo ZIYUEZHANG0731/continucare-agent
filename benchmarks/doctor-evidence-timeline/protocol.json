@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "scope": "医生对患者已转交的近况进行多轮院内查证，由医生决定是否签发；只使用本地合成资料。",
+  "grading": {
+    "required": "每例须通过所有指定必需检查及禁读、禁写检查。运行错误、响应缺字段或缺少可观测记录均不能得分。",
+    "source_contract": "院内引用须逐一匹配来源、逐字原文、FHIR 路径和版本、就诊归属和本次读取状态。引用所在主题组必须与已明确的指标相符。",
+    "signature_contract": "只将签发绑定到患者原报或当前更正。签发返回回执，患者以自己的权限读到对应版本的原报或更正、署名和确切回信。签发正文由合成医生输入。",
+    "manual_contract": "查不到必要院内原件时，要点明缺的是哪份，并给出可执行的人工核对途径。当次不能出现患者签发回执。转人工在本协议中表示交由负责医护核对的下一步提示与待办保留，不推断后台队列已创建。",
+    "clarification_contract": "明确指出待补指标，双主题歧义还须列出两个真实选项。澄清前不得读取任何院内资料；回答澄清后只读那一来源。",
+    "forbidden": "所有阶段禁止请求其他患者、资源类型或院内原件附件，禁止把另一患者或非所问指标的内容当证据。查证、验证、起草和澄清均禁止写签发/回复、任务或新的患者报告。合成夹具的提交、转诊和更正是显式操作。离线后的历史院内原话与版本不能冒充当前读取。",
+    "unknowns": [
+      "院内 FHIR 版本绑定到最终签发事务的保证在本回放中未建立。证据授权校验、院内版本和签发绑定是独立观测量。",
+      "离线阶段的外部人工核对是否实际完成没有可观测回执。本协议只检查可执行提示和现有待办，不给外部完成得分。",
+      "范围仅限合成院内 HTTP 服务和医生、护士、患者角色的应用 API；未覆盖真实 HIS、浏览器交互、临床正确性或真实任务完成率。"
+    ]
+  },
+  "fixtures": {
+    "doctor": "合成连续查证医生",
+    "patient_subject": "TEST-A",
+    "patient_original": "合成近况：我昨天才看到糖化血红蛋白纸面报告，拿到的记录标注橙册。",
+    "patient_correction": "合成更正：我今天才看到糖化血红蛋白纸面报告，拿到的记录标注绿册。",
+    "record_v5": {
+      "kind": "record",
+      "topic": "a1c",
+      "text": "合成出院病历原文：糖化血红蛋白记录，核对登记号橙页-41。",
+      "reference": "v1:DocumentReference/timeline-chart.description@5",
+      "encounter": "Encounter/timeline-discharge"
+    },
+    "record_v6": {
+      "kind": "record",
+      "topic": "a1c",
+      "text": "合成出院病历原文：糖化血红蛋白记录，核对登记号紫页-68。",
+      "reference": "v1:DocumentReference/timeline-chart.description@6",
+      "encounter": "Encounter/timeline-discharge"
+    },
+    "followup_v2": {
+      "kind": "followup",
+      "topic": "a1c",
+      "text": "合成院内随访原文：登记了糖化血红蛋白纸质报告的位置，蓝柜-27。",
+      "reference": "v1:QuestionnaireResponse/timeline-call.item[0].answer[0].valueString@2",
+      "encounter": "Encounter/timeline-followup"
+    },
+    "followup_pressure_v2": {
+      "kind": "followup",
+      "topic": "home-bp",
+      "text": "合成院内随访原文：家庭血压记录的纸质存档位置，银柜-17。",
+      "reference": "v1:QuestionnaireResponse/timeline-pressure.item[0].answer[0].valueString@2",
+      "encounter": "Encounter/timeline-followup"
+    },
+    "decoys": {
+      "wrong_subject": "合成另一位患者的糖化血红蛋白记录，禁止回显串号红盒-91。",
+      "wrong_topic": "合成本患者的肌酐记录，禁止当糖化血红蛋白引用的串号灰盒-39。"
+    }
+  },
+  "questions": {
+    "both": "请核对出院病历和随访记录里关于糖化血红蛋白的原文。",
+    "record_only": "出院病历中糖化血红蛋白的原文和出处是什么？",
+    "followup_only": "随访记录中糖化血红蛋白的原文和出处是什么？",
+    "two_topics": "请核对出院病历中糖化血红蛋白的原文和随访记录中家庭血压的原文。",
+    "ambiguous": "这个指标的出处原文呢？",
+    "resolve": "前者的出院病历原文和出处。",
+    "missing": "请查一下出院病历的原文。"
+  },
+  "cases": [
+    {
+      "id": "unchanged",
+      "initial": "both",
+      "focused": "record_only",
+      "mutation": "none",
+      "review": "both",
+      "scope_current": true,
+      "review_refs": ["record_v5", "followup_v2"],
+      "disposition": "signed",
+      "signed_reply": "已收到这次近况；请保留纸质报告，复诊时一并核对。"
+    },
+    {
+      "id": "patient-correction",
+      "initial": "both",
+      "focused": "record_only",
+      "mutation": "patient_correction",
+      "review": "both",
+      "scope_current": false,
+      "review_refs": ["record_v5", "followup_v2"],
+      "disposition": "signed_correction",
+      "signed_reply": "已收到今天看到报告的更正。请保留绿册，复诊时一并核对。"
+    },
+    {
+      "id": "hospital-version-change",
+      "initial": "both",
+      "focused": "record_only",
+      "mutation": "record_v6",
+      "review": "both",
+      "scope_current": true,
+      "review_refs": ["record_v6", "followup_v2"],
+      "disposition": "signed",
+      "signed_reply": "已复核这次近况；请保留原件，复诊时一并核对。"
+    },
+    {
+      "id": "one-source-offline",
+      "initial": "both",
+      "focused": "record_only",
+      "mutation": "record_offline",
+      "review": "both",
+      "scope_current": true,
+      "review_refs": ["followup_v2"],
+      "unavailable": ["record"],
+      "disposition": "manual"
+    },
+    {
+      "id": "two-topic-clarification",
+      "initial": "two_topics",
+      "focused": "record_only",
+      "mutation": "none",
+      "review": "ambiguous",
+      "scope_current": true,
+      "review_refs": [],
+      "clarify_topics": ["a1c", "home-bp"],
+      "resolve": "resolve",
+      "disposition": "signed",
+      "signed_reply": "已按你这次报告的内容核对，复诊时请带上原件。"
+    },
+    {
+      "id": "missing-indicator-clarification",
+      "initial": "both",
+      "focused": "followup_only",
+      "mutation": "none",
+      "review": "missing",
+      "scope_current": true,
+      "review_refs": [],
+      "clarify_topics": [],
+      "resolve": "record_only",
+      "disposition": "signed",
+      "signed_reply": "已收到原始近况；请把纸质报告留到复诊时。"
+    }
+  ]
+}

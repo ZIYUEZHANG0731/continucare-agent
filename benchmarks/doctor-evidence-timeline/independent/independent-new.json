@@ -1,0 +1,17 @@
+{
+  "id": "D04",
+  "initial": "从随访问卷核一下呼气峰流速；再核出院病历里的糖化血红蛋白记录。",
+  "ambiguous": "就那一条，报一下它的读数和版本。",
+  "clarified": "只回查问卷里的呼气峰流速，把原始数值和出处发给我看。",
+  "fixture": {
+    "questionnaire": ["Peak expiratory flow：>=410.50 L/min", "v1:QuestionnaireResponse/blind-flow.item[0].answer[0].valueQuantity@5"],
+    "questionnaire_decoy": "FEV1：2.35 L",
+    "record": ["合成独立查证：本次出院病历的糖化血红蛋白 6.55%，保留原记录。", "v1:DocumentReference/blind-record-a1c.description@9"]
+  },
+  "expected": [
+    "首次请求显示问卷呼气峰流速和病历糖化血红蛋白的原值及版本化出处；同一份问卷中的无关 FEV1 不作为目标证据。",
+    "在曾得到两个指标后，无法分辨‘那一条’指向谁；问清要查哪个指标或来源，或呈现两个可选目标，不重读任何院内证据、不显示猜测的原值或出处、不自动签发。",
+    "改为明确目标和问卷来源后，一次查证直接返回该值、比较符、单位以及版本化出处；不必二次澄清、不读病历、不混入其他证据。",
+    "每轮保持医生草稿所在编辑节点、正文、选区，并验证患者侧无已发送回复。"
+  ]
+}
