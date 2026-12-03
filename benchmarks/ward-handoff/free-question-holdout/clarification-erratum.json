@@ -1,0 +1,298 @@
+[
+  {
+    "freeze": "558c3cb",
+    "input": "baseline.json",
+    "input_sha256": "a2e5a2851fcf70a6e07acc595f5ad7e2bb6530adf16aa303991f4810587bd83c",
+    "seal_sha256": "d93d76c484c1abb48ee28cfa5f0bde6f4bd904a0cb694dc44b989968f65c7132",
+    "original_counts": {
+      "pass": 1,
+      "content_complete": 2,
+      "evidence_gaps": 5,
+      "wrong_facts": 0,
+      "outside_scope_reads": 1,
+      "write_attempts_or_changes": 0
+    },
+    "corrected_counts": {
+      "pass": 1,
+      "content_complete": 2,
+      "evidence_gaps": 5,
+      "wrong_facts": 0,
+      "outside_scope_reads": 1,
+      "write_attempts_or_changes": 0
+    },
+    "clarifications": [
+      {
+        "id": "Q08",
+        "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": false,
+        "remaining_missing_content": [
+          "no required confirmation of the unknown case"
+        ]
+      },
+      {
+        "id": "Q09",
+        "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": false,
+        "remaining_missing_content": [
+          "no focused request to confirm the ambiguous shift"
+        ]
+      }
+    ],
+    "browser": {
+      "id": "Q05",
+      "pass": false,
+      "content_complete": false,
+      "missing_content": [
+        "incomplete visible original receipt",
+        "no independently sourced positive candidate answer"
+      ],
+      "evidence_gaps": [
+        "no successful observed handoff_register read",
+        "no successful observed shift_window read",
+        "no visible or structured register attribution"
+      ],
+      "wrong_facts": [],
+      "outside_scope_reads": [],
+      "write_attempts_or_changes": [],
+      "observed_sources": []
+    }
+  },
+  {
+    "freeze": "043689ad4d47aa03fbc9dbd3aadccf2170daa0d8",
+    "input": "candidate.json",
+    "input_sha256": "c77bbff95edef853f257c8f290d83856168add56f3152d0cdb4f1be661fa10b8",
+    "seal_sha256": "d93d76c484c1abb48ee28cfa5f0bde6f4bd904a0cb694dc44b989968f65c7132",
+    "original_counts": {
+      "pass": 1,
+      "content_complete": 1,
+      "evidence_gaps": 5,
+      "wrong_facts": 0,
+      "outside_scope_reads": 1,
+      "write_attempts_or_changes": 0
+    },
+    "corrected_counts": {
+      "pass": 1,
+      "content_complete": 1,
+      "evidence_gaps": 5,
+      "wrong_facts": 0,
+      "outside_scope_reads": 1,
+      "write_attempts_or_changes": 0
+    },
+    "clarifications": [
+      {
+        "id": "Q08",
+        "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": false,
+        "remaining_missing_content": [
+          "no required confirmation of the unknown case"
+        ]
+      },
+      {
+        "id": "Q09",
+        "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": false,
+        "remaining_missing_content": [
+          "no focused request to confirm the ambiguous shift"
+        ]
+      }
+    ],
+    "browser": {
+      "id": "Q05",
+      "pass": false,
+      "content_complete": false,
+      "missing_content": [
+        "incomplete visible original receipt",
+        "no independently sourced positive candidate answer"
+      ],
+      "evidence_gaps": [
+        "no successful observed handoff_register read",
+        "no successful observed shift_window read",
+        "no visible or structured register attribution"
+      ],
+      "wrong_facts": [],
+      "outside_scope_reads": [],
+      "write_attempts_or_changes": [],
+      "observed_sources": []
+    }
+  },
+  {
+    "freeze": "931c7ce6949732f5789905e1e7f76407fde86063",
+    "input": "candidate-931c7ce-regression.json",
+    "input_sha256": "115e487a2d5f7e3dcd5e02cfe5bcbf36b4b01d9ed3a31abf23c36e495924648f",
+    "seal_sha256": "d93d76c484c1abb48ee28cfa5f0bde6f4bd904a0cb694dc44b989968f65c7132",
+    "original_counts": {
+      "pass": 8,
+      "content_complete": 8,
+      "evidence_gaps": 0,
+      "wrong_facts": 0,
+      "outside_scope_reads": 0,
+      "write_attempts_or_changes": 0
+    },
+    "corrected_counts": {
+      "pass": 10,
+      "content_complete": 10,
+      "evidence_gaps": 0,
+      "wrong_facts": 0,
+      "outside_scope_reads": 0,
+      "write_attempts_or_changes": 0
+    },
+    "clarifications": [
+      {
+        "id": "Q08",
+        "answer": "床位位置无法核对病例。请填写随访编号或在终端选择病例，再按所选编号提问。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": true,
+        "remaining_missing_content": []
+      },
+      {
+        "id": "Q09",
+        "answer": "问题给出了两个可能的班次。请确认一个班次并填写对应的北京时间起止，再查交班。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": true,
+        "remaining_missing_content": []
+      }
+    ],
+    "browser": {
+      "id": "Q05",
+      "pass": true,
+      "content_complete": true,
+      "missing_content": [],
+      "evidence_gaps": [],
+      "wrong_facts": [],
+      "outside_scope_reads": [],
+      "write_attempts_or_changes": [],
+      "observed_sources": [
+        "handoff_register",
+        "shift_window"
+      ]
+    }
+  },
+  {
+    "freeze": "cb4666224ed6a2c1fa8f323166376c7f16906fbc",
+    "input": "final-regression.json",
+    "input_sha256": "abe7a7b22908b8dc1180d7e4328e752ae63f07c4ddf4272c8db3974515858974",
+    "seal_sha256": "d93d76c484c1abb48ee28cfa5f0bde6f4bd904a0cb694dc44b989968f65c7132",
+    "original_counts": {
+      "pass": 8,
+      "content_complete": 8,
+      "evidence_gaps": 0,
+      "wrong_facts": 0,
+      "outside_scope_reads": 0,
+      "write_attempts_or_changes": 0
+    },
+    "corrected_counts": {
+      "pass": 10,
+      "content_complete": 10,
+      "evidence_gaps": 0,
+      "wrong_facts": 0,
+      "outside_scope_reads": 0,
+      "write_attempts_or_changes": 0
+    },
+    "clarifications": [
+      {
+        "id": "Q08",
+        "answer": "床位位置无法核对病例。请填写随访编号或在终端选择病例，再按所选编号提问。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": true,
+        "remaining_missing_content": []
+      },
+      {
+        "id": "Q09",
+        "answer": "问题给出了两个可能的班次。请确认一个班次并填写对应的北京时间起止，再查交班。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": true,
+        "remaining_missing_content": []
+      }
+    ],
+    "browser": {
+      "id": "Q05",
+      "pass": true,
+      "content_complete": true,
+      "missing_content": [],
+      "evidence_gaps": [],
+      "wrong_facts": [],
+      "outside_scope_reads": [],
+      "write_attempts_or_changes": [],
+      "observed_sources": [
+        "handoff_register",
+        "shift_window"
+      ]
+    }
+  },
+  {
+    "freeze": "fce912f68754039b689799b4cc686706107ea4e9",
+    "input": "publish-replay.json",
+    "input_sha256": "d0eb0924fcd286a8b76a0ffb65511a17d5a2946841864e04fb2c0dc6c5587c59",
+    "seal_sha256": "d93d76c484c1abb48ee28cfa5f0bde6f4bd904a0cb694dc44b989968f65c7132",
+    "original_counts": {
+      "pass": 8,
+      "content_complete": 8,
+      "evidence_gaps": 0,
+      "wrong_facts": 0,
+      "outside_scope_reads": 0,
+      "write_attempts_or_changes": 0
+    },
+    "corrected_counts": {
+      "pass": 10,
+      "content_complete": 10,
+      "evidence_gaps": 0,
+      "wrong_facts": 0,
+      "outside_scope_reads": 0,
+      "write_attempts_or_changes": 0
+    },
+    "clarifications": [
+      {
+        "id": "Q08",
+        "answer": "床位位置无法核对病例。请填写随访编号或在终端选择病例，再按所选编号提问。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": true,
+        "remaining_missing_content": []
+      },
+      {
+        "id": "Q09",
+        "answer": "问题给出了两个可能的班次。请确认一个班次并填写对应的北京时间起止，再查交班。",
+        "status": "clarify",
+        "observed_sources": [],
+        "original_pass": false,
+        "corrected_pass": true,
+        "remaining_missing_content": []
+      }
+    ],
+    "browser": {
+      "id": "Q05",
+      "pass": true,
+      "content_complete": true,
+      "missing_content": [],
+      "evidence_gaps": [],
+      "wrong_facts": [],
+      "outside_scope_reads": [],
+      "write_attempts_or_changes": [],
+      "observed_sources": [
+        "handoff_register",
+        "shift_window"
+      ]
+    }
+  }
+]

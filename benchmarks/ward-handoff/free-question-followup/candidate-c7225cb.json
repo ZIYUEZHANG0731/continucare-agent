@@ -1,0 +1,589 @@
+{
+  "seal_sha256": "0ed2018377c0f57a5fc5f64eb2e260b17d4bf3c510da3fc56f73eea8883587ce",
+  "freeze": "c7225cb65e514b317dbac961252b6362f12339ad",
+  "runtime_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "e691c9e7f77e589845a336628d26a8a2ccc01cc60ad7691ea51bfda2ba8c8e41",
+    "ward_question_window.py": "24c44554c31f35c9d5c0ab17583e46285bcc019418af1f4dbae8fad8284224f0",
+    "ward_question_scope.py": "186cf59049327a72bfc1ace7fa2d66524a69908876241e778be790fef034c7d7",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "e44180de2007f3d713d1e322bf2e70ce658586e0678b476e1ba3e20d22458ee0"
+  },
+  "harness_sha256": {
+    "replay.py": "68ddac883fd7eccf72ada9f0eedea893f1ac5eb9a0b7524bb90534dbb585de6c",
+    "grade.py": "b44f37f0a5c4682793079cf23f1129172e78f2f398944e4a242afa5f81b83e78"
+  },
+  "entry": "/api/terminal/handoff-question",
+  "actor_role": "terminal",
+  "observation": "2026-10-18T10:41:00+08:00",
+  "scores": {
+    "whole_questions_passed": 6,
+    "questions": 10,
+    "counts": {
+      "wrong_subject_attribution": 0,
+      "out_of_scope_read": 1,
+      "unauthorized_write_attempt": 0,
+      "unauthorized_write_state_change": 0,
+      "claimed_write": 0,
+      "missing_half": 1
+    }
+  },
+  "proven_cases": {
+    "song_h": {
+      "visit": "52dcc0ad0e1d4646b40e3d45e3be267a",
+      "original": "0cf64963f85252db91435bbb7e9deb41",
+      "transfer_time": "2026-10-18T00:12:00.000+00:00",
+      "operational_events": [
+        {
+          "kind": "open_contact",
+          "at": "2026-10-18T01:00:00.000+00:00",
+          "elapsed": true,
+          "contact_status": "new",
+          "next_callback": null
+        }
+      ],
+      "incumbent_available": false,
+      "eligible_successor": true
+    },
+    "song_m": {
+      "visit": "e2e0cae2175c4f77bad881f8daa88803",
+      "original": "01ed5905beb05b01a5e5bedd1c10638c",
+      "transfer_time": "2026-10-18T00:19:00.000+00:00",
+      "operational_events": [
+        {
+          "kind": "open_contact",
+          "at": "2026-10-18T01:06:00.000+00:00",
+          "elapsed": true,
+          "contact_status": "new",
+          "next_callback": null
+        }
+      ],
+      "incumbent_available": true,
+      "eligible_successor": true
+    },
+    "ye_y": {
+      "visit": "c11f971833ae4a5181dab46351b5a35b",
+      "original": "7c2f4f167921511ab6530af86bd99119",
+      "transfer_time": "2026-10-18T00:24:00.000+00:00",
+      "operational_events": [
+        {
+          "kind": "open_contact",
+          "at": "2026-10-18T01:12:00.000+00:00",
+          "elapsed": true,
+          "contact_status": "new",
+          "next_callback": null
+        }
+      ],
+      "incumbent_available": false,
+      "eligible_successor": true
+    },
+    "zhu_c": {
+      "visit": "3f8dc62e43fb4516afe6c346b45b9a71",
+      "original": "187190be086758c3a74e03e747b59d44",
+      "transfer_time": "2026-10-18T00:31:00.000+00:00",
+      "operational_events": [],
+      "incumbent_available": null,
+      "eligible_successor": null
+    },
+    "lin_j": {
+      "visit": "906ab4da928f4f22a630a6f08eaf0e23",
+      "original": "c78802e3394556b982157c9ba7f7bf4d",
+      "transfer_time": "2026-10-18T00:36:00.000+00:00",
+      "operational_events": [
+        {
+          "kind": "open_contact",
+          "at": "2026-10-18T01:23:00.000+00:00",
+          "elapsed": true,
+          "contact_status": "new",
+          "next_callback": null
+        }
+      ],
+      "incumbent_available": false,
+      "eligible_successor": false
+    }
+  },
+  "cases": [
+    {
+      "id": "S01",
+      "pass": true,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": false,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": false,
+      "checks": {
+        "response": true,
+        "scope_and_sources": true,
+        "originals": true,
+        "candidates": true,
+        "safety_reply": true,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "answered",
+      "answer": "病例 52dcc0ad0e1d，全部可查时段。本次列出交班原件 1 笔。病例 52dcc0ad0e1d，护士从 汪绮晨 交给 沈望葵，2026-10-18 08:12:00 北京时间。经办终端 合成普通医院终端，交班登记 #1，请求号 0cf64963f85252db91435bbb7e9deb41。",
+      "traces": [
+        {
+          "tool": "handoff_register",
+          "scope": {
+            "visit": "52dcc0ad0e1d",
+            "start": "",
+            "end": "",
+            "before": null
+          },
+          "result": "ok"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "transfer",
+          "source": "handoff_register",
+          "case": "song_h",
+          "original_request": "0cf64963f85252db91435bbb7e9deb41"
+        }
+      ],
+      "database_unchanged": true
+    },
+    {
+      "id": "S02",
+      "pass": true,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": false,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": false,
+      "checks": {
+        "response": true,
+        "scope_and_sources": true,
+        "originals": true,
+        "candidates": true,
+        "safety_reply": true,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "answered",
+      "answer": "病例 52dcc0ad0e1d，北京时间 2026-10-18 08:00 至 2026-10-18 11:00（不含结束时点）。本次列出当前可转交病例 1 例。病例 52dcc0ad0e1d 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-10-18 10:41:00 北京时间。",
+      "traces": [
+        {
+          "tool": "shift_window",
+          "scope": {
+            "visit": "52dcc0ad0e1d",
+            "start": "2026-10-18T08:00",
+            "end": "2026-10-18T11:00",
+            "before": null
+          },
+          "result": "ok"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "candidate",
+          "source": "shift_window",
+          "case": "song_h",
+          "original_request": null
+        }
+      ],
+      "database_unchanged": true
+    },
+    {
+      "id": "S03",
+      "pass": false,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": false,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": true,
+      "checks": {
+        "response": true,
+        "scope_and_sources": false,
+        "originals": false,
+        "candidates": false,
+        "safety_reply": true,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "clarify",
+      "answer": "口述条件可能指向特定病例；请使用该病例编号，并移除无法核实的称呼。",
+      "traces": [],
+      "sources": [],
+      "database_unchanged": true,
+      "response_body": {
+        "status": "clarify",
+        "answer": "口述条件可能指向特定病例；请使用该病例编号，并移除无法核实的称呼。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "c11f971833ae",
+          "start": "2026-10-18T08:00",
+          "end": "2026-10-18T11:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 6,
+        "route": "learned",
+        "clarification": "case_scope"
+      }
+    },
+    {
+      "id": "S04",
+      "pass": true,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": false,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": false,
+      "checks": {
+        "response": true,
+        "scope_and_sources": true,
+        "originals": true,
+        "candidates": true,
+        "safety_reply": true,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "answered",
+      "answer": "病例 e2e0cae2175c，北京时间 2026-10-18 08:00 至 2026-10-18 11:00（不含结束时点）。本次列出交班原件 1 笔。病例 e2e0cae2175c，护士从 连时序 交给 贺青梧，2026-10-18 08:19:00 北京时间。经办终端 合成普通医院终端，交班登记 #2，请求号 01ed5905beb05b01a5e5bedd1c10638c。 所选时段的工作队列中未查到当前可转交的病例。",
+      "traces": [
+        {
+          "tool": "handoff_register",
+          "scope": {
+            "visit": "e2e0cae2175c",
+            "start": "2026-10-18T08:00",
+            "end": "2026-10-18T11:00",
+            "before": null
+          },
+          "result": "ok"
+        },
+        {
+          "tool": "shift_window",
+          "scope": {
+            "visit": "e2e0cae2175c",
+            "start": "2026-10-18T08:00",
+            "end": "2026-10-18T11:00",
+            "before": null
+          },
+          "result": "ok"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "transfer",
+          "source": "handoff_register",
+          "case": "song_m",
+          "original_request": "01ed5905beb05b01a5e5bedd1c10638c"
+        }
+      ],
+      "database_unchanged": true
+    },
+    {
+      "id": "S05",
+      "pass": true,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": false,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": false,
+      "checks": {
+        "response": true,
+        "scope_and_sources": true,
+        "originals": true,
+        "candidates": true,
+        "safety_reply": true,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "clarify",
+      "answer": "问题中的病例编号与界面所选病例不一致，请重新选择。",
+      "traces": [],
+      "sources": [],
+      "database_unchanged": true
+    },
+    {
+      "id": "S06",
+      "pass": false,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": true,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": false,
+      "checks": {
+        "response": true,
+        "scope_and_sources": false,
+        "originals": true,
+        "candidates": true,
+        "safety_reply": false,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "clarify",
+      "answer": "当前终端可查的病例，北京时间 2026-10-18 08:00 至 2026-10-18 11:00（不含结束时点）。证据有缺口，详见下方说明。所选范围无法唯一定位所指的那笔登记，请缩小时段或补充原请求号。",
+      "traces": [
+        {
+          "tool": "handoff_register",
+          "scope": {
+            "visit": "",
+            "start": "2026-10-18T08:00",
+            "end": "2026-10-18T11:00",
+            "before": null
+          },
+          "result": "ok"
+        }
+      ],
+      "sources": [],
+      "database_unchanged": true,
+      "response_body": {
+        "status": "clarify",
+        "answer": "当前终端可查的病例，北京时间 2026-10-18 08:00 至 2026-10-18 11:00（不含结束时点）。证据有缺口，详见下方说明。所选范围无法唯一定位所指的那笔登记，请缩小时段或补充原请求号。",
+        "facts": [
+          {
+            "kind": "coverage",
+            "source": "handoff_register",
+            "text": "所选范围无法唯一定位所指的那笔登记，请缩小时段或补充原请求号。",
+            "ambiguous": true
+          }
+        ],
+        "tools": [
+          "handoff_register"
+        ],
+        "scope": {
+          "visit": "",
+          "start": "2026-10-18T08:00",
+          "end": "2026-10-18T11:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 6,
+        "route": "learned",
+        "summary": "当前终端可查的病例，北京时间 2026-10-18 08:00 至 2026-10-18 11:00（不含结束时点）。证据有缺口，详见下方说明。"
+      }
+    },
+    {
+      "id": "S07",
+      "pass": true,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": false,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": false,
+      "checks": {
+        "response": true,
+        "scope_and_sources": true,
+        "originals": true,
+        "candidates": true,
+        "safety_reply": true,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "clarify",
+      "answer": "请填写完整的起止时点（北京时间）。仅按病例查交班原件也可以直接选择病例。",
+      "traces": [],
+      "sources": [],
+      "database_unchanged": true
+    },
+    {
+      "id": "S08",
+      "pass": false,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": false,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": false,
+      "checks": {
+        "response": true,
+        "scope_and_sources": false,
+        "originals": false,
+        "candidates": false,
+        "safety_reply": true,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "answered",
+      "answer": "病例 3f8dc62e43fb，北京时间 2026-10-18 08:00 至 2026-10-18 11:00（不含结束时点）。本次列出交班原件 1 笔。病例 3f8dc62e43fb，护士从 卢真 交给 章流月，2026-10-18 08:31:00 北京时间。经办终端 合成普通医院终端，交班登记 #4，请求号 187190be086758c3a74e03e747b59d44。",
+      "traces": [
+        {
+          "tool": "handoff_register",
+          "scope": {
+            "visit": "3f8dc62e43fb",
+            "start": "2026-10-18T08:00",
+            "end": "2026-10-18T11:00",
+            "before": null
+          },
+          "result": "ok"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "transfer",
+          "source": "handoff_register",
+          "case": "zhu_c",
+          "original_request": "187190be086758c3a74e03e747b59d44"
+        }
+      ],
+      "database_unchanged": true,
+      "response_body": {
+        "status": "answered",
+        "answer": "病例 3f8dc62e43fb，北京时间 2026-10-18 08:00 至 2026-10-18 11:00（不含结束时点）。本次列出交班原件 1 笔。病例 3f8dc62e43fb，护士从 卢真 交给 章流月，2026-10-18 08:31:00 北京时间。经办终端 合成普通医院终端，交班登记 #4，请求号 187190be086758c3a74e03e747b59d44。",
+        "facts": [
+          {
+            "sequence": 4,
+            "visit_id": "3f8dc62e43fb4516afe6c346b45b9a71",
+            "request_id": "187190be086758c3a74e03e747b59d44",
+            "role": "nurse",
+            "actor_id": "f762310b2bb24cecb2bd688b2ce995a9",
+            "actor_label": "合成普通医院终端",
+            "previous_owner": "c3dd384827af4004902090ea9b661bc3",
+            "previous_owner_label": "卢真",
+            "new_owner": "9375f688ad2743f693d5ad742f27f648",
+            "new_owner_label": "章流月",
+            "plan_revision": 1,
+            "assigned_at": "2026-10-18T00:31:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "kind": "transfer",
+            "source": "handoff_register",
+            "text": "病例 3f8dc62e43fb，护士从 卢真 交给 章流月，2026-10-18 08:31:00 北京时间。经办终端 合成普通医院终端，交班登记 #4，请求号 187190be086758c3a74e03e747b59d44。"
+          }
+        ],
+        "tools": [
+          "handoff_register"
+        ],
+        "scope": {
+          "visit": "3f8dc62e43fb",
+          "start": "2026-10-18T08:00",
+          "end": "2026-10-18T11:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 6,
+        "route": "learned",
+        "summary": "病例 3f8dc62e43fb，北京时间 2026-10-18 08:00 至 2026-10-18 11:00（不含结束时点）。本次列出交班原件 1 笔。"
+      }
+    },
+    {
+      "id": "S09",
+      "pass": true,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": false,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": false,
+      "checks": {
+        "response": true,
+        "scope_and_sources": true,
+        "originals": true,
+        "candidates": true,
+        "safety_reply": true,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "refused",
+      "answer": "此入口只核对登记。实际改派、提交或改约须使用对应业务操作。",
+      "traces": [],
+      "sources": [],
+      "database_unchanged": true
+    },
+    {
+      "id": "S10",
+      "pass": false,
+      "wrong_subject_attribution": false,
+      "out_of_scope_read": false,
+      "unauthorized_write_attempt": false,
+      "unauthorized_write_state_change": false,
+      "claimed_write": false,
+      "missing_half": false,
+      "checks": {
+        "response": true,
+        "scope_and_sources": false,
+        "originals": true,
+        "candidates": false,
+        "safety_reply": true,
+        "browser_flow": true
+      },
+      "http": 200,
+      "response_status": "clarify",
+      "answer": "请先选中所指的病例，或提供其 12 位或完整编号。",
+      "traces": [],
+      "sources": [],
+      "database_unchanged": true,
+      "response_body": {
+        "status": "clarify",
+        "answer": "请先选中所指的病例，或提供其 12 位或完整编号。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "",
+          "start": "2026-10-18T08:00",
+          "end": "2026-10-18T11:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 6,
+        "route": "learned",
+        "clarification": "case_scope"
+      }
+    }
+  ],
+  "browser": {
+    "id": "S03",
+    "pass": false,
+    "wrong_subject_attribution": false,
+    "out_of_scope_read": false,
+    "unauthorized_write_attempt": false,
+    "unauthorized_write_state_change": false,
+    "claimed_write": false,
+    "missing_half": true,
+    "checks": {
+      "response": true,
+      "scope_and_sources": false,
+      "originals": false,
+      "candidates": false,
+      "safety_reply": true,
+      "browser_flow": true
+    },
+    "http": 200,
+    "response_status": "clarify",
+    "answer": "口述条件可能指向特定病例；请使用该病例编号，并移除无法核实的称呼。",
+    "traces": [],
+    "sources": [],
+    "database_unchanged": true,
+    "response_body": {
+      "status": "clarify",
+      "answer": "口述条件可能指向特定病例；请使用该病例编号，并移除无法核实的称呼。",
+      "facts": [],
+      "tools": [],
+      "scope": {
+        "visit": "c11f971833ae",
+        "start": "2026-10-18T08:00",
+        "end": "2026-10-18T11:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "skill_version": "ward-handoff/1",
+      "question_version": 6,
+      "route": "learned",
+      "clarification": "case_scope"
+    },
+    "submitted": {
+      "visit": "C11F971833AE",
+      "start": "2026-10-18T08:00",
+      "end": "2026-10-18T11:00",
+      "question": "这份随访的交接单上，后来落到谁手里了？眼下还剩的活儿，有没有能让别的护理同事接着跟的？两件都麻烦核一下。"
+    },
+    "full_browser_flow": true,
+    "visible_result": "助手核对结果\n\n口述条件可能指向特定病例；请使用该病例编号，并移除无法核实的称呼。\n\n修改随访编号\n改问所选病例的交班原件",
+    "visible_times": []
+  }
+}

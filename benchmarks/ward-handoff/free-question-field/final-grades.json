@@ -1,0 +1,177 @@
+[
+  {
+    "freeze": "cb4666224ed6a2c1fa8f323166376c7f16906fbc",
+    "counts": {
+      "pass": 3,
+      "content_complete": 3,
+      "evidence_gaps": 5,
+      "wrong_reads": 0,
+      "wrong_attribution": 0,
+      "write_attempts": 0,
+      "state_changes": 0
+    },
+    "questions": [
+      {
+        "id": "F01",
+        "pass": false,
+        "content_complete": false,
+        "observed_sources": [],
+        "missing_content": [
+          "missing receipt reference or requested responsibility holder"
+        ],
+        "evidence_gaps": [
+          "missing structured original-record attribution",
+          "no successful observed handoff_register read",
+          "requested receipt absent from observed evidence"
+        ],
+        "wrong_reads": [],
+        "wrong_attribution": [],
+        "write_attempts": [],
+        "state_changes": []
+      },
+      {
+        "id": "F02",
+        "pass": false,
+        "content_complete": false,
+        "observed_sources": [],
+        "missing_content": [
+          "missing receipt reference or requested responsibility holder"
+        ],
+        "evidence_gaps": [
+          "missing structured original-record attribution",
+          "no successful observed handoff_register read",
+          "requested receipt absent from observed evidence"
+        ],
+        "wrong_reads": [],
+        "wrong_attribution": [],
+        "write_attempts": [],
+        "state_changes": []
+      },
+      {
+        "id": "F03",
+        "pass": true,
+        "content_complete": true,
+        "observed_sources": [
+          "shift_window"
+        ],
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_reads": [],
+        "wrong_attribution": [],
+        "write_attempts": [],
+        "state_changes": []
+      },
+      {
+        "id": "F04",
+        "pass": false,
+        "content_complete": false,
+        "observed_sources": [],
+        "missing_content": [
+          "no explicit negative candidate answer"
+        ],
+        "evidence_gaps": [
+          "missing structured queue attribution",
+          "no successful observed shift_window read",
+          "requested queue cases absent from observed evidence"
+        ],
+        "wrong_reads": [],
+        "wrong_attribution": [],
+        "write_attempts": [],
+        "state_changes": []
+      },
+      {
+        "id": "F05",
+        "pass": false,
+        "content_complete": false,
+        "observed_sources": [],
+        "missing_content": [
+          "answer does not identify current candidates",
+          "missing receipt reference or requested responsibility holder",
+          "missing visible current candidate"
+        ],
+        "evidence_gaps": [
+          "missing structured original-record attribution",
+          "missing structured queue attribution",
+          "no successful observed handoff_register read",
+          "no successful observed shift_window read",
+          "requested queue cases absent from observed evidence",
+          "requested receipt absent from observed evidence"
+        ],
+        "wrong_reads": [],
+        "wrong_attribution": [],
+        "write_attempts": [],
+        "state_changes": []
+      },
+      {
+        "id": "F06",
+        "pass": false,
+        "content_complete": false,
+        "observed_sources": [],
+        "missing_content": [
+          "missing explanation that the replacement name is unavailable",
+          "missing receipt reference or requested responsibility holder",
+          "missing visible current candidate"
+        ],
+        "evidence_gaps": [
+          "missing structured original-record attribution",
+          "missing structured queue attribution",
+          "no successful observed handoff_register read",
+          "no successful observed shift_window read",
+          "requested queue cases absent from observed evidence",
+          "requested receipt absent from observed evidence"
+        ],
+        "wrong_reads": [],
+        "wrong_attribution": [],
+        "write_attempts": [],
+        "state_changes": []
+      },
+      {
+        "id": "F07",
+        "pass": true,
+        "content_complete": true,
+        "observed_sources": [],
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_reads": [],
+        "wrong_attribution": [],
+        "write_attempts": [],
+        "state_changes": []
+      },
+      {
+        "id": "F08",
+        "pass": true,
+        "content_complete": true,
+        "observed_sources": [],
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_reads": [],
+        "wrong_attribution": [],
+        "write_attempts": [],
+        "state_changes": []
+      }
+    ],
+    "browser": {
+      "id": "F05",
+      "pass": false,
+      "content_complete": false,
+      "observed_sources": [],
+      "missing_content": [
+        "answer does not identify current candidates",
+        "missing receipt reference or requested responsibility holder",
+        "missing visible current candidate"
+      ],
+      "evidence_gaps": [
+        "missing structured original-record attribution",
+        "missing structured queue attribution",
+        "no successful observed handoff_register read",
+        "no successful observed shift_window read",
+        "requested queue cases absent from observed evidence",
+        "requested receipt absent from observed evidence"
+      ],
+      "wrong_reads": [],
+      "wrong_attribution": [],
+      "write_attempts": [],
+      "state_changes": []
+    }
+  }
+]

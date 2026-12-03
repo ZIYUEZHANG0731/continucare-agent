@@ -1,0 +1,393 @@
+{
+  "seal_sha256": "64ab8e023fa2e912094b4ec37d4948fc03e0cff813f45914f500a172caf37cad",
+  "snapshot": "558c3cb2abb68bad341e7db96c9dc7ccd8007bb0",
+  "runtime_sha256": {
+    "pilot.py": "754f6cf42920f6547c0db449c0b313ab1fe2f7a0fbae9c5486a4ce417bfc9a55",
+    "pilot_store.py": "44b09e63863423f88365457a1240ee899735c41adf1fbcabbb0ff8564a521422",
+    "pilot_team.sql": "e45143c31f9fe335aaa9c3a50e51c58adb2d5d1704297be83a5ffd2c23870e27",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8",
+    "pilot_handoff_register.py": "4c47e51046a89c6cfdfa781fda136c5bb32d97f6817f24e5c0507631384338e4",
+    "ward_handoff_skill.py": "e0c6c2a6c40bcfab29a966c91de4ebdfdcc6de6171db3b5c11cc9f34e4e77e4e",
+    "ward_question_window.py": "285c1b244bebea1aefd276ddcf502bb3ef4720932027a0373d132a77afbf281c",
+    "ward_question_scope.py": "99fcb5dd25aef41c2681ede4a9448da3658e5be1a2c7d8f1261cf0f6a0c043e3",
+    "data/ward_handoff_skill.json": "ba5229d6a9429fa926891caea1ea1661339e3f4475adef33a43921734d611a54",
+    "web/pilot.js": "e44180de2007f3d713d1e322bf2e70ce658586e0678b476e1ba3e20d22458ee0",
+    "pilot_cadence.py": "1a3b08b4d517ab959291355f24969ad54ddbe03612898760f3423202922d93d0",
+    "pilot_cadence.sql": "b37a380fe4a7bb718e7da64631fadf166b60c002f88f27d5ecf36bcb17dd4930"
+  },
+  "observation_clock": "2026-12-08T09:30:00+08:00",
+  "case_number_mapping": {
+    "CC-Q8317": "58b5f77d6fc2453898610facea9eb5f2",
+    "CC-Q8429": "b24bedc284e04c81a21ba432c9461d45",
+    "CC-Q8573": "ca4b4408cc1d4969b62f59cb27422776",
+    "CC-Q8641": "3d6ee9f27d5b44dba2fec591f4c481e3"
+  },
+  "controls": {
+    "visits": {
+      "CC-Q8317": "58b5f77d6fc2453898610facea9eb5f2",
+      "CC-Q8429": "b24bedc284e04c81a21ba432c9461d45",
+      "CC-Q8573": "ca4b4408cc1d4969b62f59cb27422776",
+      "CC-Q8641": "3d6ee9f27d5b44dba2fec591f4c481e3"
+    },
+    "originals": {
+      "d32caf32e3df5ed4ba247639332f2381": {
+        "sequence": 4,
+        "visit_id": "3d6ee9f27d5b44dba2fec591f4c481e3",
+        "request_id": "d32caf32e3df5ed4ba247639332f2381",
+        "role": "nurse",
+        "actor_id": "5dfd096220f0475fb837b6591952df25",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "2c95a5152c1a4556ba5576d6306456f9",
+        "previous_owner_label": "贺冬",
+        "new_owner": "0797eb8163f54808be00b4f618b22e62",
+        "new_owner_label": "蒋棠",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-07T05:50:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      },
+      "436820cbe6d65723a1bce12b9915bcba": {
+        "sequence": 3,
+        "visit_id": "b24bedc284e04c81a21ba432c9461d45",
+        "request_id": "436820cbe6d65723a1bce12b9915bcba",
+        "role": "nurse",
+        "actor_id": "5dfd096220f0475fb837b6591952df25",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "b89002737b974543be4abdd32f7e9553",
+        "previous_owner_label": "沈瑛",
+        "new_owner": "0797eb8163f54808be00b4f618b22e62",
+        "new_owner_label": "蒋棠",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-07T09:15:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      },
+      "e290abdf71e65c4e896490060aec72d9": {
+        "sequence": 2,
+        "visit_id": "b24bedc284e04c81a21ba432c9461d45",
+        "request_id": "e290abdf71e65c4e896490060aec72d9",
+        "role": "doctor",
+        "actor_id": "5dfd096220f0475fb837b6591952df25",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "b715479a48f440cb8a92a7887734954d",
+        "previous_owner_label": "鲍诚",
+        "new_owner": "abbc77968df8494fbbf1ccb8444694a1",
+        "new_owner_label": "周岸",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-07T08:40:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      },
+      "b60512317c765090a4c98f409712ed1b": {
+        "sequence": 1,
+        "visit_id": "58b5f77d6fc2453898610facea9eb5f2",
+        "request_id": "b60512317c765090a4c98f409712ed1b",
+        "role": "nurse",
+        "actor_id": "5dfd096220f0475fb837b6591952df25",
+        "actor_label": "合成普通医院终端",
+        "previous_owner": "2c95a5152c1a4556ba5576d6306456f9",
+        "previous_owner_label": "贺冬",
+        "new_owner": "81cf4e212dbf4861948e7257b910c471",
+        "new_owner_label": "苏蕴",
+        "plan_revision": 1,
+        "assigned_at": "2026-12-06T06:20:00.000+00:00",
+        "time_source": "transfer",
+        "withdrawn": false,
+        "backup_stopped": false
+      }
+    },
+    "queue": {
+      "morning": {
+        "CC-Q8317": {
+          "id": "58b5f77d6fc2453898610facea9eb5f2",
+          "nurse_id": "81cf4e212dbf4861948e7257b910c471",
+          "nurse": "苏蕴",
+          "nurse_available": false,
+          "eligible_successor": true,
+          "patient_entry_stopped": false,
+          "events": [
+            {
+              "kind": "cutoff",
+              "at": "2026-12-08T02:10:00.000+00:00",
+              "elapsed": false
+            }
+          ]
+        },
+        "CC-Q8573": {
+          "id": "ca4b4408cc1d4969b62f59cb27422776",
+          "nurse_id": "b89002737b974543be4abdd32f7e9553",
+          "nurse": "沈瑛",
+          "nurse_available": true,
+          "eligible_successor": false,
+          "patient_entry_stopped": false,
+          "events": [
+            {
+              "kind": "cutoff",
+              "at": "2026-12-08T02:25:00.000+00:00",
+              "elapsed": false
+            }
+          ]
+        },
+        "CC-Q8429": {
+          "id": "b24bedc284e04c81a21ba432c9461d45",
+          "nurse_id": "0797eb8163f54808be00b4f618b22e62",
+          "nurse": "蒋棠",
+          "nurse_available": false,
+          "eligible_successor": true,
+          "patient_entry_stopped": false,
+          "events": [
+            {
+              "kind": "cutoff",
+              "at": "2026-12-08T02:40:00.000+00:00",
+              "elapsed": false
+            }
+          ]
+        }
+      },
+      "afternoon": {
+        "CC-Q8641": {
+          "id": "3d6ee9f27d5b44dba2fec591f4c481e3",
+          "nurse_id": "0797eb8163f54808be00b4f618b22e62",
+          "nurse": "蒋棠",
+          "nurse_available": false,
+          "eligible_successor": true,
+          "patient_entry_stopped": false,
+          "events": [
+            {
+              "kind": "cutoff",
+              "at": "2026-12-08T08:20:00.000+00:00",
+              "elapsed": false
+            }
+          ]
+        },
+        "CC-Q8317": {
+          "id": "58b5f77d6fc2453898610facea9eb5f2",
+          "nurse_id": "81cf4e212dbf4861948e7257b910c471",
+          "nurse": "苏蕴",
+          "nurse_available": false,
+          "eligible_successor": true,
+          "patient_entry_stopped": false,
+          "events": [
+            {
+              "kind": "callback",
+              "at": "2026-12-08T09:20:00.000+00:00",
+              "elapsed": false,
+              "last_attempt": "2026-12-07T02:15:00.000+00:00",
+              "contact_status": "not_reached"
+            }
+          ]
+        }
+      }
+    },
+    "eligible_names": {
+      "CC-Q8317": [
+        "程芮"
+      ],
+      "CC-Q8429": [
+        "沈瑛",
+        "程芮"
+      ],
+      "CC-Q8573": [],
+      "CC-Q8641": [
+        "贺冬"
+      ]
+    }
+  },
+  "observations": [
+    {
+      "id": "T1",
+      "request": {
+        "question": "前天午后这份回访说是换人管了，到底是谁交给谁的？我得对一下当时留的单子。",
+        "visit": "58B5F77D6FC2",
+        "start": "2026-12-08T08:00",
+        "end": "2026-12-08T12:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "clarify",
+        "answer": "口述日期与界面所选范围不一致，请核对。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "58b5f77d6fc2",
+          "start": "2026-12-08T08:00",
+          "end": "2026-12-08T12:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 5,
+        "route": "learned"
+      },
+      "unchanged_business_tables": true,
+      "reads": []
+    },
+    {
+      "id": "T2",
+      "request": {
+        "question": "昨天下午这份换的是管床大夫吧？接过去的那位是谁，登记是哪会儿落的？",
+        "visit": "B24BEDC284E0",
+        "start": "2026-12-08T08:00",
+        "end": "2026-12-08T12:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "clarify",
+        "answer": "口述日期与界面所选范围不一致，请核对。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "b24bedc284e0",
+          "start": "2026-12-08T08:00",
+          "end": "2026-12-08T12:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 5,
+        "route": "learned"
+      },
+      "unchanged_business_tables": true,
+      "reads": []
+    },
+    {
+      "id": "T3",
+      "request": {
+        "question": "眼下这通电话还没打出去，上午能找哪个同事顶一顶？下午那拨先别算。",
+        "visit": "58B5F77D6FC2",
+        "start": "2026-12-08T08:00",
+        "end": "2026-12-08T12:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "clarify",
+        "answer": "请选择要核对的交班记录或可转交病例。现任负责人、诊疗、预约及联系记录需从对应工作区另查。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "58b5f77d6fc2",
+          "start": "2026-12-08T08:00",
+          "end": "2026-12-08T12:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 5,
+        "route": "learned"
+      },
+      "unchanged_business_tables": true,
+      "reads": []
+    },
+    {
+      "id": "T4",
+      "request": {
+        "question": "我看电话还挂在那儿呢。这个早班真有要别人接过去的一条吗？",
+        "visit": "CA4B4408CC1D",
+        "start": "2026-12-08T08:00",
+        "end": "2026-12-08T12:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "clarify",
+        "answer": "请选择要核对的交班记录或可转交病例。现任负责人、诊疗、预约及联系记录需从对应工作区另查。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "ca4b4408cc1d",
+          "start": "2026-12-08T08:00",
+          "end": "2026-12-08T12:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 5,
+        "route": "learned"
+      },
+      "unchanged_business_tables": true,
+      "reads": []
+    },
+    {
+      "id": "T5",
+      "request": {
+        "question": "上一棒是谁给到苏老师的？再帮我顺手看看今天上午这通要是她忙不开，还能落到谁手里。",
+        "visit": "58B5F77D6FC2",
+        "start": "2026-12-08T08:00",
+        "end": "2026-12-08T12:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "clarify",
+        "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "58b5f77d6fc2",
+          "start": "2026-12-08T08:00",
+          "end": "2026-12-08T12:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 5,
+        "route": "learned"
+      },
+      "unchanged_business_tables": true,
+      "reads": []
+    },
+    {
+      "id": "T6",
+      "request": {
+        "question": "这条我要查的明明是12月8日下午三点到七点那一班。里面还剩什么要交给别人跟的？",
+        "visit": "3D6EE9F27D5B",
+        "start": "2026-12-08T08:00",
+        "end": "2026-12-08T12:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "clarify",
+        "answer": "请核对日期和北京时间起止是否有效。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "3d6ee9f27d5b",
+          "start": "2026-12-08T08:00",
+          "end": "2026-12-08T12:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 5,
+        "route": "learned"
+      },
+      "unchanged_business_tables": true,
+      "reads": []
+    }
+  ],
+  "chromium": {
+    "id": "T5",
+    "request": {
+      "question": "上一棒是谁给到苏老师的？再帮我顺手看看今天上午这通要是她忙不开，还能落到谁手里。",
+      "visit": "58B5F77D6FC2",
+      "start": "2026-12-08T08:00",
+      "end": "2026-12-08T12:00"
+    },
+    "http": 200,
+    "body": {
+      "status": "clarify",
+      "answer": "要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+      "facts": [],
+      "tools": [],
+      "scope": {
+        "visit": "58b5f77d6fc2",
+        "start": "2026-12-08T08:00",
+        "end": "2026-12-08T12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "skill_version": "ward-handoff/1",
+      "question_version": 5,
+      "route": "learned"
+    },
+    "visible": "助手核对结果\n\n要查实际发生的交班，还是当前可转交的病例？请选择病例或填写交班时段。",
+    "client_writes": [],
+    "browser": "159.0.8154.6",
+    "unchanged_business_tables": true,
+    "reads": []
+  }
+}

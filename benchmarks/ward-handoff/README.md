@@ -14,6 +14,11 @@
 | 普通终端首问、补充范围和实际证据卡表现如何？ | [第四组独立病例和一次补充](independent-round4/README.md) |
 | 换一批口语后会实际读到哪个来源？ | [第五组自由提问的独立首发和 Chromium 抽查](source-selection-exam/README.md) |
 | 工作人员自己选择事项并确认后，界面能查回什么？ | [常用问题的独立双浏览器验收](guided-entry/README.md) |
+| 口语解析改动后，已公开的三组题有哪些增益和退化？ | [同入口、同题、两版对照](free-question-regression/README.md) |
+| 独立日常问法会触发哪些实际读取？ | [五个合成病例的首轮和复测](free-question-followup/README.md) |
+| 只问护理交班时，底层有没有多读医生原件？ | [第二批原问与逐笔读取](free-question-holdout/README.md) |
+| 含人名和前一班次的现场提问能查到什么？ | [第三批原问与浏览器证据](free-question-field/README.md) |
+| 独立封存的编号和班次六题能否从自然口语直接完成？ | [六题与时间冲突复核](free-question-numbered/README.md) |
 | 旧版本真实写入的数据库能否升级？ | [三个服务进程中的旧库和重试](upgrade/README.md) |
 | 24,000 笔交班记录上，分页结果和时段查询耗时如何？ | [完整结果、查询计划和索引对照](register-scale/README.md) |
 

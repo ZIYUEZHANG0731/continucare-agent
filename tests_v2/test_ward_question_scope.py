@@ -69,6 +69,18 @@ def test_plural_fields_roles_candidates_and_explicit_case_share_one_terminal(war
     "核对杏桥在这个时段的转派，都发生过哪些？",
     "核对日班这例的转派，有哪些记录？",
     "请列出上一例的全部交接。",
+    "请核对北三区里的哪几位病人曾经换过护士。",
+    "麻烦列一下榕树小组的哪几例病人已有交班登记。",
+    "这是整个病区的时间窗，核对白鹭组里哪些病例当前能转交护士。",
+    "整个病区这班哪些患者没换过护士？",
+    "麻烦找一下本班芦青那条改派有没有账。",
+    "请查这个班次周查看那一笔交接，原请求号是什么？",
+    "这班帮我找芳羽那 一 单交接原件。",
+    "想找找柳西那次后来由谁接手了，查这班就行。",
+    "刚开完会。把这段待办里原来那位忙不过来、还有别人能接的回访列一列。",
+    "麻烦翻蓝芷这班接手的原件。",
+    "帮我核对一下柳帆和泊清本班的护士交接。",
+    "请查一下木榆 7月21日的医生交班。",
 ])
 def test_unbound_subject_never_triggers_a_ward_read_even_with_broad_language(ward, phrase):
     ask, a, _, _ = ward
@@ -113,3 +125,44 @@ def test_conversational_reads_use_selected_case_without_a_sentence_vocabulary(wa
         assert ask(query)["clarification"] == "case_scope" and not ask(query)["tools"]
     denied = ask("只看雁回。我只想弄清当时换手的原单是谁经办的。", a)
     assert denied["status"] == "clarify" and not denied["tools"]
+
+
+def test_roles_attach_to_their_evidence_request(ward):
+    ask, a, _, receipts = ward
+    body = ask("请对这例过去医生的交接原件和这班哪些适合转交护士的病例。", a)
+    assert body["tools"] == ["handoff_register", "shift_window"] and ids(body) == [receipts[0]]
+    assert all(f.get("visit_id", a) == a for f in body["facts"])
+    assert ids(ask("请逐笔把这个病例的交班原件列出来。只看护士。", a)) == [receipts[2]]
+    body = ask("现在咱们病区有哪些病例可以转给医生或护士？")
+    assert body["status"] == "clarify" and body["facts"] == body["tools"] == []
+
+
+def test_spoken_role_limits_apply_before_register_read(ward, monkeypatch):
+    ask, a, _, receipts = ward
+    reads = []
+    read_register = skill.read_handoff_register
+
+    def capture(*args, **kwargs):
+        rows = read_register(*args, **kwargs)
+        reads.append((kwargs["role"], [row["request_id"] for row in rows["entries"]]))
+        return rows
+
+    monkeypatch.setattr(skill, "read_handoff_register", capture)
+    nurse = ask("这例的护理岗位改过手吗？麻烦翻当初那一笔登记给我。", a)
+    assert nurse["status"] == "answered" and ids(nurse) == [receipts[2]]
+    assert reads == [("nurse", [receipts[2]])]
+    reads.clear()
+    original = ask(f"我手里是病例编号 {a[:12]}。想核对一下医师前后换了谁，能给我原请求号和经办吗？")
+    assert original["tools"] == ["handoff_register"] and ids(original) == [receipts[0]]
+    assert reads == [("doctor", [receipts[0]])]
+    reads.clear()
+    conflict = ask(f"病例编号 {a[:12]}。帮我看春皋这班的交接记录。")
+    assert conflict["status"] == "clarify" and conflict["tools"] == reads == []
+
+    both = ask("我只核医生换负责人的原单。现在手头的活能向下交吗？那张护士以前交过的就不用翻。", a)
+    assert both["tools"] == ["handoff_register", "shift_window"] and ids(both) == [receipts[0]]
+    assert reads == [("doctor", [receipts[0]])]
+    reads.clear()
+
+    unclear = ask("护士刚提了一嘴，我要核对这里的护士看过的原单。", a)
+    assert unclear["status"] == "clarify" and unclear["tools"] == reads == []

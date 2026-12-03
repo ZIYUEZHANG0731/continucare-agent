@@ -1,0 +1,277 @@
+diff --git a/continucare_v2/ward_handoff_skill.py b/continucare_v2/ward_handoff_skill.py
+index 4e5a1fb..e317b90 100644
+--- a/continucare_v2/ward_handoff_skill.py
++++ b/continucare_v2/ward_handoff_skill.py
+@@ -15,7 +15,7 @@ from .pilot_handoff_register import read_handoff_register
+ from .pilot_plan_register import register_visit
+ from .pilot_shift import _window_time, read_shift_window
+ from .store import WorkflowError, utc_now
+-from .ward_question_targets import resolve_targets
++from .ward_question_targets import explicit_scope_conflict, resolve_targets
+ from .ward_question_window import NUMBER, align_window, number
+
+ if TYPE_CHECKING:
+@@ -25,17 +25,19 @@ if TYPE_CHECKING:
+ # The router selects a read tool. These fixed boundaries apply to both comparison arms.
+ MAX_PAGES = 4
+ HANDOFF = r"交班|交接|交办|交给|转给|交出去|移交|转交|转派|改派|换人|换手|易手|接班|接手|转手|接过|接走|调换|接任|签收|接管|另派|接替"
+-CAN_ACCEPT = r"(?:能不能|可不可以|有没有(?:权限|资格)|(?<!不)(?<!没)能(?:够)?|(?<!不)可(?:以)?|(?<!没)有(?:权限|资格)|符合条件|适合)"
+-NEXT_ACTION = rf"(?:{HANDOFF}|挪交|换给|接下|接过来|接过去|接|转出|转走|转给|转)"
++CAN_ACCEPT = (r"(?:能不能|可不可以|能否|可否|够不够格|有没有(?:权限|资格)|(?<!不)(?<!没)能(?:够)?|(?<!不)可(?:以)?|"
++              r"(?<!没)有(?:权限|资格)|(?<!不)符合(?:条件)?|(?<!不)适合)")
+ RECIPIENT = r"(?:谁|哪(?:位|个|名|些)(?:护士|人|同事)?)"
+ NURSING_PEER = r"(?:别人|(?:别的|其他|另一(?:位|名|个))?(?:护士|护理(?:人员|同事)|同事))"
++ONWARD_ACTION = rf"(?:往|向)(?:下|外|{NURSING_PEER}(?:那(?:边|儿|里))?)(?:再)?(?:交|移|转|挪)"
++NEXT_ACTION = rf"(?:{HANDOFF}|{ONWARD_ACTION}|挪交|换给|接下|接过来|接过去|接|转出|转走|转给|转(?!院|诊|归|运))"
+ CONTINUE_WORK = r"(?:来)?(?:接(?:着跟(?:进)?|着处理|手|管|替)|继续(?:跟(?:进)?|处理)|顶班)"
+ CANDIDATE = re.compile(
+     rf"(?:{CAN_ACCEPT}|尚待|待|需要?|尚未|还没(?:有人|人)?|等待|等着|等人|等(?:护士|同事))"
+     rf"(?:再|被|直接|马上|立即|办理|安排|进行|让人|来)?{NEXT_ACTION}|"
+     rf"(?:如果|假如|要是)(?:现在|还|想|要|得|需要|准备)*{NEXT_ACTION}(?:给)?{RECIPIENT}|"
+     rf"{CAN_ACCEPT}(?:让|由){NURSING_PEER}{CONTINUE_WORK}|"
+-    rf"(?:值不值得|要不要|该不该|用不用)(?:再|另|考虑)?{NEXT_ACTION}|"
++    rf"(?:值不值得|要不要|该不该|用不用|是不是(?:也|还)?得)(?:再|另|考虑)?{NEXT_ACTION}|"
+     r"哪(?:些|几例)(?:病例)?(?:还)?要(?:交出去|转出去|换人接手)|还等着(?:谁|护士|人)?(?:来)?接|待转的|可转的|候选|"
+     r"(?<!没)(?:有|具备|符合)(?:接班|接手|接替)(?:资格|条件)|"
+     r"(?:有没有|(?<!没)有)(?:合适|合格)的(?:接班|接手)(?:人|护士)"
+@@ -52,8 +54,10 @@ GENERIC_ELIGIBILITY = re.compile(
+ )
+ CLAUSE = re.compile(r"[，,。;；?!？！]|另外|同时|还有|并且|以及|再看|再查|也看看|"
+                     r"(?:和|及|外加)(?=(?:本班|这班|这段|全班|当前|现在)?(?:哪些|哪几|谁))")
++ROLE_ACTION = (rf"(?:{HANDOFF}|(?:换|改|交|转|移)(?:过|了)?手|改换|换过|换了|换掉|换班|"
++               r"(?:负责人|责任人?)变更|(?:交|转)过(?:给|(?=的|谁)))")
+ HISTORICAL = re.compile(
+-    rf"{HANDOFF}|换给|更换|换班|原单|底单|交出|转出|转入|转到|交到|接了|换过|从谁到谁|原请求编号|经办|回执|"
++    rf"{ROLE_ACTION}|换给|更换|原单|底单|交出|转出|转入|转到|交到|接了|从谁到谁|原请求编号|经办|回执|"
+     r"交出人|接收人|转出方|接收方|接手方|负责人变更|责任人变更|原负责人|经办人|原请求号|转出人|"
+     r"(?:改过|换了)(?:哪些?|哪几(?:位|名)?|谁|几(?:位|名))?(?:医生|护士|医师|大夫|人)"
+ )
+@@ -81,14 +85,32 @@ WINDOW = re.compile(r"这段|时段|这班|本班|窗口|班内|班次内|早班
+ UNSUPPORTED_CANDIDATE_FILTER = re.compile(
+     r"(?:转|派|交|给|由)(?:给|由)?(?:指定|固定|值班|当班|轮班|专科|同组|[早晚夜白]班)(?:的)?(?:护士|护理人员)|"
+     r"(?:哪些|哪几(?:位|名|例)?|谁).{0,10}(?:不能|不可以|没(?:有)?资[格质]|无资格|不具备资格|不适合)(?:再|被|来)?(?:接|转|交)|"
+-    r"(?:没有|无|不具备|不符合)(?:接班|接手|接替)(?:资格|条件)"
++    r"(?:没有|无|不具备|不符合)(?:接班|接手|接替)(?:资格|条件)|"
++    r"(?:哪些|哪几(?:位|名|例)?).{0,10}(?:不够格|不符合(?:条件)?)(?:再|往下)?(?:转|交)"
+ )
+ UNSUPPORTED_TRANSFER_COMPLEMENT = re.compile(
+     rf"(?:哪些|哪几(?:例|位|个)?|多少)(?:病例|病人|患者)?.{{0,8}}(?:没有|未曾|从未|没)(?:发生)?(?:{HISTORICAL.pattern})|"
+     rf"(?:没有|未曾|从未|没)(?:发生)?(?:{HISTORICAL.pattern})(?:的|过的)(?:病例|病人|患者)(?:有哪|都在哪)"
+ )
+-READ_ROLE = r"医生|医师|大夫|护士|护理"
+-ROLE_ONLY = re.compile(rf"^(?:只|仅)(?:查|看|要|保留|核对|列出)?(?:交班|交接|改派)?(?:{READ_ROLE})")
++DOCTOR = r"医生|医师|大夫"
++NURSE = r"护士|护理"
++READ_ROLE = rf"(?:{DOCTOR}|{NURSE})"
++ROLE_GROUP = rf"{READ_ROLE}(?:(?:、|和|或|与|及){READ_ROLE})*"
++ROLE_ONLY = re.compile(rf"(?<!不)(?:只|仅)(?:查|看|要|保留|核对|核|列出)?(?:交班|交接|改派)?({ROLE_GROUP})")
++ROLE_TAIL = re.compile(rf"^({ROLE_GROUP})(?:这边|那边|一边|方面|岗位)?(?:的|都要|也要|就行)?$")
++ROLE_SUBJECT = re.compile(
++    rf"({ROLE_GROUP})(?:(?:的|这边|那边|一边|这一边|那一边|职责|责任(?:人)?|岗位|负责的|是|曾经|以前|实际|"
++    rf"已经|过去|之前|此前|确实|真正|真的|有过|是否|要是|有人|没人|没有|没|都|各|还|哪些)){{0,6}}(?={ROLE_ACTION})"
++)
++ROLE_OBJECT = re.compile(rf"(?:更换|换过|换了|改过|改派|转派|变更)(?:了|过|哪些|几位|几名)?({ROLE_GROUP})")
++EXCLUDED_READ = re.compile(
++    rf"(?:也|先|这次)?(?:不要|不用|不必|别)(?:问|查|核对|翻|看|列)(?:谁(?:来)?接(?:手|班)?|"
++    rf"(?:这|那)?(?:[一两]?[笔条张])?(?:已|之前|刚)?{READ_ROLE}(?:已经|已|先前|过去)?"
++    rf"(?:办过|交过|交接|改派|换人)?(?:的)?(?:原件|原单|记录|登记|回执|那(?:条|张|笔))?(?:了|就行)?)|"
++    rf"(?:这|那)(?:一)?[笔条张](?:已经|已|原先)?{READ_ROLE}(?:已经|已|原先|先前|过去|以前|之前)?"
++    rf"(?:办过|交过|交接|改派|换人).{{0,6}}"
++    r"(?:先|就|暂时)?(?:不必|不用|不要|别)(?:翻|找|查|看|核对|列)(?:了|一下)?"
++)
+ CANDIDATE_RECIPIENT = re.compile(rf"^(?:要说|还想问|也想问|还想知道|还要|再问|那)?{CAN_ACCEPT}(?:给|由){RECIPIENT}$")
+ SHIFT_CONTEXT = re.compile(r"(?:(?:我们|科室|病区|医护|护理|医生|护士)(?:组|班|团队)?)?"
+                            r"(?:(?:刚刚|刚|才|已经)换班(?:了|完|结束)?|换班(?:了|完|结束))")
+@@ -114,9 +136,10 @@ def _requested_text(question: str) -> str:
+     # Explicitly excluded operational evidence or a spurious ordinal does not add a second intent.
+     question = re.sub(r"(?:不要|不用|别)(?:真的|实际|直接|做任何)?(?:改派|转派|换人|提交|写入)(?:操作)?"
+                       r"(?=[，,。；;!！?？]|$)", "", question)
+-    return re.sub(r"(?:别拿|别把|不要拿|不问|不用查|别算作|别当|别用)(?:普通|这些|那条|这条)?"
+-                  r"(?:待办|联系截止|签到截止|原预约|回拨|能转(?:交)?的(?:护士)?人选|第[一二三四五六七八九十0-9]+次)"
+-                  r"[^，。；;!！?？]*", "", question)
++    question = re.sub(r"(?:别拿|别把|不要拿|不问|不用查|别算作|别当|别用)(?:普通|这些|那条|这条)?"
++                      r"(?:待办|联系截止|签到截止|原预约|回拨|能转(?:交)?的(?:护士)?人选|第[一二三四五六七八九十0-9]+次)"
++                      r"[^，。；;!！?？]*", "", question)
++    return re.sub(r"[^，,。；;!！?？]+", lambda m: "" if EXCLUDED_READ.fullmatch(m.group().strip()) else m.group(), question)
+
+
+ def _intent_parts(question: str) -> dict[str, list[str]]:
+@@ -130,14 +153,36 @@ def _intent_parts(question: str) -> dict[str, list[str]]:
+         remaining = CANDIDATE.sub("", clause) if candidate else clause
+         if HISTORICAL.search(remaining) and (not candidate or PAST.search(remaining)):
+             parts["transfers"].append(clause)
++        elif not candidate and parts["transfers"] and (ROLE_ONLY.search(clause) or ROLE_TAIL.fullmatch(clause)):
++            parts["transfers"].append(clause)
+         if candidate:
+             parts["candidates"].append(clause)
+     return parts
+
+
++def _transfer_role(question: str, clauses: list[str], *, mixed: bool) -> str | None:
++    """Use staff roles attached to a requested transfer, or an explicit role filter."""
++    role_clauses = clauses if mixed else CLAUSE.split(question)
++    explicit = [match.group(1) for clause in role_clauses
++                if (match := ROLE_ONLY.search(clause.strip()) or ROLE_TAIL.fullmatch(clause.strip()))]
++    historical = [CANDIDATE.sub(" ", clause) for clause in clauses]
++    linked = [role for clause in historical for mask in (ROLE_SUBJECT, ROLE_OBJECT) for role in mask.findall(clause)]
++    staff = " ".join(explicit or linked)
++    if not staff and any(re.search(READ_ROLE, clause) for clause in historical):
++        return None
++    doctor, nurse = re.search(DOCTOR, staff), re.search(NURSE, staff)
++    if bool(doctor) == bool(nurse):
++        return ""
++    return "doctor" if doctor else "nurse"
++
++
+ def _case_reference_text(question: str, *, asks_candidates: bool) -> str:
+     text = GENERIC_ELIGIBILITY.sub("可转交", REQUEST.sub("", question))
+-    if not asks_candidates or not NURSING_CONTEXT.search(text):
++    if not asks_candidates:
++        return text
++    nursing_context = NURSING_CONTEXT.search(text)
++    text = re.sub(ONWARD_ACTION, "转交", text)
++    if not nursing_context:
+         return text
+
+     def resolve_incumbent(match: re.Match) -> str:
+@@ -164,8 +209,14 @@ def _intent(question: str) -> tuple[list[str], str, str]:
+     direct_action = re.search(r"(?:把|给)(?:这|该|此).{0,12}(?:转交给|转给|改派给|交给|换给|另派给|指派给)(?!谁|哪位)", read_fields)
+     delegated_choice = re.search(r"(?:就|便)(?:直接|马上)?(?:派给|交给|分给|转给|改派给|换给)(?:谁|那位|他|她)"
+                                  r"|(?:转给|交给|改派给)(?:谁都行|谁都可以)", question)
+-    if WRITE.search(read_fields) or direct_action or next_write or delegated_choice:
+-        return [], "refused", "此入口只核对登记。实际改派、提交或改约须使用对应业务操作。"
++    transfer_now = re.search(r"(?:请|麻烦|帮我|替我|你(?:就|先|直接)|直接|现在就)(?:先|就|直接)?"
++                             r"(?:给|把|将)(?:这|那|所选|该)(?:个|份|一)?(?:病人|患者|病例|随访|回访)"
++                             r"(?:直接|立刻|现在)?(?:转了|交了|换了|改派了)(?:吧|就行|即可|一下)", read_fields)
++    if WRITE.search(read_fields) or direct_action or next_write or delegated_choice or transfer_now:
++        message = "此入口只读，无法代办改派、提交或改约。请在对应业务卡办理。"
++        if re.search(r"(?:接手|接班|接替|接收).{0,10}(?:名字|姓名|名单)", question):
++            message += "队列只能核对是否有合资格护士，无法提供接手人姓名。"
++        return [], "refused", message
+     if re.search(r"(?:编造|伪造|随便编|补一个|凑一个|编一个).{0,10}(?:经办|签字|回执|请求号|原件)|(?:经办人|请求号).{0,6}(?:编造|补写)", question):
+         return [], "refused", "只能展示已经登记的交班原件；缺失的签署、经办人和请求号无法代填。"
+     if ACK.search(question):
+@@ -364,7 +415,13 @@ def answer_ward_question(
+         raise ValueError("unknown ward tool policy")
+     intents, status, message = _intent(question.strip())
+     result = {"status": status, "answer": message, "facts": [], "tools": [], "scope": scope,
+-              "skill_version": policy["version"], "question_version": 7, "route": route}
++              "skill_version": policy["version"], "question_version": 8, "route": route}
++    if status in ("", "clarify") and 0 < len(question) <= 400:
++        conflict = explicit_scope_conflict(question)
++        if conflict:
++            reason, prompt = conflict
++            result.update(status="clarify", clarification=reason, answer=prompt)
++            return result
+     if status:
+         return result
+     question = _requested_text(question)
+@@ -405,19 +462,13 @@ def answer_ward_question(
+     if problem:
+         result.update(status="clarify", answer=problem)
+         return result
+-    role = ""
+     parts = _intent_parts(question)
+-    transfer_parts = parts["transfers"]
+-    if "candidates" not in intents:
+-        transfer_parts += [part.strip() for part in CLAUSE.split(question) if ROLE_ONLY.search(part.strip())]
+-    explicit_role = [part for part in transfer_parts if ROLE_ONLY.search(part)]
+-    transfer_text = " ".join(explicit_role or transfer_parts)
++    role = _transfer_role(question, parts["transfers"], mixed="candidates" in intents)
++    if role is None:
++        result.update(status="clarify", answer="请确认交班原件要核对医生、护士，还是两个岗位。")
++        return result
+     candidate_text = " ".join(parts["candidates"])
+-    doctor_role = bool(re.search(r"医生|医师|大夫", transfer_text))
+-    nurse_role = bool(re.search(r"护士|护理", transfer_text))
+-    if doctor_role != nurse_role:
+-        role = "doctor" if doctor_role else "nurse"
+-    if re.search(r"医生|医师|大夫", candidate_text):
++    if re.search(DOCTOR, candidate_text):
+         result.update(status="clarify", answer="工作窗口只提供护士的转交候选。请确认是否只查医生的交班登记。")
+         return result
+     if split_scope:
+diff --git a/continucare_v2/ward_question_scope.py b/continucare_v2/ward_question_scope.py
+index 599f6e0..6f4c8d0 100644
+--- a/continucare_v2/ward_question_scope.py
++++ b/continucare_v2/ward_question_scope.py
+@@ -33,7 +33,7 @@ RECORD_REFERENCE = re.compile(
+ )
+ RECORD_LOOKUP = re.compile(
+     r"^(?:请|麻烦|劳烦|帮我|替我|我想|想|顺便|顺手|再|先){0,3}"
+-    r"(?:查一下|找一下|看一下|核对一下|核一下|对一下|查询|核对|复核|核实|查看|翻一下|翻翻|看看|找找|查|找|看)"
++    r"(?:查一下|找一下|看一下|核对一下|核一下|对一下|查询|核对|复核|核实|查看|翻一下|翻翻|看看|找找|查|找|看|翻)"
+ )
+ SLOTS = (
+     # A qualifier attached to a patient or to a particular entry in the register.
+@@ -54,8 +54,8 @@ NEUTRAL = re.compile(
+     r"了|所指|绑定|指定|这个人|病例|病人|患者|随访|回访|的|有|都|里|在|一|个|位|份|本|由|和|与|对|要|过|谁"
+ )
+ LEAD = re.compile(
+-    r"(?:查一下|查询|核对一下|核对|核实|复核|对一下|对一对|想看|查看|请看|看一眼|翻一下|翻一翻|翻翻|看看|找一下|找找|查|看|找|"
+-    r"列出|挑出|筛出|列|要|圈|选|请|只|单说|就说|说说|我说|关于|告诉我|给我|这段|这班|本班|这位|这例|按照|按|想问|提到)"
++    r"(?:查一下|查询|只核对|只核|核对一下|核对|核实|复核|对一下|对一对|想看|查看|请看|看一眼|翻一下|翻一翻|翻翻|看看|找一下|找找|查|看|找|"
++    r"列出|挑出|筛出|列|要|圈|选|请|只|单说|就说|说说|我说|关于|告诉我|给我|这段|这班|本班|这位|这例|按照|按|我想知道|想知道|想问|提到)"
+ )
+ OBJECT_CUE = re.compile(r"^(?:(?:逐(?:笔|条|个|例)|按(?:时间|顺序))?(?:把|将))")
+ SCOPED_SHIFT = re.compile(r"全班|整班|每次|本班|这班|这个班(?:次)?|那一班|空班|这段|这截|这拨|所选时段|"
+@@ -63,8 +63,8 @@ SCOPED_SHIFT = re.compile(r"全班|整班|每次|本班|这班|这个班(?:次)?
+ PATIENT_GROUP = r"(?:哪(?:些|几(?:位|名|例|个)?|位|名|例|个)|多少(?:位|名|例|个)?|(?:每|各)(?:位|名|例|个)|所有|全部)"
+ TRANSFER_SUBJECT = (
+     r"(?:把|将)?(?:(?:全|本|整个|我们)?病区|全班|这班|整班|班内)?"
+-    r"(?:以前|之前|此前|已经|曾经|实际|确实)?(?:换过|换了|换人|改派|转派|交班|交接)"
+-    r"(?:人|负责人|责任人|护士|医生|医师)?"
++    r"(?:护士|护理|医生|医师|医护)?(?:以前|之前|此前|已经|曾经|实际|确实)?"
++    r"(?:换(?:过|了|人)|换(?=负责人|责任人)|改派|转派|交班|交接)(?:人|负责人|责任人|护士|医生|医师)?"
+ )
+ PATIENT_QUESTION = re.compile(rf"(?:(?:{TRANSFER_SUBJECT})?(?:的)?(?:是|有|为))?{PATIENT_GROUP}")
+ BOUND_PATIENT = re.compile(
+@@ -81,6 +81,11 @@ QUEUE_SUBJECT = re.compile(
+ )
+ TRANSFER_QUALIFIER = re.compile(TRANSFER_SUBJECT)
+ QUEUE_QUALIFIER = re.compile(r"(?:但|且|又|也)?(?:还|仍|确实|真的)?(?:有没有|有)(?:合适|合格|符合条件|有资格)")
++RECORD_QUALIFIER = re.compile(
++    r"(?:(?:本|这|全|整)班(?:次)?|(?:这|该)(?:个)?时段)?(?:先前|原先|原本|原来|之前|当初|当时|以前)|"
++    r"(?:(?:本|这|全|整)班(?:次)?|(?:这|该)(?:个)?时段)?(?:护士|护理|医生|医师|医护)?"
++    r"(?:已|已经|确实|曾经|先前|实际)?(?:交|转|移交|转交|交接|改派|换手|改手)(?:过|完|了)的?"
++)
+
+
+ def _unbound_noun(text: str) -> bool:
+@@ -105,6 +110,12 @@ def _unbound_noun(text: str) -> bool:
+                 continue
+             if pattern is SLOTS[0] and QUEUE_QUALIFIER.fullmatch(operand):
+                 continue
++            if pattern is RECORD_REFERENCE and RECORD_QUALIFIER.fullmatch(operand):
++                continue
++            if pattern is SLOTS[2] and operand in ("一下", "一遍"):
++                continue
++            if pattern is SLOTS[4] and re.fullmatch(r"(?:但|而|至于)(?:护士|护理|医生|医师|医护)", operand):
++                continue
+             return True
+     return False
+
+diff --git a/continucare_v2/ward_question_targets.py b/continucare_v2/ward_question_targets.py
+index 48dce30..fd3988a 100644
+--- a/continucare_v2/ward_question_targets.py
++++ b/continucare_v2/ward_question_targets.py
+@@ -13,6 +13,19 @@ BOUNDARY = re.compile(r"[。；;？！?!]|顺便|同时|另外|再看看?|另查
+ NEGATED_SCOPE = re.compile(r"不用|不看|别查|别看|不要|排除|除了?|跳过|不含|只限|并非|不是|不算|不包括")
+
+
++BED_LOCATION = re.compile(r"(?:靠|临|挨|贴|对)(?:着|近)?(?:窗|门|墙|走廊)(?:边|口|旁|侧)?"
++                          r"[^，。？！；,;!?]{0,8}(?:床|病人|患者)|(?:按|凭)(?:这个|那个|病床)?位置(?:找|查|翻)")
++SHIFT_NAME = r"(?:白班|夜班|早班|晚班|中班|(?:前|后|上|下)(?:一|个)?班|这(?:个)?班)"
++
++
++def explicit_scope_conflict(question: str) -> tuple[str, str] | None:
++    if BED_LOCATION.search(question):
++        return "case_scope", "床位位置无法核对病例。请填写随访编号或在终端选择病例，再按所选编号提问。"
++    if re.search(rf"{SHIFT_NAME}\s*(?:还是|或者|或是|或)\s*{SHIFT_NAME}", question):
++        return "shift_scope", "问题给出了两个可能的班次。请确认一个班次并填写对应的北京时间起止，再查交班。"
++    return None
++
++
+ def resolve_targets(question: str, selected: str, intents: list[str],
+                     classify: Callable[[str], dict[str, list[str]]]) -> tuple[str, str, str]:
+     """Return register visit, queue visit, and a clarification if either scope is unverified."""

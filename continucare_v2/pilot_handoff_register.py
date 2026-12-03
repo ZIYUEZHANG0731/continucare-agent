@@ -17,10 +17,12 @@ PAGE_SIZE = 10
 
 def read_handoff_register(
     store: PilotStore, token: str, namespace: str, *, visit: str = "", start: str = "",
-    end: str = "", before: str | int | None = "",
+    end: str = "", before: str | int | None = "", role: str = "", request_id: str = "",
 ) -> dict:
     with store.tx() as db:
         actor = store._actor(db, token, "terminal")
+        if role not in ("", "nurse", "doctor") or (request_id and not re.fullmatch(r"[a-f0-9]{32}", request_id)):
+            raise WorkflowError(400, "请核对登记岗位和原请求号。")
         visit = visit.strip().lower()
         if visit and not re.fullmatch(r"(?:[0-9a-f]{12}|[0-9a-f]{32})", visit):
             raise WorkflowError(400, "请输入 12 位随访编号或完整编号。")
@@ -38,7 +40,7 @@ def read_handoff_register(
 
         case = register_visit(store, db, actor, namespace, visit) if visit else None
         params = {"visit": case["id"] if case else None, "namespace": namespace, "before": cursor,
-                  "first": first, "last": last, "limit": PAGE_SIZE + 1}
+                  "first": first, "last": last, "role": role, "request_id": request_id, "limit": PAGE_SIZE + 1}
         # The saved basis preserves the signing revision even before signatures existed.
         # Link to that specific plan as well as today's source to avoid crossing a changed patient binding.
         scope = """
@@ -56,6 +58,8 @@ def read_handoff_register(
                    OR (current.namespace=:namespace AND original.namespace=current.namespace
                        AND original.subject=current.subject))
               {"AND t.visit_id=:visit" if case else ""}
+              {"AND t.role=:role" if role else ""}
+              {"AND t.request_id=:request_id" if request_id else ""}
         """
         unknown = db.execute(
             f"""SELECT count(*) {scope} {visibility}

@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import uuid4
 
 import pytest
+from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared controlled clock fixture
 from test_ward_handoff_skill import plan, staff
 
 from continucare_v2 import ward_handoff_skill as skill
@@ -84,3 +85,70 @@ def test_order_and_requested_fields_use_the_signed_records(tmp_path, monkeypatch
     partial = ask("交接的第一笔是哪位接的？")
     assert partial["status"] == "partial" and ids(partial) == []
     assert any(f.get("next_before") for f in partial["facts"])
+
+
+def test_spoken_candidate_predicate_and_requested_person_have_distinct_evidence(cadence, monkeypatch):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    at = move(0, 8)
+    monkeypatch.setattr("continucare_v2.pilot_shift.utc_now", lambda: stamp(at))
+    _, desk = staff(store, "terminal", "队列终端")
+    _, doctor = staff(store, "doctor", "签发医生")
+    unavailable, _ = staff(store, "nurse", "暂离护士")
+    backup, backup_token = staff(store, "nurse", "备班护士")
+    candidate, healthy = [plan(store, doctor, owner) for owner in (unavailable, backup)]
+    for visit in (candidate, healthy):
+        scheduler.sign(doctor, visit, fields)
+    at = move(0, 17, 12)
+    store.terminal_revoke(desk, unavailable)
+    day = at.date().isoformat()
+
+    def ask(question, visit_id=""):
+        return skill.answer_ward_question(store, desk, "", question=question, visit_id=visit_id,
+                                         start=day + "T17:00", end=day + "T18:00")
+
+    existence = ask("帮我翻翻仍在待办里的病例，这班有哪些原护士不在，但有合格的接手护士？")
+    assert existence["status"] == "answered" and existence["tools"] == ["shift_window"]
+    assert [fact["visit_id"] for fact in existence["facts"] if fact["kind"] == "candidate"] == [candidate]
+    identity = ask("这班有哪些待办病例可以交给其他护士？还想知道能给谁。")
+    assert identity["status"] == "partial" and identity["tools"] == ["shift_window"]
+    assert any("没有可核对的接手人姓名" in fact["text"] for fact in identity["facts"])
+
+    onward = ask("想知道这个病人眼下能否往下交，也不用问谁来接。", candidate)
+    assert onward["status"] == "answered" and onward["tools"] == ["shift_window"]
+    assert [f["visit_id"] for f in onward["facts"]] == [candidate]
+    still_assigned = ask("手上还有活，是不是也得往其他护士那边转？看够不够格。", healthy)
+    assert still_assigned["status"] == "no_record" and still_assigned["tools"] == ["shift_window"]
+
+    new_doctor_id, _ = staff(store, "doctor", "接班医生")
+    receipt = uuid4().hex
+    row = next(v for v in store.terminal_status(desk)["visits"] if v["id"] == candidate)
+    store.terminal_reassign(desk, candidate, "doctor", new_doctor_id, row["doctor_basis"], receipt)
+    both = ask("想对一下这份随访的交接记录，后来转给谁了？还剩下的工作有没有能由其他护理人员继续跟进的？", candidate)
+    assert both["tools"] == ["handoff_register", "shift_window"] and both["question_version"] == 9
+    assert [(f["kind"], f["visit_id"]) for f in both["facts"]] == [("transfer", candidate), ("candidate", candidate)]
+    assert both["facts"][0]["request_id"] == receipt
+
+    [done] = scheduler.status(backup_token, healthy)["tasks"]
+    scheduler.act(backup_token, healthy, done["id"], "contacted", uuid4().hex, "", done["basis"])
+    empty = ask("这份回访现在该不该再转交？做完的不计入。", healthy)
+    assert empty["status"] == "no_record" and empty["tools"] == ["shift_window"]
+    assert all(f.get("empty") for f in empty["facts"])
+    both_empty = ask("这里护理之前要是没改过手就直说，现下也没活能再转的话也说一声。", healthy)
+    assert both_empty["status"] == "no_record" and both_empty["tools"] == ["handoff_register", "shift_window"]
+    assert {f["source"] for f in both_empty["facts"] if f.get("empty")} == {"handoff_register", "shift_window"}
+
+    all_waiting = ask("医护组刚刚换班。请把这段尚未完结、原先那位抽不开身、又有别人能接的回访找出来，我给接班同事过目。")
+    assert all_waiting["status"] == "answered" and all_waiting["tools"] == ["shift_window"]
+    assert [f["visit_id"] for f in all_waiting["facts"]] == [candidate]
+    coverage = ask("这班哪些回访压着还没办，原护士来不了，又有同事够资格补位？我选一下病例，人名不用给。")
+    assert coverage["status"] == "answered" and coverage["tools"] == ["shift_window"]
+    assert [f["visit_id"] for f in coverage["facts"]] == [candidate]
+
+    for text in ("整个班次哪些病例不能交给其他护士？", "这班有哪些待办病例可转给指定的护士？",
+                 "这班哪些病例能转交，只看能交给唐护士的。", "这班可转的病例里，帮我找哪些护士没有接班资格。",
+                 "查现在哪位护士负责这例的交班。"):
+        result = ask(text)
+        assert result["status"] == "clarify" and result["facts"] == result["tools"] == [], text
+    write = ask("把选中病例上一条夜班交接的改派撤销掉。")
+    assert write["status"] == "refused" and write["facts"] == write["tools"] == []

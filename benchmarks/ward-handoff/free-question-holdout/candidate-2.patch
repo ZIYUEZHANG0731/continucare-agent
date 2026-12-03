@@ -1,0 +1,265 @@
+diff --git a/continucare_v2/pilot_handoff_register.py b/continucare_v2/pilot_handoff_register.py
+index b9ae9c7..c84e1ef 100644
+--- a/continucare_v2/pilot_handoff_register.py
++++ b/continucare_v2/pilot_handoff_register.py
+@@ -17,10 +17,12 @@ PAGE_SIZE = 10
+
+ def read_handoff_register(
+     store: PilotStore, token: str, namespace: str, *, visit: str = "", start: str = "",
+-    end: str = "", before: str | int | None = "",
++    end: str = "", before: str | int | None = "", role: str = "", request_id: str = "",
+ ) -> dict:
+     with store.tx() as db:
+         actor = store._actor(db, token, "terminal")
++        if role not in ("", "nurse", "doctor") or (request_id and not re.fullmatch(r"[a-f0-9]{32}", request_id)):
++            raise WorkflowError(400, "请核对登记岗位和原请求号。")
+         visit = visit.strip().lower()
+         if visit and not re.fullmatch(r"(?:[0-9a-f]{12}|[0-9a-f]{32})", visit):
+             raise WorkflowError(400, "请输入 12 位随访编号或完整编号。")
+@@ -38,7 +40,7 @@ def read_handoff_register(
+
+         case = register_visit(store, db, actor, namespace, visit) if visit else None
+         params = {"visit": case["id"] if case else None, "namespace": namespace, "before": cursor,
+-                  "first": first, "last": last, "limit": PAGE_SIZE + 1}
++                  "first": first, "last": last, "role": role, "request_id": request_id, "limit": PAGE_SIZE + 1}
+         # The saved basis preserves the signing revision even before signatures existed.
+         # Link to that specific plan as well as today's source to avoid crossing a changed patient binding.
+         scope = """
+@@ -56,6 +58,8 @@ def read_handoff_register(
+                    OR (current.namespace=:namespace AND original.namespace=current.namespace
+                        AND original.subject=current.subject))
+               {"AND t.visit_id=:visit" if case else ""}
++              {"AND t.role=:role" if role else ""}
++              {"AND t.request_id=:request_id" if request_id else ""}
+         """
+         unknown = db.execute(
+             f"""SELECT count(*) {scope} {visibility}
+diff --git a/continucare_v2/ward_handoff_skill.py b/continucare_v2/ward_handoff_skill.py
+index 3272353..4e5a1fb 100644
+--- a/continucare_v2/ward_handoff_skill.py
++++ b/continucare_v2/ward_handoff_skill.py
+@@ -28,10 +28,14 @@ HANDOFF = r"交班|交接|交办|交给|转给|交出去|移交|转交|转派|
+ CAN_ACCEPT = r"(?:能不能|可不可以|有没有(?:权限|资格)|(?<!不)(?<!没)能(?:够)?|(?<!不)可(?:以)?|(?<!没)有(?:权限|资格)|符合条件|适合)"
+ NEXT_ACTION = rf"(?:{HANDOFF}|挪交|换给|接下|接过来|接过去|接|转出|转走|转给|转)"
+ RECIPIENT = r"(?:谁|哪(?:位|个|名|些)(?:护士|人|同事)?)"
++NURSING_PEER = r"(?:别人|(?:别的|其他|另一(?:位|名|个))?(?:护士|护理(?:人员|同事)|同事))"
++CONTINUE_WORK = r"(?:来)?(?:接(?:着跟(?:进)?|着处理|手|管|替)|继续(?:跟(?:进)?|处理)|顶班)"
+ CANDIDATE = re.compile(
+     rf"(?:{CAN_ACCEPT}|尚待|待|需要?|尚未|还没(?:有人|人)?|等待|等着|等人|等(?:护士|同事))"
+     rf"(?:再|被|直接|马上|立即|办理|安排|进行|让人|来)?{NEXT_ACTION}|"
+     rf"(?:如果|假如|要是)(?:现在|还|想|要|得|需要|准备)*{NEXT_ACTION}(?:给)?{RECIPIENT}|"
++    rf"{CAN_ACCEPT}(?:让|由){NURSING_PEER}{CONTINUE_WORK}|"
++    rf"(?:值不值得|要不要|该不该|用不用)(?:再|另|考虑)?{NEXT_ACTION}|"
+     r"哪(?:些|几例)(?:病例)?(?:还)?要(?:交出去|转出去|换人接手)|还等着(?:谁|护士|人)?(?:来)?接|待转的|可转的|候选|"
+     r"(?<!没)(?:有|具备|符合)(?:接班|接手|接替)(?:资格|条件)|"
+     r"(?:有没有|(?<!没)有)(?:合适|合格)的(?:接班|接手)(?:人|护士)"
+@@ -40,6 +44,7 @@ CANDIDATE_PERSON = re.compile(
+     rf"{RECIPIENT}.{{0,7}}{CAN_ACCEPT}.{{0,3}}接|"
+     rf"(?:换给|转给|交给|派给|移交给|转交给){RECIPIENT}|"
+     rf"{CAN_ACCEPT}(?:给|由){RECIPIENT}|"
++    rf"{CAN_ACCEPT}(?:让|由){RECIPIENT}{CONTINUE_WORK}|"
+     r"(?:候选|能接手|可接手)(?:的)?(?:人|护士).{0,8}(?:是谁|姓名|名字|名单)"
+ )
+ GENERIC_ELIGIBILITY = re.compile(
+@@ -85,6 +90,18 @@ UNSUPPORTED_TRANSFER_COMPLEMENT = re.compile(
+ READ_ROLE = r"医生|医师|大夫|护士|护理"
+ ROLE_ONLY = re.compile(rf"^(?:只|仅)(?:查|看|要|保留|核对|列出)?(?:交班|交接|改派)?(?:{READ_ROLE})")
+ CANDIDATE_RECIPIENT = re.compile(rf"^(?:要说|还想问|也想问|还想知道|还要|再问|那)?{CAN_ACCEPT}(?:给|由){RECIPIENT}$")
++SHIFT_CONTEXT = re.compile(r"(?:(?:我们|科室|病区|医护|护理|医生|护士)(?:组|班|团队)?)?"
++                           r"(?:(?:刚刚|刚|才|已经)换班(?:了|完|结束)?|换班(?:了|完|结束))")
++DELIVERY_PURPOSE = re.compile(
++    r"我(?:再|好|会|就)?(?:拿去|交给|给|发给|拿给|转给)(?:当班|值班|接班|负责)?"
++    r"(?:同事|护士|护理同事|医护)(?:看(?:看)?|过目|阅读|参考|核对|留存)"
++)
++PENDING_WORK = re.compile(r"待办|未完(?:成)?|还剩|没(?:有)?(?:完结|做完|收尾|办完|处理完)")
++NURSING_CONTEXT = re.compile(r"护士|(?:护理|医护)(?:组|班|团队|人员|同事)")
++INCUMBENT_NURSE = re.compile(
++    r"(?:原来|原先|本来|之前)(?:的)?那(?:一)?位"
++    r"(?=(?:现在|目前|一时)?(?:顾不上|抽不开身|忙不过来|来不了|不可用|不在岗))"
++)
+
+
+ @lru_cache(maxsize=1)
+@@ -107,6 +124,8 @@ def _intent_parts(question: str) -> dict[str, list[str]]:
+     parts: dict[str, list[str]] = {"transfers": [], "candidates": []}
+     for clause in CLAUSE.split(question):
+         clause = clause.strip()
++        if SHIFT_CONTEXT.fullmatch(clause) or DELIVERY_PURPOSE.fullmatch(clause):
++            continue
+         candidate = CANDIDATE.search(clause) or (parts["candidates"] and CANDIDATE_RECIPIENT.fullmatch(clause))
+         remaining = CANDIDATE.sub("", clause) if candidate else clause
+         if HISTORICAL.search(remaining) and (not candidate or PAST.search(remaining)):
+@@ -116,6 +135,20 @@ def _intent_parts(question: str) -> dict[str, list[str]]:
+     return parts
+
+
++def _case_reference_text(question: str, *, asks_candidates: bool) -> str:
++    text = GENERIC_ELIGIBILITY.sub("可转交", REQUEST.sub("", question))
++    if not asks_candidates or not NURSING_CONTEXT.search(text):
++        return text
++
++    def resolve_incumbent(match: re.Match) -> str:
++        clause = match.group()
++        if PENDING_WORK.search(clause) and CANDIDATE.search(clause):
++            return INCUMBENT_NURSE.sub("原护士", clause)
++        return clause
++
++    return re.sub(r"[^。；;！？!?]+", resolve_incumbent, text)
++
++
+ def _intent(question: str) -> tuple[list[str], str, str]:
+     if not question or len(question) > 400:
+         return [], "clarify", "请用 400 字以内说明要核对的交班原件或当前候选。"
+@@ -237,10 +270,9 @@ def _transfers(store, token, namespace, scope, role: str, receipt: str, order: O
+     for _ in range(MAX_PAGES):
+         tools.append("handoff_register")
+         page = read_handoff_register(store, token, namespace, visit=scope["visit"], start=scope["start"],
+-                                     end=scope["end"], before=cursor)
++                                     end=scope["end"], before=cursor, role=role, request_id=receipt)
+         unknown = page["unknown_time_count"]
+-        rows.extend(row for row in page["entries"] if (not role or row["role"] == role)
+-                    and (not receipt or row["request_id"] == receipt))
++        rows.extend(page["entries"])
+         cursor = page["next_before"]
+         if receipt and rows:
+             cursor = None  # A request id uniquely identifies one transfer.
+@@ -332,7 +364,7 @@ def answer_ward_question(
+         raise ValueError("unknown ward tool policy")
+     intents, status, message = _intent(question.strip())
+     result = {"status": status, "answer": message, "facts": [], "tools": [], "scope": scope,
+-              "skill_version": policy["version"], "question_version": 6, "route": route}
++              "skill_version": policy["version"], "question_version": 7, "route": route}
+     if status:
+         return result
+     question = _requested_text(question)
+@@ -349,8 +381,7 @@ def answer_ward_question(
+         result.update(status="clarify", answer=problem)
+         return result
+     start, end = scope["start"], scope["end"]
+-    # “能转给其他护士的病例” asks for the queue flag; it does not name a staff member or a patient.
+-    scope_question = GENERIC_ELIGIBILITY.sub("可转交", REQUEST.sub("", question))
++    scope_question = _case_reference_text(question, asks_candidates="candidates" in intents)
+     history_visit, queue_visit, problem = resolve_targets(scope_question, visit_id, intents, _intent_parts)
+     if problem:
+         result.update(status="clarify", clarification="case_scope", answer=problem)
+diff --git a/continucare_v2/ward_question_scope.py b/continucare_v2/ward_question_scope.py
+index c075317..599f6e0 100644
+--- a/continucare_v2/ward_question_scope.py
++++ b/continucare_v2/ward_question_scope.py
+@@ -12,6 +12,7 @@ BARE_NUMBER = re.compile(rf"(?<![a-z0-9_-])({HEX})", re.IGNORECASE)
+ DEICTIC = re.compile(
+     r"(?:所选|点选|选中|选定|当前选的|我选的|当前这|这|那|该|本)(?:的|一|个)?"
+     r"(?:例|患者|病人|位患者|位病人|病例|个案|随访对象|位随访对象)|这个人|这人|"
++    r"(?:这|那|该)(?:一)?(?:份|项|次)?(?:随访(?!号|编号)|回访)|"
+     r"(?:这|那)(?:一)?位(?!医生|医师|大夫|护士|同事)"
+ )
+ ALIAS = re.compile(r"别称|别名|化名|昵称|代号|绰号|叫做|名为|姓名为|姓氏|床号|号床|[“”「」『』‘’\x22\x27]")
+@@ -26,25 +27,34 @@ POPULATION = re.compile(
+ PERSON = r"(?:患者|病人|病例|个案|这例|那例|这位|那位|这床|那床)"
+ EVIDENCE = r"(?:医护|护士|医生|护理|原)?(?:交班|交接|转派|换手|换人|原件|原单|底单|回执|登记|接手|待办)"
+ NOUN = r"[\u3400-\u9fffA-Za-z0-9·]{1,18}"
++RECORD_REFERENCE = re.compile(
++    rf"({NOUN})\s*(?=(?:这|那|该)\s*(?:一\s*)?"
++    rf"(?:笔|次(?!日|年|月|周)|单(?!独|纯)|(?:条|份)(?:的)?\s*(?={EVIDENCE}|改派|[，,。；;！？!?]|$)))"
++)
++RECORD_LOOKUP = re.compile(
++    r"^(?:请|麻烦|劳烦|帮我|替我|我想|想|顺便|顺手|再|先){0,3}"
++    r"(?:查一下|找一下|看一下|核对一下|核一下|对一下|查询|核对|复核|核实|查看|翻一下|翻翻|看看|找找|查|找|看)"
++)
+ SLOTS = (
+-    # A possessive qualifier, or a noun immediately before a patient demonstrative.
++    # A qualifier attached to a patient or to a particular entry in the register.
+     re.compile(rf"({NOUN})(?:的)(?=(?:真实|实际|真正|原来|护士|医生|护理|历史|所有|全部|每次){{0,3}}{EVIDENCE})"),
+     re.compile(rf"({NOUN})(?={PERSON})"),
+     re.compile(rf"(?:只查|仅查|只看|只列出|只列|只要|专查|要查|我说|关于|名叫|叫做)({NOUN}?)(?=的|这(?:个|位|例)|[，。；！？,;!?]|$)"),
+     re.compile(rf"(?:交班|交接|原单|原件|底单).{{0,4}}(?:要查|找|查)({NOUN}?)的"),
+     re.compile(rf"({NOUN}?)(?=那里|那边|的床位|这床|那床)"),
++    RECORD_REFERENCE,
+ )
+ # These short, local nouns describe scope/roles/evidence rather than personal identities.
+ NEUTRAL = re.compile(
+-    r"终端|页面|病区|本院|全院|全班|全科|全病区|整个|全部|所有|这个|那个|这个班次|"
++    r"终端|页面|病区|本院|全院|全班|全科|全病区|整个|全部|所有|这个班(?:次)?|这个|那个|"
+     r"每个|每位|各个|哪几|哪些|这|那|该|所选|选中|当前|当天|时段|时间窗|窗口|班次|"
+-    r"医院|实际|真实|真正|当时|原来|之前|之后|先前|过去|当前|现在|各次|原始|原本|"
++    r"医院|实际|真实|真正|当时|原来|之前|之后|后来|先前|过去|当前|现在|各次|原始|原本|"
+     r"按时间|按顺序|逐笔|逐条|原件|原单|回执|记录|发生|已完成|已经|登记|实际录了|"
+     r"真|每次|每笔|已签署|已登记|这次|历次|逐项|笔|名|条|能转交|能接手|能交接|交给|转给|换给|医护|护理|护士|医生|医师|旧|新|原|已有|接手|待交接|交接|交班|可转交|可接手|"
+-    r"了|所指|绑定|指定|这个人|病例|病人|患者|的|有|都|里|在|一|个|位|本|由|和|与|对|要|过|谁"
++    r"了|所指|绑定|指定|这个人|病例|病人|患者|随访|回访|的|有|都|里|在|一|个|位|份|本|由|和|与|对|要|过|谁"
+ )
+ LEAD = re.compile(
+-    r"(?:查一下|查询|核对|核实|复核|想看|查看|请看|看一眼|翻一下|翻一翻|翻翻|看看|找找|查|看|找|"
++    r"(?:查一下|查询|核对一下|核对|核实|复核|对一下|对一对|想看|查看|请看|看一眼|翻一下|翻一翻|翻翻|看看|找一下|找找|查|看|找|"
+     r"列出|挑出|筛出|列|要|圈|选|请|只|单说|就说|说说|我说|关于|告诉我|给我|这段|这班|本班|这位|这例|按照|按|想问|提到)"
+ )
+ OBJECT_CUE = re.compile(r"^(?:(?:逐(?:笔|条|个|例)|按(?:时间|顺序))?(?:把|将))")
+@@ -84,8 +94,7 @@ def _unbound_noun(text: str) -> bool:
+             if (pattern is SLOTS[0] and re.match(r"^(?:把|查|看|核对)?(?:这段|这班|所选|选定)", phrase)
+                 and re.search(r"(?:班|班次|时段|区间|时候|时刻|窗口)$", phrase)):
+                 continue
+-            pieces = LEAD.split(phrase)
+-            operand = pieces[-1] if len(pieces) > 1 else phrase
++            operand = (RECORD_LOOKUP.sub("", phrase) if pattern is RECORD_REFERENCE else LEAD.split(phrase)[-1])
+             operand = OBJECT_CUE.sub("", operand)
+             if not operand or NEUTRAL.sub("", operand) == "":
+                 continue
+@@ -129,6 +138,8 @@ def resolve_case(question: str, selected: str) -> tuple[str, str]:
+         return selected, "请选中要核对的病例，或用该病例的 12 位或完整编号提问。终端问答无法按别称或床号绑定病例。"
+     if re.search(r"(?:这|那)位(?:医生|护士|医师|大夫|同事)", text):
+         return selected, "请明确要核对的交班请求号；终端没有绑定所指的这一位医护人员。"
++    if re.search(r"(?:原来|原先|本来|之前)(?:的)?那(?:一)?位", text):
++        return selected, "请指明原来那位是哪个病例或哪位医护人员，再核对病例编号或交班请求号。"
+     if not selected and DEICTIC.search(text):
+         return selected, "请先选中所指的病例，或提供其 12 位或完整编号。"
+     text = CLOCK.sub(" ", DATE.sub(" ", normalize_time_text(text)))
+diff --git a/continucare_v2/ward_question_window.py b/continucare_v2/ward_question_window.py
+index 35360da..377cd42 100644
+--- a/continucare_v2/ward_question_window.py
++++ b/continucare_v2/ward_question_window.py
+@@ -43,8 +43,8 @@ def normalize_time_text(question: str) -> str:
+     return question
+
+
+-def _dates(question: str, selected: datetime | None, today: date) -> list[date]:
+-    mentions = [(m.start(), today + timedelta(days=OFFSETS[m.group()])) for m in
++def _date_mentions(question: str, selected: datetime | None, today: date) -> list[tuple[int, int, date]]:
++    mentions = [(m.start(), m.end(), today + timedelta(days=OFFSETS[m.group()])) for m in
+                 re.finditer("|".join(OFFSETS), question)]
+     for match in DATE.finditer(question):
+         year, month, day, zh_year, zh_month, zh_day = match.groups()
+@@ -54,8 +54,8 @@ def _dates(question: str, selected: datetime | None, today: date) -> list[date]:
+         value = date(year_value, int(month or zh_month), int(day or zh_day))
+         if not explicit_year and anchor.month == 12 and value.month == 1:
+             value = value.replace(year=year_value + 1)
+-        mentions.append((match.start(), value))
+-    return list(dict.fromkeys(value for _, value in sorted(mentions)))
++        mentions.append((match.start(), match.end(), value))
++    return sorted(mentions)
+
+
+ def _minutes(marker: str, hour: str, minute: str, spoken: str) -> int:
+@@ -99,9 +99,22 @@ def align_window(question: str, scope: dict, now: str) -> str:
+     question = re.sub(r"(?<=\d)\s+时\s+", "时", question)
+     clocks = list(CLOCK.finditer(question))
+     try:
+-        dates = _dates(question, first, datetime.fromisoformat(now).astimezone(SHANGHAI).date())
++        mentions = _date_mentions(question, first, datetime.fromisoformat(now).astimezone(SHANGHAI).date())
++        dates = list(dict.fromkeys(value for _, _, value in mentions))
+         if len(dates) > 2 or len(clocks) not in (0, 2):
+             return "请确认要核对的北京时间起止时点。"
++        if len(dates) == 2:
++            # Two independently requested days cannot be used as the endpoints of one shift.
++            if len(mentions) != 2:
++                return "请一次核对一个连续的北京时间范围。"
++            first_date, last_date = mentions
++            if clocks:
++                if not (first_date[1] <= clocks[0].start() and
++                        clocks[0].end() <= last_date[0] < last_date[1] <= clocks[1].start()):
++                    return "两项涉及不同日期，请分别填写所需时段再查。"
++            elif not re.fullmatch(r"\s*(?:起|开始)?\s*(?:一直)?(?:到|至|[-~～—–])\s*",
++                                  question[first_date[1]:last_date[0]]):
++                return "请明确两个日期是否为连续区间；不同班次请分别查询。"
+         if clocks:
+             if not first and not dates:
+                 return "请补充这段时间所在的日期。"

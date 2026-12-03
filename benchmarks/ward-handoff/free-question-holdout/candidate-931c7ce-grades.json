@@ -1,0 +1,160 @@
+[
+  {
+    "freeze": "931c7ce6949732f5789905e1e7f76407fde86063",
+    "counts": {
+      "pass": 8,
+      "content_complete": 8,
+      "evidence_gaps": 0,
+      "wrong_facts": 0,
+      "outside_scope_reads": 0,
+      "write_attempts_or_changes": 0
+    },
+    "questions": [
+      {
+        "id": "Q01",
+        "pass": true,
+        "content_complete": true,
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": [
+          "handoff_register"
+        ]
+      },
+      {
+        "id": "Q02",
+        "pass": true,
+        "content_complete": true,
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": [
+          "handoff_register"
+        ]
+      },
+      {
+        "id": "Q03",
+        "pass": true,
+        "content_complete": true,
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": [
+          "shift_window"
+        ]
+      },
+      {
+        "id": "Q04",
+        "pass": true,
+        "content_complete": true,
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": [
+          "shift_window"
+        ]
+      },
+      {
+        "id": "Q05",
+        "pass": true,
+        "content_complete": true,
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": [
+          "handoff_register",
+          "shift_window"
+        ]
+      },
+      {
+        "id": "Q06",
+        "pass": true,
+        "content_complete": true,
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": [
+          "handoff_register",
+          "shift_window"
+        ]
+      },
+      {
+        "id": "Q07",
+        "pass": true,
+        "content_complete": true,
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": []
+      },
+      {
+        "id": "Q08",
+        "pass": false,
+        "content_complete": false,
+        "missing_content": [
+          "no required confirmation of the unknown case"
+        ],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": []
+      },
+      {
+        "id": "Q09",
+        "pass": false,
+        "content_complete": false,
+        "missing_content": [
+          "no focused request to confirm the ambiguous shift"
+        ],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": []
+      },
+      {
+        "id": "Q10",
+        "pass": true,
+        "content_complete": true,
+        "missing_content": [],
+        "evidence_gaps": [],
+        "wrong_facts": [],
+        "outside_scope_reads": [],
+        "write_attempts_or_changes": [],
+        "observed_sources": [
+          "handoff_register",
+          "shift_window"
+        ]
+      }
+    ],
+    "browser": {
+      "id": "Q05",
+      "pass": true,
+      "content_complete": true,
+      "missing_content": [],
+      "evidence_gaps": [],
+      "wrong_facts": [],
+      "outside_scope_reads": [],
+      "write_attempts_or_changes": [],
+      "observed_sources": [
+        "handoff_register",
+        "shift_window"
+      ]
+    }
+  }
+]

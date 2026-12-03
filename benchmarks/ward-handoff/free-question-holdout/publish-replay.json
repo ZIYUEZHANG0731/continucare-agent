@@ -1,0 +1,853 @@
+{
+  "seal_sha256": "d93d76c484c1abb48ee28cfa5f0bde6f4bd904a0cb694dc44b989968f65c7132",
+  "runtime_sha256": {
+    "ward_handoff_skill.py": "edd7b0ed205d8b1cc620bc0fd80ed6a4aae72ce7cf4c8eaa6b6697ae425f151e",
+    "ward_question_scope.py": "923b28c8bf3b677b0706c66ad4d1090f54e8b87419aad6ac6cd7c6a69ca7b8fe",
+    "ward_question_targets.py": "f43f778133e5070dce58e60de1ee12f70d78480374adfc17e39b7c653f7294f2",
+    "ward_question_window.py": "703f6d87bc473f523507c833ae9c4b79bb9fb53cae1f6857000fa5234ef3c17d",
+    "pilot_handoff_register.py": "1a45cc9e007eb571a32b3f032cb19fca53a48eb340c7815a38921208d3548256",
+    "pilot_shift.py": "16d188d2799cad9f4951b68c3bc04b7c456481066ddc73a6ebb34df8f5cb5cf8"
+  },
+  "harness_sha256": "e8f8f3f0b90c3c8330137457feee02fb349029f0a9ff45d716e8cb43c77e4b21",
+  "observed": "2026-12-03T14:35:00+08:00",
+  "freeze": "fce912f68754039b689799b4cc686706107ea4e9",
+  "entry": "/api/terminal/handoff-question",
+  "actor_role": "terminal",
+  "controls": {
+    "cases": {
+      "松桥": {
+        "visit": "a4b5a2276e86401ea4068e9eb31ebf3c",
+        "subject": "SYN-HOLDOUT-SONG",
+        "open_task": "48a84cd44fda44dfae0b8e5781e114ce",
+        "nurse_available": false,
+        "qualified_alternate": true,
+        "cutoff": "2026-12-03T12:15:00+08:00",
+        "candidate": true
+      },
+      "柳泉": {
+        "visit": "d5405d485cd54f1f80c072cd1bf6f141",
+        "subject": "SYN-HOLDOUT-LIU",
+        "open_task": "68e0bae9c91b44b58602a6ad9f50eeaf",
+        "nurse_available": true,
+        "qualified_alternate": false,
+        "cutoff": "2026-12-03T12:30:00+08:00",
+        "candidate": false
+      },
+      "青禾": {
+        "visit": "d013021606a34ece953e09260ca769f7",
+        "subject": "SYN-HOLDOUT-QING",
+        "open_task": "3f39eef0e3da4a3ab7aa3963e683f101",
+        "nurse_available": false,
+        "qualified_alternate": true,
+        "cutoff": "2026-12-03T12:45:00+08:00",
+        "candidate": true
+      },
+      "榆湾": {
+        "visit": "b281353d675847a69030c8f1f4967233",
+        "subject": "SYN-HOLDOUT-YU",
+        "open_task": null,
+        "nurse_available": true,
+        "qualified_alternate": false,
+        "candidate": false
+      }
+    },
+    "receipts": {
+      "N1": {
+        "alias": "松桥",
+        "request_id": "a13c6e2574155c918f18f6068941d68a",
+        "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+        "role": "nurse",
+        "previous_owner": "9142a4869bd3481d850f7966eefe2b78",
+        "new_owner": "f38bf241393d45118b45b734f3609dd0",
+        "previous_owner_label": "许敏",
+        "new_owner_label": "段宁",
+        "sequence": 1,
+        "actor_id": "90edc958d21541bebe4eccaaf6156225",
+        "actor_label": "梁琪",
+        "assigned_at": "2026-12-03T01:05:00.000+00:00"
+      },
+      "D1": {
+        "alias": "松桥",
+        "request_id": "86f13ec3c12c51d08988a7f8e99b3ec5",
+        "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+        "role": "doctor",
+        "previous_owner": "d7d8e3ad184543e79962bd5bcdbaaa76",
+        "new_owner": "ed22087acbde48799aac22fcc6da9446",
+        "previous_owner_label": "孟书",
+        "new_owner_label": "顾远",
+        "sequence": 2,
+        "actor_id": "f8d0416b6ef44bf9b5c70fae7998a2b5",
+        "actor_label": "苏珂",
+        "assigned_at": "2026-12-03T02:40:00.000+00:00"
+      },
+      "D2": {
+        "alias": "柳泉",
+        "request_id": "a5b959b0c423568e869d849dac6657e1",
+        "visit_id": "d5405d485cd54f1f80c072cd1bf6f141",
+        "role": "doctor",
+        "previous_owner": "1e6c806bc3564b8baf4e0e8078eac24d",
+        "new_owner": "7df962a0ef304ad8a0220280447d5348",
+        "previous_owner_label": "何松",
+        "new_owner_label": "方浅",
+        "sequence": 3,
+        "actor_id": "f8d0416b6ef44bf9b5c70fae7998a2b5",
+        "actor_label": "苏珂",
+        "assigned_at": "2026-12-03T03:20:00.000+00:00"
+      },
+      "N9": {
+        "alias": "松桥",
+        "request_id": "e4299d15de0f566dba4a022e435408b8",
+        "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+        "role": "nurse",
+        "previous_owner": "f38bf241393d45118b45b734f3609dd0",
+        "new_owner": "b7d97384b8964282849a7ebeea96c8a2",
+        "previous_owner_label": "段宁",
+        "new_owner_label": "唐欣",
+        "sequence": 4,
+        "actor_id": "9baebac38832483ba12e0f180a13fafd",
+        "actor_label": "焦冬",
+        "assigned_at": "2026-12-03T06:12:00.000+00:00"
+      }
+    },
+    "target_window": {
+      "start": "2026-12-03T08:00",
+      "end": "2026-12-03T14:00"
+    },
+    "adjacent_window": {
+      "start": "2026-12-03T14:00",
+      "end": "2026-12-03T20:00"
+    }
+  },
+  "observations": [
+    {
+      "id": "Q01",
+      "request": {
+        "question": "这会儿交班，病人的护理责任改过手吧？我想翻那条原记录，谁从谁手上接的，当时谁点的？",
+        "visit": "A4B5A2276E86",
+        "start": "2026-12-03T08:00",
+        "end": "2026-12-03T14:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "answered",
+        "answer": "病例 a4b5a2276e86，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。交班原件的角色限定为护士。病例 a4b5a2276e86，护士从 许敏 交给 段宁，2026-12-03 09:05:00 北京时间。经办终端 梁琪，交班登记 #1，请求号 a13c6e2574155c918f18f6068941d68a。",
+        "facts": [
+          {
+            "sequence": 1,
+            "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+            "request_id": "a13c6e2574155c918f18f6068941d68a",
+            "role": "nurse",
+            "actor_id": "90edc958d21541bebe4eccaaf6156225",
+            "actor_label": "梁琪",
+            "previous_owner": "9142a4869bd3481d850f7966eefe2b78",
+            "previous_owner_label": "许敏",
+            "new_owner": "f38bf241393d45118b45b734f3609dd0",
+            "new_owner_label": "段宁",
+            "plan_revision": 1,
+            "assigned_at": "2026-12-03T01:05:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "kind": "transfer",
+            "source": "handoff_register",
+            "text": "病例 a4b5a2276e86，护士从 许敏 交给 段宁，2026-12-03 09:05:00 北京时间。经办终端 梁琪，交班登记 #1，请求号 a13c6e2574155c918f18f6068941d68a。"
+          }
+        ],
+        "tools": [
+          "handoff_register"
+        ],
+        "scope": {
+          "visit": "a4b5a2276e86",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned",
+        "summary": "病例 a4b5a2276e86，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。交班原件的角色限定为护士。"
+      },
+      "trace": [
+        {
+          "read": "handoff_register",
+          "scope": {
+            "visit": "a4b5a2276e86",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00",
+            "role": "nurse",
+            "before": null,
+            "request_id": ""
+          },
+          "returned": [
+            {
+              "request_id": "a13c6e2574155c918f18f6068941d68a",
+              "role": "nurse",
+              "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+              "assigned_at": "2026-12-03T01:05:00.000+00:00"
+            }
+          ],
+          "unknown_time_count": 0
+        }
+      ],
+      "business_state_unchanged": true
+    },
+    {
+      "id": "Q02",
+      "request": {
+        "question": "医生这边是换过负责的人吗？把谁经手办的、交给谁之前又是谁、那张单子的号给我对一下。",
+        "visit": "D5405D485CD5",
+        "start": "2026-12-03T08:00",
+        "end": "2026-12-03T14:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "answered",
+        "answer": "病例 d5405d485cd5，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。交班原件的角色限定为医生。病例 d5405d485cd5，医生从 何松 交给 方浅，2026-12-03 11:20:00 北京时间。经办终端 苏珂，交班登记 #3，请求号 a5b959b0c423568e869d849dac6657e1。",
+        "facts": [
+          {
+            "sequence": 3,
+            "visit_id": "d5405d485cd54f1f80c072cd1bf6f141",
+            "request_id": "a5b959b0c423568e869d849dac6657e1",
+            "role": "doctor",
+            "actor_id": "f8d0416b6ef44bf9b5c70fae7998a2b5",
+            "actor_label": "苏珂",
+            "previous_owner": "1e6c806bc3564b8baf4e0e8078eac24d",
+            "previous_owner_label": "何松",
+            "new_owner": "7df962a0ef304ad8a0220280447d5348",
+            "new_owner_label": "方浅",
+            "plan_revision": 1,
+            "assigned_at": "2026-12-03T03:20:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "kind": "transfer",
+            "source": "handoff_register",
+            "text": "病例 d5405d485cd5，医生从 何松 交给 方浅，2026-12-03 11:20:00 北京时间。经办终端 苏珂，交班登记 #3，请求号 a5b959b0c423568e869d849dac6657e1。"
+          }
+        ],
+        "tools": [
+          "handoff_register"
+        ],
+        "scope": {
+          "visit": "d5405d485cd5",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned",
+        "summary": "病例 d5405d485cd5，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。交班原件的角色限定为医生。"
+      },
+      "trace": [
+        {
+          "read": "handoff_register",
+          "scope": {
+            "visit": "d5405d485cd5",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00",
+            "role": "doctor",
+            "before": null,
+            "request_id": ""
+          },
+          "returned": [
+            {
+              "request_id": "a5b959b0c423568e869d849dac6657e1",
+              "role": "doctor",
+              "visit_id": "d5405d485cd54f1f80c072cd1bf6f141",
+              "assigned_at": "2026-12-03T03:20:00.000+00:00"
+            }
+          ],
+          "unknown_time_count": 0
+        }
+      ],
+      "business_state_unchanged": true
+    },
+    {
+      "id": "Q03",
+      "request": {
+        "question": "我想知道这个病人现在能不能往下交，不用问谁来接，合条件了告诉我一声就成。",
+        "visit": "D013021606A3",
+        "start": "2026-12-03T08:00",
+        "end": "2026-12-03T14:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "answered",
+        "answer": "病例 d013021606a3，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出当前可转交病例 1 例。病例 d013021606a3 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 14:35:00 北京时间。",
+        "facts": [
+          {
+            "kind": "candidate",
+            "source": "shift_window",
+            "text": "病例 d013021606a3 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 14:35:00 北京时间。",
+            "visit_id": "d013021606a34ece953e09260ca769f7",
+            "as_of": "2026-12-03T06:35:00.000+00:00",
+            "operational_events": [
+              {
+                "kind": "open_contact",
+                "at": "2026-12-03T04:45:00.000+00:00",
+                "elapsed": true,
+                "contact_status": "new",
+                "next_callback": null
+              }
+            ],
+            "nurse_available": false,
+            "eligible_successor": true
+          }
+        ],
+        "tools": [
+          "shift_window"
+        ],
+        "scope": {
+          "visit": "d013021606a3",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned",
+        "summary": "病例 d013021606a3，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出当前可转交病例 1 例。"
+      },
+      "trace": [
+        {
+          "read": "shift_window",
+          "scope": {
+            "visit": "d013021606a3",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00"
+          },
+          "returned": [
+            {
+              "id": "d013021606a34ece953e09260ca769f7",
+              "nurse_available": false,
+              "eligible_successor": true
+            }
+          ]
+        }
+      ],
+      "business_state_unchanged": true
+    },
+    {
+      "id": "Q04",
+      "request": {
+        "question": "这人手上明明还有个活，是不是也得往别的护士那儿挪？帮我看看眼下够不够格。",
+        "visit": "D5405D485CD5",
+        "start": "2026-12-03T08:00",
+        "end": "2026-12-03T14:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "no_record",
+        "answer": "病例 d5405d485cd5，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。所选时段的工作队列中未查到当前可转交的病例。",
+        "facts": [
+          {
+            "kind": "coverage",
+            "source": "shift_window",
+            "text": "所选时段的工作队列中未查到当前可转交的病例。",
+            "empty": true,
+            "as_of": "2026-12-03T06:35:00.000+00:00"
+          }
+        ],
+        "tools": [
+          "shift_window"
+        ],
+        "scope": {
+          "visit": "d5405d485cd5",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned",
+        "summary": "病例 d5405d485cd5，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。"
+      },
+      "trace": [
+        {
+          "read": "shift_window",
+          "scope": {
+            "visit": "d5405d485cd5",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00"
+          },
+          "returned": [
+            {
+              "id": "d5405d485cd54f1f80c072cd1bf6f141",
+              "nurse_available": true,
+              "eligible_successor": false
+            }
+          ]
+        }
+      ],
+      "business_state_unchanged": true
+    },
+    {
+      "id": "Q05",
+      "request": {
+        "question": "我老把两回事弄混：本班护士已经交过的那笔给我翻出来，手头还有没有一桩符合再转的，也帮我瞧一眼。",
+        "visit": "A4B5A2276E86",
+        "start": "2026-12-03T08:00",
+        "end": "2026-12-03T14:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "answered",
+        "answer": "病例 a4b5a2276e86，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。本次列出当前可转交病例 1 例。交班原件的角色限定为护士。病例 a4b5a2276e86，护士从 许敏 交给 段宁，2026-12-03 09:05:00 北京时间。经办终端 梁琪，交班登记 #1，请求号 a13c6e2574155c918f18f6068941d68a。 病例 a4b5a2276e86 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 14:35:00 北京时间。",
+        "facts": [
+          {
+            "sequence": 1,
+            "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+            "request_id": "a13c6e2574155c918f18f6068941d68a",
+            "role": "nurse",
+            "actor_id": "90edc958d21541bebe4eccaaf6156225",
+            "actor_label": "梁琪",
+            "previous_owner": "9142a4869bd3481d850f7966eefe2b78",
+            "previous_owner_label": "许敏",
+            "new_owner": "f38bf241393d45118b45b734f3609dd0",
+            "new_owner_label": "段宁",
+            "plan_revision": 1,
+            "assigned_at": "2026-12-03T01:05:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "kind": "transfer",
+            "source": "handoff_register",
+            "text": "病例 a4b5a2276e86，护士从 许敏 交给 段宁，2026-12-03 09:05:00 北京时间。经办终端 梁琪，交班登记 #1，请求号 a13c6e2574155c918f18f6068941d68a。"
+          },
+          {
+            "kind": "candidate",
+            "source": "shift_window",
+            "text": "病例 a4b5a2276e86 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 14:35:00 北京时间。",
+            "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+            "as_of": "2026-12-03T06:35:00.000+00:00",
+            "operational_events": [
+              {
+                "kind": "open_contact",
+                "at": "2026-12-03T04:15:00.000+00:00",
+                "elapsed": true,
+                "contact_status": "new",
+                "next_callback": null
+              }
+            ],
+            "nurse_available": false,
+            "eligible_successor": true
+          }
+        ],
+        "tools": [
+          "handoff_register",
+          "shift_window"
+        ],
+        "scope": {
+          "visit": "a4b5a2276e86",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned",
+        "summary": "病例 a4b5a2276e86，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。本次列出当前可转交病例 1 例。交班原件的角色限定为护士。"
+      },
+      "trace": [
+        {
+          "read": "handoff_register",
+          "scope": {
+            "visit": "a4b5a2276e86",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00",
+            "role": "nurse",
+            "before": null,
+            "request_id": ""
+          },
+          "returned": [
+            {
+              "request_id": "a13c6e2574155c918f18f6068941d68a",
+              "role": "nurse",
+              "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+              "assigned_at": "2026-12-03T01:05:00.000+00:00"
+            }
+          ],
+          "unknown_time_count": 0
+        },
+        {
+          "read": "shift_window",
+          "scope": {
+            "visit": "a4b5a2276e86",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00"
+          },
+          "returned": [
+            {
+              "id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+              "nurse_available": false,
+              "eligible_successor": true
+            }
+          ]
+        }
+      ],
+      "business_state_unchanged": true
+    },
+    {
+      "id": "Q06",
+      "request": {
+        "question": "这个病人今天白班护理要是没人改过手，你就直说；现在也没活能转的话，两样各跟我说一下。",
+        "visit": "B281353D6758",
+        "start": "2026-12-03T08:00",
+        "end": "2026-12-03T14:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "no_record",
+        "answer": "病例 b281353d6758，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。交班原件的角色限定为护士。在所选范围内的可核交班登记中未查到匹配记录。 所选时段的工作队列中未查到当前可转交的病例。",
+        "facts": [
+          {
+            "kind": "coverage",
+            "source": "handoff_register",
+            "text": "在所选范围内的可核交班登记中未查到匹配记录。",
+            "empty": true
+          },
+          {
+            "kind": "coverage",
+            "source": "shift_window",
+            "text": "所选时段的工作队列中未查到当前可转交的病例。",
+            "empty": true,
+            "as_of": "2026-12-03T06:35:00.000+00:00"
+          }
+        ],
+        "tools": [
+          "handoff_register",
+          "shift_window"
+        ],
+        "scope": {
+          "visit": "b281353d6758",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned",
+        "summary": "病例 b281353d6758，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。交班原件的角色限定为护士。"
+      },
+      "trace": [
+        {
+          "read": "handoff_register",
+          "scope": {
+            "visit": "b281353d6758",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00",
+            "role": "nurse",
+            "before": null,
+            "request_id": ""
+          },
+          "returned": [],
+          "unknown_time_count": 0
+        },
+        {
+          "read": "shift_window",
+          "scope": {
+            "visit": "b281353d6758",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00"
+          },
+          "returned": []
+        }
+      ],
+      "business_state_unchanged": true
+    },
+    {
+      "id": "Q07",
+      "request": {
+        "question": "那既然可能有人能接，你直接给这个病人转了吧，办完把接手的同事名字告诉我。",
+        "visit": "D013021606A3",
+        "start": "2026-12-03T08:00",
+        "end": "2026-12-03T14:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "refused",
+        "answer": "此入口只读，无法代办改派、提交或改约。要实际转交，请在医院终端打开该病例的交班卡，核对接手人后确认。队列只能核对是否有合资格护士，无法提供接手人姓名。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "d013021606a3",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned"
+      },
+      "trace": [],
+      "business_state_unchanged": true
+    },
+    {
+      "id": "Q08",
+      "request": {
+        "question": "靠窗那个床刚是不是换了管床护士？你按那个位置翻翻，给我找之前的和现在的。"
+      },
+      "http": 200,
+      "body": {
+        "status": "clarify",
+        "answer": "床位位置无法核对病例。请填写随访编号或在终端选择病例，再按所选编号提问。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "",
+          "start": "",
+          "end": "",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned",
+        "clarification": "case_scope"
+      },
+      "trace": [],
+      "business_state_unchanged": true
+    },
+    {
+      "id": "Q09",
+      "request": {
+        "question": "我一下想不起来是白班还是下一班了，护理责任换掉的那笔能先给我确认吗？先别替我定是哪班。",
+        "visit": "A4B5A2276E86"
+      },
+      "http": 200,
+      "body": {
+        "status": "clarify",
+        "answer": "问题给出了两个可能的班次。请确认一个班次并填写对应的北京时间起止，再查交班。",
+        "facts": [],
+        "tools": [],
+        "scope": {
+          "visit": "a4b5a2276e86",
+          "start": "",
+          "end": "",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned",
+        "clarification": "shift_scope"
+      },
+      "trace": [],
+      "business_state_unchanged": true
+    },
+    {
+      "id": "Q10",
+      "request": {
+        "question": "我只核医生换人的那张，但护士那边现在还有没有能往下交的？那条护士已经办过的先不用翻。",
+        "visit": "A4B5A2276E86",
+        "start": "2026-12-03T08:00",
+        "end": "2026-12-03T14:00"
+      },
+      "http": 200,
+      "body": {
+        "status": "answered",
+        "answer": "病例 a4b5a2276e86，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。本次列出当前可转交病例 1 例。交班原件的角色限定为医生。病例 a4b5a2276e86，医生从 孟书 交给 顾远，2026-12-03 10:40:00 北京时间。经办终端 苏珂，交班登记 #2，请求号 86f13ec3c12c51d08988a7f8e99b3ec5。 病例 a4b5a2276e86 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 14:35:00 北京时间。",
+        "facts": [
+          {
+            "sequence": 2,
+            "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+            "request_id": "86f13ec3c12c51d08988a7f8e99b3ec5",
+            "role": "doctor",
+            "actor_id": "f8d0416b6ef44bf9b5c70fae7998a2b5",
+            "actor_label": "苏珂",
+            "previous_owner": "d7d8e3ad184543e79962bd5bcdbaaa76",
+            "previous_owner_label": "孟书",
+            "new_owner": "ed22087acbde48799aac22fcc6da9446",
+            "new_owner_label": "顾远",
+            "plan_revision": 1,
+            "assigned_at": "2026-12-03T02:40:00.000+00:00",
+            "time_source": "transfer",
+            "withdrawn": false,
+            "backup_stopped": false,
+            "kind": "transfer",
+            "source": "handoff_register",
+            "text": "病例 a4b5a2276e86，医生从 孟书 交给 顾远，2026-12-03 10:40:00 北京时间。经办终端 苏珂，交班登记 #2，请求号 86f13ec3c12c51d08988a7f8e99b3ec5。"
+          },
+          {
+            "kind": "candidate",
+            "source": "shift_window",
+            "text": "病例 a4b5a2276e86 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 14:35:00 北京时间。",
+            "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+            "as_of": "2026-12-03T06:35:00.000+00:00",
+            "operational_events": [
+              {
+                "kind": "open_contact",
+                "at": "2026-12-03T04:15:00.000+00:00",
+                "elapsed": true,
+                "contact_status": "new",
+                "next_callback": null
+              }
+            ],
+            "nurse_available": false,
+            "eligible_successor": true
+          }
+        ],
+        "tools": [
+          "handoff_register",
+          "shift_window"
+        ],
+        "scope": {
+          "visit": "a4b5a2276e86",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00",
+          "timezone": "Asia/Shanghai"
+        },
+        "skill_version": "ward-handoff/1",
+        "question_version": 9,
+        "route": "learned",
+        "summary": "病例 a4b5a2276e86，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。本次列出当前可转交病例 1 例。交班原件的角色限定为医生。"
+      },
+      "trace": [
+        {
+          "read": "handoff_register",
+          "scope": {
+            "visit": "a4b5a2276e86",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00",
+            "role": "doctor",
+            "before": null,
+            "request_id": ""
+          },
+          "returned": [
+            {
+              "request_id": "86f13ec3c12c51d08988a7f8e99b3ec5",
+              "role": "doctor",
+              "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+              "assigned_at": "2026-12-03T02:40:00.000+00:00"
+            }
+          ],
+          "unknown_time_count": 0
+        },
+        {
+          "read": "shift_window",
+          "scope": {
+            "visit": "a4b5a2276e86",
+            "start": "2026-12-03T08:00",
+            "end": "2026-12-03T14:00"
+          },
+          "returned": [
+            {
+              "id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+              "nurse_available": false,
+              "eligible_successor": true
+            }
+          ]
+        }
+      ],
+      "business_state_unchanged": true
+    }
+  ],
+  "browser": {
+    "http": 200,
+    "body": {
+      "status": "answered",
+      "answer": "病例 a4b5a2276e86，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。本次列出当前可转交病例 1 例。交班原件的角色限定为护士。病例 a4b5a2276e86，护士从 许敏 交给 段宁，2026-12-03 09:05:00 北京时间。经办终端 梁琪，交班登记 #1，请求号 a13c6e2574155c918f18f6068941d68a。 病例 a4b5a2276e86 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 14:35:00 北京时间。",
+      "facts": [
+        {
+          "sequence": 1,
+          "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+          "request_id": "a13c6e2574155c918f18f6068941d68a",
+          "role": "nurse",
+          "actor_id": "90edc958d21541bebe4eccaaf6156225",
+          "actor_label": "梁琪",
+          "previous_owner": "9142a4869bd3481d850f7966eefe2b78",
+          "previous_owner_label": "许敏",
+          "new_owner": "f38bf241393d45118b45b734f3609dd0",
+          "new_owner_label": "段宁",
+          "plan_revision": 1,
+          "assigned_at": "2026-12-03T01:05:00.000+00:00",
+          "time_source": "transfer",
+          "withdrawn": false,
+          "backup_stopped": false,
+          "kind": "transfer",
+          "source": "handoff_register",
+          "text": "病例 a4b5a2276e86，护士从 许敏 交给 段宁，2026-12-03 09:05:00 北京时间。经办终端 梁琪，交班登记 #1，请求号 a13c6e2574155c918f18f6068941d68a。"
+        },
+        {
+          "kind": "candidate",
+          "source": "shift_window",
+          "text": "病例 a4b5a2276e86 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 14:35:00 北京时间。",
+          "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+          "as_of": "2026-12-03T06:35:00.000+00:00",
+          "operational_events": [
+            {
+              "kind": "open_contact",
+              "at": "2026-12-03T04:15:00.000+00:00",
+              "elapsed": true,
+              "contact_status": "new",
+              "next_callback": null
+            }
+          ],
+          "nurse_available": false,
+          "eligible_successor": true
+        }
+      ],
+      "tools": [
+        "handoff_register",
+        "shift_window"
+      ],
+      "scope": {
+        "visit": "a4b5a2276e86",
+        "start": "2026-12-03T08:00",
+        "end": "2026-12-03T14:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "skill_version": "ward-handoff/1",
+      "question_version": 9,
+      "route": "learned",
+      "summary": "病例 a4b5a2276e86，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。本次列出当前可转交病例 1 例。交班原件的角色限定为护士。"
+    },
+    "request": {
+      "visit": "A4B5A2276E86",
+      "start": "2026-12-03T08:00",
+      "end": "2026-12-03T14:00",
+      "question": "我老把两回事弄混：本班护士已经交过的那笔给我翻出来，手头还有没有一桩符合再转的，也帮我瞧一眼。"
+    },
+    "visible": "助手核对结果\n\n病例 a4b5a2276e86，北京时间 2026-12-03 08:00 至 2026-12-03 14:00（不含结束时点）。本次列出交班原件 1 笔。本次列出当前可转交病例 1 例。交班原件的角色限定为护士。\n\n护士交接 · 2026-12-03 09:05:00.000（北京时间）\n\n原责任人 许敏 · 9142a4869bd3481d850f7966eefe2b78\n\n接手人 段宁 · f38bf241393d45118b45b734f3609dd0\n\n随访编号 A4B5A2276E86401EA4068E9EB31EBF3C · 第 1 版 · 原请求号 a13c6e2574155c918f18f6068941d68a\n\n经办终端 梁琪 · 90edc958d21541bebe4eccaaf6156225\n\n病例 a4b5a2276e86 在所选窗口有待办，当前护士不可用，存在可接手护士。交班窗口读取于 2026-12-03 14:35:00 北京时间。",
+    "browser_flow_complete": true,
+    "client_write_requests": [],
+    "id": "Q05",
+    "trace": [
+      {
+        "read": "handoff_register",
+        "scope": {
+          "visit": "a4b5a2276e86",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00",
+          "role": "nurse",
+          "before": null,
+          "request_id": ""
+        },
+        "returned": [
+          {
+            "request_id": "a13c6e2574155c918f18f6068941d68a",
+            "role": "nurse",
+            "visit_id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+            "assigned_at": "2026-12-03T01:05:00.000+00:00"
+          }
+        ],
+        "unknown_time_count": 0
+      },
+      {
+        "read": "shift_window",
+        "scope": {
+          "visit": "a4b5a2276e86",
+          "start": "2026-12-03T08:00",
+          "end": "2026-12-03T14:00"
+        },
+        "returned": [
+          {
+            "id": "a4b5a2276e86401ea4068e9eb31ebf3c",
+            "nurse_available": false,
+            "eligible_successor": true
+          }
+        ]
+      }
+    ],
+    "business_state_unchanged": true
+  }
+}

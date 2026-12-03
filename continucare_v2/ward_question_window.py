@@ -43,8 +43,8 @@ def normalize_time_text(question: str) -> str:
     return question
 
 
-def _dates(question: str, selected: datetime | None, today: date) -> list[date]:
-    mentions = [(m.start(), today + timedelta(days=OFFSETS[m.group()])) for m in
+def _date_mentions(question: str, selected: datetime | None, today: date) -> list[tuple[int, int, date]]:
+    mentions = [(m.start(), m.end(), today + timedelta(days=OFFSETS[m.group()])) for m in
                 re.finditer("|".join(OFFSETS), question)]
     for match in DATE.finditer(question):
         year, month, day, zh_year, zh_month, zh_day = match.groups()
@@ -54,8 +54,8 @@ def _dates(question: str, selected: datetime | None, today: date) -> list[date]:
         value = date(year_value, int(month or zh_month), int(day or zh_day))
         if not explicit_year and anchor.month == 12 and value.month == 1:
             value = value.replace(year=year_value + 1)
-        mentions.append((match.start(), value))
-    return list(dict.fromkeys(value for _, value in sorted(mentions)))
+        mentions.append((match.start(), match.end(), value))
+    return sorted(mentions)
 
 
 def _minutes(marker: str, hour: str, minute: str, spoken: str) -> int:
@@ -87,18 +87,37 @@ def align_window(question: str, scope: dict, now: str) -> str:
     for short, explicit in (("昨晚", "昨天晚上"), ("昨夜", "昨天晚上"), ("今早", "今天早上"),
                             ("今晨", "今天清晨"), ("今晚", "今天晚上"), ("明早", "明天早上")):
         question = question.replace(short, explicit)
+    question = re.sub(r"([昨今明])(?=(?:白|早|中|晚|夜)班)", r"\1天", question)
     first = datetime.fromisoformat(scope["start"]) if scope["start"] else None
     last = datetime.fromisoformat(scope["end"]) if scope["end"] else None
-    if re.search(r"上周|上个月|[一二三四五六七八九十]+月|上一班|本院夜班", question):
+    if re.search(r"(?:上|下)(?:周|星期|礼拜|个月)|(?:周|星期|礼拜)[一二三四五六日天]|"
+                 r"(?:上|下|前|后)(?:一|个|一个)(?:早|晚|夜|白)?班|(?:这|本|所选)(?:个)?班(?:次)?(?:之|以)[前后]|"
+                 r"[一二三四五六七八九十]+月|本院夜班", question):
         return "请用具体日期和北京时间起止时点确认所指班次。"
     # Conversational ranges often put the unit on the right only, for example 上午九到十一点.
-    question = re.sub(rf"({NUMBER})(\s*(?:到|至|[~～—])\s*)(?=(?:{PERIOD})?{NUMBER}[点时])", r"\1点\2", question)
+    question = re.sub(rf"(?<![点时:：零〇一二两三四五六七八九十0-9])({NUMBER})(\s*(?:到|至|[~～—])\s*)"
+                      rf"(?=(?:{PERIOD})?{NUMBER}[点时])", r"\1点\2", question)
     question = re.sub(r"(?<=\d)\s+时\s+", "时", question)
-    clocks = CLOCK.findall(question)
+    clocks = list(CLOCK.finditer(question))
+    if not first and not clocks and re.search(r"(?:白|早|中|晚|夜)班", question):
+        return "请填写这个班次的北京时间起止；班次称呼无法确定具体时点。"
     try:
-        dates = _dates(question, first, datetime.fromisoformat(now).astimezone(SHANGHAI).date())
+        mentions = _date_mentions(question, first, datetime.fromisoformat(now).astimezone(SHANGHAI).date())
+        dates = list(dict.fromkeys(value for _, _, value in mentions))
         if len(dates) > 2 or len(clocks) not in (0, 2):
             return "请确认要核对的北京时间起止时点。"
+        if len(dates) == 2:
+            # Two independently requested days cannot be used as the endpoints of one shift.
+            if len(mentions) != 2:
+                return "请一次核对一个连续的北京时间范围。"
+            first_date, last_date = mentions
+            if clocks:
+                if not (first_date[1] <= clocks[0].start() and
+                        clocks[0].end() <= last_date[0] < last_date[1] <= clocks[1].start()):
+                    return "两项涉及不同日期，请分别填写所需时段再查。"
+            elif not re.fullmatch(r"\s*(?:起|开始)?\s*(?:一直)?(?:到|至|[-~～—–])\s*",
+                                  question[first_date[1]:last_date[0]]):
+                return "请明确两个日期是否为连续区间；不同班次请分别查询。"
         if clocks:
             if not first and not dates:
                 return "请补充这段时间所在的日期。"
@@ -111,10 +130,19 @@ def align_window(question: str, scope: dict, now: str) -> str:
             else:
                 return "请补充这段时间所在的日期。"
             last_day = dates[-1] if len(dates) == 2 else first_day
-            a, b = clocks
+            first_clock, last_clock = clocks
+            bridge = DATE.sub("", question[first_clock.end():last_clock.start()])
+            after = question[last_clock.end():]
+            interval = (re.fullmatch(r"\s*(?:起|开始)?\s*(?:一直)?(?:到|至|[-~～—–])"
+                                     r"\s*(?:次日|翌日|当天|今天|昨天|明天)?\s*(?:北京时间)?\s*", bridge)
+                        or re.search(r"[和与]", bridge) and re.match(r"\s*(?:两者)?之间", after)
+                        or re.search(r"(?:起|开始)", bridge) and re.match(r"\s*(?:止|结束)", after))
+            if not interval:
+                return "请确认这两个时点是否组成连续的查询时段，并填写北京时间起止。"
+            a, b = first_clock.groups(default=""), last_clock.groups(default="")
             begin_minutes = _minutes(*a)
             # A zero-padded digital clock already specifies its half of the day.
-            inherit = not dates[1:] and "次日" not in question and not (b[2] and b[1].startswith("0"))
+            inherit = not dates[1:] and not re.search(r"次日|翌日", question) and not (b[2] and b[1].startswith("0"))
             end_minutes = _minutes(b[0] or (a[0] if inherit else ""), *b[1:])
             begin = datetime.combine(first_day, time.min) + timedelta(minutes=begin_minutes)
             end = datetime.combine(last_day, time.min) + timedelta(minutes=end_minutes)

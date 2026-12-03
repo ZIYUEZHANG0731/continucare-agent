@@ -76,7 +76,6 @@
 ```sh
 PYTHONPATH=. .venv/bin/python benchmarks/ward-handoff/learning/derive.py --check
 .venv/bin/python -m pytest -q tests_v2/test_ward_handoff_skill.py tests_v2/test_ward_question_language.py tests_v2/test_ward_question_scope.py
-shasum -a 256 -c benchmarks/ward-handoff/learning/candidate-v5.sha256
 ```
 
 R8 公开轨迹用于选择读工具。前两批独立题公开后用于第四候选的口语回归诊断；每轮新封存题的成绩按对应的首次送考版本保留。首候选的摘要登记于 2026-12-03 00:18:26 UTC，第二候选登记于同日 00:27:53 UTC，第三候选登记于 00:36:01 UTC，第四候选材料于 00:49:25 UTC 对照最终送考树完成校验，第五候选于 00:56:02 UTC 冻结。下面命令从包含五套材料的发布提交导出独立临时目录，逐步还原已冻结快照；每个补丁的输入都是上一行已经校验过的版本。
@@ -84,7 +83,7 @@ R8 公开轨迹用于选择读工具。前两批独立题公开后用于第四�
 ```sh
 set -eu
 scratch="$(mktemp -d)"
-git archive HEAD | tar -x -C "$scratch"
+git archive 558c3cb2abb68bad341e7db96c9dc7ccd8007bb0 | tar -x -C "$scratch"
 (
   cd "$scratch"
   suite=benchmarks/ward-handoff/learning
