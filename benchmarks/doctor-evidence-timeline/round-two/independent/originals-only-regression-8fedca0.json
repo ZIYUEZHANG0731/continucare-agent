@@ -1,0 +1,115 @@
+{
+  "build": "8fedca05dcf4b2fefc403111a2eb165287b68742",
+  "suite": "originals-only",
+  "sealed_sha256": "5eb44464827fe2d7ba343ad0f65efae2fe9f5d34d02999fda10c191f121fbcaf",
+  "chromium": "159.0.8154.6",
+  "cases": [
+    {
+      "id": "R01",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "signed_negative_after_catalog",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/r3-original-imaging-negative.description@5",
+              "text": "下肢静脉超声：未见深静脉血栓形成。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:57.888+00:00\n院内出院病历 · 1 条\n院内出院病历摘要\n\n下肢静脉超声：未见深静脉血栓形成。\n\n2026-11-25 08:20（北京时间） · 本次院内读取 · 2026-12-04 10:21（北京时间）\n\nv1:DocumentReference/r3-original-imaging-negative.description@5\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:57.888+00:00\n\n院内出院病历 · 1 条\n院内出院病历摘要\n\n下肢静脉超声：未见深静脉血栓形成。\n\n2026-11-25 08:20（北京时间） · 本次院内读取 · 2026-12-04 10:21（北京时间）\n\nv1:DocumentReference/r3-original-imaging-negative.description@5\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "unmeasured_with_other_number",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:59.198+00:00\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:59.198+00:00\n\n院内出院病历 · 未找到对应资料\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "actual_value_with_neighbor_absence",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/r3-original-artery-measured.description@6",
+              "text": "胫前动脉峰值流速：42.50 cm/s；腓动脉未能清楚显示。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:00.249+00:00\n院内出院病历 · 1 条\n院内出院病历摘要\n\n胫前动脉峰值流速：42.50 cm/s；腓动脉未能清楚显示。\n\n2026-11-25 08:55（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/r3-original-artery-measured.description@6\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:00.249+00:00\n\n院内出院病历 · 1 条\n院内出院病历摘要\n\n胫前动脉峰值流速：42.50 cm/s；腓动脉未能清楚显示。\n\n2026-11-25 08:55（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/r3-original-artery-measured.description@6\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    }
+  ],
+  "passed": 3,
+  "total": 3
+}

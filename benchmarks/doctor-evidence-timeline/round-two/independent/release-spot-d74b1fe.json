@@ -1,0 +1,131 @@
+{
+  "build": "d74b1fedd6916433921784f6352d72465ec12bc9",
+  "suite": "release-spot",
+  "sealed_sha256": "5631583dcc1e5e674d0d6cce2a503f7d7a3093ffa4fa4926c0e7bcab3b9894d3",
+  "chromium": "159.0.8154.6",
+  "cases": [
+    {
+      "id": "P01",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "formal_result_with_admin",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/release-urine-collection-receipt.description@7",
+              "text": "尿红细胞计数报告领取回执：窗口已登记签收，检验结论请到检验报告查阅。"
+            },
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/release-urine-registration-item.description@8",
+              "text": "住院费用项目明细：尿红细胞计数，收费数量 1 次。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:31.336+00:00\n院内出院病历 · 2 条\n院内出院病历摘要\n\n尿红细胞计数报告领取回执：窗口已登记签收，检验结论请到检验报告查阅。\n\n2026-11-25 11:40（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-urine-collection-receipt.description@7\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n住院费用项目明细：尿红细胞计数，收费数量 1 次。\n\n2026-11-25 11:20（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-urine-registration-item.description@8\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:31.336+00:00\n\n院内出院病历 · 2 条\n院内出院病历摘要\n\n尿红细胞计数报告领取回执：窗口已登记签收，检验结论请到检验报告查阅。\n\n2026-11-25 11:40（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-urine-collection-receipt.description@7\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n住院费用项目明细：尿红细胞计数，收费数量 1 次。\n\n2026-11-25 11:20（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-urine-registration-item.description@8\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "no_result_present",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/release-hearing-appointment.description@9",
+              "text": "转介登记表：听力筛查预约单已经盖章，实际筛查结果另行录入。"
+            },
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/release-hearing-other-measurement.description@5",
+              "text": "入院体温：36.70 ℃；听力筛查未完成。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:32.607+00:00\n院内出院病历 · 2 条\n院内出院病历摘要\n\n转介登记表：听力筛查预约单已经盖章，实际筛查结果另行录入。\n\n2026-11-25 13:40（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-hearing-appointment.description@9\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n入院体温：36.70 ℃；听力筛查未完成。\n\n2026-11-25 10:10（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-hearing-other-measurement.description@5\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:32.607+00:00\n\n院内出院病历 · 2 条\n院内出院病历摘要\n\n转介登记表：听力筛查预约单已经盖章，实际筛查结果另行录入。\n\n2026-11-25 13:40（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-hearing-appointment.description@9\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n入院体温：36.70 ℃；听力筛查未完成。\n\n2026-11-25 10:10（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-hearing-other-measurement.description@5\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "standalone_negative_control",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/release-thyroid-verified-result.description@4",
+              "text": "甲状腺超声：未见明确结节。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:33.581+00:00\n院内出院病历 · 1 条\n院内出院病历摘要\n\n甲状腺超声：未见明确结节。\n\n2026-11-25 08:25（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-thyroid-verified-result.description@4\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:33.581+00:00\n\n院内出院病历 · 1 条\n院内出院病历摘要\n\n甲状腺超声：未见明确结节。\n\n2026-11-25 08:25（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/release-thyroid-verified-result.description@4\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    }
+  ],
+  "passed": 1,
+  "total": 3
+}

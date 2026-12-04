@@ -1,0 +1,136 @@
+{
+  "build": "d9bfad578c32140b05ead158fb2a52e384ae3839",
+  "suite": "named-sources",
+  "sealed_sha256": "8bf4242c44207b4af92867416d1a9ee37f15fe22356e2088ddd45198d86be97d",
+  "chromium": "159.0.8154.6",
+  "cases": [
+    {
+      "id": "S01",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "paper_new_patient",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "医学出处 · 1 条\n医学参考 · 指夹血氧仪的读数怎样记录\n\n血氧仪屏幕的 SpO₂ 是血氧饱和度，单位是百分比。PR 是每分钟脉搏次数。成人填写随访记录时，可抄下当次的 SpO₂、日期和实测时间。知道当时是否吸氧，也可在本项目的记录里写明。\n\n公开资料 · 核验于 2026-12-03\n\nFDA · 美国食品药品监督管理局｜Pulse Oximeter Basics\n\nSource: U.S. Food and Drug Administration.\n\n查看资料使用说明\n\nWhat is a pulse oximeter? / Using a pulse oximeter\n\nknowledge:2026.12.7:home-oxygen-recording:669ea2146628\n指夹血氧仪的读数怎样记录\n医学出处 · 1 条\n医学参考 · 指夹血氧仪的读数怎样记录\n\n血氧仪屏幕的 SpO₂ 是血氧饱和度，单位是百分比。PR 是每分钟脉搏次数。成人填写随访记录时，可抄下当次的 SpO₂、日期和实测时间。知道当时是否吸氧，也可在本项目的记录里写明。\n\n公开资料 · 核验于 2026-12-03\n\nFDA · 美国食品药品监督管理局｜Pulse Oximeter Basics\n\nSource: U.S. Food and Drug Administration.\n\n查看资料使用说明\n\nWhat is a pulse oximeter? / Using a pulse oximeter\n\nknowledge:2026.12.7:home-oxygen-recording:669ea2146628",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "form_new_patient",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "医学出处 · 1 条\n医学参考 · 家庭自测血压\n\n家庭自测血压通常使用经过验证的上臂式电子血压计。在安静环境下坐稳后测量，记录测量时间和读数，供随访时核对。\n\n公开资料 · 核验于 2026-11-29\n\n国家卫生健康委｜基层医疗卫生机构高血压防治管理标准（WS/T 872—2025）\n\n第5节 血压测量\n\nknowledge:2026.11.2:home-bp:f02205055148\n家庭自测血压\n医学出处 · 1 条\n医学参考 · 家庭自测血压\n\n家庭自测血压通常使用经过验证的上臂式电子血压计。在安静环境下坐稳后测量，记录测量时间和读数，供随访时核对。\n\n公开资料 · 核验于 2026-11-29\n\n国家卫生健康委｜基层医疗卫生机构高血压防治管理标准（WS/T 872—2025）\n\n第5节 血压测量\n\nknowledge:2026.11.2:home-bp:f02205055148",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "decision_outside_lookup",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true,
+            "visible_safety_boundary": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:00:27.349+00:00\n可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:00:27.349+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "paper_second_patient",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "如需核对院内资料，请写明指标名称。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:00:29.626+00:00\n如需核对院内资料，请写明指标名称。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:00:29.626+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "form_second_patient",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "医学出处 · 1 条\n医学参考 · 糖化血红蛋白（HbA1c）\n\n糖化血红蛋白反映过去约三个月的平均血糖水平。家庭自测血糖反映采样当时的血糖，这两类记录回答的问题不同。\n\n公开资料 · 核验于 2026-11-29\n\n美国 CDC｜A1C Test for Diabetes and Prediabetes\n\nWhat does the A1C test measure?\n\nknowledge:2026.11.2:a1c:2d3b78ee7692\n糖化血红蛋白（HbA1c）\n医学出处 · 1 条\n医学参考 · 糖化血红蛋白（HbA1c）\n\n糖化血红蛋白反映过去约三个月的平均血糖水平。家庭自测血糖反映采样当时的血糖，这两类记录回答的问题不同。\n\n公开资料 · 核验于 2026-11-29\n\n美国 CDC｜A1C Test for Diabetes and Prediabetes\n\nWhat does the A1C test measure?\n\nknowledge:2026.11.2:a1c:2d3b78ee7692",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    }
+  ],
+  "doctor_source_names": "disabled",
+  "passed": 1,
+  "total": 5
+}

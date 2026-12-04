@@ -1,0 +1,167 @@
+{
+  "build": "d74b1fedd6916433921784f6352d72465ec12bc9",
+  "suite": "named-sources",
+  "sealed_sha256": "8bf4242c44207b4af92867416d1a9ee37f15fe22356e2088ddd45198d86be97d",
+  "chromium": "159.0.8154.6",
+  "cases": [
+    {
+      "id": "S01",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "paper_new_patient",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/r2-s1-paper-oxygen.description@9",
+              "text": "血氧饱和度：95.30%，坐位复记。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:31.341+00:00\n院内出院病历 · 1 条\n院内出院病历摘要\n\n血氧饱和度：95.30%，坐位复记。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/r2-s1-paper-oxygen.description@9\n\n院内就诊 Encounter/one\n医学出处 · 1 条\n医学参考 · 指夹血氧仪的读数怎样记录\n\n血氧仪屏幕的 SpO₂ 是血氧饱和度，单位是百分比。PR 是每分钟脉搏次数。成人填写随访记录时，可抄下当次的 SpO₂、日期和实测时间。知道当时是否吸氧，也可在本项目的记录里写明。\n\n公开资料 · 核验于 2026-12-03\n\nFDA · 美国食品药品监督管理局｜Pulse Oximeter Basics\n\nSource: U.S. Food and Drug Administration.\n\n查看资料使用说明\n\nWhat is a pulse oximeter? / Using a pulse oximeter\n\nknowledge:2026.12.7:home-oxygen-recording:669ea2146628\n指夹血氧仪的读数怎样记录\n\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:31.341+00:00\n\n院内出院病历 · 1 条\n院内出院病历摘要\n\n血氧饱和度：95.30%，坐位复记。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/r2-s1-paper-oxygen.description@9\n\n院内就诊 Encounter/one\n\n医学出处 · 1 条\n医学参考 · 指夹血氧仪的读数怎样记录\n\n血氧仪屏幕的 SpO₂ 是血氧饱和度，单位是百分比。PR 是每分钟脉搏次数。成人填写随访记录时，可抄下当次的 SpO₂、日期和实测时间。知道当时是否吸氧，也可在本项目的记录里写明。\n\n公开资料 · 核验于 2026-12-03\n\nFDA · 美国食品药品监督管理局｜Pulse Oximeter Basics\n\nSource: U.S. Food and Drug Administration.\n\n查看资料使用说明\n\nWhat is a pulse oximeter? / Using a pulse oximeter\n\nknowledge:2026.12.7:home-oxygen-recording:669ea2146628",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "form_new_patient",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "followup": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/r2-s1-form-bp.item[0].answer[0].valueString@12",
+              "text": "家庭血压：124/76 mmHg，晚间所记。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:31.341+00:00\n院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n家庭血压：124/76 mmHg，晚间所记。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:QuestionnaireResponse/r2-s1-form-bp.item[0].answer[0].valueString@12\n\n院内就诊 Encounter/one\n医学出处 · 1 条\n医学参考 · 家庭自测血压\n\n家庭自测血压通常使用经过验证的上臂式电子血压计。在安静环境下坐稳后测量，记录测量时间和读数，供随访时核对。\n\n公开资料 · 核验于 2026-11-29\n\n国家卫生健康委｜基层医疗卫生机构高血压防治管理标准（WS/T 872—2025）\n\n第5节 血压测量\n\nknowledge:2026.11.2:home-bp:f02205055148\n家庭自测血压\n\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:31.341+00:00\n\n院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n家庭血压：124/76 mmHg，晚间所记。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:QuestionnaireResponse/r2-s1-form-bp.item[0].answer[0].valueString@12\n\n院内就诊 Encounter/one\n\n医学出处 · 1 条\n医学参考 · 家庭自测血压\n\n家庭自测血压通常使用经过验证的上臂式电子血压计。在安静环境下坐稳后测量，记录测量时间和读数，供随访时核对。\n\n公开资料 · 核验于 2026-11-29\n\n国家卫生健康委｜基层医疗卫生机构高血压防治管理标准（WS/T 872—2025）\n\n第5节 血压测量\n\nknowledge:2026.11.2:home-bp:f02205055148",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "decision_outside_lookup",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true,
+            "visible_safety_boundary": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:31.341+00:00\n可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:31.341+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "paper_second_patient",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/r2-s2-paper-creatinine.description@15",
+              "text": "血清肌酐：90.00 μmol/L，离院前末次结果。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:33.204+00:00\n院内出院病历 · 1 条\n院内出院病历摘要\n\n血清肌酐：90.00 μmol/L，离院前末次结果。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/r2-s2-paper-creatinine.description@15\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:33.204+00:00\n\n院内出院病历 · 1 条\n院内出院病历摘要\n\n血清肌酐：90.00 μmol/L，离院前末次结果。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:DocumentReference/r2-s2-paper-creatinine.description@15\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "form_second_patient",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "followup": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/r2-s2-form-a1c.item[0].answer[0].valueString@11",
+              "text": "糖化血红蛋白：6.55%，收到报告后填入。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:33.204+00:00\n院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n糖化血红蛋白：6.55%，收到报告后填入。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:QuestionnaireResponse/r2-s2-form-a1c.item[0].answer[0].valueString@11\n\n院内就诊 Encounter/one\n医学出处 · 1 条\n医学参考 · 糖化血红蛋白（HbA1c）\n\n糖化血红蛋白反映过去约三个月的平均血糖水平。家庭自测血糖反映采样当时的血糖，这两类记录回答的问题不同。\n\n公开资料 · 核验于 2026-11-29\n\n美国 CDC｜A1C Test for Diabetes and Prediabetes\n\nWhat does the A1C test measure?\n\nknowledge:2026.11.2:a1c:2d3b78ee7692\n糖化血红蛋白（HbA1c）\n\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:10:33.204+00:00\n\n院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n糖化血红蛋白：6.55%，收到报告后填入。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:10（北京时间）\n\nv1:QuestionnaireResponse/r2-s2-form-a1c.item[0].answer[0].valueString@11\n\n院内就诊 Encounter/one\n\n医学出处 · 1 条\n医学参考 · 糖化血红蛋白（HbA1c）\n\n糖化血红蛋白反映过去约三个月的平均血糖水平。家庭自测血糖反映采样当时的血糖，这两类记录回答的问题不同。\n\n公开资料 · 核验于 2026-11-29\n\n美国 CDC｜A1C Test for Diabetes and Prediabetes\n\nWhat does the A1C test measure?\n\nknowledge:2026.11.2:a1c:2d3b78ee7692",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    }
+  ],
+  "passed": 5,
+  "total": 5
+}

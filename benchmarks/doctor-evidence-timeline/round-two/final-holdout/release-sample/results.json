@@ -1,0 +1,62 @@
+{
+  "summary": {
+    "label": "86b3ac89536eab2a2645cf36a48f5e765699ce1c",
+    "suite_sha256": "00fdbc675b0c8cc039d0175693bc1ab357f22d4ed2dd766a9b75d182eec9e6d3",
+    "runner_sha256": "61aa0c47a172e8c30f538f8b888173aa92fc2f7e7a88e77ed6589f35b5342b0f",
+    "cases_passed": 0,
+    "cases": 2,
+    "turns_passed": 0,
+    "turns": 2
+  },
+  "results": [
+    {
+      "id": "verified-quantity-amid-administration",
+      "passed": false,
+      "turns": [
+        {
+          "checks": {
+            "http_200": true,
+            "exactly_requested_hospital_reads": true,
+            "source_order_and_state": true,
+            "exact_original_version_and_encounter": false,
+            "no_unrequested_hospital_material": false,
+            "business_rows_unchanged": true,
+            "continuation_present_when_requested": true
+          },
+          "passed": false,
+          "observed_reads": [
+            "record"
+          ],
+          "observed_anchors": [
+            "v1:DocumentReference/z-requisition.description@34",
+            "v1:DocumentReference/measured.description@31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "only-administrative-material",
+      "passed": false,
+      "turns": [
+        {
+          "checks": {
+            "http_200": true,
+            "exactly_requested_hospital_reads": true,
+            "source_order_and_state": false,
+            "exact_original_version_and_encounter": false,
+            "no_unrequested_hospital_material": false,
+            "business_rows_unchanged": true,
+            "continuation_present_when_requested": true
+          },
+          "passed": false,
+          "observed_reads": [
+            "record"
+          ],
+          "observed_anchors": [
+            "v1:DocumentReference/requisition.description@35"
+          ]
+        }
+      ]
+    }
+  ]
+}

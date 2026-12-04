@@ -18,9 +18,10 @@ def test_doctor_checks_two_measurement_times_from_one_source_in_question_order(e
     endpoint = path + "/evidence"
     precise = "餐后2小时血糖" in titles
     measures = {
-        "空腹血糖": ("fasting", "空腹血糖，合成原件位置甲。"),
+        "空腹血糖": ("fasting", "空腹血糖 5.7 mmol/L，合成原件位置甲。"),
         "餐后2小时血糖" if precise else "餐后血糖": (
-            "after-meal", "餐后120分钟血糖，合成原件位置乙。" if precise else "餐后血糖，合成原件位置乙。",
+            "after-meal",
+            "餐后120分钟血糖 7.8 mmol/L，合成原件位置乙。" if precise else "餐后血糖 7.8 mmol/L，合成原件位置乙。",
         ),
     }
     decoy = "餐后1–2小时血糖，合成模糊时点位置丙。" if precise else "糖化血红蛋白，合成其他指标位置丙。"

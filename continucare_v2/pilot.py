@@ -33,6 +33,7 @@ from .alignment import FocusProvider
 from .alignment_store import AlignmentStore
 from .browser_ocr import OCR_ASSETS, browser_ocr_available
 from .care import Step
+from .clinical_records import RecordKind
 from .dialogue import DialogueProvider, validated_dialogue
 from .discharge import (
     AppointmentReadUnavailable,
@@ -521,7 +522,7 @@ def create_pilot_app(
     enable_routine_checkins: bool = False,
     summary_archive: HospitalSummaryArchive | None = None,
     previsit_planner: IntakePlanner | None = None, previsit_skill: tuple[str, ...] | None = None,
-    terminal_gzip_level: int = 0,
+    terminal_gzip_level: int = 0, doctor_source_names: dict[str, RecordKind] | None = None,
 ) -> Starlette:
     if not 0 <= terminal_gzip_level <= 9:
         raise ValueError("Invalid terminal gzip level.")
@@ -556,7 +557,8 @@ def create_pilot_app(
     summaries = HandoffSummaries(store)
     archives = SummaryArchives(store, summary_archive) if summary_archive else None
     rebookings = Rebookings(store)
-    evidence = PilotEvidence(store, cadence, hospital, enabled=enable_his_evidence, planning=evidence_planning)
+    evidence = PilotEvidence(store, cadence, hospital, enabled=enable_his_evidence, planning=evidence_planning,
+                             source_names=doctor_source_names)
     reminders = DeviceReminders(store, push_transport, origin)
     alignment = AlignmentStore(store, focus)
     local = CareHarness(ranker=ranker)

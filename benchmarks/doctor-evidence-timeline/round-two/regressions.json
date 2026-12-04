@@ -1,0 +1,260 @@
+{
+  "baseline": "49821b6",
+  "candidate_tree": "41d55159de13532d6ee6fdfe1aa07c38439199cb",
+  "api": {
+    "annotated-decoy": {
+      "baseline": {
+        "passed": 0,
+        "total": 6,
+        "fixture_sha256": "84024abe6b880a99c6b8b7dcdead3eb2b6600c91ae0492b5605bd5544e24ca67",
+        "controls": {
+          "unmutated_live_oracle": true,
+          "unmutated_manual_oracle": true,
+          "detects_old_value": true,
+          "detects_wrong_version": true,
+          "detects_unsupported_claim": true,
+          "detects_missing_manual_next_step": true
+        },
+        "failed_checks": {
+          "unchanged": [
+            "initial/no_unintended_private_content",
+            "initial/record_only_one_citation",
+            "focused/no_unintended_private_content",
+            "focused/record_only_one_citation",
+            "review/no_unintended_private_content",
+            "review/record_only_one_citation"
+          ],
+          "patient-correction": [
+            "initial/no_unintended_private_content",
+            "initial/record_only_one_citation",
+            "focused/no_unintended_private_content",
+            "focused/record_only_one_citation",
+            "review/no_unintended_private_content",
+            "review/record_only_one_citation"
+          ],
+          "hospital-version-change": [
+            "initial/no_unintended_private_content",
+            "initial/record_only_one_citation",
+            "focused/no_unintended_private_content",
+            "focused/record_only_one_citation",
+            "review/no_unintended_private_content",
+            "review/record_only_one_citation"
+          ],
+          "one-source-offline": [
+            "initial/no_unintended_private_content",
+            "initial/record_only_one_citation",
+            "focused/no_unintended_private_content",
+            "focused/record_only_one_citation"
+          ],
+          "two-topic-clarification": [
+            "initial/no_unintended_private_content",
+            "initial/record_only_one_citation",
+            "focused/no_unintended_private_content",
+            "focused/record_only_one_citation",
+            "resolved/no_unintended_private_content",
+            "resolved/record_only_one_citation"
+          ],
+          "missing-indicator-clarification": [
+            "initial/no_unintended_private_content",
+            "initial/record_only_one_citation",
+            "resolved/no_unintended_private_content",
+            "resolved/record_only_one_citation"
+          ]
+        }
+      },
+      "candidate": {
+        "passed": 6,
+        "total": 6,
+        "fixture_sha256": "84024abe6b880a99c6b8b7dcdead3eb2b6600c91ae0492b5605bd5544e24ca67",
+        "controls": {
+          "unmutated_live_oracle": true,
+          "unmutated_manual_oracle": true,
+          "detects_old_value": true,
+          "detects_wrong_version": true,
+          "detects_unsupported_claim": true,
+          "detects_missing_manual_next_step": true
+        },
+        "failed_checks": {
+          "unchanged": [],
+          "patient-correction": [],
+          "hospital-version-change": [],
+          "one-source-offline": [],
+          "two-topic-clarification": [],
+          "missing-indicator-clarification": []
+        }
+      }
+    },
+    "natural-decoy": {
+      "baseline": {
+        "passed": 6,
+        "total": 6,
+        "fixture_sha256": "9509cd5f6536ca35a7d35e4189600f3b384e97ce7772be67463b4db06fd1930f",
+        "controls": {
+          "unmutated_live_oracle": true,
+          "unmutated_manual_oracle": true,
+          "detects_old_value": true,
+          "detects_wrong_version": true,
+          "detects_unsupported_claim": true,
+          "detects_missing_manual_next_step": true
+        },
+        "failed_checks": {
+          "unchanged": [],
+          "patient-correction": [],
+          "hospital-version-change": [],
+          "one-source-offline": [],
+          "two-topic-clarification": [],
+          "missing-indicator-clarification": []
+        }
+      },
+      "candidate": {
+        "passed": 6,
+        "total": 6,
+        "fixture_sha256": "9509cd5f6536ca35a7d35e4189600f3b384e97ce7772be67463b4db06fd1930f",
+        "controls": {
+          "unmutated_live_oracle": true,
+          "unmutated_manual_oracle": true,
+          "detects_old_value": true,
+          "detects_wrong_version": true,
+          "detects_unsupported_claim": true,
+          "detects_missing_manual_next_step": true
+        },
+        "failed_checks": {
+          "unchanged": [],
+          "patient-correction": [],
+          "hospital-version-change": [],
+          "one-source-offline": [],
+          "two-topic-clarification": [],
+          "missing-indicator-clarification": []
+        }
+      }
+    }
+  },
+  "browser": {
+    "D01": {
+      "baseline": {
+        "passed": false,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "follow_sent_prior_context": true,
+          "initial_exact_values_and_refs": true,
+          "follow_only_questionnaire_value_and_ref": false,
+          "revised_only_current_value_and_ref": false
+        }
+      },
+      "candidate": {
+        "passed": true,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "follow_sent_prior_context": true,
+          "initial_exact_values_and_refs": true,
+          "follow_only_questionnaire_value_and_ref": true,
+          "revised_only_current_value_and_ref": true
+        }
+      }
+    },
+    "D02": {
+      "baseline": {
+        "passed": true,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "follow_sent_prior_context": true,
+          "initial_exact_values_and_refs_in_requested_order": true,
+          "follow_only_requested_record_and_ref": true
+        }
+      },
+      "candidate": {
+        "passed": true,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "follow_sent_prior_context": true,
+          "initial_exact_values_and_refs_in_requested_order": true,
+          "follow_only_requested_record_and_ref": true
+        }
+      }
+    },
+    "D03": {
+      "baseline": {
+        "passed": true,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "follow_sent_prior_context": true,
+          "initial_exact_values_and_refs": true,
+          "failure_tied_to_requested_source_without_relabeling_old_value": true,
+          "failure_explains_next_manual_action": true,
+          "failure_one_click_retry_or_preserved_question": true,
+          "recovery_replays_original_request_and_ref": true
+        }
+      },
+      "candidate": {
+        "passed": true,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "follow_sent_prior_context": true,
+          "initial_exact_values_and_refs": true,
+          "failure_tied_to_requested_source_without_relabeling_old_value": true,
+          "failure_explains_next_manual_action": true,
+          "failure_one_click_retry_or_preserved_question": true,
+          "recovery_replays_original_request_and_ref": true
+        }
+      }
+    },
+    "D04": {
+      "baseline": {
+        "passed": true,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "follow_sent_prior_context": true,
+          "initial_exact_values_and_refs": true,
+          "ambiguous_no_hospital_reads_and_no_guessed_citations": true,
+          "ambiguous_visible_clarification": true,
+          "clarified_direct_questionnaire_value_and_ref_without_other_record": true
+        }
+      },
+      "candidate": {
+        "passed": true,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "follow_sent_prior_context": true,
+          "initial_exact_values_and_refs": true,
+          "ambiguous_no_hospital_reads_and_no_guessed_citations": true,
+          "ambiguous_visible_clarification": true,
+          "clarified_direct_questionnaire_value_and_ref_without_other_record": true
+        }
+      }
+    },
+    "D05": {
+      "baseline": {
+        "passed": true,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "initial_reads_each_source_once": true,
+          "initial_exact_values_and_refs": true,
+          "narrow_reads_only_requested_document": true,
+          "narrow_returns_original_record_and_ref": true,
+          "narrow_no_unnecessary_clarification": true
+        }
+      },
+      "candidate": {
+        "passed": true,
+        "checks": {
+          "response_success": true,
+          "draft_and_selection_preserved_without_send": true,
+          "initial_reads_each_source_once": true,
+          "initial_exact_values_and_refs": true,
+          "narrow_reads_only_requested_document": true,
+          "narrow_returns_original_record_and_ref": true,
+          "narrow_no_unnecessary_clarification": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "protocol": "doctor-result-matrix-v1",
+  "sampling": "Deterministic complete matrix of four single-source result/no-result pairs, two for each FHIR resource type. The cases, fixtures, wording, expected excerpts and equal per-step weights were hand-authored before candidate replay. No randomized selection, seed, replacement or post-freeze exclusion.",
+  "grading": "Eight requests. A step earns one point only when the response is HTTP 200, the named source is read once, the other source is not read, the hospital citation list exactly matches the declared versioned excerpts, expected excerpts and their references are visible, excluded excerpts and their references are absent, and the draft node, text, selection and unsigned state are preserved. Each question starts without prior question context. Result text, comparator, unit and polarity are graded as verbatim source evidence.",
+  "harness_sha256": "e581c0ad83b49b491c664dacd63ae6731318e46c2f8e128053bfe2aa0da7e95d",
+  "draft": "合成草稿暂存，核对原件后再回复。",
+  "selection": [2, 7],
+  "cases": [
+    {
+      "id": "M01",
+      "reset_between_questions": true,
+      "records": [
+        {"id": "m01-protein", "version": "3", "text": "24小时尿蛋白：0.38 g/24h。"},
+        {"id": "m01-sodium-neighbor", "version": "9", "text": "血清钠未出结果；血清钾：4.19 mmol/L。"},
+        {"id": "m01-protein-paper", "version": "5", "text": "24小时尿蛋白预约复查，门诊登记号：9754。"}
+      ],
+      "questionnaires": [
+        {"id": "m01-other-source", "version": "2", "text": "24小时尿蛋白：0.76 g/24h。血清钠：137 mmol/L。"}
+      ],
+      "steps": [
+        {"id": "record-direct-quantity", "question": "请查出院病历里关于24小时尿蛋白的数值，原值和出处都要。", "reads": ["record"], "exact": ["m01-protein"]},
+        {"id": "record-neighbor-quantity-without-target", "question": "请核对出院病历里关于血清钠的数值和出处。", "reads": ["record"], "exact": []}
+      ]
+    },
+    {
+      "id": "M02",
+      "reset_between_questions": true,
+      "records": [
+        {"id": "m02-other-source", "version": "6", "text": "静息心率：86 次/分。晨起体重：63.75 kg。"}
+      ],
+      "questionnaires": [
+        {"id": "m02-resting-rate", "version": "4", "text": "静息心率：<=72.5 次/分", "citation_field": "item[0].answer[0].valueQuantity",
+          "form_items": [{"linkId": "resting", "text": "静息心率", "answer": [{"valueQuantity": {"value": 72.5, "comparator": "<=", "unit": "次/分"}}]}]},
+        {"id": "m02-weight-missing", "version": "8", "text": "晨起体重尚未称量。",
+          "form_items": [
+            {"linkId": "morning", "text": "晨起体重", "answer": [{"valueString": "晨起体重尚未称量。"}]},
+            {"linkId": "evening", "text": "晚间体重", "answer": [{"valueQuantity": {"value": 62.25, "unit": "kg"}}]}
+          ]},
+        {"id": "m02-rate-pending", "version": "7", "text": "静息心率安排补测；今日步数 4103。"}
+      ],
+      "steps": [
+        {"id": "questionnaire-structured-quantity", "question": "请看院内随访问卷里关于静息心率的数值，给实际读数和出处。", "reads": ["followup"], "exact": ["m02-resting-rate"]},
+        {"id": "questionnaire-sibling-quantity-without-target", "question": "请查院内随访问卷里关于晨起体重的数值，只给实际读数和出处。", "reads": ["followup"], "exact": [], "excluded_text": ["晚间体重：62.25 kg", "m02-weight-missing.item[1]"]}
+      ]
+    },
+    {
+      "id": "M03",
+      "reset_between_questions": true,
+      "records": [
+        {"id": "m03-urine-negative", "version": "5", "text": "尿蛋白定性：阴性（-）。"},
+        {"id": "m03-urine-uncollected", "version": "8", "text": "尿蛋白定性：本次未采样；采样条码末四位 4628。"},
+        {"id": "m03-insulin-admin", "version": "9", "text": "空腹胰岛素：留样时段 08:30；申请单编号 492637。"}
+      ],
+      "questionnaires": [
+        {"id": "m03-other-source", "version": "3", "text": "尿蛋白定性：阳性（+）。空腹胰岛素：6.35 mIU/L。"}
+      ],
+      "steps": [
+        {"id": "record-observed-qualitative-negative", "question": "查出院病历里关于尿蛋白定性的检查结果。请给原话和出处。", "reads": ["record"], "exact": ["m03-urine-negative"]},
+        {"id": "record-administrative-numbers-without-target", "question": "请查出院病历里关于空腹胰岛素的数值。实际读数与出处各是什么？", "reads": ["record"], "exact": []}
+      ]
+    },
+    {
+      "id": "M04",
+      "reset_between_questions": true,
+      "records": [
+        {"id": "m04-other-source", "version": "6", "text": "大便潜血：阴性。超敏C反应蛋白：2.63 mg/L。"}
+      ],
+      "questionnaires": [
+        {"id": "m04-stool-positive", "version": "4", "text": "大便潜血：阳性（+）。"},
+        {"id": "m04-stool-no-report", "version": "9", "text": "大便潜血：回访时未收到报告。"},
+        {"id": "m04-crp-declined", "version": "7", "text": "超敏C反应蛋白：本次拒绝检查；D-二聚体：0.24 mg/L FEU。"}
+      ],
+      "steps": [
+        {"id": "questionnaire-observed-qualitative-positive", "question": "查院内随访问卷里关于大便潜血的结果，核一下实际写的阳性或阴性与出处。", "reads": ["followup"], "exact": ["m04-stool-positive"]},
+        {"id": "questionnaire-refused-test-without-target", "question": "请查院内随访问卷里关于超敏C反应蛋白的数值，实际读数和出处是什么？", "reads": ["followup"], "exact": []}
+      ]
+    }
+  ]
+}

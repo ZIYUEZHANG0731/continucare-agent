@@ -1,4 +1,5 @@
 import json
+import re
 from base64 import urlsafe_b64decode
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
@@ -14,6 +15,7 @@ from test_followup_team import nurse_checkin_action, reassign
 from test_followup_team import team as team  # noqa: PLC0414 — shared case fixture
 from test_patient_discharge import ORIGIN, send
 
+from continucare_v2 import pilot_evidence
 from continucare_v2.knowledge import RELEASE
 from continucare_v2.pilot import create_pilot_app
 
@@ -528,12 +530,22 @@ def test_independently_scoped_indicator_without_a_card_keeps_its_exact_source(ev
     assert sorted(calls) == (["record"] if same_source else ["followup", "record"])
     encoded = payload["continuation"].split(".", 1)[0]
     context = json.loads(urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
-    assert context["query"] == {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True}
+    known, opaque = context["query"]["indicator_positions"]
+    assert known == {"sources": ["record"], "topic": "home-bp", "alias": "家庭血压"}
+    assert opaque["sources"] == [kind] and set(opaque) == {"sources", "handle"}
     previous_count = len(calls)
     referent = send(doctor, url, {**fields, "question": "后者的原文。", "continuation": payload["continuation"]})
     assert referent.is_success
-    assert not referent.json().get("topic_groups") and len(calls) == previous_count
-    assert "指标" in referent.json()["next_step"]
+    [recalled] = referent.json()["topic_groups"]
+    assert [entry["text"] for entry in sources(recalled)[kind]["citations"]] == [current]
+    assert calls[previous_count:] == [kind]
+    previous_count = len(calls)
+    source_only = send(doctor, url, {**fields, "question": "只查病历那项", "continuation": payload["continuation"]}).json()
+    if same_source:
+        assert not source_only.get("topic_groups") and len(calls) == previous_count
+    else:
+        [known] = source_only["topic_groups"]
+        assert known["topic"] == "home-bp" and calls[previous_count:] == ["record"]
 
 
 def test_source_named_before_literal_metric_keeps_both_originals(evidence_case):
@@ -555,7 +567,174 @@ def test_source_named_before_literal_metric_keeps_both_originals(evidence_case):
     assert sorted(calls) == ["followup", "record"]
     encoded = payload["continuation"].split(".", 1)[0]
     context = json.loads(urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
-    assert context["query"] == {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True}
+    opaque, known = context["query"]["indicator_positions"]
+    assert known == {"sources": ["followup"], "topic": "home-bp", "alias": "家庭血压"}
+    assert opaque["sources"] == ["record"] and set(opaque) == {"sources", "handle"}
+
+
+def test_mixed_indicators_keep_only_known_ordered_lookups_and_read_fresh_sources(evidence_case):
+    (patient, _, doctor, _, path, _, provision, _), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    private_term = "合成专用肌酸激酶"
+    values["record"] = (200, bundle(
+        doc(f"{private_term} 88 U/L", subject="TEST-A", encounter="discharge"),
+        doc(f"{private_term} 91 U/L", subject="TEST-A", encounter="different", identifier="other-chart"),
+    ))
+    original = followup("糖化血红蛋白 6.35%", subject="TEST-A", encounter="followup", identifier="mixed-a1c")
+    values["followup"] = (200, bundle(original, followup("家庭血压 121/76 mmHg", subject="TEST-A", identifier="decoy")))
+
+    def ask(question, token=""):
+        response = send(doctor, url, {**fields, "question": question, "continuation": token})
+        assert response.is_success, response.text
+        return response.json()
+
+    initial = ask(f"查出院病历里的{private_term}；院内随访问卷里的糖化血红蛋白。")
+    assert [group["title"] for group in initial["topic_groups"]] == [private_term, "糖化血红蛋白"]
+    token = initial["continuation"]
+    encoded = token.split(".", 1)[0]
+    context = json.loads(urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+    assert context["query"]["indicator_positions"] == [
+        {"sources": ["record"]}, {"sources": ["followup"], "topic": "a1c", "alias": "糖化血红蛋白"},
+    ]
+    assert sorted(calls) == ["followup", "record"]
+    calls.clear()
+
+    for question in ("前者的原文", "查出院病历那项", "后者和前者的出处", "不要查后者", "前者去问卷里再查", "第三项原文",
+                     "查出院病历里的第一项；查院内随访问卷里的第二项。", "后者，原句和联系电话再核对一遍。",
+                     "后者资料已更新，给我最新的身份证号码。"):
+        cautious = ask(question, token)
+        assert not cautious.get("topic_groups") and "指标" in cautious["next_step"]
+    vague = ask("这个指标的原文呢？", token)
+    assert not vague.get("topic_groups") and "指标" in vague["next_step"]
+    assert calls == []
+
+    follow = ask("只查第二项的原文", vague["continuation"])
+    [a1c] = follow["topic_groups"]
+    [citation] = sources(a1c)["followup"]["citations"]
+    assert a1c["topic"] == "a1c" and calls == ["followup"]
+    assert citation["text"] == "糖化血红蛋白 6.35%" and citation["version"] == "2"
+    assert citation["encounter"] == "Encounter/followup"
+    assert private_term not in str(follow)
+    named = ask("只回查问卷里的糖化血红蛋白，把原始数值和出处发给我看。", token)
+    [named_group] = named["topic_groups"]
+    [named_citation] = sources(named_group)["followup"]["citations"]
+    assert named_citation["reference"] == citation["reference"] and calls == ["followup", "followup"]
+    calls.clear()
+
+    revised = followup("糖化血红蛋白 6.72%", subject="TEST-A", encounter="followup", identifier="mixed-a1c")
+    revised["resource"]["meta"]["versionId"] = "3"
+    values["followup"] = (200, bundle(revised))
+    updated = ask("随访问卷刚更新了，后者再核对一下，原数和出处给我看。", follow["continuation"])
+    [a1c] = updated["topic_groups"]
+    [citation] = sources(a1c)["followup"]["citations"]
+    assert citation["text"] == "糖化血红蛋白 6.72%" and citation["version"] == "3"
+    assert citation["reference"].endswith("@3") and "6.35%" not in str(updated)
+    assert calls == ["followup"]
+    calls.clear()
+
+    _, stranger = provision("doctor", "未分配的合成医生")
+    with stranger:
+        blocked = send(stranger, url, {**fields, "question": "后者出处", "continuation": token})
+        assert blocked.status_code == 404
+    amendment = amend(patient, path, fields["item"], "same", CORRECTION).json()["id"]
+    stale = send(doctor, url, {**fields, "basis": amendment, "question": "后者出处", "continuation": token})
+    assert stale.status_code == 409 and stale.json()["code"] == "evidence_context_changed"
+    assert calls == []
+
+
+def test_unknown_later_indicator_rechecks_only_the_original_source_and_uses_new_version(evidence_case):
+    (patient, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    values["record"] = (200, bundle(doc(subject="TEST-A", encounter="orthopedics")))
+    title, identifier = "合成乳酸脱氢酶", "literal.metric"
+
+    def response(value, version, *, encounter="survey", identifier=identifier):
+        item = followup(f"{title} {value} U/L", subject="TEST-A", encounter=encounter, identifier=identifier)
+        item["resource"]["meta"]["versionId"] = version
+        if version == "3":
+            item["resource"]["item"].insert(0, {"linkId": "moved", "answer": [{"valueString": "合成非目标项"}]})
+        return item
+
+    def ask(question, continuation=""):
+        result = send(doctor, url, {**fields, "question": question, "continuation": continuation})
+        assert result.is_success, result.text
+        return result.json()
+
+    values["followup"] = (200, bundle(response(112, "2")))
+    initial = ask(f"请查出院病历里的糖化血红蛋白，还有院内随访问卷里的{title}。")
+    token = initial["continuation"]
+    encoded = token.split(".", 1)[0]
+    context = json.loads(urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+    opaque = context["query"]["indicator_positions"][1]
+    assert set(opaque) == {"sources", "handle"} and re.fullmatch(r"[0-9a-f]{24}", opaque["handle"])
+    assert title not in str(context) and identifier not in str(context) and "Encounter/survey" not in str(context)
+
+    calls.clear()
+    prior = ask("后面那项，出处与原句也回查一遍。", token)
+    [old] = prior["topic_groups"]
+    [old_citation] = sources(old)["followup"]["citations"]
+    assert old_citation["text"] == f"{title} 112 U/L" and old_citation["reference"].endswith("@2")
+    assert calls == ["followup"]
+
+    calls.clear()
+    values["followup"] = (200, bundle(response(139, "3")))
+    for wording in ("后者版本已经更新的话，重新核对当前的出处与原句。", "问卷后来修订了，后者再查一下，原数和出处都给我。"):
+        fresh = ask(wording, prior["continuation"])
+        [reported] = fresh["topic_groups"]
+        [citation] = sources(reported)["followup"]["citations"]
+        assert citation["text"] == f"{title} 139 U/L"
+        assert citation["reference"].endswith("item[1].answer[0].valueString@3")
+        assert citation["encounter"] == "Encounter/survey" and "112 U/L" not in str(fresh)
+    assert calls == ["followup", "followup"]
+
+    calls.clear()
+    first = ask("前者，给我原句及出处。", fresh["continuation"])
+    [prior_chart] = first["topic_groups"]
+    [chart_citation] = sources(prior_chart)["record"]["citations"]
+    assert chart_citation["text"] == HOSPITAL_QUOTE and calls == ["record"]
+
+    for entries in ([], [response(170, "4", encounter="other")], [response(170, "4", identifier="other-resource")],
+                    [response(139, "3"), response(148, "4", identifier="second-resource")]):
+        calls.clear()
+        values["followup"] = (200, bundle(*entries))
+        unclear = ask("后者的原文", token)
+        assert unclear["topic_groups"] == [] and "写明" in unclear["next_step"]
+        assert calls == ["followup"]
+
+    calls.clear()
+    values["followup"] = (503, {})
+    unavailable = ask("后者的原文", token)
+    [offline] = unavailable["topic_groups"]
+    assert sources(offline)["followup"] == {"kind": "followup", "state": "offline", "citations": []}
+    assert calls == ["followup"]
+
+    calls.clear()
+    amendment = amend(patient, path, fields["item"], "same", CORRECTION).json()["id"]
+    stale = send(doctor, url, {**fields, "basis": amendment, "question": "后者的原文", "continuation": token})
+    assert stale.status_code == 409 and stale.json()["code"] == "evidence_context_changed" and calls == []
+
+
+@pytest.mark.parametrize("failure", ["expired", "evicted", "missing-encounter", "missing-match"])
+def test_unknown_indicator_context_without_live_anchor_requests_clarification(evidence_case, monkeypatch, failure):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+
+    if failure == "expired":
+        monkeypatch.setattr(pilot_evidence, "LITERAL_CONTEXT_SECONDS", 0)
+    if failure == "evicted":
+        monkeypatch.setattr(pilot_evidence, "LITERAL_CONTEXT_LIMIT", 1)
+    item = followup("合成乳酸脱氢酶 140 U/L", subject="TEST-A")
+    if failure == "missing-encounter":
+        item["resource"].pop("encounter")
+    values["followup"] = (200, bundle() if failure == "missing-match" else bundle(item))
+    question = "查出院病历里的糖化血红蛋白；院内随访问卷里的合成乳酸脱氢酶。"
+    initial = send(doctor, url, {**fields, "question": question}).json()
+    if failure == "evicted":
+        assert send(doctor, url, {**fields, "question": question}).is_success
+    calls.clear()
+    response = send(doctor, url, {**fields, "question": "后者出处", "continuation": initial["continuation"]})
+    assert response.is_success and response.json()["topic_groups"] == [] and calls == []
+    assert "写明" in response.json()["next_step"]
 
 
 def test_one_chart_and_one_public_reference_keep_their_independent_results(evidence_case):
@@ -648,7 +827,7 @@ def test_one_his_failure_preserves_other_sources_without_stale_private_text(evid
     assert len(calls) == 4
 
 
-@pytest.mark.parametrize("change", ["correction", "doctor-returned", "hospital-scope"])
+@pytest.mark.parametrize("change", ["correction", "doctor-returned", "hospital-scope", "hospital-restored"])
 def test_clinical_read_rechecks_current_work_after_his_returns(evidence_case, change):
     (patient, _, doctor, terminal, path, visit, provision, _), fields, _, _, state, entered, release = evidence_case
     url = path + "/evidence"
@@ -670,6 +849,10 @@ def test_clinical_read_rechecks_current_work_after_his_returns(evidence_case, ch
                 assert send(terminal, "/api/terminal/scope", {
                     "account": actor, "subject": "TEST-A", "label": "",
                 }).is_success
+                if change == "hospital-restored":
+                    assert send(terminal, "/api/terminal/scope", {
+                        "account": actor, "subject": "TEST-A", "label": "恢复合成患者授权",
+                    }).is_success
         finally:
             release.set()
         lost = pending.result(timeout=5)
@@ -715,6 +898,31 @@ def test_pilot_evidence_requires_specific_indicator_and_rejects_invalid_continua
     invalid = send(doctor, url, {**fields, "question": "这个指标代表什么？", "continuation": "invalid"})
     assert invalid.status_code == 409 and invalid.json()["code"] == "evidence_context_changed"
     assert calls == []
+
+
+def test_doctor_reads_a_duration_qualified_indicator_without_using_other_measurements(evidence_case):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    exact = "48小时尿钙：5.32 mmol/48h。"
+    values["record"] = (200, bundle(
+        doc("24小时尿钙：3.13 mmol/24h。", subject="TEST-A", identifier="other-duration"),
+        doc("尿钙：2.96 mmol/L。", subject="TEST-A", identifier="unqualified"),
+        doc("48小时尿钠：109 mmol/48h。", subject="TEST-A", identifier="other-indicator"),
+        doc(exact, subject="TEST-A", identifier="timed-calcium", version="7"),
+    ))
+
+    result = send(doctor, url, {**fields, "question": "请从出院病历查有关４８小时尿钙的数值，并核对原件。"})
+    assert result.is_success, result.text
+    [citation] = sources(result.json())["record"]["citations"]
+    assert (citation["text"], citation["reference"]) == (exact, "v1:DocumentReference/timed-calcium.description@7")
+    assert calls == ["record"]
+    calls.clear()
+
+    for wording in ("查病历里关于48小时和24小时尿钙的数值。", "查病历里关于48小时尿钙和尿钠的数值。",
+                    "查病历里关于48小时检查的数值。", "请查出院病历里关于48小时的数值。"):
+        response = send(doctor, url, {**fields, "question": wording})
+        assert response.is_success and "写明指标" in response.json()["next_step"]
+        assert not response.json().get("topic_groups") and calls == []
 
 
 def test_his_evidence_needs_enabled_clinical_reads_and_open_plan(evidence_case, tmp_path):

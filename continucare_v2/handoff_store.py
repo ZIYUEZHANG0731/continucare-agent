@@ -119,6 +119,14 @@ class GlucoseLookup(TypedDict):
     sources: list[ClinicalSource]
 
 
+class IndicatorLookup(TypedDict):
+    sources: list[ClinicalSource]
+    topic: NotRequired[str]
+    alias: NotRequired[str]
+    glucose: NotRequired[GlucoseSelector]
+    handle: NotRequired[str]
+
+
 class ClinicalQuery(TypedDict):
     kind: Literal["record", "followup", "knowledge", "combined"]
     topic: str
@@ -131,6 +139,7 @@ class ClinicalQuery(TypedDict):
     fasting_glucose: NotRequired[bool]
     glucose_selector: NotRequired[GlucoseSelector]
     glucose_pair: NotRequired[list[GlucoseLookup]]
+    indicator_positions: NotRequired[list[IndicatorLookup]]
 
 
 class ReviewTurn(TypedDict):

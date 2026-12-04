@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "verified-quantity-amid-administration",
+      "records": {
+        "measured": ["record", "31", "合成出院检验原文：空腹静脉血糖＝5.8 mmol/L（结果已复核）。"],
+        "z-requisition": ["record", "34", "合成空腹血糖检验申请单：请在下次复诊挂号时携带。计划于门诊采血，编号石格-09。"],
+        "y-index": ["record", "36", "合成出院材料目录：空腹血糖。院内还有一份检验报告，结果见那份原件。"]
+      },
+      "turns": [
+        {
+          "question": "麻烦看一下出院病历里关于空腹血糖的记录，给我原文和出处。",
+          "reads": ["record"],
+          "citations": ["measured"]
+        }
+      ]
+    },
+    {
+      "id": "only-administrative-material",
+      "records": {
+        "index": ["record", "32", "合成住院病历索引：红细胞沉降率。本条登记的是申请，原资料里没有检验报告。"],
+        "requisition": ["record", "35", "合成红细胞沉降率复查申请单：安排于下次门诊，目前还没有结果。"]
+      },
+      "turns": [
+        {
+          "question": "请调阅出院病历里关于红细胞沉降率的记录，看看有哪份原件。",
+          "reads": ["record"],
+          "lanes": [["record", "empty"]],
+          "citations": []
+        }
+      ]
+    }
+  ]
+}

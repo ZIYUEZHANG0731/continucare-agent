@@ -15,6 +15,7 @@ from .handoff_store import (
     ClinicalSource,
     GlucoseLookup,
     GlucoseSelector,
+    IndicatorLookup,
     Ledger,
     ReviewTurn,
     RunView,
@@ -50,9 +51,18 @@ MEDICAL_DECISION = re.compile(
 FROM_HISTORY = re.compile(r"^(?:那么?|这个|那个|刚才|上次|再|重查|继续|两份|这两份)")
 REFERENCE = re.compile(r"医学知识|指南|一般|是什么|什么意思|代表什么|说明什么|为什么|怎么看|依据|解读|原文|出处")
 PUBLIC_REFERENCE = re.compile(r"医学(?:知识|依据|参考|出处)|指南|知识库")
-NAMED_TERM = r"([\u3400-\u9fffA-Za-z][\u3400-\u9fffA-Za-z0-9·-]{1,23}?)"
+MEASUREMENT_DURATION = re.compile(r"[0-9０-９]{1,3}\s*(?:个?小时|分钟|天)\s*")
+NAMED_TERM = rf"((?:{MEASUREMENT_DURATION.pattern})?[\u3400-\u9fffA-Za-z][\u3400-\u9fffA-Za-z0-9·-]{{1,23}}?)"
+DURATION_TARGET_LIST = re.compile(r"以及|还有|或者|和|与|及|或")
+DURATION_GENERIC_TARGET = re.compile(r"(?:(?:内|后|前|期间)的?)?(?:项目|指标|结果|记录|数据|资料|数值|读数|测量|检查|检测|报告|随访)")
+RESULT_REQUEST = re.compile(
+    r"原值|原数(?!据)|数值|读数|结论|(?:检查|检验|检测|化验|筛查|测量|实测|实际|本次|原始)结果"
+    r"|多少(?![次天日年回份项])|(?:阳性|阴性)\s*(?:或|还是|[/／])\s*(?:阳性|阴性)"
+)
 SCOPED_TERM = re.compile(
-    r"(?:关于|有关(?!于))\s*" + NAMED_TERM + r"\s*的(?:记录|原文|数据|检查结果|检查|化验|结果|数值|资料)",
+    r"(?:关于|有关(?!于))\s*" + NAMED_TERM
+    + r"\s*的(?:(?:记录|原文|数据|资料|原值)|(?:检查|检验|化验|筛查|检测|测量)?(?:结果|结论)"
+    r"|(?:原始|实际)?(?:数值|读数)|检查|化验)",
 )
 SOURCE_NOUN_PHRASE = re.compile(
     r"(?:请|麻烦)?(?:再查|再看|核对|查看|查|看)?(?:院内)?(?:出院病历|出院小结|病历|随访问卷|随访记录)"
@@ -60,7 +70,8 @@ SOURCE_NOUN_PHRASE = re.compile(
 )
 DEFINITION_TERM = re.compile(r"^(?:那么?|请问)?\s*" + NAMED_TERM + r"\s*(?:是什么|什么意思|代表什么)[。？！?!]?$")
 CONTEXT_TERM = re.compile(r"^(?:这个|那个|该项|该指标|这项|那项|这份|那份|两份|这两份|刚才|上次|出处|依据|原文)")
-RECORD_SCOPE = re.compile(r"病历|出院(?:小结|摘要|记录)|院内记录|医嘱原文|检查结果|医院报告")
+RECORD_DOCUMENT_SCOPE = re.compile(r"病历|出院(?:小结|摘要|记录)|院内记录|医嘱原文|医院报告")
+RECORD_SCOPE = re.compile(RECORD_DOCUMENT_SCOPE.pattern + r"|检查结果")
 FOLLOWUP_SCOPE = re.compile(r"随访(?:$|[，、。！？?]|记|写|问卷|上|里|中|都|填|与|和|关于)|自述|患者报告|出院后记录")
 FOLLOWUP_MATERIAL = re.compile(r"随访.{0,2}(?:记录|问卷|原文|表)|随访(?:里|中|上|关于)|自述|患者报告|出院后记录")
 TOPIC_SEPARATOR = r"\s*(?:、|，|,|以及|和|与|及)\s*"
@@ -135,6 +146,23 @@ GLUCOSE_PAIR_POSITION = re.compile(
     r"(?P<first>前(?:面(?:的)?(?:[这那]一?)?|一)项)"
     r"|(?P<second>后(?:面(?:的)?(?:[这那]一?)?|一)项)"
 )
+INDICATOR_SOURCE = rf"(?:{GLUCOSE_PAIR_RECORD}|{GLUCOSE_PAIR_FOLLOWUP}|问卷)"
+INDICATOR_SOURCE_LOCATION = rf"(?:(?:从|在)?(?P<source>{INDICATOR_SOURCE})(?:里|中|上)?的?)"
+INDICATOR_ACTION = r"(?:(?:也|还)?(?:再|重新|只|先)?(?:核对|回查|重查|调阅|核|查|看看|看)(?:一下|一遍)?)"
+INDICATOR_POLITE = r"(?:请|帮我|劳驾|麻烦)?"
+INDICATOR_PRESENT = r"(?:给我(?:看看?)?|发给我(?:看)?)"
+INDICATOR_CURRENT = r"(?:(?:现在|当前|本次|这次|最新|修订后)的?)"
+INDICATOR_NEW_VERSION = r"(?:(?:有了?(?:新|更新的)版本|(?:版本|资料)(?:已(?:经)?)?(?:更新|修订|更正))(?:的话|时)?[,;])"
+INDICATOR_READBACK = (
+    rf"(?:{GLUCOSE_PAIR_FIELD}|原数|原句|版本|原资料(?:是)?(?:怎么|如何)(?:写|记)的|{PUBLIC_REFERENCE.pattern})"
+)
+INDICATOR_RECHECK = re.compile(
+    rf"{INDICATOR_POLITE}{INDICATOR_ACTION}?{INDICATOR_SOURCE_LOCATION}?@(?:的|呢)?{INDICATOR_NEW_VERSION}?"
+    rf"{INDICATOR_ACTION}?,?{INDICATOR_POLITE}(?:把|{INDICATOR_PRESENT})?{INDICATOR_ACTION}?{INDICATOR_CURRENT}?"
+    rf"(?:{INDICATOR_READBACK}(?:{GLUCOSE_PAIR_FIELD_JOIN}{INDICATOR_READBACK})?)?"
+    rf"(?:{INDICATOR_ACTION}|(?:都)?{INDICATOR_PRESENT})?{GLUCOSE_PAIR_TERMINAL}"
+)
+INDICATOR_SOURCE_UPDATE = re.compile(rf"(?P<source>{INDICATOR_SOURCE})(?:后来|刚刚|刚|已经)?(?:修订|更正|更新)了?,")
 TOPIC_CLAUSES = re.compile(
     r"[，,、；;。？！?!]|以及|并(?:请)?核对|还有(?=(?:院内|出院|病历|随访))|(?:(?<=的(?:记录|原文|数据|检查|化验|结果|数值|资料))|(?<=的检查结果))"
     r"(?:和|与)(?=病历|随访|院内|出院)",
@@ -172,11 +200,20 @@ class ExplicitIndicator:
     topic: str
     sources: list[ClinicalSource]
     glucose: GlucoseSelector | None = None
+    requires_result: bool = False
 
 
 def clinical_term(question: str) -> str:
     match = SCOPED_TERM.search(question) or DEFINITION_TERM.fullmatch(question.strip())
-    return compact(match[1]) if match and not CONTEXT_TERM.match(match[1]) else ""
+    return compact(match[1]) if match and not (CONTEXT_TERM.match(match[1]) or _ambiguous_duration_term(match[1])) else ""
+
+
+def _ambiguous_duration_term(term: str) -> bool:
+    prefix = MEASUREMENT_DURATION.match(term)
+    if not prefix:
+        return False
+    target = term[prefix.end():]
+    return bool(DURATION_TARGET_LIST.search(target) or DURATION_GENERIC_TARGET.fullmatch(target))
 
 
 def _glucose_text(text: str) -> str:
@@ -190,7 +227,10 @@ def explicit_glucose_selector(text: str, *, exact: bool = False) -> GlucoseSelec
 
 
 def _known_term(term: str) -> str:
-    return TOPIC_ALIASES.get(term, "") or (GLUCOSE_TOPIC if explicit_glucose_selector(term) else "")
+    topic = TOPIC_ALIASES.get(term, "")
+    if topic or MEASUREMENT_DURATION.match(term):
+        return topic
+    return GLUCOSE_TOPIC if explicit_glucose_selector(term) else ""
 
 
 def _named_topics(question: str) -> list[str]:
@@ -215,13 +255,27 @@ def _requests_followup(text: str) -> bool:
 
 def _requested_sources(text: str) -> list[ClinicalSource]:
     followup = _requests_followup(text)
-    # A result within an explicitly scoped follow-up clause does not itself request a chart.
-    record_text = SCOPED_TERM.sub(lambda match: match[0].removesuffix("检查结果"), text) if followup else text
+    record_scope = RECORD_DOCUMENT_SCOPE if followup else RECORD_SCOPE
     conditions: tuple[tuple[ClinicalSource, bool], ...] = (
-        ("record", bool(RECORD_SCOPE.search(record_text))), ("followup", followup),
+        ("record", bool(record_scope.search(text))), ("followup", followup),
         ("knowledge", bool(PUBLIC_REFERENCE.search(text))),
     )
     return [source for source, present in conditions if present]
+
+
+def requested_result_topics(question: str, topics: list[str]) -> set[str]:
+    # A result request with its own indicator applies to that indicator. A
+    # source-only follow-up already binds the selected topics in the query.
+    selected = set(topics)
+    requested: set[str] = set()
+    for clause in TOPIC_CLAUSES.split(question):
+        if not RESULT_REQUEST.search(clause):
+            continue
+        named = set(_named_topics(clause) or [base_topic(clause)]) & selected
+        if not named:
+            return selected
+        requested.update(named)
+    return requested
 
 
 def _separate_topics(question: str) -> dict[str, list[ClinicalSource]]:
@@ -270,7 +324,8 @@ def _shared_glucose_indicators(question: str) -> list[ExplicitIndicator] | None:
     pair: list[GlucoseSelector | None] = [explicit_glucose_selector(match[0], exact=True) for match in matches]
     if None in pair or len(set(pair)) != 2 or "fasting" not in pair:
         return []
-    return [ExplicitIndicator(GLUCOSE_LABELS[selector], "", GLUCOSE_TOPIC, sources, selector)
+    return [ExplicitIndicator(GLUCOSE_LABELS[selector], "", GLUCOSE_TOPIC, sources, selector,
+                              requires_result=bool(RESULT_REQUEST.search(question)))
             for selector in pair if selector is not None]
 
 
@@ -292,10 +347,13 @@ def scoped_indicators(question: str) -> list[ExplicitIndicator]:
         named = terms[0] if terms else SOURCE_NOUN_PHRASE.fullmatch(clause)
         if named:
             title = named[1].strip()
-            if CONTEXT_TERM.match(title) or (not terms and re.search(r"还有|以及|并且|应不应|能否|是否|多少|怎么|什么|为何|谁", title)):
+            if (CONTEXT_TERM.match(title) or TOPIC_ORDINAL.match(title) or GLUCOSE_PAIR_POSITION.match(title)
+                    or _ambiguous_duration_term(title)
+                    or (not terms and re.search(r"还有|以及|并且|应不应|能否|是否|多少|怎么|什么|为何|谁", title))):
                 return []
             term = compact(title)
-            items.append(ExplicitIndicator(title, term, _known_term(term), sources))
+            items.append(ExplicitIndicator(title, term, _known_term(term), sources,
+                                           requires_result=bool(RESULT_REQUEST.search(clause))))
         elif sources == ["knowledge"] and (card := active_clinical_card(base_topic(clause))):
             items.append(ExplicitIndicator(card.title, "", card.id, sources))
         else:
@@ -335,6 +393,70 @@ def glucose_pair_followup(question: str, pair: list[GlucoseLookup]) -> list[Gluc
         return []
     selected = pair if index is None else [pair[index]]
     return [{**item, "sources": requested or item["sources"]} for item in selected]
+
+
+def remember_indicator(item: ExplicitIndicator) -> IndicatorLookup:
+    # Persist only catalog aliases, supported measurement selectors and source positions.
+    lookup: IndicatorLookup = {"sources": item.sources}
+    if selector := explicit_glucose_selector(item.title, exact=True):
+        lookup.update(topic=GLUCOSE_TOPIC, glucose=selector)
+    elif topic := TOPIC_ALIASES.get(item.term):
+        lookup.update(topic=topic, alias=item.term)
+    elif not item.term and item.topic:
+        lookup["topic"] = item.topic
+    return lookup
+
+
+def scoped_indicator_followup(question: str, positions: list[IndicatorLookup]) -> list[IndicatorLookup] | None:
+    normalized = _glucose_text(question)
+    update = INDICATOR_SOURCE_UPDATE.match(normalized)
+    frame = normalized[update.end():] if update else normalized
+    ordinals = [(match, ORDINAL_INDEX[match[0]]) for match in TOPIC_ORDINAL.finditer(frame)]
+    ordinals.extend((match, 0 if match.lastgroup == "first" else 1)
+                    for match in GLUCOSE_PAIR_POSITION.finditer(frame))
+    if len(ordinals) > 1 or TOPIC_PLURAL.search(frame):
+        return []
+    identifier = None
+    if ordinals:
+        [(reference, index)] = ordinals
+        pattern = frame[:reference.start()] + "@" + frame[reference.end():]
+        recheck = INDICATOR_RECHECK.fullmatch(pattern)
+        if recheck is None or index >= len(positions):
+            return []
+        selected = [positions[index]]
+    else:
+        recheck = SOURCE_RECHECK.fullmatch(frame)
+        if not recheck:
+            return [] if FROM_HISTORY.search(frame) and not (clinical_term(question) or base_topic(question)) else None
+        selected = positions
+        if identifier := recheck["indicator"]:
+            selected = [item for item in positions if item.get("alias") == compact(identifier)]
+            if not selected:
+                return None
+
+    requested: set[ClinicalSource] = {
+        "followup" if "问卷" in name or "随访" in name else "record"
+        for match in (recheck, update) if match and (name := match["source"])
+    }
+    if PUBLIC_REFERENCE.search(frame):
+        requested.add("knowledge")
+    if len(requested) > 1:
+        return []
+    if requested and not identifier:
+        selected = [item for item in selected if requested.issubset(item["sources"])]
+    if len(selected) != 1:
+        return []
+    [item] = selected
+    return [{**item, "sources": list(requested) or item["sources"]}]
+
+
+def recalled_indicator(item: IndicatorLookup) -> ExplicitIndicator | None:
+    if not (topic := item.get("topic")):
+        return None
+    alias, glucose = item.get("alias", ""), item.get("glucose")
+    card = CLINICAL_RELEASE.get(topic)
+    title = GLUCOSE_LABELS[glucose] if glucose else card.title if card else alias
+    return ExplicitIndicator(title, alias, topic, item["sources"], glucose)
 
 
 def needs_separate_indicators(question: str) -> bool:
@@ -463,16 +585,21 @@ def clinical_query(
 ) -> ClinicalQuery | None:
     if MEDICAL_DECISION.search(question) or glucose_lookup_needs_clarification(question):
         return None
+    if any(_ambiguous_duration_term(match[1]) for match in SCOPED_TERM.finditer(question)):
+        return None
     if grouped := _topic_query(question, prior):
         return grouped
     if term is None:
         term = clinical_term(question)
-    known_topic = GLUCOSE_TOPIC if explicit_glucose_selector(term) else base_topic(term or question)
+    if MEASUREMENT_DURATION.match(term):
+        known_topic = TOPIC_ALIASES.get(term, "")
+    else:
+        known_topic = GLUCOSE_TOPIC if explicit_glucose_selector(term) else base_topic(term or question)
     topic = known_topic or learned_topic(question, active_aliases)
     if public_alias(question) and not known_topic:
         return {"kind": "knowledge", "topic": topic, "carry": ""}
-    record = bool(RECORD_SCOPE.search(question))
     followup = _requests_followup(question)
+    record = bool((RECORD_DOCUMENT_SCOPE if followup else RECORD_SCOPE).search(question))
     explicit_knowledge = bool(REFERENCE.search(question))
     continued = bool(prior and not term and FROM_HISTORY.search(question))
     carry: Literal["", "record", "followup", "combined"] = ""
@@ -512,21 +639,184 @@ def active_clinical_card(topic: str) -> Card | None:
     return card if card and card.active(today()) else None
 
 
+EVIDENCE_CLAUSE = re.compile(r"([,;。!?\n]+|\.(?![0-9])|(?<!不)但(?:是)?|而是|不过)")
+EVIDENCE_FIELD = r"(?:的)?(?:项目|化验|检验|检测|筛查|检查|测量|报告|结果|记录|数据|读数|数值)*"
+EVIDENCE_TIME = r"(?:本次|此次|现有|目前|当前|均|都|仍|尚|暂|还|(?:回访|随访|复诊|就诊|出院|核对|填表)(?:时|期间))*"
+EVIDENCE_NOT_RUN = (
+    r"(?:未|没(?:有)?)(?:(?:在)?家(?:里|中)?|自行|自己|曾|能|进行)*"
+    r"(?:检测(?![到出])|检查(?![到出])|测(?:量|定|(?![到出]))|化验|复查|筛查|做过?|安排)"
+)
+EVIDENCE_NOT_RUN_BEFORE = re.compile(rf"{EVIDENCE_NOT_RUN}$")
+EVIDENCE_NOT_RUN_AFTER = re.compile(rf"{EVIDENCE_FIELD}{EVIDENCE_TIME}{EVIDENCE_NOT_RUN}")
+EVIDENCE_FIELD_ONLY = re.compile(EVIDENCE_FIELD)
+EVIDENCE_RESULT = r"(?:的)?(?:化验|检验|检测|筛查|检查|测量|阳性)?(?:结果|报告|记录|数值|读数|结论)"
+EVIDENCE_MISSING_RESULT = (
+    r"(?:(?:未|没(?:有)?)(?:查到|找到|见到|发现|见|收到|拿到|取得|领到|调到|提供|记载|记录|收录|抄录|注明|记|附上|附)"
+    r"|暂无|尚无|无|没有|缺少)(?:可(?:供)?(?:引用|核对)的?|相关|可用|有效|明确|任何|相应|该项|这份)?"
+)
+EVIDENCE_NO_RESULT_BEFORE = re.compile(rf"{EVIDENCE_MISSING_RESULT}$")
+EVIDENCE_RESULT_FIELD = re.compile(EVIDENCE_RESULT)
+EVIDENCE_NO_RESULT_AFTER = re.compile(
+    rf"{EVIDENCE_FIELD}{EVIDENCE_TIME}(?:{EVIDENCE_MISSING_RESULT}{EVIDENCE_RESULT}|未(?:出具|出|提供)结果)"
+    r"|(?:的)?(?:检查|检测|化验|测量)?(?:结果|报告|数值|读数)(?:栏|字段|一栏)?"
+    r"(?:仍然?|还|尚|暂)?(?:为|是)?(?:空白|为空|待填|未填写?|未录入|待回报|待补录)"
+)
+EVIDENCE_NOT_FOR_BEFORE = re.compile(
+    r"(?:(?:不是|并非|而非|不涉及|不属于|不包含|不等同于)(?:关于|有关)?|"
+    r"(?:禁止|不应|不能|不得|不可|不要|勿|不)(?:将|把)?"
+    r"(?:作为|当作?|用作|用于|引用为?|归入|列为|算作|归为))$"
+)
+EVIDENCE_NOT_FOR_AFTER = re.compile(
+    rf"{EVIDENCE_FIELD}(?:不(?:在(?:本条|本记录)(?:范围|内)|作为|属于|涉及|得引用|供引用)"
+    r"|(?:仅仅?|只)(?:(?:见于|出现在|列于|列入|用于|在)(?:索引|目录|归档|标题|标签|备注)"
+    r"|(?:为|是)(?:项目名|索引|目录项|归档标签|占位)))"
+)
+# A file inventory or a requisition can name a test without recording its finding.
+# These document types record an order, appointment or inventory. A mention in
+# their title or body is not an original finding, even when it copies a value.
+ADMINISTRATIVE_DOCUMENT = re.compile(
+    r"^\s*[^:;。,!?\n]{0,45}(?:目录|索引|(?:项目|文件|材料|资料)清单|"
+    r"申请[单表]|(?:送检|开单|预约|缴费|收费|领用|取号|排程|排期|流转|申请)凭证|"
+    r"(?:检查|检验|复查|化验|影像|检测|超声)(?:申请|预约|排程|排期)(?:通知|登记表|单|表)?)[ \t]*(?:[:\n]|$)"
+)
+ORIGINAL_UNAVAILABLE = re.compile(
+    r"^(?:的)?(?:原始?)?(?:检查|化验|检验)?(?:报告|原件|结果|结论)(?:仍|尚|暂)?"
+    r"(?:未(?:调到|取得|收到|出具|上传|附上|归档)|缺失|缺页|待回报|待补)"
+    r"|^(?:仅|只)(?:有|开具了?|提交了?)?(?:检查|检验|化验)?(?:申请|预约|医嘱)"
+)
+STATUS_PREAMBLE = re.compile(r"^(?:本条|本段|本页|此处|该栏|本次|本单|目前|现有资料)?")
+
+EVIDENCE_PATIENT_ACCOUNT = re.compile(r"我|在家|家里|家中|自行|自己|没")
+
+# Match a reading or finding adjacent to the requested indicator on a normalized
+# view. Keep the original field for citation and retain delimiters here so that
+# a date, fee count or another indicator does not look like the requested value.
+RESULT_LABEL = (
+    r"(?:的)?\s*(?:本次|此次|实际|原始)?\s*"
+    r"(?:检查|检验|检测|化验|筛查|测量|复查|定量|定性)?\s*"
+    r"(?:报告|结果|结论|读数|数值|测得|实测|值)?\s*"
+)
+RESULT_LABEL_ONLY = re.compile(rf"{RESULT_LABEL}[:：]?\s*")
+RESULT_VALUE_LABEL = re.compile(rf"{RESULT_LABEL}(?:为|是|显示|记为|测得)?\s*[:=]?\s*[（(]?\s*")
+RESULT_NUMBER = r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+RESULT_QUANTITY = re.compile(
+    rf"[<>≤≥~≈]?\s*=?\s*{RESULT_NUMBER}(?:\s*[/~–至-]\s*{RESULT_NUMBER})?"
+    r"(?![0-9.]|\s*[:：])"
+)
+RESULT_UNIT = re.compile(
+    r"\s*(?:[%‰]|°[cf]|(?:[x×]\s*10(?:\^[+-]?[0-9]+|[0-9]+)?\s*/\s*)?"
+    r"(?:[a-zμ]+(?:\d+)?(?:\s*/\s*[a-zμ][a-zμ0-9]*)*|"
+    r"(?:个|次|单位)/(?:[a-zμ]+|分钟?|小时|秒)|毫米汞柱|摄氏度))"
+    r"(?=$|[\s(）)。，,;；/]|[\u3400-\u9fff])"
+)
+RESULT_VALUE_END = re.compile(r"\s*(?:$|[)（(])")
+RESULT_CATEGORICAL = re.compile(
+    r"(?:(?:弱|强|可疑)?阳性|阴性|未检出|已检出|检出|未见异常|正常|异常|通过|未通过)"
+    r"(?=\s*(?:$|[()]))"
+)
+RESULT_OBSERVATION = re.compile(
+    r"(?:未见|可见|可探及|探及|未检出|检出|(?:未|没(?:有)?)检测到)"
+    r"\s*(?P<finding>[\u3400-\u9fff]{2,24})"
+    r"(?=\s*(?:$|[()]))"
+)
+RESULT_DETECTION_SUBJECT = re.compile(r"(?:未检出|检出|(?:未|没(?:有)?)检测到)\s*$")
+RESULT_OTHER_OUTCOME = re.compile(r"阳性|阴性")
+STRUCTURED_NUMBER_FIELDS = (".valueQuantity", ".valueDecimal", ".valueInteger")
+EVIDENCE_MATCH_CHAR = re.compile(r"[\w\u3400-\u9fff]")
+EVIDENCE_NONSPACE = re.compile(r"\S")
+
+
+def _has_anchored_result(before: str, after: str, *, structured: bool) -> bool:
+    # In “未检出某项” the observed indicator follows the result predicate.
+    if RESULT_DETECTION_SUBJECT.search(before) and not after.strip(" )"):
+        return True
+    value = RESULT_VALUE_LABEL.sub("", after, count=1)
+    if quantity := RESULT_QUANTITY.match(value):
+        remainder = value[quantity.end():]
+        return structured or bool(RESULT_UNIT.match(remainder) or RESULT_VALUE_END.match(remainder))
+    if RESULT_CATEGORICAL.match(value):
+        return True
+    if observation := RESULT_OBSERVATION.match(value):
+        # Findings use clinical observations. Phrases such as “未见本次报告”
+        # describe document availability even when placed below a result label.
+        finding = observation["finding"]
+        return not (EVIDENCE_RESULT_FIELD.search(finding)
+                    or EVIDENCE_FIELD_ONLY.fullmatch(STATUS_PREAMBLE.sub("", finding, count=1))
+                    or RESULT_OTHER_OUTCOME.search(finding))
+    return False
+
+
+def _eligible_evidence_mention(
+    row: RecordExcerpt, indicator: re.Pattern[str], *, glucose: GlucoseSelector | None, measurement: bool,
+) -> bool:
+    # Evaluate an indicator only with its local qualifier. The returned citation
+    # still covers the exact source field, including any neighboring clauses.
+    original = unicodedata.normalize("NFKC", row["text"])
+    if ADMINISTRATIVE_DOCUMENT.match(original):
+        return False
+    clauses = EVIDENCE_CLAUSE.split(original)
+    for index in range(0, len(clauses), 2):
+        raw = clauses[index].casefold()
+        offsets: list[int] = []
+        if measurement:
+            # Project the matched name back onto the punctuated text when a
+            # result must follow it. Glucose time qualifiers keep punctuation.
+            characters = (EVIDENCE_NONSPACE if glucose else EVIDENCE_MATCH_CHAR).finditer(raw)
+            offsets = [character.start() for character in characters]
+            clause = "".join(raw[offset] for offset in offsets)
+        else:
+            clause = _glucose_text(raw) if glucose else compact(raw)
+        for mention in indicator.finditer(clause):
+            before, after = compact(clause[:mention.start()]), compact(clause[mention.end():])
+            if (EVIDENCE_NOT_FOR_BEFORE.search(before) or EVIDENCE_NOT_FOR_AFTER.match(after)
+                    or EVIDENCE_NO_RESULT_AFTER.match(after)
+                    or (EVIDENCE_NO_RESULT_BEFORE.search(before) and EVIDENCE_RESULT_FIELD.match(after))):
+                continue
+            if ORIGINAL_UNAVAILABLE.match(after):
+                continue
+            absent_test = EVIDENCE_NOT_RUN_BEFORE.search(before) or EVIDENCE_NOT_RUN_AFTER.match(after)
+            # A heading can be followed by a subjectless status (“本段未记检查结果”).
+            # If the next clause names another test, it cannot qualify this one.
+            has_adjacent_clause = index + 2 < len(clauses) and clauses[index + 1] in {",", "\n"}
+            if EVIDENCE_FIELD_ONLY.fullmatch(after) and has_adjacent_clause:
+                status = STATUS_PREAMBLE.sub("", compact(clauses[index + 2]), count=1)
+                if EVIDENCE_NO_RESULT_AFTER.fullmatch(status) or ORIGINAL_UNAVAILABLE.fullmatch(status):
+                    continue
+                absent_test = absent_test or EVIDENCE_NOT_RUN_AFTER.fullmatch(status)
+            if absent_test and (measurement or not row["patient_report"]
+                                or not EVIDENCE_PATIENT_ACCOUNT.search(clause + absent_test[0])):
+                continue
+            if measurement:
+                prefix = raw[:offsets[mention.start()]]
+                suffix = raw[offsets[mention.end() - 1] + 1:]
+                structured = row["locator"].endswith(STRUCTURED_NUMBER_FIELDS)
+                if _has_anchored_result(prefix, suffix, structured=structured):
+                    return True
+                if (has_adjacent_clause and RESULT_LABEL_ONLY.fullmatch(suffix)
+                        and _has_anchored_result("", clauses[index + 2].casefold(), structured=False)):
+                    return True
+                continue
+            return True
+    return False
+
+
 def match_clinical(
     excerpts: list[RecordExcerpt], card: Card | None, term: str, *, glucose: GlucoseSelector | None = None,
+    measurement: bool = False,
 ) -> list[RecordExcerpt]:
     if glucose:
-        pattern = GLUCOSE_PATTERNS[glucose]
-        matched = []
-        for row in excerpts:
-            text = _glucose_text(row["text"])
-            if pattern.search(text) or (glucose == "post-meal" and TIMED_AFTER_MEAL.search(text)):
-                matched.append(row)
-        return matched
-    terms = [compact(value) for value in card.terms] if card else [term] if term else []
-    if not terms:
-        return excerpts
-    return [row for row in excerpts if any(term in compact(row["text"]) for term in terms)]
+        indicator = GLUCOSE_PATTERNS[glucose]
+        if glucose == "post-meal":
+            indicator = re.compile(indicator.pattern + "|" + TIMED_AFTER_MEAL.pattern)
+    else:
+        terms = [compact(value) for value in card.terms] if card else [term] if term else []
+        if not terms:
+            return excerpts
+        pattern = "|".join(re.escape(value) for value in sorted(terms, key=len, reverse=True))
+        # A private literal may begin with a measurement interval. Its first
+        # digit cannot be part of a longer integer or decimal in the excerpt.
+        indicator = re.compile(rf"(?<!\d){pattern}" if not card and term[0].isdecimal() else pattern)
+    return [row for row in excerpts if _eligible_evidence_mention(row, indicator, glucose=glucose, measurement=measurement)]
 
 
 def _display_time(value: str) -> str:

@@ -8,9 +8,11 @@ import re
 import secrets
 import sqlite3
 import time
+from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
+from threading import Lock
 from typing import Literal, TypedDict
 
 from anyio import move_on_after, to_thread
@@ -22,6 +24,7 @@ from .clinical_rag import (
     GLUCOSE_TOPIC,
     MEDICAL_DECISION,
     PUBLIC_REFERENCE,
+    RESULT_REQUEST,
     Citation,
     ExplicitIndicator,
     active_clinical_card,
@@ -34,14 +37,25 @@ from .clinical_rag import (
     knowledge_citation,
     match_clinical,
     needs_separate_indicators,
+    recalled_indicator,
     record_citation,
+    remember_indicator,
+    requested_result_topics,
+    scoped_indicator_followup,
     scoped_indicators,
     sources_for_topic,
 )
 from .clinical_records import ClinicalRead, RecordKind, read_hospital_excerpts
 from .discharge import VisitAuthority, hospital_namespace
+from .doctor_source_learning import reviewed_source_names, source_lookup
 from .handoff import HospitalDataError, HospitalReader
-from .handoff_store import ClinicalQuery, ClinicalSource, GlucoseLookup, GlucoseSelector
+from .handoff_store import (
+    ClinicalQuery,
+    ClinicalSource,
+    GlucoseLookup,
+    GlucoseSelector,
+    IndicatorLookup,
+)
 from .learning import base_topic
 from .pilot_cadence import FollowupCadence
 from .pilot_evidence_planning import (
@@ -54,6 +68,8 @@ from .pilot_store import PilotStore
 from .store import WorkflowError, utc_now
 
 CONTEXT_SECONDS = 15 * 60
+LITERAL_CONTEXT_SECONDS = 5 * 60
+LITERAL_CONTEXT_LIMIT = 64
 FINAL_CHECK_SECONDS = 0.5
 TREND_LABELS = {"better": "好些了", "same": "差不多", "worse": "变重了", "unsure": "说不清"}
 CURRENT_PATIENT_SOURCE = re.compile(
@@ -114,8 +130,28 @@ class EvidenceScope:
     reports: list[Citation]
 
 
+@dataclass(frozen=True)
+class LiteralReadback:
+    until: float
+    title: str
+    term: str
+    kind: RecordKind
+    origin: tuple[str, str]
+
+
 def _patient_groups(scope: EvidenceScope) -> list[SourceGroup]:
     return [{"kind": "patient", "state": "available" if scope.reports else "empty", "citations": scope.reports}]
+
+
+def _indicator_clarification(scope: EvidenceScope) -> dict:
+    return {"sources": _patient_groups(scope), "topic_groups": [], "next_step": "请写明要核对的指标和来源。"}
+
+
+def _citation_origin(citation: Citation) -> tuple[str, str]:
+    locator = citation["reference"].split(":", 1)[1].rsplit("@", 1)[0]
+    # The field position can change in a later revision of the same source document.
+    resource = re.split(r"\.content\[|\.item\[|\.description$", locator, maxsplit=1)[0]
+    return resource, citation.get("encounter", "")
 
 
 def _question_excluding_patient_source(question: str) -> str | None:
@@ -225,15 +261,50 @@ def _indicator_title(query: ClinicalQuery | None, topic: str, default: str) -> s
 
 class PilotEvidence:
     def __init__(self, store: PilotStore, cadence: FollowupCadence, hospital: HospitalReader | None, *, enabled: bool,
-                 planning: EvidencePlanning | None = None):
+                 planning: EvidencePlanning | None = None, source_names: dict[str, RecordKind] | None = None):
         self.store = store
         self.planning = planning
         self.execution = planning or EvidencePlanning()
+        self.source_names = reviewed_source_names() if source_names is None else dict(source_names)
         self._context_key = secrets.token_bytes(32)
+        self._literal_context_lock = Lock()
+        self._literal_context: OrderedDict[str, LiteralReadback] = OrderedDict()
         self.cadence = cadence
         self.hospital = hospital
         self.enabled = enabled
         self.namespace = hospital_namespace(hospital.base) if hospital else ""
+
+    def _expire_literal_context(self, now: float) -> None:
+        while self._literal_context and next(iter(self._literal_context.values())).until <= now:
+            self._literal_context.popitem(last=False)
+
+    def _remember_literals(self, session: str, proof: str, positions: list[IndicatorLookup],
+                           items: list[ExplicitIndicator], groups: list[dict]) -> None:
+        with self._literal_context_lock:
+            now = time.monotonic()
+            self._expire_literal_context(now)
+            for position, item, group in zip(positions, items, groups, strict=True):
+                if position.get("topic") or not item.term or len(item.sources) != 1 or explicit_glucose_selector(item.title):
+                    continue
+                [kind] = item.sources
+                if kind not in ("record", "followup"):
+                    continue
+                [lane] = group["sources"]
+                if len(lane["citations"]) != 1 or not lane["citations"][0].get("encounter"):
+                    continue
+                handle = secrets.token_hex(12)
+                key = _context_signature(self._context_key, session, proof, f"literal:{handle}")
+                position["handle"] = handle
+                self._literal_context[key] = LiteralReadback(now + LITERAL_CONTEXT_SECONDS, item.title, item.term,
+                                                             kind, _citation_origin(lane["citations"][0]))
+                if len(self._literal_context) > LITERAL_CONTEXT_LIMIT:
+                    self._literal_context.popitem(last=False)
+
+    def _recalled_literal(self, session: str, proof: str, handle: str) -> LiteralReadback | None:
+        key = _context_signature(self._context_key, session, proof, f"literal:{handle}")
+        with self._literal_context_lock:
+            self._expire_literal_context(time.monotonic())
+            return self._literal_context.get(key)
 
     def _snapshot(self, db: sqlite3.Connection, session: str, target: EvidenceTarget) -> EvidenceScope:
         actor = self.store._actor(db, session, "doctor")
@@ -264,8 +335,10 @@ class PilotEvidence:
                                             current.get("captured_at") or current["at"], item["day"]))
             proof = self.cadence._review_draft_basis(db, actor, row, target.item, evidence, versions)
         withdrawn = bool(row["withdrawn"])
-        proof = hashlib.sha256(f"{proof}:{withdrawn}".encode()).hexdigest()
-        return EvidenceScope(proof, self.store._bound_source(db, target.visit, target.revision), withdrawn, reports)
+        binding = self.store._bound_source(db, target.visit, target.revision)
+        authority = self.store._reply_draft_scope(db, actor, target.visit, binding)
+        proof = hashlib.sha256(f"{proof}:{withdrawn}:{authority}".encode()).hexdigest()
+        return EvidenceScope(proof, binding, withdrawn, reports)
 
     def current(self, session: str, target: EvidenceTarget, proof: str = "", *, audit: bool = False,
                 receipts: tuple[str, ...] = (), deadline: float | None = None) -> EvidenceScope:
@@ -312,10 +385,12 @@ class PilotEvidence:
 
     @staticmethod
     def _hospital_group(kind: RecordKind, read: ClinicalRead, target: EvidenceTarget,
-                        topic: str, term: str, *, glucose: GlucoseSelector | None = None) -> SourceGroup:
+                        topic: str, term: str, *, glucose: GlucoseSelector | None = None,
+                        measurement: bool = False) -> SourceGroup:
         if read["state"] != "live":
             return {"kind": kind, "state": read["state"], "citations": []}
-        matching = match_clinical(read["excerpts"], active_clinical_card(topic), term, glucose=glucose)
+        matching = match_clinical(read["excerpts"], active_clinical_card(topic), term,
+                                  glucose=glucose, measurement=measurement)
         citations = []
         for row in matching[:2]:
             citation = record_citation(target.revision, kind, read, row)
@@ -333,7 +408,8 @@ class PilotEvidence:
         return reads
 
     async def _grouped_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery,
-                              verify: Callable[[], None], receipts: list[str], deadline: float) -> dict:
+                              verify: Callable[[], None], receipts: list[str], deadline: float, *,
+                              question: str) -> dict:
         by_topic = {topic: sources_for_topic(query, topic) for topic in query.get("topics", [])}
         if query.get("choose_topic"):
             options = [
@@ -344,6 +420,7 @@ class PilotEvidence:
                     "next_step": "请写明要先核对的指标和来源。"}
 
         cards = {topic: card for topic in by_topic if (card := active_clinical_card(topic))}
+        results_requested = requested_result_topics(question, list(by_topic))
         plan = _indicator_plan([by_topic[topic] for topic in cards])
         reads = await self._read_plan(scope, plan, verify, receipts, deadline)
         groups = []
@@ -354,7 +431,8 @@ class PilotEvidence:
                                "note": "这个指标的本地资料待复核。可以写明名称，单独核对院内原文。"})
                 continue
             glucose = glucose_selector_for(query, topic)
-            lanes = [self._hospital_group(kind, reads[kind], target, topic, "", glucose=glucose)
+            lanes = [self._hospital_group(kind, reads[kind], target, topic, "", glucose=glucose,
+                                          measurement=topic in results_requested)
                      for kind in plan.required if kind in wanted]
             if "knowledge" in wanted:
                 lanes.append({"kind": "knowledge", "state": "available", "citations": [knowledge_citation(card)]})
@@ -364,14 +442,16 @@ class PilotEvidence:
                 "next_step": _hospital_next_step(reads)}
 
     async def _explicit_answer(self, scope: EvidenceScope, target: EvidenceTarget, items: list[ExplicitIndicator],
-                               verify: Callable[[], None], receipts: list[str], deadline: float) -> dict:
+                               verify: Callable[[], None], receipts: list[str], deadline: float, *,
+                               measurement: bool = False) -> dict:
         plan = _indicator_plan([item.sources for item in items])
         reads = await self._read_plan(scope, plan, verify, receipts, deadline)
         groups = []
         for index, item in enumerate(items, 1):
             lanes = [
                 self._hospital_group(kind, reads[kind], target, "", item.term,
-                                     glucose=item.glucose or explicit_glucose_selector(item.title))
+                                     glucose=item.glucose or explicit_glucose_selector(item.title),
+                                     measurement=measurement or item.requires_result)
                 for kind in plan.required if kind in item.sources
             ]
             if "knowledge" in item.sources:
@@ -382,6 +462,19 @@ class PilotEvidence:
                            "sources": lanes, "note": _encounter_note(lanes)})
         return {"sources": _patient_groups(scope) if plan.required else [], "topic_groups": groups,
                 "next_step": _hospital_next_step(reads)}
+
+    async def _literal_answer(self, scope: EvidenceScope, target: EvidenceTarget, literal: LiteralReadback,
+                              verify: Callable[[], None], receipts: list[str], deadline: float, *, measurement: bool) -> dict:
+        kind = literal.kind
+        reads = await self._read_plan(scope, _indicator_plan([[kind]]), verify, receipts, deadline)
+        lane = self._hospital_group(kind, reads[kind], target, "", literal.term, measurement=measurement)
+        citations = lane["citations"]
+        if (reads[kind]["state"] == "live" and (citations or not measurement)
+                and (len(citations) != 1 or _citation_origin(citations[0]) != literal.origin)):
+            return _indicator_clarification(scope)
+        return {"sources": _patient_groups(scope), "topic_groups": [
+            {"topic": "indicator-1", "title": literal.title, "sources": [lane], "note": ""},
+        ], "next_step": _hospital_next_step(reads)}
 
     async def _single_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery | None,
                              term: str, question: str, verify: Callable[[], None], receipts: list[str],
@@ -403,7 +496,8 @@ class PilotEvidence:
         if reads:
             plan = EvidenceReadPlan(reads, dict.fromkeys(reads, 1))
             results = await self._read_plan(scope, plan, verify, receipts, deadline)
-            groups.extend(self._hospital_group(kind, result, target, topic, term, glucose=glucose)
+            measurement = bool(RESULT_REQUEST.search(question))
+            groups.extend(self._hospital_group(kind, result, target, topic, term, glucose=glucose, measurement=measurement)
                           for kind, result in results.items())
         if query and have_indicator:
             groups.append({"kind": "knowledge", "state": "available" if card else "empty",
@@ -467,7 +561,7 @@ class PilotEvidence:
         reads_until = deadline - min(FINAL_CHECK_SECONDS, PLAN_SECONDS / 4)
         scope = await self._current_before(deadline, session, target)
         prior = _previous_query(self._context_key, session, scope.proof, continuation)
-        question = question.replace("院内问卷", "院内随访问卷")
+        question = source_lookup(question, self.source_names).replace("院内问卷", "院内随访问卷")
         medical_decision = MEDICAL_DECISION.search(question)
         without_patient = _question_excluding_patient_source(question)
         patient_remainder = None
@@ -482,7 +576,10 @@ class PilotEvidence:
         is_new_pair = len(named_pair) == 2
         old_pair = prior.get("glucose_pair", []) if prior and not medical_decision else []
         requested_pair = named_pair if is_new_pair else glucose_pair_followup(question, old_pair) if old_pair else None
+        positions = prior.get("indicator_positions", []) if prior and not medical_decision and not indicators else []
+        contextual = scoped_indicator_followup(question, positions) if positions else None
         remembered: ClinicalQuery | None = query or prior
+        initial_positions: list[IndicatorLookup] = []
         receipts: list[str] = []
 
         def verify() -> None:
@@ -505,7 +602,8 @@ class PilotEvidence:
                                       item["sources"], item["selector"])
                     for item in requested_pair
                 ]
-                result = await self._explicit_answer(scope, target, items, verify, receipts, reads_until)
+                result = await self._explicit_answer(scope, target, items, verify, receipts, reads_until,
+                                                     measurement=bool(RESULT_REQUEST.search(question)))
             else:
                 result = {"sources": _patient_groups(scope), "topic_groups": [],
                           "next_step": "请写明查前者还是后者。"}
@@ -517,19 +615,35 @@ class PilotEvidence:
             remembered = None
         elif indicators:
             result = await self._explicit_answer(scope, target, indicators, verify, receipts, reads_until)
-            # Ask for the names again on an ambiguous follow-up without persisting a private lookup term.
-            remembered = {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True}
+            initial_positions = [remember_indicator(item) for item in indicators]
+            remembered = {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True,
+                          "indicator_positions": initial_positions}
+        elif contextual is not None:
+            position = contextual[0] if contextual else None
+            handle = position.get("handle", "") if position else ""
+            if position and (indicator := recalled_indicator(position)):
+                result = await self._explicit_answer(scope, target, [indicator], verify, receipts, reads_until,
+                                                     measurement=bool(RESULT_REQUEST.search(question)))
+            elif handle and (literal := self._recalled_literal(session, scope.proof, handle)):
+                measurement = bool(RESULT_REQUEST.search(question))
+                result = await self._literal_answer(scope, target, literal, verify, receipts, reads_until,
+                                                    measurement=measurement)
+            else:
+                result = _indicator_clarification(scope)
+            remembered = prior
         elif question and not medical_decision and needs_separate_indicators(question):
             result = {"sources": _patient_groups(scope), "topic_groups": [],
                       "next_step": "请分别写明每次要核对的指标和来源，再查证。"}
             remembered = None
         elif query and query.get("topics"):
-            result = await self._grouped_answer(scope, target, query, verify, receipts, reads_until)
+            result = await self._grouped_answer(scope, target, query, verify, receipts, reads_until, question=question)
             if query.get("choose_topic") and prior and query.get("topics") == prior.get("topics"):
                 remembered = prior
         else:
             result = await self._single_answer(scope, target, query, term, question, verify, receipts, reads_until)
         # Verify the same assignment and evidence after I/O and audit only the scope.
         await self._current_before(deadline, session, target, scope.proof, audit=True, receipts=tuple(receipts))
+        if initial_positions:
+            self._remember_literals(session, scope.proof, initial_positions, indicators, result["topic_groups"])
         return {**result, "scope": scope.proof,
                 "continuation": _continuation(self._context_key, session, scope.proof, remembered)}

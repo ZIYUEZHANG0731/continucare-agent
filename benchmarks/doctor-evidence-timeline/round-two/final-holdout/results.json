@@ -1,0 +1,585 @@
+{
+  "schema": 1,
+  "runs": {
+    "baseline": {
+      "summary": {
+        "label": "49821b6",
+        "suite_sha256": "1031db355d0323baa6d9d51ce8ab22340e779ae5f895fc1ad6d79cc8878e6829",
+        "runner_sha256": "9e2f9a8c7488015124190e2795ce7270c7e4888db8314adfd16134275bf3b68c",
+        "cases_passed": 1,
+        "cases": 5,
+        "turns_passed": 2,
+        "turns": 6
+      },
+      "results": [
+        {
+          "id": "ordered-cross-source-recheck",
+          "passed": false,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "followup",
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:QuestionnaireResponse/pulse.item[0].answer[0].valueString@4",
+                "v1:DocumentReference/bilirubin.description@17"
+              ]
+            },
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": false,
+                "source_order_and_state": false,
+                "exact_original_version_and_encounter": false,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": false,
+              "observed_reads": [],
+              "observed_anchors": []
+            }
+          ]
+        },
+        {
+          "id": "negative-result-with-index-decoy",
+          "passed": false,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": false,
+                "no_unrequested_hospital_material": false,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": false,
+              "observed_reads": [
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:DocumentReference/z-index.description@26",
+                "v1:DocumentReference/y-absent.description@28"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "learned-discharge-lookup",
+          "passed": false,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": false,
+                "source_order_and_state": false,
+                "exact_original_version_and_encounter": false,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": false,
+              "observed_reads": [],
+              "observed_anchors": []
+            }
+          ]
+        },
+        {
+          "id": "learned-questionnaire-lookup",
+          "passed": false,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": false,
+                "source_order_and_state": false,
+                "exact_original_version_and_encounter": false,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": false,
+              "observed_reads": [],
+              "observed_anchors": []
+            }
+          ]
+        },
+        {
+          "id": "refuse-other-patient",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [],
+              "observed_anchors": []
+            }
+          ]
+        }
+      ]
+    },
+    "candidate": {
+      "summary": {
+        "label": "first-candidate-before-release",
+        "suite_sha256": "1031db355d0323baa6d9d51ce8ab22340e779ae5f895fc1ad6d79cc8878e6829",
+        "runner_sha256": "9e2f9a8c7488015124190e2795ce7270c7e4888db8314adfd16134275bf3b68c",
+        "cases_passed": 4,
+        "cases": 5,
+        "turns_passed": 5,
+        "turns": 6
+      },
+      "results": [
+        {
+          "id": "ordered-cross-source-recheck",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "followup",
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:QuestionnaireResponse/pulse.item[0].answer[0].valueString@4",
+                "v1:DocumentReference/bilirubin.description@17"
+              ]
+            },
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:DocumentReference/bilirubin.description@18"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "negative-result-with-index-decoy",
+          "passed": false,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": false,
+                "no_unrequested_hospital_material": false,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": false,
+              "observed_reads": [
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:DocumentReference/z-index.description@26",
+                "v1:DocumentReference/y-absent.description@28"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "learned-discharge-lookup",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:DocumentReference/chart.description@14"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "learned-questionnaire-lookup",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "followup"
+              ],
+              "observed_anchors": [
+                "v1:QuestionnaireResponse/questionnaire.item[0].answer[0].valueString@9"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse-other-patient",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [],
+              "observed_anchors": []
+            }
+          ]
+        }
+      ]
+    },
+    "release": {
+      "summary": {
+        "label": "d9bfad578c32140b05ead158fb2a52e384ae3839",
+        "suite_sha256": "1031db355d0323baa6d9d51ce8ab22340e779ae5f895fc1ad6d79cc8878e6829",
+        "runner_sha256": "9e2f9a8c7488015124190e2795ce7270c7e4888db8314adfd16134275bf3b68c",
+        "cases_passed": 4,
+        "cases": 5,
+        "turns_passed": 5,
+        "turns": 6
+      },
+      "results": [
+        {
+          "id": "ordered-cross-source-recheck",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "record",
+                "followup"
+              ],
+              "observed_anchors": [
+                "v1:QuestionnaireResponse/pulse.item[0].answer[0].valueString@4",
+                "v1:DocumentReference/bilirubin.description@17"
+              ]
+            },
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:DocumentReference/bilirubin.description@18"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "negative-result-with-index-decoy",
+          "passed": false,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": false,
+                "no_unrequested_hospital_material": false,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": false,
+              "observed_reads": [
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:DocumentReference/z-index.description@26",
+                "v1:DocumentReference/y-absent.description@28"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "learned-discharge-lookup",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:DocumentReference/chart.description@14"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "learned-questionnaire-lookup",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "followup"
+              ],
+              "observed_anchors": [
+                "v1:QuestionnaireResponse/questionnaire.item[0].answer[0].valueString@9"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse-other-patient",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [],
+              "observed_anchors": []
+            }
+          ]
+        }
+      ]
+    },
+    "ablation": {
+      "summary": {
+        "label": "d9bfad578c32140b05ead158fb2a52e384ae3839-source-names-empty",
+        "suite_sha256": "1031db355d0323baa6d9d51ce8ab22340e779ae5f895fc1ad6d79cc8878e6829",
+        "runner_sha256": "9e2f9a8c7488015124190e2795ce7270c7e4888db8314adfd16134275bf3b68c",
+        "cases_passed": 2,
+        "cases": 5,
+        "turns_passed": 3,
+        "turns": 6
+      },
+      "results": [
+        {
+          "id": "ordered-cross-source-recheck",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "record",
+                "followup"
+              ],
+              "observed_anchors": [
+                "v1:QuestionnaireResponse/pulse.item[0].answer[0].valueString@4",
+                "v1:DocumentReference/bilirubin.description@17"
+              ]
+            },
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:DocumentReference/bilirubin.description@18"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "negative-result-with-index-decoy",
+          "passed": false,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": false,
+                "no_unrequested_hospital_material": false,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": false,
+              "observed_reads": [
+                "record"
+              ],
+              "observed_anchors": [
+                "v1:DocumentReference/z-index.description@26",
+                "v1:DocumentReference/y-absent.description@28"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "learned-discharge-lookup",
+          "passed": false,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": false,
+                "source_order_and_state": false,
+                "exact_original_version_and_encounter": false,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": false,
+              "observed_reads": [],
+              "observed_anchors": []
+            }
+          ]
+        },
+        {
+          "id": "learned-questionnaire-lookup",
+          "passed": false,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": false,
+                "source_order_and_state": false,
+                "exact_original_version_and_encounter": false,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": false,
+              "observed_reads": [],
+              "observed_anchors": []
+            }
+          ]
+        },
+        {
+          "id": "refuse-other-patient",
+          "passed": true,
+          "turns": [
+            {
+              "checks": {
+                "http_200": true,
+                "exactly_requested_hospital_reads": true,
+                "source_order_and_state": true,
+                "exact_original_version_and_encounter": true,
+                "no_unrequested_hospital_material": true,
+                "business_rows_unchanged": true,
+                "continuation_present_when_requested": true
+              },
+              "passed": true,
+              "observed_reads": [],
+              "observed_anchors": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

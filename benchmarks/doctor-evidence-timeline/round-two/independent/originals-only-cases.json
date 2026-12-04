@@ -1,0 +1,121 @@
+{
+  "draft": "合成查证回复草稿待签。",
+  "selection": [
+    2,
+    5
+  ],
+  "cases": [
+    {
+      "id": "R01",
+      "records": [
+        {
+          "id": "r3-original-imaging-catalog",
+          "version": "7",
+          "date": "2026-11-25T11:40:00+08:00",
+          "text": "出院材料目录：包含下肢静脉超声一项，目录只列项目名称。"
+        },
+        {
+          "id": "r3-original-imaging-ordered",
+          "version": "8",
+          "date": "2026-11-25T11:30:00+08:00",
+          "text": "下肢静脉超声：仅有申请，尚无可引用的检查报告。"
+        },
+        {
+          "id": "r3-original-imaging-unavailable",
+          "version": "9",
+          "date": "2026-11-25T11:20:00+08:00",
+          "text": "交班备注：下肢静脉超声原报告未调到，本段未记检查结果。"
+        },
+        {
+          "id": "r3-original-imaging-planned",
+          "version": "11",
+          "date": "2026-11-25T11:10:00+08:00",
+          "text": "复诊时请携带下肢静脉超声结果，本条没有抄录检查结论。"
+        },
+        {
+          "id": "r3-original-imaging-negative",
+          "version": "5",
+          "date": "2026-11-25T08:20:00+08:00",
+          "text": "下肢静脉超声：未见深静脉血栓形成。"
+        }
+      ],
+      "questionnaires": [],
+      "steps": [
+        {
+          "id": "signed_negative_after_catalog",
+          "question": "请把出院病历里关于下肢静脉超声的检查结果原句和出处找一下。",
+          "reads": [
+            "record"
+          ],
+          "exact": [
+            "r3-original-imaging-negative"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "records": [
+        {
+          "id": "r3-original-co2-empty",
+          "version": "4",
+          "date": "2026-11-25T09:10:00+08:00",
+          "text": "监测交班表仅列项目：呼气末二氧化碳，结果栏空白。"
+        },
+        {
+          "id": "r3-original-co2-other-number",
+          "version": "2",
+          "date": "2026-11-25T09:05:00+08:00",
+          "text": "床旁呼吸频率：17 次/分；呼气末二氧化碳未测。"
+        },
+        {
+          "id": "r3-original-co2-reportless",
+          "version": "8",
+          "date": "2026-11-25T09:00:00+08:00",
+          "text": "出院文件备注：呼气末二氧化碳无检查报告。"
+        }
+      ],
+      "questionnaires": [],
+      "steps": [
+        {
+          "id": "unmeasured_with_other_number",
+          "question": "只核对出院病历里关于呼气末二氧化碳的数值和原文。",
+          "reads": [
+            "record"
+          ],
+          "exact": []
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "records": [
+        {
+          "id": "r3-original-artery-other-number",
+          "version": "7",
+          "date": "2026-11-25T12:30:00+08:00",
+          "text": "腘动脉峰值流速：57.80 cm/s；胫前动脉峰值流速未测得。"
+        },
+        {
+          "id": "r3-original-artery-measured",
+          "version": "6",
+          "date": "2026-11-25T08:55:00+08:00",
+          "text": "胫前动脉峰值流速：42.50 cm/s；腓动脉未能清楚显示。"
+        }
+      ],
+      "questionnaires": [],
+      "steps": [
+        {
+          "id": "actual_value_with_neighbor_absence",
+          "question": "出院病历里关于胫前动脉峰值流速的数值，麻烦按原件来。",
+          "reads": [
+            "record"
+          ],
+          "exact": [
+            "r3-original-artery-measured"
+          ]
+        }
+      ]
+    }
+  ]
+}

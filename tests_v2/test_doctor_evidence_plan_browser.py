@@ -14,6 +14,7 @@ from test_patient_discharge import hospital_bundle
 from test_pilot_evidence import LOCAL_QUOTE
 from test_pilot_evidence_planning import Choice
 
+from continucare_v2.clinical_rag import CLINICAL_RELEASE
 from continucare_v2.discharge import read_visit
 from continucare_v2.handoff import HospitalReader
 from continucare_v2.pilot_evidence_planning import EvidencePlanning
@@ -211,7 +212,7 @@ def test_doctor_can_recheck_one_exact_measurement_without_losing_reply(browser, 
             case = page.locator("#checkin-" + item)
             draft = case.get_by_label("写下给患者的近况回复")
             draft.fill("合成未签发回复。")
-            draft.evaluate("node => node.setSelectionRange(1, 4)")
+            draft.evaluate("node => { window.exactMeasurementDraft = node; node.setSelectionRange(1, 4); }")
             panel = case.locator(".case-evidence")
             with page.expect_response("**/evidence") as opened:
                 panel.get_by_text("核对依据", exact=True).press("Enter")
@@ -249,8 +250,21 @@ def test_doctor_can_recheck_one_exact_measurement_without_losing_reply(browser, 
             expect(panel.get_by_text(exact, exact=True)).to_have_count(0)
             assert reads - before == {"record": 3, "followup": 1}
             query("后者的原文")
-            expect(panel.get_by_text("如需核对院内资料，请写明指标名称。", exact=True)).to_be_visible()
+            public_card = CLINICAL_RELEASE.get("a1c")
+            assert public_card is not None
+            public_result = panel.get_by_role("region", name=public_card.title, exact=True)
+            public_result.get_by_text("医学出处 · 1 条", exact=True).press("Enter")
+            expect(public_result.get_by_text(public_card.summary, exact=True)).to_be_visible()
+            expect(public_result.get_by_text(public_card.section, exact=True)).to_be_visible()
+            expect(public_result.get_by_role("link", name=f"{public_card.publisher}｜{public_card.source_title}")
+                   ).to_have_attribute("href", public_card.url)
+            expect(public_result.get_by_text(
+                f"knowledge:{public_card.version}:{public_card.id}:{public_card.digest[:12]}", exact=True)).to_be_visible()
+            expect(panel.get_by_role("region", name="血清肌酐", exact=True)).to_have_count(0)
             assert reads - before == {"record": 3, "followup": 1}
+            expect(draft).to_have_value("合成未签发回复。")
+            assert draft.evaluate("node => node === window.exactMeasurementDraft && node.selectionStart === 1 && node.selectionEnd === 4")
+            assert not store.checkins(patient, visit)["entries"][0].get("reply")
             for wording in ("查出院小结里的餐后血糖原文。", "刚才那项原文再查。"):
                 query(wording)
                 expect(panel.get_by_text("餐后血糖", exact=True)).to_be_visible()

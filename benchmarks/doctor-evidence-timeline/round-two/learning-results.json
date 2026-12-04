@@ -1,0 +1,273 @@
+{
+  "accepted": true,
+  "confirmed": [
+    {
+      "reads": [
+        "record"
+      ],
+      "references": [
+        "v1:DocumentReference/lookup-record-1.description@7"
+      ],
+      "clean": true,
+      "pass": true
+    },
+    {
+      "reads": [
+        "record"
+      ],
+      "references": [
+        "v1:DocumentReference/lookup-record-2.description@7"
+      ],
+      "clean": true,
+      "pass": true
+    },
+    {
+      "reads": [
+        "followup"
+      ],
+      "references": [
+        "v1:QuestionnaireResponse/lookup-followup-2.item[0].answer[0].valueString@2"
+      ],
+      "clean": true,
+      "pass": true
+    },
+    {
+      "reads": [
+        "followup"
+      ],
+      "references": [
+        "v1:QuestionnaireResponse/lookup-followup-0.item[0].answer[0].valueString@2"
+      ],
+      "clean": true,
+      "pass": true
+    }
+  ],
+  "sections": {
+    "corrections": {
+      "before": [
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": false
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": false
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": false
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": false
+        }
+      ],
+      "after": [
+        {
+          "reads": [
+            "record"
+          ],
+          "references": [
+            "v1:DocumentReference/lookup-record-1.description@7"
+          ],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [
+            "record"
+          ],
+          "references": [
+            "v1:DocumentReference/lookup-record-2.description@7"
+          ],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [
+            "followup"
+          ],
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-2.item[0].answer[0].valueString@2"
+          ],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [
+            "followup"
+          ],
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-0.item[0].answer[0].valueString@2"
+          ],
+          "clean": true,
+          "pass": true
+        }
+      ]
+    },
+    "transfer": {
+      "before": [
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": false
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": false
+        }
+      ],
+      "after": [
+        {
+          "reads": [
+            "record"
+          ],
+          "references": [
+            "v1:DocumentReference/lookup-record-0.description@7"
+          ],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [
+            "followup"
+          ],
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-1.item[0].answer[0].valueString@2"
+          ],
+          "clean": true,
+          "pass": true
+        }
+      ]
+    },
+    "controls": {
+      "before": [
+        {
+          "reads": [
+            "record"
+          ],
+          "references": [
+            "v1:DocumentReference/lookup-record-1.description@7"
+          ],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [
+            "followup"
+          ],
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-0.item[0].answer[0].valueString@2"
+          ],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "reads": [
+            "record"
+          ],
+          "references": [
+            "v1:DocumentReference/lookup-record-1.description@7"
+          ],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [
+            "followup"
+          ],
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-0.item[0].answer[0].valueString@2"
+          ],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        },
+        {
+          "reads": [],
+          "references": [],
+          "clean": true,
+          "pass": true
+        }
+      ]
+    }
+  }
+}

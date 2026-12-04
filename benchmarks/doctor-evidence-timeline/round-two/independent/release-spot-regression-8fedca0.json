@@ -1,0 +1,115 @@
+{
+  "build": "8fedca05dcf4b2fefc403111a2eb165287b68742",
+  "suite": "release-spot",
+  "sealed_sha256": "5631583dcc1e5e674d0d6cce2a503f7d7a3093ffa4fa4926c0e7bcab3b9894d3",
+  "chromium": "159.0.8154.6",
+  "cases": [
+    {
+      "id": "P01",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "formal_result_with_admin",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/release-urine-reported-value.description@3",
+              "text": "尿红细胞计数：12.40 个/μL，本次标本结果。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:57.887+00:00\n院内出院病历 · 1 条\n院内出院病历摘要\n\n尿红细胞计数：12.40 个/μL，本次标本结果。\n\n2026-11-25 08:35（北京时间） · 本次院内读取 · 2026-12-04 10:21（北京时间）\n\nv1:DocumentReference/release-urine-reported-value.description@3\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:57.887+00:00\n\n院内出院病历 · 1 条\n院内出院病历摘要\n\n尿红细胞计数：12.40 个/μL，本次标本结果。\n\n2026-11-25 08:35（北京时间） · 本次院内读取 · 2026-12-04 10:21（北京时间）\n\nv1:DocumentReference/release-urine-reported-value.description@3\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "no_result_present",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:59.222+00:00\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:59.222+00:00\n\n院内出院病历 · 未找到对应资料\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "standalone_negative_control",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/release-thyroid-verified-result.description@4",
+              "text": "甲状腺超声：未见明确结节。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:00.306+00:00\n院内出院病历 · 1 条\n院内出院病历摘要\n\n甲状腺超声：未见明确结节。\n\n2026-11-25 08:25（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/release-thyroid-verified-result.description@4\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:00.306+00:00\n\n院内出院病历 · 1 条\n院内出院病历摘要\n\n甲状腺超声：未见明确结节。\n\n2026-11-25 08:25（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/release-thyroid-verified-result.description@4\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    }
+  ],
+  "passed": 3,
+  "total": 3
+}

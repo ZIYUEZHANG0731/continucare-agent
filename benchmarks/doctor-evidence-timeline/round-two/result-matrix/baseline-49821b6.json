@@ -1,0 +1,286 @@
+{
+  "build": "49821b6",
+  "protocol_sha256": "3993bb9c10414660a0bf2ad63c4f50c7201c47392babeb6a57685ed69115be63",
+  "harness_sha256": "e581c0ad83b49b491c664dacd63ae6731318e46c2f8e128053bfe2aa0da7e95d",
+  "chromium": "159.0.8154.6",
+  "passed": 0,
+  "total": 8,
+  "cases": [
+    {
+      "id": "M01",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "record-direct-quantity",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "如需核对院内资料，请写明指标名称。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:59.091+00:00\n如需核对院内资料，请写明指标名称。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:59.091+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "record-neighbor-quantity-without-target",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/m01-sodium-neighbor.description@9",
+              "text": "血清钠未出结果；血清钾：4.19 mmol/L。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:59.091+00:00\n院内出院病历 · 1 条\n院内出院病历摘要\n\n血清钠未出结果；血清钾：4.19 mmol/L。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/m01-sodium-neighbor.description@9\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:21:59.091+00:00\n\n院内出院病历 · 1 条\n院内出院病历摘要\n\n血清钠未出结果；血清钾：4.19 mmol/L。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/m01-sodium-neighbor.description@9\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "questionnaire-structured-quantity",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "followup": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/m02-resting-rate.item[0].answer[0].valueQuantity@4",
+              "text": "静息心率：<=72.5 次/分"
+            },
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/m02-rate-pending.item[0].answer[0].valueString@7",
+              "text": "静息心率安排补测；今日步数 4103。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:00.629+00:00\n院内随访问卷 · 2 条\n随访记录 · 患者自述\n\n静息心率：<=72.5 次/分\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m02-resting-rate.item[0].answer[0].valueQuantity@4\n\n院内就诊 Encounter/one\n\n随访记录 · 患者自述\n\n静息心率安排补测；今日步数 4103。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m02-rate-pending.item[0].answer[0].valueString@7\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:00.629+00:00\n\n院内随访问卷 · 2 条\n随访记录 · 患者自述\n\n静息心率：<=72.5 次/分\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m02-resting-rate.item[0].answer[0].valueQuantity@4\n\n院内就诊 Encounter/one\n\n随访记录 · 患者自述\n\n静息心率安排补测；今日步数 4103。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m02-rate-pending.item[0].answer[0].valueString@7\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "questionnaire-sibling-quantity-without-target",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true,
+            "no_excluded_field_visible": true
+          },
+          "http": 200,
+          "reads": {
+            "followup": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/m02-weight-missing.item[0].answer[0].valueString@8",
+              "text": "晨起体重尚未称量。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:00.629+00:00\n院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n晨起体重尚未称量。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m02-weight-missing.item[0].answer[0].valueString@8\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:00.629+00:00\n\n院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n晨起体重尚未称量。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m02-weight-missing.item[0].answer[0].valueString@8\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "record-observed-qualitative-negative",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/m03-urine-uncollected.description@8",
+              "text": "尿蛋白定性：本次未采样；采样条码末四位 4628。"
+            },
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/m03-urine-negative.description@5",
+              "text": "尿蛋白定性：阴性（-）。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:01.972+00:00\n院内出院病历 · 2 条\n院内出院病历摘要\n\n尿蛋白定性：本次未采样；采样条码末四位 4628。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/m03-urine-uncollected.description@8\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n尿蛋白定性：阴性（-）。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/m03-urine-negative.description@5\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:01.972+00:00\n\n院内出院病历 · 2 条\n院内出院病历摘要\n\n尿蛋白定性：本次未采样；采样条码末四位 4628。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/m03-urine-uncollected.description@8\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n尿蛋白定性：阴性（-）。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/m03-urine-negative.description@5\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "record-administrative-numbers-without-target",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/m03-insulin-admin.description@9",
+              "text": "空腹胰岛素：留样时段 08:30；申请单编号 492637。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:01.972+00:00\n院内出院病历 · 1 条\n院内出院病历摘要\n\n空腹胰岛素：留样时段 08:30；申请单编号 492637。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/m03-insulin-admin.description@9\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:01.972+00:00\n\n院内出院病历 · 1 条\n院内出院病历摘要\n\n空腹胰岛素：留样时段 08:30；申请单编号 492637。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:DocumentReference/m03-insulin-admin.description@9\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "questionnaire-observed-qualitative-positive",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "followup": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/m04-stool-positive.item[0].answer[0].valueString@4",
+              "text": "大便潜血：阳性（+）。"
+            },
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/m04-stool-no-report.item[0].answer[0].valueString@9",
+              "text": "大便潜血：回访时未收到报告。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:03.448+00:00\n院内随访问卷 · 2 条\n随访记录 · 患者自述\n\n大便潜血：阳性（+）。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m04-stool-positive.item[0].answer[0].valueString@4\n\n院内就诊 Encounter/one\n\n随访记录 · 患者自述\n\n大便潜血：回访时未收到报告。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m04-stool-no-report.item[0].answer[0].valueString@9\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:03.448+00:00\n\n院内随访问卷 · 2 条\n随访记录 · 患者自述\n\n大便潜血：阳性（+）。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m04-stool-positive.item[0].answer[0].valueString@4\n\n院内就诊 Encounter/one\n\n随访记录 · 患者自述\n\n大便潜血：回访时未收到报告。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m04-stool-no-report.item[0].answer[0].valueString@9\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "questionnaire-refused-test-without-target",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {
+            "followup": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "院内资料按各自就诊列出。请核对日期及其与本次随访的关联。",
+          "headings": [],
+          "hospital_citations": [
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/m04-crp-declined.item[0].answer[0].valueString@7",
+              "text": "超敏C反应蛋白：本次拒绝检查；D-二聚体：0.24 mg/L FEU。"
+            }
+          ],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:03.448+00:00\n院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n超敏C反应蛋白：本次拒绝检查；D-二聚体：0.24 mg/L FEU。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m04-crp-declined.item[0].answer[0].valueString@7\n\n院内就诊 Encounter/one\n院内资料按各自就诊列出。请核对日期及其与本次随访的关联。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T02:22:03.448+00:00\n\n院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n超敏C反应蛋白：本次拒绝检查；D-二聚体：0.24 mg/L FEU。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 10:22（北京时间）\n\nv1:QuestionnaireResponse/m04-crp-declined.item[0].answer[0].valueString@7\n\n院内就诊 Encounter/one\n\n医学出处 · 未找到对应资料",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    }
+  ]
+}

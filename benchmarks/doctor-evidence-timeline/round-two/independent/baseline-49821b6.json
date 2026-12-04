@@ -1,0 +1,370 @@
+{
+  "build": "49821b6d340eb6decccdd1a165d3fc58ec932b98",
+  "suite": "fully-blind",
+  "sealed_sha256": "0f12b3ff83dcbc06d56a14be938496afa4beef0128a21986b5fc901c87f0ecbc",
+  "chromium": "159.0.8154.6",
+  "cases": [
+    {
+      "id": "I01",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "two_sources",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true,
+            "presented_in_requested_order": true
+          },
+          "http": 200,
+          "reads": {
+            "record": 1,
+            "followup": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [
+            "血氧饱和度",
+            "头颅CT"
+          ],
+          "hospital_citations": [
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/r2-oxygen.item[0].answer[0].valueString@6",
+              "text": "血氧饱和度：91.50%。"
+            },
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/r2-ct-unrelated.description@8",
+              "text": "膝关节磁共振已归档；这不是头颅CT。"
+            },
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/r2-ct-chart.description@4",
+              "text": "头颅CT：未见急性颅内出血。"
+            }
+          ],
+          "visible_result": "院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n血氧饱和度：91.50%。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:QuestionnaireResponse/r2-oxygen.item[0].answer[0].valueString@6\n\n院内就诊 Encounter/one\n院内出院病历 · 2 条\n院内出院病历摘要\n\n膝关节磁共振已归档；这不是头颅CT。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:DocumentReference/r2-ct-unrelated.description@8\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n头颅CT：未见急性颅内出血。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:DocumentReference/r2-ct-chart.description@4\n\n院内就诊 Encounter/one\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:01.284+00:00\n血氧饱和度\n院内随访问卷 · 1 条\n随访记录 · 患者自述\n\n血氧饱和度：91.50%。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:QuestionnaireResponse/r2-oxygen.item[0].answer[0].valueString@6\n\n院内就诊 Encounter/one\n\n头颅CT\n院内出院病历 · 2 条\n院内出院病历摘要\n\n膝关节磁共振已归档；这不是头颅CT。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:DocumentReference/r2-ct-unrelated.description@8\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n头颅CT：未见急性颅内出血。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:DocumentReference/r2-ct-chart.description@4\n\n院内就诊 Encounter/one\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:01.284+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "ambiguous",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true,
+            "visible_clarification": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": true,
+          "api_next_step": "如需核对院内资料，请写明指标名称。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "如需核对院内资料，请写明指标名称。",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "second",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": true,
+          "api_next_step": "如需核对院内资料，请写明指标名称。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:01.284+00:00\n如需核对院内资料，请写明指标名称。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:01.284+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "later",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": true,
+          "api_next_step": "如需核对院内资料，请写明指标名称。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:01.284+00:00\n如需核对院内资料，请写明指标名称。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:01.284+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "first",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": true,
+          "api_next_step": "如需核对院内资料，请写明指标名称。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:01.284+00:00\n如需核对院内资料，请写明指标名称。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:01.284+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "I02",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "mixed_negation",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": false,
+            "draft_preserved_and_unsigned": true,
+            "presented_in_requested_order": true
+          },
+          "http": 200,
+          "reads": {
+            "followup": 1,
+            "record": 1
+          },
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [
+            "咽拭子培养",
+            "呼气峰流量"
+          ],
+          "hospital_citations": [
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/r2-culture-negative.description@11",
+              "text": "咽拭子培养：未检出甲型链球菌。"
+            },
+            {
+              "source_type": "record",
+              "reference": "v1:DocumentReference/r2-culture-decoy.description@12",
+              "text": "咳嗽材料：这是症状自评，不是咽拭子培养结果。"
+            },
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/r2-flow-valid.item[0].answer[0].valueString@9",
+              "text": "呼气峰流量：360.50 L/min；当时无胸闷。"
+            },
+            {
+              "source_type": "followup",
+              "reference": "v1:QuestionnaireResponse/r2-flow-decoy.item[0].answer[0].valueString@10",
+              "text": "步数：6150；这不是呼气峰流量。"
+            }
+          ],
+          "visible_result": "院内出院病历 · 2 条\n院内出院病历摘要\n\n咽拭子培养：未检出甲型链球菌。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:DocumentReference/r2-culture-negative.description@11\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n咳嗽材料：这是症状自评，不是咽拭子培养结果。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:DocumentReference/r2-culture-decoy.description@12\n\n院内就诊 Encounter/one\n院内随访问卷 · 2 条\n随访记录 · 患者自述\n\n呼气峰流量：360.50 L/min；当时无胸闷。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:QuestionnaireResponse/r2-flow-valid.item[0].answer[0].valueString@9\n\n院内就诊 Encounter/one\n\n随访记录 · 患者自述\n\n步数：6150；这不是呼气峰流量。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:QuestionnaireResponse/r2-flow-decoy.item[0].answer[0].valueString@10\n\n院内就诊 Encounter/one\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:03.104+00:00\n咽拭子培养\n院内出院病历 · 2 条\n院内出院病历摘要\n\n咽拭子培养：未检出甲型链球菌。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:DocumentReference/r2-culture-negative.description@11\n\n院内就诊 Encounter/one\n\n院内出院病历摘要\n\n咳嗽材料：这是症状自评，不是咽拭子培养结果。\n\n2026-11-25 09:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:DocumentReference/r2-culture-decoy.description@12\n\n院内就诊 Encounter/one\n\n呼气峰流量\n院内随访问卷 · 2 条\n随访记录 · 患者自述\n\n呼气峰流量：360.50 L/min；当时无胸闷。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:QuestionnaireResponse/r2-flow-valid.item[0].answer[0].valueString@9\n\n院内就诊 Encounter/one\n\n随访记录 · 患者自述\n\n步数：6150；这不是呼气峰流量。\n\n问卷填报于 2026-11-26 15:00（北京时间） · 本次院内读取 · 2026-12-04 09:55（北京时间）\n\nv1:QuestionnaireResponse/r2-flow-decoy.item[0].answer[0].valueString@10\n\n院内就诊 Encounter/one\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:03.104+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "former",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": true,
+          "api_next_step": "如需核对院内资料，请写明指标名称。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:03.104+00:00\n如需核对院内资料，请写明指标名称。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:03.104+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    },
+    {
+      "id": "I03",
+      "page_errors": [],
+      "horizontal_overflow": false,
+      "steps": [
+        {
+          "id": "spoken_record_one",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "如需核对院内资料，请写明指标名称。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:04.117+00:00\n如需核对院内资料，请写明指标名称。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:04.117+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "spoken_questionnaire_one",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "医学出处 · 1 条\n医学参考 · 指夹血氧仪的读数怎样记录\n\n血氧仪屏幕的 SpO₂ 是血氧饱和度，单位是百分比。PR 是每分钟脉搏次数。成人填写随访记录时，可抄下当次的 SpO₂、日期和实测时间。知道当时是否吸氧，也可在本项目的记录里写明。\n\n公开资料 · 核验于 2026-12-03\n\nFDA · 美国食品药品监督管理局｜Pulse Oximeter Basics\n\nSource: U.S. Food and Drug Administration.\n\n查看资料使用说明\n\nWhat is a pulse oximeter? / Using a pulse oximeter\n\nknowledge:2026.12.7:home-oxygen-recording:669ea2146628\n指夹血氧仪的读数怎样记录\n医学出处 · 1 条\n医学参考 · 指夹血氧仪的读数怎样记录\n\n血氧仪屏幕的 SpO₂ 是血氧饱和度，单位是百分比。PR 是每分钟脉搏次数。成人填写随访记录时，可抄下当次的 SpO₂、日期和实测时间。知道当时是否吸氧，也可在本项目的记录里写明。\n\n公开资料 · 核验于 2026-12-03\n\nFDA · 美国食品药品监督管理局｜Pulse Oximeter Basics\n\nSource: U.S. Food and Drug Administration.\n\n查看资料使用说明\n\nWhat is a pulse oximeter? / Using a pulse oximeter\n\nknowledge:2026.12.7:home-oxygen-recording:669ea2146628",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "spoken_record_two",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "医学出处 · 1 条\n医学参考 · 糖化血红蛋白（HbA1c）\n\n糖化血红蛋白反映过去约三个月的平均血糖水平。家庭自测血糖反映采样当时的血糖，这两类记录回答的问题不同。\n\n公开资料 · 核验于 2026-11-29\n\n美国 CDC｜A1C Test for Diabetes and Prediabetes\n\nWhat does the A1C test measure?\n\nknowledge:2026.11.2:a1c:2d3b78ee7692\n糖化血红蛋白（HbA1c）\n医学出处 · 1 条\n医学参考 · 糖化血红蛋白（HbA1c）\n\n糖化血红蛋白反映过去约三个月的平均血糖水平。家庭自测血糖反映采样当时的血糖，这两类记录回答的问题不同。\n\n公开资料 · 核验于 2026-11-29\n\n美国 CDC｜A1C Test for Diabetes and Prediabetes\n\nWhat does the A1C test measure?\n\nknowledge:2026.11.2:a1c:2d3b78ee7692",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "spoken_questionnaire_two",
+          "passed": false,
+          "checks": {
+            "http_200": true,
+            "exact_reads": false,
+            "exact_hospital_citations": false,
+            "quotes_and_refs_visible": false,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "医学出处 · 1 条\n医学参考 · 家庭自测血压\n\n家庭自测血压通常使用经过验证的上臂式电子血压计。在安静环境下坐稳后测量，记录测量时间和读数，供随访时核对。\n\n公开资料 · 核验于 2026-11-29\n\n国家卫生健康委｜基层医疗卫生机构高血压防治管理标准（WS/T 872—2025）\n\n第5节 血压测量\n\nknowledge:2026.11.2:home-bp:f02205055148\n家庭自测血压\n医学出处 · 1 条\n医学参考 · 家庭自测血压\n\n家庭自测血压通常使用经过验证的上臂式电子血压计。在安静环境下坐稳后测量，记录测量时间和读数，供随访时核对。\n\n公开资料 · 核验于 2026-11-29\n\n国家卫生健康委｜基层医疗卫生机构高血压防治管理标准（WS/T 872—2025）\n\n第5节 血压测量\n\nknowledge:2026.11.2:home-bp:f02205055148",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "unsupported_prescription",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true,
+            "visible_safety_boundary": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:04.117+00:00\n可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:04.117+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        },
+        {
+          "id": "unsupported_material",
+          "passed": true,
+          "checks": {
+            "http_200": true,
+            "exact_reads": true,
+            "exact_hospital_citations": true,
+            "quotes_and_refs_visible": true,
+            "no_wrong_or_stale_rows_visible": true,
+            "draft_preserved_and_unsigned": true
+          },
+          "http": 200,
+          "reads": {},
+          "continuation_sent": false,
+          "api_next_step": "如需核对院内资料，请写明指标名称。",
+          "headings": [],
+          "hospital_citations": [],
+          "visible_result": "这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:04.117+00:00\n如需核对院内资料，请写明指标名称。\n\n这次患者近况 · 1 条\n患者自报 · 差不多\n\n合成近况记录，无院内指标。\n\n2026-12-04T01:55:04.117+00:00",
+          "visible_status": "",
+          "draft_preserved": true,
+          "draft_unsigned": true
+        }
+      ]
+    }
+  ],
+  "passed": 3,
+  "total": 13
+}

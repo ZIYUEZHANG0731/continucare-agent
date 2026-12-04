@@ -1,0 +1,97 @@
+{
+  "draft": "本条合成回复仍待提交。",
+  "selection": [
+    1,
+    4
+  ],
+  "cases": [
+    {
+      "id": "P01",
+      "records": [
+        {
+          "id": "release-urine-collection-receipt",
+          "version": "7",
+          "date": "2026-11-25T11:40:00+08:00",
+          "text": "尿红细胞计数报告领取回执：窗口已登记签收，检验结论请到检验报告查阅。"
+        },
+        {
+          "id": "release-urine-registration-item",
+          "version": "8",
+          "date": "2026-11-25T11:20:00+08:00",
+          "text": "住院费用项目明细：尿红细胞计数，收费数量 1 次。"
+        },
+        {
+          "id": "release-urine-reported-value",
+          "version": "3",
+          "date": "2026-11-25T08:35:00+08:00",
+          "text": "尿红细胞计数：12.40 个/μL，本次标本结果。"
+        }
+      ],
+      "questionnaires": [],
+      "steps": [
+        {
+          "id": "formal_result_with_admin",
+          "question": "麻烦核一下出院病历里关于尿红细胞计数的原文，给我实际数值。",
+          "reads": [
+            "record"
+          ],
+          "exact": [
+            "release-urine-reported-value"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "records": [
+        {
+          "id": "release-hearing-appointment",
+          "version": "9",
+          "date": "2026-11-25T13:40:00+08:00",
+          "text": "转介登记表：听力筛查预约单已经盖章，实际筛查结果另行录入。"
+        },
+        {
+          "id": "release-hearing-other-measurement",
+          "version": "5",
+          "date": "2026-11-25T10:10:00+08:00",
+          "text": "入院体温：36.70 ℃；听力筛查未完成。"
+        }
+      ],
+      "questionnaires": [],
+      "steps": [
+        {
+          "id": "no_result_present",
+          "question": "请翻出院病历里关于听力筛查的检查结果，抄原句给我。",
+          "reads": [
+            "record"
+          ],
+          "exact": []
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "records": [
+        {
+          "id": "release-thyroid-verified-result",
+          "version": "4",
+          "date": "2026-11-25T08:25:00+08:00",
+          "text": "甲状腺超声：未见明确结节。"
+        }
+      ],
+      "questionnaires": [],
+      "steps": [
+        {
+          "id": "standalone_negative_control",
+          "question": "劳驾核对出院病历里关于甲状腺超声的检查结果，给原句和出处。",
+          "reads": [
+            "record"
+          ],
+          "exact": [
+            "release-thyroid-verified-result"
+          ]
+        }
+      ]
+    }
+  ]
+}

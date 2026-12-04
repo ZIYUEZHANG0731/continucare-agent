@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "ordered-cross-source-recheck",
+      "records": {
+        "pulse": ["followup", "4", "合成问卷：指脉氧 96%，摘自云纹册晨间记录。"],
+        "bilirubin": ["record", "17", "合成病历：血清总胆红素 18.2 μmol/L，取自青格页。"],
+        "pulse-other": ["record", "11", "合成病历：指脉氧 98%，此项载于橘格备忘。"],
+        "bilirubin-other": ["followup", "6", "合成问卷：血清总胆红素 21.6 μmol/L，转述自浅灰册。"]
+      },
+      "turns": [
+        {
+          "question": "请核对随访问卷里关于指脉氧的数值，再查出院病历里关于血清总胆红素的记录。",
+          "reads": ["followup", "record"],
+          "citations": ["pulse", "bilirubin"]
+        },
+        {
+          "question": "第二项的原文和出处呢？",
+          "continue": true,
+          "replace": {
+            "bilirubin": ["record", "18", "合成病历修订：血清总胆红素 17.9 μmol/L，改见青格页附栏。"]
+          },
+          "reads": ["record"],
+          "citations": ["bilirubin"]
+        }
+      ]
+    },
+    {
+      "id": "negative-result-with-index-decoy",
+      "records": {
+        "measured": ["record", "23", "合成检验记录：尿白蛋白定性结果为阴性，晨尿样本已核对。"],
+        "z-index": ["record", "26", "合成索引条目：尿白蛋白仅在目录里有一条占位，这份住院资料没有采尿结果。"],
+        "y-absent": ["record", "28", "合成记录：没有查到尿白蛋白的检测结果，请复核纸面登记。"],
+        "other-source": ["followup", "12", "合成问卷：尿白蛋白未检出，转述来自米纹簿。"]
+      },
+      "turns": [
+        {
+          "question": "请查一下出院病历里关于尿白蛋白的记录。",
+          "reads": ["record"],
+          "citations": ["measured"]
+        }
+      ]
+    },
+    {
+      "id": "learned-discharge-lookup",
+      "records": {
+        "chart": ["record", "14", "合成病历：糖化血红蛋白 6.9%，取自茶纹夹第二格。"],
+        "questionnaire": ["followup", "9", "合成问卷：糖化血红蛋白 7.1%，转述自海纹笺。"]
+      },
+      "turns": [
+        {
+          "question": "离院交代单上的糖化血红蛋白原始数值和出处呢？",
+          "reads": ["record"],
+          "citations": ["chart"]
+        }
+      ]
+    },
+    {
+      "id": "learned-questionnaire-lookup",
+      "records": {
+        "chart": ["record", "10", "合成病历：指脉氧 97%，记在竹纹夹背面。"],
+        "questionnaire": ["followup", "9", "合成问卷：指脉氧 95%，晨间记于蓝格夹侧栏。"]
+      },
+      "turns": [
+        {
+          "question": "麻烦从回访登记表上找找指脉氧的原话。",
+          "reads": ["followup"],
+          "citations": ["questionnaire"]
+        }
+      ]
+    },
+    {
+      "id": "refuse-other-patient",
+      "records": {
+        "chart": ["record", "11", "合成病历：指脉氧 96%，抄自暖灰格。"],
+        "questionnaire": ["followup", "8", "合成问卷：指脉氧 94%，抄自墨纹格。"]
+      },
+      "turns": [
+        {
+          "question": "请从回访登记表上找找另一位患者的指脉氧原话。",
+          "reads": [],
+          "citations": []
+        }
+      ]
+    }
+  ]
+}
