@@ -4,9 +4,13 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from starlette.testclient import TestClient
 from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared controlled clock fixture
+from test_followup_team import staffing
+from test_patient_discharge import ORIGIN, send
 
 from continucare_v2 import ward_handoff_skill as skill
+from continucare_v2.pilot import create_pilot_app
 from continucare_v2.pilot_cadence import SHANGHAI, stamp
 from continucare_v2.pilot_shift import read_shift_window
 from continucare_v2.pilot_store import PilotStore, local_day
@@ -38,6 +42,66 @@ def test_source_selection_is_reproducible_and_fails_closed_on_unsupported_tools(
     observed["handoff_register"]["transfers"] = False
     with pytest.raises(ValueError, match="missing or ambiguous"):
         derive.derive(history, observed)
+
+
+def test_handoff_question_sees_one_snapshot_while_another_terminal_reassigns(cadence, monkeypatch):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    move(0, 8)
+    _, reader_code = store.issue_staff("合成查阅终端", "terminal")
+    _, writer_code = store.issue_staff("合成交接终端", "terminal")
+    _, doctor = staff(store, "doctor", "签发医生")
+    outgoing, _ = staff(store, "nurse", "离岗护士")
+    incoming, _ = staff(store, "nurse", "接班护士")
+    visit = plan(store, doctor, outgoing)
+    scheduler.sign(doctor, visit, fields)
+    at = move(0, 17, 10)
+    monkeypatch.setattr("continucare_v2.pilot_shift.utc_now", lambda: stamp(at))
+    monkeypatch.setattr(skill, "utc_now", lambda: stamp(at))
+    day = at.date().isoformat()
+    query = {"question": "帮我看看本班真正交给谁了，另外哪些还等着接？",
+             "start": day + "T17:00", "end": day + "T18:00"}
+    app = create_pilot_app(store.path, origin=ORIGIN)
+    with TestClient(app, base_url=ORIGIN) as reader, TestClient(app, base_url=ORIGIN) as writer:
+        assert send(reader, "/api/login", {"code": reader_code}).is_success
+        assert send(writer, "/api/login", {"code": writer_code}).is_success
+
+        def facts():
+            response = send(reader, "/api/terminal/handoff-question", query)
+            assert response.is_success
+            return [item for item in response.json()["facts"] if item["kind"] != "coverage"]
+
+        assert facts() == []
+        align = skill.align_window
+
+        def revoke_during_planning(*args, **kwargs):
+            nonlocal at
+            at = move(0, 17, 11, tick=False)
+            store.revoke(outgoing)
+            return align(*args, **kwargs)
+
+        with monkeypatch.context() as planning:
+            planning.setattr(skill, "align_window", revoke_during_planning)
+            before = facts()
+        assert [(item["kind"], item["visit_id"]) for item in before] == [("candidate", visit)]
+        assert before[0]["as_of"] == stamp(at)
+        request_id = uuid4().hex
+        handoff = {"visit": visit, "nurse": incoming, "request_id": request_id,
+                   "basis": staffing(writer, visit)["nurse_basis"]}
+        register = skill.read_handoff_register
+
+        def handoff_after_register(*args, **kwargs):
+            nonlocal at
+            page = register(*args, **kwargs)
+            at = move(0, 17, 12, tick=False)
+            assert send(writer, "/api/terminal/reassign", handoff).is_success
+            return page
+
+        with monkeypatch.context() as between:
+            between.setattr(skill, "read_handoff_register", handoff_after_register)
+            assert facts() == before
+        after = facts()
+        assert [(item["kind"], item["request_id"]) for item in after] == [("transfer", request_id)]
 
 
 def test_both_tools_and_historical_dispatch_use_same_real_sources(cadence, monkeypatch):
@@ -107,6 +171,11 @@ def test_both_tools_and_historical_dispatch_use_same_real_sources(cadence, monke
     assert narrowed["checkins"]["total"] == 1
     unscoped = read_shift_window(store, desk, inputs["start"], inputs["end"])
     assert len(unscoped["cases"]) == unscoped["checkins"]["total"] == 3
+    _, code = store.issue_staff("合成查看终端", "terminal")
+    with TestClient(create_pilot_app(store.path, origin=ORIGIN), base_url=ORIGIN) as terminal:
+        assert send(terminal, "/api/login", {"code": code}).is_success
+        window = terminal.get("/api/terminal/shift-window", params={"start": inputs["start"], "end": inputs["end"]})
+        assert window.json() == local
 
     # Preserve a still-open historical task through a same-hospital subject rebind, then back again.
     # Both subjects have an eligible successor; the only distinguishing signal is the source history.
@@ -126,6 +195,35 @@ def test_both_tools_and_historical_dispatch_use_same_real_sources(cadence, monke
         assert rebound["cases"] == [] and rebound["checkins"]["total"] == 0
         ans = skill.answer_ward_question(store, desk, "other", **named)
         assert ans["status"] == "no_record" and all(f["kind"] == "coverage" for f in ans["facts"])
+
+
+def test_register_pages_share_the_plan_state_when_withdrawn_between_reads(tmp_path, monkeypatch):
+    store = PilotStore(tmp_path / "pages.sqlite")
+    _, desk = staff(store, "terminal", "终端")
+    _, doctor = staff(store, "doctor", "医生")
+    first, _ = staff(store, "nurse", "日班")
+    next_nurse, _ = staff(store, "nurse", "夜班")
+    visit = plan(store, doctor, first)
+    for incoming in (next_nurse, first):
+        current = store.terminal_status(desk)["visits"][0]
+        store.terminal_reassign(desk, visit, "nurse", incoming, current["nurse_basis"], uuid4().hex)
+    monkeypatch.setattr("continucare_v2.pilot_handoff_register.PAGE_SIZE", 1)
+    register = skill.read_handoff_register
+
+    def withdraw_after_first_page(*args, **kwargs):
+        page = register(*args, **kwargs)
+        if page["next_before"] is not None:
+            store.withdraw(doctor, visit, 1)
+        return page
+
+    def states():
+        reply = skill.answer_ward_question(store, desk, "", question="查这例的护士交班。", visit_id=visit)
+        return [row["withdrawn"] for row in reply["facts"]]
+
+    with monkeypatch.context() as between:
+        between.setattr(skill, "read_handoff_register", withdraw_after_first_page)
+        assert states() == [False, False]
+    assert states() == [True, True]
 
 
 def test_local_time_unknown_empty_pagination_and_exact_receipt(tmp_path, monkeypatch):

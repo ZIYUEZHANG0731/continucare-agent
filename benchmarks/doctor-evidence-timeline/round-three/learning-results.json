@@ -1,0 +1,200 @@
+{
+  "accepted": true,
+  "verified": 12,
+  "groups": {
+    "corrections": {
+      "total": 12,
+      "before": 0,
+      "after": 12,
+      "failed": []
+    },
+    "transfer": {
+      "total": 6,
+      "before": 0,
+      "after": 6,
+      "failed": []
+    },
+    "controls": {
+      "total": 29,
+      "before": 29,
+      "after": 29,
+      "failed": []
+    }
+  },
+  "review": [
+    {
+      "rule": [
+        "callback",
+        "collection",
+        "followup"
+      ],
+      "corrections": [
+        {
+          "case": 4,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-4.item[0].answer[0].valueString@2"
+          ]
+        },
+        {
+          "case": 5,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-2.item[0].answer[0].valueString@2"
+          ]
+        }
+      ],
+      "transfer": [
+        {
+          "case": 2,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-1.item[0].answer[0].valueString@2"
+          ]
+        }
+      ]
+    },
+    {
+      "rule": [
+        "callback",
+        "form",
+        "followup"
+      ],
+      "corrections": [
+        {
+          "case": 6,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-4.item[0].answer[0].valueString@2"
+          ]
+        },
+        {
+          "case": 7,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-2.item[0].answer[0].valueString@2"
+          ]
+        }
+      ],
+      "transfer": [
+        {
+          "case": 3,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-3.item[0].answer[0].valueString@2"
+          ]
+        }
+      ]
+    },
+    {
+      "rule": [
+        "discharge",
+        "clinician",
+        "record"
+      ],
+      "corrections": [
+        {
+          "case": 0,
+          "references": [
+            "v1:DocumentReference/lookup-record-3.description@7"
+          ]
+        },
+        {
+          "case": 1,
+          "references": [
+            "v1:DocumentReference/lookup-record-0.description@7"
+          ]
+        }
+      ],
+      "transfer": [
+        {
+          "case": 0,
+          "references": [
+            "v1:DocumentReference/lookup-record-1.description@7"
+          ]
+        }
+      ]
+    },
+    {
+      "rule": [
+        "discharge",
+        "summary",
+        "record"
+      ],
+      "corrections": [
+        {
+          "case": 2,
+          "references": [
+            "v1:DocumentReference/lookup-record-3.description@7"
+          ]
+        },
+        {
+          "case": 3,
+          "references": [
+            "v1:DocumentReference/lookup-record-0.description@7"
+          ]
+        }
+      ],
+      "transfer": [
+        {
+          "case": 1,
+          "references": [
+            "v1:DocumentReference/lookup-record-4.description@7"
+          ]
+        }
+      ]
+    },
+    {
+      "rule": [
+        "phone",
+        "collection",
+        "followup"
+      ],
+      "corrections": [
+        {
+          "case": 8,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-2.item[0].answer[0].valueString@2"
+          ]
+        },
+        {
+          "case": 9,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-4.item[0].answer[0].valueString@2"
+          ]
+        }
+      ],
+      "transfer": [
+        {
+          "case": 4,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-0.item[0].answer[0].valueString@2"
+          ]
+        }
+      ]
+    },
+    {
+      "rule": [
+        "phone",
+        "form",
+        "followup"
+      ],
+      "corrections": [
+        {
+          "case": 10,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-2.item[0].answer[0].valueString@2"
+          ]
+        },
+        {
+          "case": 11,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-4.item[0].answer[0].valueString@2"
+          ]
+        }
+      ],
+      "transfer": [
+        {
+          "case": 5,
+          "references": [
+            "v1:QuestionnaireResponse/lookup-followup-1.item[0].answer[0].valueString@2"
+          ]
+        }
+      ]
+    }
+  ]
+}

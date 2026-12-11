@@ -2,6 +2,8 @@
 
 import re
 import sqlite3
+from contextlib import nullcontext
+from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -11,6 +13,12 @@ from .store import WorkflowError, utc_now
 
 if TYPE_CHECKING:
     from .pilot_store import PilotStore
+
+
+@dataclass(frozen=True)
+class HandoffSnapshot:
+    db: sqlite3.Connection
+    as_of: str
 
 
 def _window_time(value: str) -> str:
@@ -79,8 +87,9 @@ def _elapsed_checkins(
 
 def read_shift_window(
     store: "PilotStore", token: str, start: str, end: str, *, namespace: str | None = None, visit: str = "",
+    snapshot: HandoffSnapshot | None = None,
 ) -> dict:
-    with store.tx() as db:
+    with (store.tx() if snapshot is None else nullcontext(snapshot.db)) as db:
         actor = store._actor(db, token, "terminal")
         if visit:
             if namespace is None or not re.fullmatch(r"(?:[0-9a-f]{12}|[0-9a-f]{32})", visit):
@@ -89,7 +98,7 @@ def read_shift_window(
         first, last = _window_time(start), _window_time(end)
         if first >= last:
             raise WorkflowError(400, "结束时间需要晚于开始时间。")
-        observed = utc_now()
+        observed = utc_now() if snapshot is None else snapshot.as_of
         totals = _elapsed_checkins(db, first, last, observed, namespace, visit)
         scoped = ""
         contacts = "followup_cadence_contact_state"

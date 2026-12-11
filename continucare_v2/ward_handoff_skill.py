@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 from .pilot_cadence import SHANGHAI
 from .pilot_handoff_register import read_handoff_register
 from .pilot_plan_register import register_visit
-from .pilot_shift import _window_time, read_shift_window
+from .pilot_shift import HandoffSnapshot, _window_time, read_shift_window
 from .store import WorkflowError, utc_now
 from .ward_question_learning import (
     READ_ONLY_TAIL,
@@ -359,14 +359,15 @@ def _coverage(source: str, text: str, **values) -> dict:
     return {"kind": "coverage", "source": source, "text": text, **values}
 
 
-def _transfers(store, token, namespace, scope, role: str, receipt: str, order: Order, tools: list[str]) -> tuple[list, bool]:
+def _transfers(store, token, namespace, snapshot: HandoffSnapshot, scope, role: str, receipt: str,
+               order: Order, tools: list[str]) -> tuple[list, bool]:
     rows = []
     unknown = 0
     cursor = None
     for _ in range(MAX_PAGES):
         tools.append("handoff_register")
         page = read_handoff_register(store, token, namespace, visit=scope["visit"], start=scope["start"],
-                                     end=scope["end"], before=cursor, role=role, request_id=receipt)
+                                     end=scope["end"], before=cursor, role=role, request_id=receipt, snapshot=snapshot)
         unknown = page["unknown_time_count"]
         rows.extend(page["entries"])
         cursor = page["next_before"]
@@ -528,11 +529,6 @@ def answer_ward_question(
     if re.search(DOCTOR, candidate_text):
         result.update(status="clarify", answer="工作窗口只提供护士的转交候选。请确认是否只查医生的交班登记。")
         return result
-    if split_scope or use_feedback:
-        # Confirm the selected case before either a ward-wide half or a learned read.
-        with store.tx() as db:
-            actor = store._actor(db, token, "terminal")
-            register_visit(store, db, actor, namespace, visit_id)
     if use_feedback:
         result["intent_source"] = "verified_feedback"
         result["routing_version"] = ward_question_routes_version()
@@ -540,19 +536,25 @@ def answer_ward_question(
     for intent in intents:
         dispatch.setdefault(policy[route][intent], []).append(intent)
     partial = False
-    for tool, requested in dispatch.items():
-        if tool == "handoff_register":
-            facts, gap = _transfers(store, token, namespace, history_scope, role, receipt, _order(question), result["tools"])
-        elif tool == "shift_window" and start:
-            result["tools"].append(tool)
-            window = read_shift_window(store, token, start, end, namespace=namespace, visit=queue_visit)
-            facts, gap = _window_facts(window, requested, asks_for_person=bool(CANDIDATE_PERSON.search(candidate_text)))
-        elif tool == "shift_window":
-            facts, gap = [_coverage(tool, "交班窗口需要一段完整的起止时间，且不能证明已发生交班。")], True
-        else:
-            raise ValueError("invalid tool in ward policy")
-        result["facts"].extend(facts)
-        partial |= gap
+    order = _order(question)
+    with store.tx() as db:
+        actor = store._actor(db, token, "terminal")
+        snapshot = HandoffSnapshot(db, utc_now())
+        if split_scope or use_feedback:
+            register_visit(store, db, actor, namespace, visit_id)
+        for tool, requested in dispatch.items():
+            if tool == "handoff_register":
+                facts, gap = _transfers(store, token, namespace, snapshot, history_scope, role, receipt, order, result["tools"])
+            elif tool == "shift_window" and start:
+                result["tools"].append(tool)
+                window = read_shift_window(store, token, start, end, namespace=namespace, visit=queue_visit, snapshot=snapshot)
+                facts, gap = _window_facts(window, requested, asks_for_person=bool(CANDIDATE_PERSON.search(candidate_text)))
+            elif tool == "shift_window":
+                facts, gap = [_coverage(tool, "交班窗口需要一段完整的起止时间，且不能证明已发生交班。")], True
+            else:
+                raise ValueError("invalid tool in ward policy")
+            result["facts"].extend(facts)
+            partial |= gap
     found = any(fact["kind"] != "coverage" for fact in result["facts"])
     if not found and any(f.get("ambiguous") for f in result["facts"]):
         result["status"] = "clarify"
@@ -564,7 +566,6 @@ def answer_ward_question(
         queue_label = f"病例 {queue_visit}" if queue_visit else "整个班次"
         label = f"交班原件核对{register_label}，当前可转交病例核对{queue_label}"
     period = f"，北京时间 {start.replace('T', ' ')} 至 {end.replace('T', ' ')}（不含结束时点）" if start else "，全部可查时段"
-    order = _order(question)
     summary = f"{label}{period}。"
     for intent, kind, noun in (("transfers", "transfer", "交班原件"), ("candidates", "candidate", "当前可转交病例")):
         count = sum(fact["kind"] == kind for fact in result["facts"])

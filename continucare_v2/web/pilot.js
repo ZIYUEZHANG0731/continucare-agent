@@ -10896,10 +10896,23 @@ function orthopedicPrevisitPanel(isPatient) {
   ];
   let state, reading = false;
 
+  function showNotice(value) {
+    content.querySelector("#ortho-previsit-urgent")?.remove();
+    if (!isPatient || !value) return;
+    const notice = urgentBox(value);
+    notice.id = "ortho-previsit-urgent";
+    notice.setAttribute("role", "alert");
+    content.prepend(notice);
+  }
+
   function show(message, focus = false) {
     if (!active()) return;
     feedback.textContent = message;
-    if (focus) feedback.focus();
+    const notice = content.querySelector("#ortho-previsit-urgent");
+    if (notice && retained.receipt) {
+      notice.scrollIntoView({ block: "center" });
+      notice.focus({ preventScroll: true });
+    } else if (focus) feedback.focus();
   }
 
   function handle(problem) {
@@ -10943,10 +10956,10 @@ function orthopedicPrevisitPanel(isPatient) {
       if (draft && draft.round !== current.round) delete retained.draft;
       const changed = draft?.round === current.round && draft.version !== current.version;
       state = current;
-      delete retained.receipt;
       paint();
       if (retained.saved) {
         show(retained.saved, focus);
+        delete retained.receipt;
         delete retained.saved;
       } else if (changed) {
         show("服务中的记录已有更新。此处保留了你的填写，请重新核对后提交。", focus);
@@ -10977,11 +10990,12 @@ function orthopedicPrevisitPanel(isPatient) {
     };
     show("正在保存本次操作…");
     try {
-      await sendOnce(operation, payload);
+      const receipt = await sendOnce(operation, payload);
       if (!active()) return;
       delete retained.draft;
       retained.receipt = true;
       retained.saved = message;
+      showNotice(receipt.notice);
       if (active()) await read(true);
     } catch (problem) {
       handle(problem);
@@ -11189,7 +11203,8 @@ function orthopedicPrevisitPanel(isPatient) {
       const pending = missingField(values);
       const prompt = pending?.name === state.agent?.next_action ? state.agent?.summary : pending?.prompt;
       const unchanged = state.stage === "submitted" && samePatientIntake(values);
-      missing.textContent = prompt || (unchanged ? state.agent?.summary : "请核对填写和纸面资料，再提交给医生。");
+      const summary = state.agent?.notice ? "" : state.agent?.summary;
+      missing.textContent = prompt || (unchanged ? summary : "请核对填写和纸面资料，再提交给医生。");
     }
 
     const form = formNode([
@@ -11320,11 +11335,6 @@ function orthopedicPrevisitPanel(isPatient) {
 
   function paint() {
     const { stage, signed, previous, intake = {}, can_start: canStart } = state;
-    const notice = isPatient && state.agent?.notice && urgentBox(state.agent.notice);
-    if (notice) {
-      notice.id = "ortho-previsit-urgent";
-      notice.setAttribute("role", "alert");
-    }
     const description = {
       inactive: isPatient ? "医生发起后，你可以填写本次复诊的情况。" : "当前尚未发起本次骨科预问诊。",
       draft: isPatient ? "请补充本次复诊的情况。" : "已发起预问诊，等待患者提交。",
@@ -11351,7 +11361,6 @@ function orthopedicPrevisitPanel(isPatient) {
           write("start", { ...values, new_appointment: "1" }, "已为新预约发起单独的预问诊。"))),
       !isPatient && stage === "submitted" && state.intake_revision !== state.revision && h("p", { class: "care-outcome" },
         "患者提交后预约安排有更新。请先核对本次预约和原资料。"),
-      notice,
       isPatient && state.hospital && (stage === "draft" || stage === "submitted") && hospitalReports(),
       isPatient && state.can_edit && patientForm(),
       !isPatient && stage === "submitted" && intakeDetails(intake),
@@ -11375,6 +11384,7 @@ function orthopedicPrevisitPanel(isPatient) {
       !isPatient && canStart && button(signed ? "确认发起下一次预问诊" : "确认发起本次预问诊", "primary",
         control => run(control, () => write("start", { confirmed: "1" }, "已发起本次骨科预问诊。")))
     ].flat(Infinity).filter(Boolean));
+    showNotice(state.agent?.notice);
   }
 
   panel.addEventListener("toggle", () => {

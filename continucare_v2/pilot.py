@@ -54,6 +54,7 @@ from .discharge import (
     read_bound_visit,
     read_visit,
 )
+from .doctor_source_learning import SourceRules
 from .education_language import spoken_topics
 from .handoff import HospitalReader
 from .harness import (
@@ -523,6 +524,7 @@ def create_pilot_app(
     summary_archive: HospitalSummaryArchive | None = None,
     previsit_planner: IntakePlanner | None = None, previsit_skill: tuple[str, ...] | None = None,
     terminal_gzip_level: int = 0, doctor_source_names: dict[str, RecordKind] | None = None,
+    doctor_source_rules: SourceRules | None = None,
 ) -> Starlette:
     if not 0 <= terminal_gzip_level <= 9:
         raise ValueError("Invalid terminal gzip level.")
@@ -558,7 +560,7 @@ def create_pilot_app(
     archives = SummaryArchives(store, summary_archive) if summary_archive else None
     rebookings = Rebookings(store)
     evidence = PilotEvidence(store, cadence, hospital, enabled=enable_his_evidence, planning=evidence_planning,
-                             source_names=doctor_source_names)
+                             source_names=doctor_source_names, source_rules=doctor_source_rules)
     reminders = DeviceReminders(store, push_transport, origin)
     alignment = AlignmentStore(store, focus)
     local = CareHarness(ranker=ranker)
@@ -1656,7 +1658,8 @@ def create_pilot_app(
 
     async def terminal_shift_window(request: Request) -> Response:
         query = request.query_params
-        value = await run_in_threadpool(read_shift_window, store, token(request), query.get("start", ""), query.get("end", ""))
+        value = await run_in_threadpool(read_shift_window, store, token(request), query.get("start", ""),
+                                        query.get("end", ""), namespace=namespace)
         return JSONResponse(value)
 
     async def desk_search(request: Request) -> Response:

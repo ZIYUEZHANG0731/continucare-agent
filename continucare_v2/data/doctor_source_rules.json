@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "rules": [
+    [
+      "callback",
+      "collection",
+      "followup"
+    ],
+    [
+      "callback",
+      "form",
+      "followup"
+    ],
+    [
+      "discharge",
+      "clinician",
+      "record"
+    ],
+    [
+      "discharge",
+      "summary",
+      "record"
+    ],
+    [
+      "phone",
+      "collection",
+      "followup"
+    ],
+    [
+      "phone",
+      "form",
+      "followup"
+    ]
+  ]
+}

@@ -54,7 +54,7 @@ class SourceHospital(replay.Hospital):
         return (200, replay.bundle(*self.rows[kind])) if status == 200 and kind in self.rows else (status, body)
 
 
-def run_entry(database, routes, cases, readings):
+def run_entry(database, routes, cases, readings, *, rules=None):
     fixture = json.loads(replay.PROTOCOL.read_text())["fixtures"]
     hospital = SourceHospital(fixture, {metric for _, metric, _ in cases}, readings)
     _, code = replay.PilotStore(database).issue_staff("合成来源核对员", "terminal")
@@ -62,7 +62,7 @@ def run_entry(database, routes, cases, readings):
         hospital.address = stack.enter_context(replay.stub_api(hospital.serve))
         address = stack.enter_context(replay.accept_http(lambda url: replay.create_pilot_app(
             database, origin=url, hospital=replay.HospitalReader(hospital.address),
-            enable_his_evidence=True, doctor_source_names=routes,
+            enable_his_evidence=True, doctor_source_names=routes, doctor_source_rules=rules,
         )))
         _, _, doctor, path, item, _ = replay.setup(address, code, fixture, stack)
         rows = []

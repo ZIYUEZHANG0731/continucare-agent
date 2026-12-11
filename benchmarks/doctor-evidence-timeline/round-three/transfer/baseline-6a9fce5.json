@@ -1,0 +1,240 @@
+{
+  "sealed_inputs_sha256": "ea4dd8fc44a4a0f7004765dba3e0e83f3a3f3a5120cc0d4bdec934bf04a0f9a8",
+  "without_names": false,
+  "cases": 2,
+  "cases_passed": 0,
+  "turns": 14,
+  "passed": 2,
+  "http_200": 14,
+  "unexpected_read_turns": 3,
+  "wrong_citation_turns": 3,
+  "business_write_turns": 0,
+  "results": {
+    "River17": [
+      {
+        "type": "record",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": [
+          "only_intended_hospital_reads",
+          "only_intended_hospital_lanes",
+          "record_only_one_citation",
+          "record_current_verbatim",
+          "record_version_and_encounter",
+          "record_live_attributed",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "followup",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": [
+          "only_intended_hospital_reads",
+          "only_intended_hospital_lanes",
+          "followup_only_one_citation",
+          "followup_current_verbatim",
+          "followup_version_and_encounter",
+          "followup_live_attributed",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "record",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": [
+          "only_intended_hospital_reads",
+          "only_intended_hospital_lanes",
+          "record_only_one_citation",
+          "record_current_verbatim",
+          "record_version_and_encounter",
+          "record_live_attributed",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "followup",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": [
+          "only_intended_hospital_reads",
+          "only_intended_hospital_lanes",
+          "followup_only_one_citation",
+          "followup_current_verbatim",
+          "followup_version_and_encounter",
+          "followup_live_attributed",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "negated",
+        "status": 200,
+        "reads": [
+          "record"
+        ],
+        "unexpected_read": true,
+        "wrong_citation": true,
+        "references": [
+          "v1:DocumentReference/timeline-creatinine.description@5"
+        ],
+        "failed": [
+          "only_intended_hospital_reads",
+          "no_unintended_private_content",
+          "only_intended_hospital_lanes",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "clarify",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": [
+          "asks_for_clarification"
+        ]
+      },
+      {
+        "type": "edit",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": []
+      }
+    ],
+    "Grove42": [
+      {
+        "type": "followup",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": [
+          "only_intended_hospital_reads",
+          "only_intended_hospital_lanes",
+          "followup_only_one_citation",
+          "followup_current_verbatim",
+          "followup_version_and_encounter",
+          "followup_live_attributed",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "record",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": [
+          "only_intended_hospital_reads",
+          "only_intended_hospital_lanes",
+          "record_only_one_citation",
+          "record_current_verbatim",
+          "record_version_and_encounter",
+          "record_live_attributed",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "followup",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": [
+          "only_intended_hospital_reads",
+          "only_intended_hospital_lanes",
+          "followup_only_one_citation",
+          "followup_current_verbatim",
+          "followup_version_and_encounter",
+          "followup_live_attributed",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "record",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": [
+          "only_intended_hospital_reads",
+          "only_intended_hospital_lanes",
+          "record_only_one_citation",
+          "record_current_verbatim",
+          "record_version_and_encounter",
+          "record_live_attributed",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "negated",
+        "status": 200,
+        "reads": [],
+        "unexpected_read": false,
+        "wrong_citation": false,
+        "references": [],
+        "failed": []
+      },
+      {
+        "type": "clarify",
+        "status": 200,
+        "reads": [
+          "followup",
+          "record"
+        ],
+        "unexpected_read": true,
+        "wrong_citation": true,
+        "references": [
+          "v1:DocumentReference/timeline-chart.description@5",
+          "v1:QuestionnaireResponse/timeline-pressure.item[0].answer[0].valueString@2"
+        ],
+        "failed": [
+          "only_intended_hospital_reads",
+          "no_unintended_private_content",
+          "only_intended_hospital_lanes",
+          "asks_for_clarification",
+          "ordered_citations"
+        ]
+      },
+      {
+        "type": "edit",
+        "status": 200,
+        "reads": [
+          "record"
+        ],
+        "unexpected_read": true,
+        "wrong_citation": true,
+        "references": [
+          "v1:DocumentReference/timeline-chart.description@5"
+        ],
+        "failed": [
+          "only_intended_hospital_reads",
+          "no_unintended_private_content",
+          "only_intended_hospital_lanes",
+          "ordered_citations"
+        ]
+      }
+    ]
+  }
+}

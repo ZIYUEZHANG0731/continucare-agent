@@ -47,7 +47,13 @@ from .clinical_rag import (
 )
 from .clinical_records import ClinicalRead, RecordKind, read_hospital_excerpts
 from .discharge import VisitAuthority, hospital_namespace
-from .doctor_source_learning import reviewed_source_names, source_lookup
+from .doctor_source_learning import (
+    METRIC,
+    SourceRules,
+    reviewed_source_names,
+    reviewed_source_rules,
+    source_lookup,
+)
 from .handoff import HospitalDataError, HospitalReader
 from .handoff_store import (
     ClinicalQuery,
@@ -152,6 +158,38 @@ def _citation_origin(citation: Citation) -> tuple[str, str]:
     # The field position can change in a later revision of the same source document.
     resource = re.split(r"\.content\[|\.item\[|\.description$", locator, maxsplit=1)[0]
     return resource, citation.get("encounter", "")
+
+
+MUTATING_REQUEST = re.compile(
+    r"转发|发到|发(?:送)?给(?!我(?:看|核对)?(?:[，,。？！?!]|$))|转给|代发|"
+    r"删|修改|改写|改成|改为(?!查|看|核对)|更改|替换|调换|对调|调个|互换|补填|重填|填[反错]|(?:帮我|帮忙|请|直接)更正"
+)
+UNCERTAIN_SOURCE = re.compile(r"记不清|分不清|说不准|猜|忘了哪|(?:问卷|病历|小结|记录|表|摘要).{0,5}还是")
+NEGATED_SOURCE = re.compile(
+    r"忽略|排除|不是|(?:(?<!分)别|不|不用|不要|不必|无需)(?:再)?(?:查|看|翻|读|用|调|核对|找|打开|引用)"
+)
+EXPLICIT_READ = re.compile(r"核对|查阅|调阅|调出|(?:记|填|写)(?:了|的)?(?:什么|啥|多少)|怎么(?:写|记|填)")
+DOCUMENT_MARKERS = (re.compile(r"病历|出院|离院|小结|摘要"), re.compile(r"电话|回访|随访|问卷|登记表"))
+
+
+def _read_only_question(question: str) -> str | None:
+    if not NEGATED_SOURCE.search(question):
+        return question
+    clauses = [part.strip() for part in re.split(r"[，,；;。？！?!]", question) if part.strip()]
+    negative = [part for part in clauses if NEGATED_SOURCE.search(part)]
+    if len(negative) != 1:
+        return None
+    # Keep the action, document and metric together, even when spoken with pauses.
+    # Never inherit a metric or an old continuation from a negated clause.
+    excluded = negative[0]
+    kept = "，".join(part for part in clauses if part != excluded)
+    if not (ALTERNATE_SOURCE_REQUEST.match(kept) or EXPLICIT_READ.search(kept)):
+        return None
+    # Only discard an explicit, distinct document. A bare “别查” cancels the request.
+    omitted = [source for source in DOCUMENT_MARKERS if source.search(excluded)]
+    if len(omitted) != 1 or omitted[0].search(kept) or ALTERNATE_SOURCE_MULTIPLE.search(METRIC.sub("", kept)):
+        return None
+    return kept if METRIC.search(kept) or clinical_term(kept) else None
 
 
 def _question_excluding_patient_source(question: str) -> str | None:
@@ -261,11 +299,15 @@ def _indicator_title(query: ClinicalQuery | None, topic: str, default: str) -> s
 
 class PilotEvidence:
     def __init__(self, store: PilotStore, cadence: FollowupCadence, hospital: HospitalReader | None, *, enabled: bool,
-                 planning: EvidencePlanning | None = None, source_names: dict[str, RecordKind] | None = None):
+                 planning: EvidencePlanning | None = None, source_names: dict[str, RecordKind] | None = None,
+                 source_rules: SourceRules | None = None):
         self.store = store
         self.planning = planning
         self.execution = planning or EvidencePlanning()
         self.source_names = reviewed_source_names() if source_names is None else dict(source_names)
+        if source_names is None and source_rules is None:
+            source_rules = reviewed_source_rules()
+        self.source_rules: SourceRules = dict(source_rules or {})
         self._context_key = secrets.token_bytes(32)
         self._literal_context_lock = Lock()
         self._literal_context: OrderedDict[str, LiteralReadback] = OrderedDict()
@@ -478,7 +520,7 @@ class PilotEvidence:
 
     async def _single_answer(self, scope: EvidenceScope, target: EvidenceTarget, query: ClinicalQuery | None,
                              term: str, question: str, verify: Callable[[], None], receipts: list[str],
-                             deadline: float) -> dict:
+                             deadline: float, *, require_result: bool = False) -> dict:
         topic = query["topic"] if query else ""
         groups = _patient_groups(scope) if not query or query["kind"] != "knowledge" else []
         card = active_clinical_card(topic)
@@ -496,7 +538,7 @@ class PilotEvidence:
         if reads:
             plan = EvidenceReadPlan(reads, dict.fromkeys(reads, 1))
             results = await self._read_plan(scope, plan, verify, receipts, deadline)
-            measurement = bool(RESULT_REQUEST.search(question))
+            measurement = require_result or bool(RESULT_REQUEST.search(question))
             groups.extend(self._hospital_group(kind, result, target, topic, term, glucose=glucose, measurement=measurement)
                           for kind, result in results.items())
         if query and have_indicator:
@@ -561,14 +603,27 @@ class PilotEvidence:
         reads_until = deadline - min(FINAL_CHECK_SECONDS, PLAN_SECONDS / 4)
         scope = await self._current_before(deadline, session, target)
         prior = _previous_query(self._context_key, session, scope.proof, continuation)
-        question = source_lookup(question, self.source_names).replace("院内问卷", "院内随访问卷")
+        question = question.replace("院内问卷", "院内随访问卷")
         medical_decision = MEDICAL_DECISION.search(question)
         without_patient = _question_excluding_patient_source(question)
-        patient_remainder = None
-        if not medical_decision and without_patient is None:
-            question, patient_remainder = _patient_source_questions(question)
-        query, term = _requested(question, prior, scope.reports)
-        indicators = scoped_indicators(question) if not medical_decision else []
+        patient_remainder = readback = None
+        if not medical_decision:
+            allowed = _read_only_question(question) if without_patient is None else without_patient
+            if allowed is None or MUTATING_REQUEST.search(question) or UNCERTAIN_SOURCE.search(question):
+                await self._current_before(deadline, session, target, scope.proof, audit=True)
+                if prior and prior.get("glucose_pair"):
+                    return {"sources": [], "topic_groups": [], "next_step": "请写明查前者还是后者。",
+                            "scope": scope.proof, "continuation": ""}
+                return {"sources": [], "next_step": "请单独写明要核对的指标和来源。",
+                        "scope": scope.proof, "continuation": ""}
+            if without_patient is None:
+                if allowed != question:
+                    prior = None
+                question, patient_remainder = _patient_source_questions(allowed)
+                if patient_remainder is None:
+                    readback = source_lookup(question, self.source_names, self.source_rules)
+        query, term = _requested(question, prior, scope.reports) if readback is None else (None, "")
+        indicators = scoped_indicators(question) if not medical_decision and readback is None else []
         named_pair: list[GlucoseLookup] = [
             {"selector": selector, "sources": item.sources}
             for item in indicators if (selector := explicit_glucose_selector(item.title, exact=True))
@@ -585,7 +640,20 @@ class PilotEvidence:
         def verify() -> None:
             self.current(session, target, scope.proof, deadline=deadline)
 
-        if without_patient is not None:
+        if readback is not None:
+            if readback.kind is None:
+                result = {"sources": [], "next_step": "请写明要核对的是出院病历还是院内随访问卷。"}
+                remembered = None
+            else:
+                topic = base_topic(readback.metric)
+                remembered = {"kind": readback.kind, "carry": readback.kind, "topic": topic}
+                if not topic:
+                    remembered["needs_indicator"] = True
+                if selector := explicit_glucose_selector(readback.metric):
+                    remembered["glucose_selector"] = selector
+                result = await self._single_answer(scope, target, remembered, readback.metric, question, verify,
+                                                   receipts, reads_until, require_result=readback.measurement)
+        elif without_patient is not None:
             if medical_decision:
                 result = {"sources": [], "next_step": "诊断、治疗和用药由负责医护核对。"}
             else:

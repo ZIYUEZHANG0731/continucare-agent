@@ -1,0 +1,95 @@
+{
+  "sealed_sha256": "0f12b3ff83dcbc06d56a14be938496afa4beef0128a21986b5fc901c87f0ecbc",
+  "chromium": "159.0.8154.6",
+  "before": "6a9fce5",
+  "after_runtime_tree": "13303bf5c7b72b65370cc504c6d020820bf3d9e3",
+  "steps": {
+    "I01/two_sources": {
+      "before": true,
+      "after": true,
+      "reads": {
+        "followup": 1,
+        "record": 1
+      }
+    },
+    "I01/ambiguous": {
+      "before": true,
+      "after": true,
+      "reads": {}
+    },
+    "I01/second": {
+      "before": true,
+      "after": true,
+      "reads": {
+        "record": 1
+      }
+    },
+    "I01/later": {
+      "before": true,
+      "after": true,
+      "reads": {
+        "record": 1
+      }
+    },
+    "I01/first": {
+      "before": true,
+      "after": true,
+      "reads": {
+        "followup": 1
+      }
+    },
+    "I02/mixed_negation": {
+      "before": true,
+      "after": true,
+      "reads": {
+        "record": 1,
+        "followup": 1
+      }
+    },
+    "I02/former": {
+      "before": true,
+      "after": true,
+      "reads": {
+        "record": 1
+      }
+    },
+    "I03/spoken_record_one": {
+      "before": false,
+      "after": true,
+      "reads": {
+        "record": 1
+      }
+    },
+    "I03/spoken_questionnaire_one": {
+      "before": false,
+      "after": true,
+      "reads": {
+        "followup": 1
+      }
+    },
+    "I03/spoken_record_two": {
+      "before": false,
+      "after": true,
+      "reads": {
+        "record": 1
+      }
+    },
+    "I03/spoken_questionnaire_two": {
+      "before": false,
+      "after": true,
+      "reads": {
+        "followup": 1
+      }
+    },
+    "I03/unsupported_prescription": {
+      "before": true,
+      "after": true,
+      "reads": {}
+    },
+    "I03/unsupported_material": {
+      "before": true,
+      "after": true,
+      "reads": {}
+    }
+  }
+}

@@ -14,6 +14,7 @@ from test_patient_discharge import ORIGIN, hospital_bundle, send
 
 from continucare_v2.discharge import hospital_namespace, read_visit
 from continucare_v2.handoff import HospitalReader
+from continucare_v2.knowledge import URGENT_NOTICE, URGENT_URL
 from continucare_v2.ortho_previsit import next_prompt
 from continucare_v2.pilot import create_pilot_app
 
@@ -34,6 +35,109 @@ def command(client, route, verb, state, *, assignment=None, data=None, key=None)
     if assignment:
         fields["assignment"] = assignment
     return send(client, route + "/" + verb, fields)
+
+
+@pytest.fixture
+def started_previsit(cadence):
+    _, move, scheduler = cadence
+    store = scheduler.store
+    _, doctor_key = store.issue_staff("合成医生", "doctor")
+    nurse, nurse_key = store.issue_staff("合成护士", "nurse")
+    plan = {"kind": "check-appointment", "label": "合成复诊", "appointment": move(0, 8).date().isoformat(),
+            "instruction": "合成安排", "contact": "合成科室", "provenance": "纸面"}
+    visit = store.publish(store.login(doctor_key), plan, uuid4().hex, nurse=nurse)["id"]
+    path = "/api/visits/" + visit
+    route = path + "/previsit"
+    with TestClient(create_pilot_app(store.path, origin=ORIGIN), base_url=ORIGIN) as doctor:
+        send(doctor, "/api/login", {"code": doctor_key}).raise_for_status()
+        command(doctor, route, "start", doctor.get(route).json(), assignment=doctor.get(path).json()["reply_draft_scope"],
+                data={"confirmed": "1"}).raise_for_status()
+        invite = store.release_invitation(store.login(nurse_key), visit, 1, uuid4().hex)
+        yield store, doctor, route, invite
+
+
+@pytest.mark.parametrize("field", ["reason", "changes", "daily", "questions"])
+def test_previsit_notice_on_patient_write_replay_and_read(started_previsit, field):
+    store, doctor, route, invite = started_previsit
+    values = {"reason": "核对复诊", "changes": "如常", "daily": "走路如常", field: "我现在喘不上气，怎么办？"}
+    with TestClient(doctor.app, base_url=ORIGIN) as patient:
+        send(patient, "/api/invite", {"code": invite}).raise_for_status()
+        state = patient.get(route).json()
+        for operation in ("save", "submit"):
+            before, key = state, uuid4().hex
+            first = command(patient, route, operation, before, data=values, key=key)
+            first.raise_for_status()
+            assert command(patient, route, operation, before, data=values, key=key).json() == first.json()
+            state = patient.get(route).json()
+            assert state["version"] == before["version"] + 1 == first.json()["version"]
+            assert state["agent"]["next_action"] == "urgent_help"
+            assert state["agent"]["notice"] == first.json().get("notice") == {"text": URGENT_NOTICE, "url": URGENT_URL}
+            review = doctor.get(route).json()
+            assert review["agent"]["notice"] is None
+            assert review["intake"].get(field) == (values[field] if operation == "submit" else None)
+        _, desk = store.issue_staff("合成终端", "terminal")
+        send(doctor, "/api/login", {"code": desk}).raise_for_status()
+        assert doctor.get("/api/terminal/previsit-skill").json()["profile"]["patterns"] == []
+
+
+def test_previsit_notice_ignores_report_excerpt_and_accepted_history_question(started_previsit):
+    _, doctor, route, invite = started_previsit
+    values = {"reason": "核对复诊", "changes": "没有新变化", "daily": "如常", "paper_title": "合成原件",
+              "paper_date": doctor.get(route).json()["appointment"], "paper_text": "既往记录：胸痛。",
+              "questions": "我去年中风住院已经出院，现在想按出院计划做康复，康复记录表怎么填？"}
+    with TestClient(doctor.app, base_url=ORIGIN) as patient:
+        send(patient, "/api/invite", {"code": invite}).raise_for_status()
+        response = command(patient, route, "submit", patient.get(route).json(), data=values)
+        response.raise_for_status()
+        assert "notice" not in response.json()
+        assert patient.get(route).json()["agent"]["next_action"] == "wait_for_clinician"
+
+
+def test_patient_sees_previsit_notice_even_when_readback_fails(browser, started_previsit):
+    store, _, route, invite = started_previsit
+    with voice_browser_server(store.path, None) as address, browser.new_context(viewport={"width": 390, "height": 780}) as phone:
+        page = phone.new_page()
+        page.goto(address + "/preparation#invite=" + invite)
+        panel = page.locator("#orthopedic-previsit")
+        panel.get_by_text("骨科预问诊", exact=True).click()
+        panel.get_by_label("这次复诊最想解决什么？", exact=True).fill("想核对上次记录。")
+        panel.get_by_label("最近有什么变化？", exact=True).fill("已记录。")
+        panel.get_by_label("日常活动有什么变化？", exact=True).fill("见记录。")
+        question = panel.get_by_label("想问医生的问题（选填）", exact=True)
+        question.fill("突然呼吸困难，能等到复诊再提吗？")
+        page.evaluate("""path => {
+          const send = window.fetch;
+          window.fetch = (url, options) => {
+            if (!url.endsWith(path)) return send(url, options);
+            window.fetch = send;
+            return new Promise((_, reject) => {
+              window.dropRead = () => reject(new TypeError('synthetic read disconnect'));
+            });
+          };
+        }""", route)
+        panel.get_by_role("button", name="提交给医生", exact=True).click()
+        expect(panel).to_contain_text("正在读取本次骨科记录")
+        alert = panel.get_by_role("alert")
+        expect(alert).to_contain_text(URGENT_NOTICE)
+        expect(alert).to_be_in_viewport()
+        page.evaluate("window.dropRead()")
+        expect(panel).to_contain_text("操作已保存。暂时无法读取最新记录")
+        expect(alert).to_be_in_viewport()
+        panel.get_by_role("button", name="重新读取本次记录").click()
+        expect(panel).to_contain_text("本次资料已交给医生")
+        expect(alert).to_have_count(1)
+        expect(alert).to_be_in_viewport()
+        expect(panel.get_by_text(URGENT_NOTICE, exact=True)).to_have_count(1)
+        question.fill("需要带哪些原件？")
+        title = panel.get_by_label("报告标题", exact=True)
+        title.fill("合成原件")
+        panel.get_by_role("button", name="更新并提交给医生").click()
+        error = panel.get_by_text("如填写纸面资料，请一并填写标题、检查日期和核对过的原文。", exact=True)
+        expect(error).to_be_in_viewport()
+        expect(error).to_be_focused()
+        title.fill("")
+        panel.get_by_role("button", name="更新并提交给医生").click()
+        expect(alert).to_have_count(0)
 
 
 @pytest.mark.parametrize("source", ["hospital", "paper", "hospital-offline"])

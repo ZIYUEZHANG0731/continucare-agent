@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import re
+from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
 from .pilot_plan_register import register_visit
-from .pilot_shift import _window_time
+from .pilot_shift import HandoffSnapshot, _window_time
 from .store import WorkflowError
 
 if TYPE_CHECKING:
@@ -18,8 +19,9 @@ PAGE_SIZE = 10
 def read_handoff_register(
     store: PilotStore, token: str, namespace: str, *, visit: str = "", start: str = "",
     end: str = "", before: str | int | None = "", role: str = "", request_id: str = "",
+    snapshot: HandoffSnapshot | None = None,
 ) -> dict:
-    with store.tx() as db:
+    with (store.tx() if snapshot is None else nullcontext(snapshot.db)) as db:
         actor = store._actor(db, token, "terminal")
         if role not in ("", "nurse", "doctor") or (request_id and not re.fullmatch(r"[a-f0-9]{32}", request_id)):
             raise WorkflowError(400, "请核对登记岗位和原请求号。")

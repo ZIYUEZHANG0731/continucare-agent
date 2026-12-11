@@ -25,6 +25,7 @@ from .store import WorkflowError, utc_now
 
 PATIENT_FIELDS = {"reason": 320, "changes": 800, "daily": 400, "questions": 500,
                   "paper_title": 120, "paper_date": 10, "paper_text": 3000, "remember": 1}
+SELF_REPORT_FIELDS = ("reason", "changes", "daily", "questions")
 DOCTOR_FIELDS = {"note": 1200, "carry": 400, "source": 90, "report_basis": 64, "confirmed": 1, "same_appointment": 1}
 PROMPTS = {
     "reason": "这次复诊，你最想解决什么？",
@@ -58,9 +59,16 @@ def next_prompt(intake: dict, previous: bool, planner: IntakePlanner | None = No
     return missing[0]
 
 
+def _intake_notice(intake: dict) -> dict[str, str] | None:
+    for field in SELF_REPORT_FIELDS:
+        if notice := education_urgent_notice(intake.get(field, "")):
+            return notice
+    return None
+
+
 def _rehearsal_shape(intake: dict) -> int | None:
     # A paper prompt is reachable only after the required intake and any urgent notice.
-    if next_prompt(intake, False) or education_urgent_notice("\n".join(intake.get(key, "") for key in PROMPTS)):
+    if next_prompt(intake, False) or _intake_notice(intake):
         return None
     return sum(1 << bit for bit, key in enumerate(PAPER_PROMPTS) if intake.get(key, "").strip())
 
@@ -186,7 +194,7 @@ class OrthoPrevisit:
             paper_fields = self.paper_fields if result["can_edit"] and (
                 self.paper_review is None or self.paper_review.enabled(db)
             ) else ()
-        notice = None if doctor else education_urgent_notice("\n".join(intake.get(key, "") for key in PROMPTS))
+        notice = None if doctor else _intake_notice(intake)
         next_action = "open_followup" if signed else "wait_for_clinician"
         summary = "请核对本次就诊进度。"
         if result["can_edit"] and notice:
@@ -269,13 +277,19 @@ class OrthoPrevisit:
         role = "doctor" if operation in {"start", "sign"} else "patient"
         request_hash = _fingerprint([operation, revision, version, fields])
 
+        def receipt(round_id: str, number: int) -> dict:
+            result: dict = {"round": round_id, "version": number, "saved": True}
+            if role == "patient" and (notice := _intake_notice(fields)):
+                result["notice"] = notice
+            return result
+
         def replay(db, actor):
             saved = db.execute("""SELECT r.visit_id,e.actor_id,e.request_hash,e.round_id,e.version
                                    FROM orthopedic_round_events e JOIN orthopedic_rounds r ON r.id=e.round_id
                                    WHERE e.request_id=?""", (request,)).fetchone()
             if saved and tuple(saved)[:3] != (visit, actor["id"], request_hash):
                 raise WorkflowError(409, "这次提交编号已使用，请核对原记录。")
-            return {"round": saved["round_id"], "version": saved["version"], "saved": True} if saved else None
+            return receipt(saved["round_id"], saved["version"]) if saved else None
 
         def prepare(db):
             actor, plan, bound, current = self._current(db, token, visit, role)
@@ -356,4 +370,4 @@ class OrthoPrevisit:
                        (round_id, number, revision, actor["id"], request, request_hash, utc_now(), operation,
                         json.dumps(payload, ensure_ascii=False)))
             self.store._audit(db, actor["id"], visit, "ortho_previsit_" + operation)
-            return {"round": round_id, "version": number, "saved": True}
+            return receipt(round_id, number)

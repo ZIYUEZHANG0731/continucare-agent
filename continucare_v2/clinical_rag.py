@@ -244,7 +244,7 @@ def _named_topics(question: str) -> list[str]:
     match = TOPIC_LIST.search(unicodedata.normalize("NFKC", question).casefold())
     if not match:
         return []
-    return list(dict.fromkeys(TOPIC_ALIASES[item] for item in re.split(TOPIC_SEPARATOR, match[0])))
+    return list(dict.fromkeys(TOPIC_ALIASES[item] for item in re.findall(TOPIC_WORD, match[0])))
 
 
 def _requests_followup(text: str) -> bool:
@@ -730,7 +730,9 @@ def _has_anchored_result(before: str, after: str, *, structured: bool) -> bool:
     # In “未检出某项” the observed indicator follows the result predicate.
     if RESULT_DETECTION_SUBJECT.search(before) and not after.strip(" )"):
         return True
-    value = RESULT_VALUE_LABEL.sub("", after, count=1)
+    # A quotation can end the field immediately after its unit. Only trim the
+    # closing delimiter on this matching view, never the returned original.
+    value = RESULT_VALUE_LABEL.sub("", after, count=1).rstrip().rstrip('”’」』"')
     if quantity := RESULT_QUANTITY.match(value):
         remainder = value[quantity.end():]
         return structured or bool(RESULT_UNIT.match(remainder) or RESULT_VALUE_END.match(remainder))
