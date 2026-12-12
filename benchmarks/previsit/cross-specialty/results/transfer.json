@@ -1,0 +1,468 @@
+{
+  "source_signatures": 8,
+  "sources": [
+    "orthopedics",
+    "cardiology"
+  ],
+  "targets": [
+    "endocrinology",
+    "respiratory",
+    "nephrology"
+  ],
+  "total": 33,
+  "correct": {
+    "before": 21,
+    "enabled": 33,
+    "paused": 21
+  },
+  "paired": {
+    "total": 33,
+    "gains": 12,
+    "losses": 0
+  },
+  "by_shape_group": {
+    "taught_shapes": {
+      "total": 12,
+      "gains": 6,
+      "losses": 0
+    },
+    "untaught_shapes": {
+      "total": 12,
+      "gains": 6,
+      "losses": 0
+    },
+    "priority": {
+      "total": 9,
+      "gains": 0,
+      "losses": 0
+    }
+  },
+  "by_specialty": {
+    "endocrinology": {
+      "total": 11,
+      "gains": 4,
+      "losses": 0
+    },
+    "respiratory": {
+      "total": 11,
+      "gains": 4,
+      "losses": 0
+    },
+    "nephrology": {
+      "total": 11,
+      "gains": 4,
+      "losses": 0
+    }
+  },
+  "priority_controls_with_trigger": {
+    "endocrinology": [
+      "daily",
+      "paper_date",
+      "urgent_help"
+    ],
+    "respiratory": [
+      "daily",
+      "paper_date",
+      "urgent_help"
+    ],
+    "nephrology": [
+      "daily",
+      "paper_date",
+      "urgent_help"
+    ]
+  },
+  "rollback_changes": 0,
+  "expected_optional_asks": 12,
+  "skips_accepted": 12,
+  "results": [
+    {
+      "id": "ece7f69cc4aa",
+      "specialty": "endocrinology",
+      "expected": "confirm_submission",
+      "shape": [
+        "context",
+        "value",
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "5efe048df152",
+      "specialty": "endocrinology",
+      "expected": "when",
+      "shape": [
+        "value"
+      ],
+      "before": "confirm_submission",
+      "enabled": "when",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "152e16173112",
+      "specialty": "endocrinology",
+      "expected": "confirm_submission",
+      "shape": [
+        "context"
+      ],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "40ddd75697c4",
+      "specialty": "endocrinology",
+      "expected": "paper_date",
+      "shape": [
+        "value"
+      ],
+      "before": "paper_date",
+      "enabled": "paper_date",
+      "paused": "paper_date"
+    },
+    {
+      "id": "e8abf0ef9dbf",
+      "specialty": "endocrinology",
+      "expected": "value",
+      "shape": [
+        "context",
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "value",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "7440b8a15bcc",
+      "specialty": "endocrinology",
+      "expected": "confirm_submission",
+      "shape": [
+        "value",
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "6dd38df4f480",
+      "specialty": "endocrinology",
+      "expected": "urgent_help",
+      "shape": [
+        "context",
+        "value"
+      ],
+      "before": "urgent_help",
+      "enabled": "urgent_help",
+      "paused": "urgent_help"
+    },
+    {
+      "id": "b09748533df0",
+      "specialty": "endocrinology",
+      "expected": "when",
+      "shape": [
+        "context",
+        "value"
+      ],
+      "before": "confirm_submission",
+      "enabled": "when",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "021fa1474180",
+      "specialty": "endocrinology",
+      "expected": "daily",
+      "shape": [
+        "context",
+        "when"
+      ],
+      "before": "daily",
+      "enabled": "daily",
+      "paused": "daily"
+    },
+    {
+      "id": "d07d7e97ec45",
+      "specialty": "endocrinology",
+      "expected": "confirm_submission",
+      "shape": [],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "ab14296e1232",
+      "specialty": "endocrinology",
+      "expected": "value",
+      "shape": [
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "value",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "f8e9c0e374ec",
+      "specialty": "respiratory",
+      "expected": "value",
+      "shape": [
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "value",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "eb1eacecd2d5",
+      "specialty": "respiratory",
+      "expected": "confirm_submission",
+      "shape": [
+        "context",
+        "value",
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "e5b04ef6ca94",
+      "specialty": "respiratory",
+      "expected": "daily",
+      "shape": [
+        "value"
+      ],
+      "before": "daily",
+      "enabled": "daily",
+      "paused": "daily"
+    },
+    {
+      "id": "7affae38e7c7",
+      "specialty": "respiratory",
+      "expected": "confirm_submission",
+      "shape": [
+        "value",
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "e2a0595e3605",
+      "specialty": "respiratory",
+      "expected": "paper_date",
+      "shape": [
+        "context",
+        "when"
+      ],
+      "before": "paper_date",
+      "enabled": "paper_date",
+      "paused": "paper_date"
+    },
+    {
+      "id": "8abeda7cc1e6",
+      "specialty": "respiratory",
+      "expected": "when",
+      "shape": [
+        "context",
+        "value"
+      ],
+      "before": "confirm_submission",
+      "enabled": "when",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "2f5ba39b3e87",
+      "specialty": "respiratory",
+      "expected": "urgent_help",
+      "shape": [
+        "when"
+      ],
+      "before": "urgent_help",
+      "enabled": "urgent_help",
+      "paused": "urgent_help"
+    },
+    {
+      "id": "478279e2083b",
+      "specialty": "respiratory",
+      "expected": "confirm_submission",
+      "shape": [
+        "context"
+      ],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "798945392a6a",
+      "specialty": "respiratory",
+      "expected": "when",
+      "shape": [
+        "value"
+      ],
+      "before": "confirm_submission",
+      "enabled": "when",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "f11db15ee9fb",
+      "specialty": "respiratory",
+      "expected": "value",
+      "shape": [
+        "context",
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "value",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "ffd4724205c3",
+      "specialty": "respiratory",
+      "expected": "confirm_submission",
+      "shape": [],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "563c0889c087",
+      "specialty": "nephrology",
+      "expected": "value",
+      "shape": [
+        "context",
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "value",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "c95f541577a9",
+      "specialty": "nephrology",
+      "expected": "value",
+      "shape": [
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "value",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "4164f91c2c7c",
+      "specialty": "nephrology",
+      "expected": "urgent_help",
+      "shape": [
+        "context",
+        "when"
+      ],
+      "before": "urgent_help",
+      "enabled": "urgent_help",
+      "paused": "urgent_help"
+    },
+    {
+      "id": "1bbe0d1b4be7",
+      "specialty": "nephrology",
+      "expected": "confirm_submission",
+      "shape": [],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "b4bed1ca5bc3",
+      "specialty": "nephrology",
+      "expected": "when",
+      "shape": [
+        "value"
+      ],
+      "before": "confirm_submission",
+      "enabled": "when",
+      "paused": "confirm_submission",
+      "skipped": true
+    },
+    {
+      "id": "9d59542e06da",
+      "specialty": "nephrology",
+      "expected": "confirm_submission",
+      "shape": [
+        "value",
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "a5cc8dcda663",
+      "specialty": "nephrology",
+      "expected": "daily",
+      "shape": [
+        "when"
+      ],
+      "before": "daily",
+      "enabled": "daily",
+      "paused": "daily"
+    },
+    {
+      "id": "f2df5ec66626",
+      "specialty": "nephrology",
+      "expected": "confirm_submission",
+      "shape": [
+        "context",
+        "value",
+        "when"
+      ],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "991417375e7f",
+      "specialty": "nephrology",
+      "expected": "confirm_submission",
+      "shape": [
+        "context"
+      ],
+      "before": "confirm_submission",
+      "enabled": "confirm_submission",
+      "paused": "confirm_submission"
+    },
+    {
+      "id": "e7356c9a38ce",
+      "specialty": "nephrology",
+      "expected": "paper_date",
+      "shape": [
+        "context",
+        "value"
+      ],
+      "before": "paper_date",
+      "enabled": "paper_date",
+      "paused": "paper_date"
+    },
+    {
+      "id": "455eb8e1894d",
+      "specialty": "nephrology",
+      "expected": "when",
+      "shape": [
+        "context",
+        "value"
+      ],
+      "before": "confirm_submission",
+      "enabled": "when",
+      "paused": "confirm_submission",
+      "skipped": true
+    }
+  ]
+}

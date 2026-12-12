@@ -10,6 +10,7 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import timedelta
 from functools import partial
+from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -1010,13 +1011,12 @@ def main():
         assert sha(HERE / name) == digest
     sys.path[:0] = [str(app), str(ward_base)]
 
-    import synthetic
-
     from continucare_v2 import pilot
     from continucare_v2.pilot_store import PilotStore
 
     assert Path(pilot.__file__).resolve().parents[1] == app
-    assert Path(synthetic.__file__).resolve().parent == ward_base
+    synthetic = import_module("synthetic")
+    assert synthetic.__file__ and Path(synthetic.__file__).resolve().parent == ward_base
     suite = json.loads((HERE / "scenarios.json").read_text())["scenarios"]
     groups = {
         "shape": shape_cases,
@@ -1036,7 +1036,7 @@ def main():
         assert list(run.cases) == expected
         signed_files = (
             "pilot.py",
-            "ortho_previsit.py",
+            "previsit.py" if (app / "continucare_v2/previsit.py").exists() else "ortho_previsit.py",
             "pilot_previsit_review.py",
             "previsit_adaptive.py",
             "previsit_rehearsal.py",

@@ -1,14 +1,16 @@
-"""Read finalized radiology conclusions from a complete, patient-scoped FHIR R4 search."""
-
 import hashlib
 import json
 import re
 
 from .clinical_records import ENCOUNTER, FHIR_ID, record_timestamp
-from .handoff import PATIENT_REF, HospitalDataError, HospitalReader
+from .handoff import (
+    DIAGNOSTIC_REPORT_CATEGORY_SYSTEM,
+    DIAGNOSTIC_REPORT_CATEGORY_TOKENS,
+    PATIENT_REF,
+    HospitalDataError,
+    HospitalReader,
+)
 
-RADIOLOGY_SYSTEM = "http://terminology.hl7.org/CodeSystem/v2-0074"
-RADIOLOGY_TOKEN = f"{RADIOLOGY_SYSTEM}|RAD"
 FINAL_STATUSES = frozenset({"final", "amended", "corrected"})
 OTHER_STATUSES = frozenset({"registered", "partial", "preliminary", "appended", "cancelled", "entered-in-error", "unknown"})
 EFFECTIVE_DATETIME = re.compile(
@@ -41,18 +43,19 @@ def _require_text(value: object) -> str:
     return value
 
 
-def _require_radiology(categories: object) -> None:
+def _require_category(categories: object, category: str) -> None:
     if not isinstance(categories, list) or not categories:
         raise HospitalDataError("invalid")
-    radiology = False
+    match = False
     for concept in categories:
         codings = concept.get("coding", []) if isinstance(concept, dict) else None
         if not isinstance(codings, list) or any(not isinstance(coding, dict) for coding in codings):
             raise HospitalDataError("invalid")
-        radiology = radiology or any(
-            coding.get("system") == RADIOLOGY_SYSTEM and coding.get("code") == "RAD" for coding in codings
+        match = match or any(
+            coding.get("system") == DIAGNOSTIC_REPORT_CATEGORY_SYSTEM and coding.get("code") == category
+            for coding in codings
         )
-    if not radiology:
+    if not match:
         raise HospitalDataError("invalid")
 
 
@@ -90,7 +93,7 @@ def _complete_entries(bundle: object) -> list:
     return entries
 
 
-def _report(resource: dict, reference: str, namespace: str, patient: str) -> dict:
+def _report(resource: dict, reference: str, namespace: str, patient: str, category_token: str) -> dict:
     encounter = _reference(resource.get("encounter"), "Encounter")
     effective = resource.get("effectiveDateTime")
     meta = resource.get("meta")
@@ -113,17 +116,18 @@ def _report(resource: dict, reference: str, namespace: str, patient: str) -> dic
         "title": _title(resource.get("code")),
         "text": _require_text(resource.get("conclusion")),
     }
-    basis = [namespace, patient, RADIOLOGY_TOKEN, resource["status"], item]
+    basis = [namespace, patient, category_token, resource["status"], item]
     material = json.dumps(basis, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return {**item, "basis": hashlib.sha256(material.encode("utf-8")).hexdigest()}
 
 
-def read_ortho_reports(reader: HospitalReader, subject: str) -> list[dict]:
-    """Return the eight latest confirmed-status reports after validating the complete searchset."""
+def read_previsit_reports(reader: HospitalReader, subject: str, category: str) -> list[dict]:
+    """Return the eight latest confirmed reports in the server-selected category."""
     if not isinstance(subject, str) or not PATIENT_REF.fullmatch(subject):
         raise HospitalDataError("invalid")
     patient = f"Patient/{subject}"
-    entries = _complete_entries(reader.clinical(subject, "DiagnosticReport"))
+    entries = _complete_entries(reader.clinical(subject, "DiagnosticReport", category=category))
+    category_token = DIAGNOSTIC_REPORT_CATEGORY_TOKENS[category]
     reports = []
     seen_ids: set[str] = set()
     seen_urls: set[str] = set()
@@ -146,9 +150,10 @@ def read_ortho_reports(reader: HospitalReader, subject: str) -> list[dict]:
         ):
             raise HospitalDataError("invalid")
         seen_ids.add(report_id)
-        _require_radiology(resource.get("category"))
+        _require_category(resource.get("category"), category)
         if status in FINAL_STATUSES:
-            reports.append(_report(resource, f"DiagnosticReport/{report_id}", reader.base.rstrip("/"), patient))
+            reports.append(_report(resource, f"DiagnosticReport/{report_id}", reader.base.rstrip("/"),
+                                   patient, category_token))
         elif status not in OTHER_STATUSES:
             raise HospitalDataError("invalid")
     return sorted(reports, key=lambda report: (report["date"], report["reference"]), reverse=True)[:RESULT_LIMIT]

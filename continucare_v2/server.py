@@ -59,6 +59,7 @@ async def _fields(
     optional: tuple[str, ...] = (),
     omittable: tuple[str, ...] = (),
     verbatim: tuple[str, ...] = (),
+    sparse: tuple[str, ...] = (),
 ) -> dict[str, str]:
     if request.headers.get("content-type", "").split(";")[0].strip() != "application/json":
         raise WorkflowError(415, "请使用 JSON 提交。")
@@ -70,6 +71,8 @@ async def _fields(
         raise WorkflowError(400, "请求字段有误。")
     fields: dict[str, str] = {}
     for key, limit in limits.items():
+        if key in sparse and key not in payload:
+            continue
         value = payload.get(key, "")
         if not isinstance(value, str) or len(value) > limit or "\x00" in value:
             raise WorkflowError(400, "输入格式有误或太长。")

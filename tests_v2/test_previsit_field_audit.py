@@ -4,7 +4,7 @@ from copy import deepcopy
 import pytest
 
 from continucare_v2 import previsit_adaptive as adaptive
-from continucare_v2.ortho_previsit import OrthoPrevisit
+from continucare_v2.previsit import Previsit
 from continucare_v2.previsit_audit import field_combinations
 from continucare_v2.store import WorkflowError
 
@@ -67,12 +67,12 @@ def _excerpt_alone(values):
 
 
 def test_real_api_can_contradict_inference_after_fixed_verification_passes(monkeypatch, tmp_path):
-    validate = OrthoPrevisit._paper_valid
+    validate = Previsit._paper_valid
 
     def allow_excerpt_only(values, *, complete):
         validate(values, complete=complete and not _excerpt_alone(values))
 
-    monkeypatch.setattr(OrthoPrevisit, "_paper_valid", staticmethod(allow_excerpt_only))
+    monkeypatch.setattr(Previsit, "_paper_valid", staticmethod(allow_excerpt_only))
     discovered = adaptive.budgeted_rehearsal(PROFILE, budget=6, verify=True)
     assert discovered["gate"] == "passed"
     assert discovered["verification"]["candidate_passed"] == 7
@@ -99,14 +99,14 @@ def test_real_api_can_contradict_inference_after_fixed_verification_passes(monke
 @pytest.mark.parametrize("http_status", [400, 503])
 def test_actual_unrelated_rejection_is_not_confirmation(monkeypatch, http_status):
     discovered = adaptive.budgeted_rehearsal(PROFILE, budget=6)
-    validate = OrthoPrevisit._paper_valid
+    validate = Previsit._paper_valid
 
     def synthetic_failure(values, *, complete):
         if complete and _excerpt_alone(values):
             raise WorkflowError(http_status, "合成未知故障，不能当作原纸面校验。")
         validate(values, complete=complete)
 
-    monkeypatch.setattr(OrthoPrevisit, "_paper_valid", staticmethod(synthetic_failure))
+    monkeypatch.setattr(Previsit, "_paper_valid", staticmethod(synthetic_failure))
     result = field_combinations.audit(PROFILE, discovered)
     assert not result["eligible_for_manual_review"] and result["gate"] == "ineligible"
     assert result["field_audit"]["status"] == "inconclusive"
@@ -194,14 +194,14 @@ def test_changed_versions_profile_and_resealed_trace_fail_before_replay(monkeypa
 
 
 def test_a_complete_pair_rule_keeps_separate_pending_and_rejected_fixed_gates(monkeypatch, tmp_path):
-    validate = OrthoPrevisit._paper_valid
+    validate = Previsit._paper_valid
 
     def require_title_and_date(values, *, complete):
         validate(values, complete=False)
         if complete and bool(values.get("paper_title")) != bool(values.get("paper_date")):
             raise WorkflowError(400, "纸面资料需要标题与日期。")
 
-    monkeypatch.setattr(OrthoPrevisit, "_paper_valid", staticmethod(require_title_and_date))
+    monkeypatch.setattr(Previsit, "_paper_valid", staticmethod(require_title_and_date))
     discovered = adaptive.budgeted_rehearsal(PROFILE, budget=6)
     pending = field_combinations.audit(PROFILE, discovered)
     assert pending["field_audit"]["status"] == "passed"

@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
-from trial import COUNTS, PAPER, OrthoPrevisit, WorkflowError, fields, rejects, shape_id
+from trial import COUNTS, PAPER, Previsit, WorkflowError, fields, rejects, shape_id
 
 from continucare_v2.previsit_adaptive import budgeted_rehearsal
 from continucare_v2.previsit_audit.field_combinations import audit
@@ -14,7 +14,7 @@ from continucare_v2.previsit_audit.field_combinations import audit
 
 def evaluate(row):
     table = row["table"]
-    validate = OrthoPrevisit._paper_valid
+    validate = Previsit._paper_valid
     profile = {
         "schema": "previsit-paper-shapes/v1",
         "manifest": "a" * 64,
@@ -30,7 +30,7 @@ def evaluate(row):
         if complete and rejects(table, mask):
             raise WorkflowError(400, "纸面资料需要按本合成场景的字段组合提交。")
 
-    with patch.object(OrthoPrevisit, "_paper_valid", staticmethod(variant)):
+    with patch.object(Previsit, "_paper_valid", staticmethod(variant)):
         report = budgeted_rehearsal(profile, budget=8, resume=None, verify=True)
         checked = audit(profile, report)
     verification = checked["field_audit"]

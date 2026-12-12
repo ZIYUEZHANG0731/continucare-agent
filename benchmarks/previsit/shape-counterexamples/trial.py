@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
-from continucare_v2.ortho_previsit import OrthoPrevisit
+from continucare_v2.previsit import Previsit
 from continucare_v2.previsit_adaptive import (
     blocks,
     discover,
@@ -54,7 +54,7 @@ def receipts(traces):
 
 
 def run_table(table):
-    actual_validate = OrthoPrevisit._paper_valid
+    actual_validate = Previsit._paper_valid
 
     def synthetic_validate(values, *, complete):
         actual_validate(values, complete=False)
@@ -73,7 +73,7 @@ def run_table(table):
         observed.extend(shapes)
         return traces
 
-    with patch.object(OrthoPrevisit, "_paper_valid", staticmethod(synthetic_validate)):
+    with patch.object(Previsit, "_paper_valid", staticmethod(synthetic_validate)):
         learned = discover(COUNTS, observe)
         assert (
             learned["fields"] == predicted["fields"]

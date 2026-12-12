@@ -47,6 +47,8 @@ from .pilot_learning import require_current as require_current_guide_release
 from .pilot_rebooking import RebookingSignature, attach_signature
 from .pilot_rebooking import project as project_rebooking
 from .pilot_report_drafts import reconcile_submitted_draft, report_draft_summary
+from .previsit_profiles import LEGACY_SPECIALTY, PROFILES, pinned_profile
+from .previsit_transfer import TransferReview
 from .reply_draft import (
     QuestionAssignmentChanged,
     ReplyDraftChanged,
@@ -264,7 +266,8 @@ class PilotStore:
                           "followup_checkin_submissions", "followup_checkin_request_closures", "followup_routine_checkins",
                           "followup_checkin_referrals", "followup_checkin_replies", "followup_cadences",
                           "orthopedic_rounds", "orthopedic_round_events", "orthopedic_prompt_decisions", "orthopedic_handoff_codes",
-                          "orthopedic_chart_links", "orthopedic_chart_unlinks",
+                          "orthopedic_chart_links", "orthopedic_chart_unlinks", "previsit_transfer_decisions",
+                          "previsit_transfer_suspensions",
                           "followup_cadence_actions", "followup_cadence_evidence", "followup_cadence_callbacks",
                           "followup_cadence_contact_notes",
                           "followup_callback_handoffs", "followup_callback_handoff_work", "followup_handoff_signatures",
@@ -740,7 +743,7 @@ class PilotStore:
                             WHERE r.visit_id=v.id AND r.phase IN ('nurse','doctor')) END AS rebooking_phase,
                           CASE WHEN :clinical THEN (SELECT r.id FROM followup_rebookings r
                             WHERE r.visit_id=v.id AND r.phase IN ('nurse','doctor')) END AS rebooking_task,
-                          CASE WHEN :doctor THEN (SELECT e.operation='submit' FROM orthopedic_rounds o
+                          CASE WHEN :doctor THEN (SELECT CASE WHEN e.operation='submit' THEN o.specialty END FROM previsit_rounds o
                             JOIN orthopedic_round_events e ON e.round_id=o.id WHERE o.visit_id=v.id
                             ORDER BY o.sequence DESC,e.version DESC LIMIT 1) END AS ortho_pending,
                           (SELECT a.action FROM actions a WHERE a.visit_id = v.id AND a.revision = v.revision
@@ -806,6 +809,9 @@ class PilotStore:
                     visible.pop("rebooking_task")
                 if visible["withdrawn"] or visible.get("recovery_history") or not visible.get("ortho_pending"):
                     visible.pop("ortho_pending")
+                else:
+                    visible["previsit_specialty"] = PROFILES[visible["ortho_pending"]].label
+                    visible["ortho_pending"] = True
                 items.append(visible)
             if actor["role"] in {"nurse", "doctor"}:
                 items.sort(key=lambda item: _staff_queue_order(item, actor["role"]))
@@ -890,14 +896,21 @@ class PilotStore:
         return inbox
 
     @staticmethod
-    def orthopedic_cursor(db: sqlite3.Connection, visit: str) -> dict | None:
-        row = db.execute("""SELECT r.id AS round,e.version FROM orthopedic_rounds r
+    def previsit_cursor(db: sqlite3.Connection, visit: str, *, editable: bool = False) -> dict | None:
+        row = db.execute("""SELECT r.id AS round,e.version,e.operation,r.specialty,r.specialty_version FROM previsit_rounds r
                             JOIN orthopedic_round_events e ON e.round_id=r.id WHERE r.visit_id=?
                             ORDER BY r.sequence DESC,e.version DESC LIMIT 1""", (visit,)).fetchone()
-        return {**dict(row), "chart": PilotStore.orthopedic_chart_marker(db, visit)} if row else None
+        if not row:
+            return None
+        profile = pinned_profile(row["specialty"], row["specialty_version"])
+        cursor = {"round": row["round"], "version": row["version"], "chart": PilotStore.previsit_chart_marker(db, visit),
+                  "specialty": profile.code, "specialty_label": profile.label}
+        if editable and row["operation"] != "sign":
+            cursor["suggestions"] = TransferReview.suggestions(db, profile)
+        return cursor
 
     @staticmethod
-    def orthopedic_chart_marker(db: sqlite3.Connection, visit: str) -> str:
+    def previsit_chart_marker(db: sqlite3.Connection, visit: str) -> str:
         row = db.execute(
             """SELECT l.id,coalesce((SELECT group_concat(u.link_id) FROM orthopedic_chart_unlinks u
                     JOIN json_each(l.ancestors) a ON a.value=u.link_id),'') AS revoked
@@ -961,8 +974,10 @@ class PilotStore:
             if row["nurse_id"]:
                 inbox = self._question_inbox(db, row, actor["role"], today)
                 detail["inbox"] = inbox
-                if actor["role"] in {"doctor", "patient"} and self.orthopedic_cursor(db, visit):
-                    detail["ortho_previsit"] = True
+                if actor["role"] in {"doctor", "patient"} and (round_info := self.previsit_cursor(db, visit)):
+                    detail["previsit_specialty"] = round_info["specialty_label"]
+                    if round_info["specialty"] == LEGACY_SPECIALTY:
+                        detail["ortho_previsit"] = True
                 if rebooking := project_rebooking(self, db, actor, row):
                     detail["rebooking"] = rebooking
                 for key in ("escalated", "coordinator_active", "doctor_available"):
@@ -1839,7 +1854,7 @@ class PilotStore:
                             AND a.action='ask') AS last_question_at,
                           (SELECT r.phase FROM followup_rebookings r WHERE r.visit_id=v.id
                             AND r.phase IN ('nurse','doctor')) AS rebooking_phase,
-                          CASE WHEN NOT v.withdrawn THEN (SELECT e.operation='submit' FROM orthopedic_rounds o
+                          CASE WHEN NOT v.withdrawn THEN (SELECT CASE WHEN e.operation='submit' THEN o.specialty END FROM previsit_rounds o
                             JOIN orthopedic_round_events e ON e.round_id=o.id WHERE o.visit_id=v.id
                             ORDER BY o.sequence DESC,e.version DESC LIMIT 1) END AS ortho_pending,
                           EXISTS (SELECT 1 FROM escalations e WHERE e.visit_id=v.id AND e.revision=v.revision
@@ -1853,13 +1868,16 @@ class PilotStore:
                    LEFT JOIN followup_backup_current bkp ON bkp.visit_id=v.id AND bkp.revision=v.revision AND v.withdrawn
                    WHERE {match}((NOT v.withdrawn AND p.appointment>=:today) OR last_action='ask'
                       OR unread_checkins>0 OR referred_checkins>0 OR contact_due>0 OR trend_due>0 OR bkp.visit_id IS NOT NULL
-                      OR rebooking_phase IS NOT NULL OR ortho_pending
+                      OR rebooking_phase IS NOT NULL OR ortho_pending IS NOT NULL
                       OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id))
                    ORDER BY (nurse_available AND doctor_available), escalated DESC, p.appointment, v.created_at, v.id""",
                 {"today": today, "desk_prefix": search.prefix if search else ""},
             )]
             threshold = now - timedelta(hours=24)
             for row in events:
+                if row["ortho_pending"]:
+                    row["previsit_specialty"] = PROFILES[row["ortho_pending"]].label
+                    row["ortho_pending"] = True
                 row["owner_unavailable"] = not (row["nurse_available"] and row["doctor_available"])
                 row["eligible_owner_ids"] = sorted(json.loads(row["eligible_owner_ids"]))
                 if row.pop("recovery_at") and (review := self._recovery_review(db, row["id"])):

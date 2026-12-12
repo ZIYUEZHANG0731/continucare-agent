@@ -645,6 +645,27 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
   border-radius: var(--control-radius); color: var(--ink); background: var(--card);
 }
 .pilot-form .care-actions { margin-top: 8px; }
+.panel.previsit-panel { padding: 6px clamp(12px, 2vw, 24px); }
+.previsit-panel[open] { padding-bottom: 16px; }
+.previsit-panel > summary { min-height: 44px; align-content: center; }
+.previsit-panel > div > form { max-width: 720px; }
+.previsit-review { display: grid; gap: 16px; padding-block: 12px; align-items: start; }
+.previsit-review > section { display: grid; gap: 12px; padding: 16px; border-radius: var(--control-radius); background: var(--mint); }
+.previsit-review blockquote { margin-top: 4px; white-space: pre-wrap; }
+.previsit-review > form { margin: 0; }
+@media (min-width: 820px) {
+  .previsit-review { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; }
+}
+.previsit-group {
+  display: grid; gap: 10px; min-inline-size: 0; margin: 6px 0 0; padding: 12px;
+  border: 1px solid var(--line); border-radius: var(--control-radius);
+}
+.previsit-group legend { padding-inline: 5px; font-weight: 710; color: var(--pine); }
+.previsit-group > .helper { font-size: 14px; }
+.previsit-group > [role=status]:empty { display: none; }
+.previsit-group > [role=status]:not(:empty) {
+  border-radius: 8px; padding: 8px 10px; color: var(--deep); background: var(--mint);
+}
 .pilot-overview, .pilot-case-grid { display: grid; gap: 18px; align-items: start; }
 .pilot-overview { grid-template-columns: minmax(230px, .8fr) minmax(0, 1.3fr); }
 .terminal-grid { grid-template-columns: minmax(0, 1.5fr) minmax(280px, .95fr); }

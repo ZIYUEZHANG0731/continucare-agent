@@ -1,0 +1,18 @@
+ts	phase	decision	why	evidence	result
+2026-12-12T01:24:00Z	基线	隔离旧版并运行诊前与跨档用例	保护旧数据库、旧签名及交班行为	0aac50e	87 项通过
+2026-12-12T01:24:00Z	设计	由医生在发起时确认科室，每轮固定，旧轮按骨科读取	在签署后更改计划不应改变记录归属	continucare_v2/ortho_previsit.sql	待验
+2026-12-12T01:24:00Z	学习	用医生明确标记的可选缺项验证跨科补问	原有纸面资料补问已经能处理缺少标题、日期和摘录的情况，无法独立证明新收益	continucare_v2/previsit_skill.py	留出三个科室，比较同版提示开关
+2026-12-12T01:33:34Z	集成	以签署事务统计明确反馈，医院按接收科室审核	防止重试重复计票、单科样本自证和越权放行	tests_v2/test_previsit_transfer_api.py, tests_v2/test_previsit_transfer_policy.py	真实应用接口先出现 404，接通后 3 项通过；策略单测 10 项通过
+2026-12-12T01:42:26Z	反例	先排除来源科歧义，再允许接收科否决。规则失效时写入不可改的停用记录	接收科一票曾能促成候选，失效规则也会在支持条件恢复后直接复活	tests_v2/test_previsit_transfer_policy.py	两条反例先失败，修复后转绿，重启仍需重新审核
+2026-12-12T01:42:26Z	交互	按现有页面同步周期更新补问，不重画草稿	暂停时已打开的患者页仍显示旧提示	tests_v2/test_previsit_specialty_browser.py	保留焦点与文字，暂停后隐藏，重新启用后恢复
+2026-12-12T01:52:07Z	交接	在读取报告、候选接续、生成接续码与接续操作时核对页面所见的轮次	同一预约内改约换科时，旧页面有可能读取或接续新科记录	tests_v2/test_specialty_continuity.py, tests_v2/test_specialty_previsit.py, tests_v2/test_previsit_specialty_browser.py	旧页请求被拒，跨科签署不会带入原科记忆，旧版原始回执复测通过
+2026-12-12T01:52:07Z	验收	保留第一批结构不合格的样本，按必填优先另测，另请独立出题者封存新的 33 条	第一批有 25 条缺少近期变化，不能验证填完必填后的补问	cases/incomplete-first.json, results/counterchecks.json	25/25 先补必填，不计入迁移分数
+2026-12-12T01:52:08Z	验收	锁定应用树 4ead577 和评分脚本，真实 HTTP 对同一草稿做启用前、启用后、暂停后对照	排除不同模型、不同患者或不同录入文本造成的分数差	checksums.sha256, results/transfer.json, results/workflows.json	21/33、33/33、21/33，另有 10/10 全流程通过
+2026-12-12T01:52:08Z	回归	用非整五分钟的合成预约检查终端是否显示预约时刻	隐私断言把向下取整的系统读取时刻 09:40 误认为同名预约时刻	tests_v2/test_browser.py	固定 09:42 读取时刻复现，模拟预约改为 09:43 后通过
+2026-12-12T01:55:19Z	兼容	明确缺少专科字段的旧事件仍属骨科 v1，按原始请求摘要返回回执	已有的草稿、同意和签署必须继续可用	tests_v2/test_specialty_previsit.py	独立旧库升级验证 6 条事件原文和哈希、11 个请求回执不变，重启两次后完整性检查通过
+2026-12-12T01:55:19Z	复测	用轮换的科室教授全部六种有序角色关系	避免只为时间和读数的固定搭配编写逻辑	results/counterchecks.json	6 个方向各 8 种组合通过；三套脚本复跑输出逐字节一致
+2026-12-12T02:00:34Z	机制	将纸面补问与跨科补问的证据分开记录	前面的纸面提示模块仅说明已有能力，跨科学习由另一模块完成	continucare_v2/previsit_transfer.py, results/transfer.json	公开脚本可重放科室留出、补问方向、暂停回退
+2026-12-12T02:00:34Z	追溯	区别独立本地复测与长期回归	公开测试复核行为，旧库具体事件数和固定时钟结果来自单独的合成脚本	docs/iterations.md, tests_v2/test_browser.py, tests_v2/test_specialty_previsit.py	旧库回放和 09:42 时钟对照仅报告独立实测，未将临时数据库或访问码带入仓库
+2026-12-12T02:00:34Z	回执	提交缺项时只在回执区显示一次当前原因，编辑后移除	纸面空白摘录被拦截时仍显示已保存	tests_v2/test_previsit_specialty_browser.py, benchmarks/previsit/value-boundary-evaluation/replay.py	原测试失败后修复，两个浏览器均与旧版一致，20 项正确、4 项按预期不作答
+2026-12-12T02:00:34Z	集成	从内分泌科与肾内科的情境补时间示例迁移到呼吸科，再由目标科反例停用	验证非默认方向在真实界面可学可停	docs/iterations.md	独立本地浏览器脚本在两个引擎走完 6 次签署、单科启用、跳过、反例停用与历史回查
+2026-12-12T02:05:32Z	发布复核	对最终应用树重新跑全部回归、跨科盲测和两种浏览器的交接	防止回执修复和兼容改动影响其他角色	docs/iterations.md, benchmarks/previsit/cross-specialty/README.md	ef58d38 共 1474 项通过。WebKit 另测 20 项，三份合成回放结果与冻结文件逐字节一致，混合队列每科 5 份待接诊

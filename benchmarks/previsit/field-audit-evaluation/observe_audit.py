@@ -5,6 +5,7 @@ import json
 import re
 import runpy
 import sys
+from importlib import import_module
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -68,11 +69,15 @@ def main():
     from starlette.testclient import TestClient
 
     from continucare_v2 import previsit_rehearsal
-    from continucare_v2.ortho_previsit import OrthoPrevisit
+
+    if (root / "continucare_v2/previsit.py").exists():
+        from continucare_v2.previsit import Previsit
+    else:
+        Previsit = import_module("continucare_v2.ortho_previsit").OrthoPrevisit
 
     assert Path(previsit_rehearsal.__file__).resolve().parents[1] == root
     replay, request = previsit_rehearsal.replay, TestClient.request
-    check_paper = OrthoPrevisit._paper_valid
+    check_paper = Previsit._paper_valid
     invocation = []
     current = []
     pending = {}
@@ -119,7 +124,7 @@ def main():
             else "other"
         )
         slot = current[-1]
-        if category == "submit":
+        if matched and category == "submit":
             form = kwargs["json"]
             intended = mask(form)
             if (
@@ -198,7 +203,7 @@ def main():
         with (
             patch.object(previsit_rehearsal, "replay", observe_replay),
             patch.object(TestClient, "request", observe_request),
-            patch.object(OrthoPrevisit, "_paper_valid", staticmethod(local_rule)),
+            patch.object(Previsit, "_paper_valid", staticmethod(local_rule)),
         ):
             runpy.run_module(TARGETS[cfg.command], run_name="__main__")
     finally:

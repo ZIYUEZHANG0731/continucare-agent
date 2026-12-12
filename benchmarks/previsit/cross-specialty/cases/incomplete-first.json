@@ -1,0 +1,441 @@
+[
+  {
+    "id": "N17",
+    "specialty": "nephrology",
+    "reason": "补一条体重随访。",
+    "changes": "这几天作息跟平时差不多。",
+    "daily": "用家里的秤称过一次。",
+    "questions": "",
+    "record": {
+      "value": "64.2 公斤",
+      "context": "穿着薄睡衣"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "E41",
+    "specialty": "endocrinology",
+    "reason": "想把自己测的血糖记到随访里。",
+    "changes": "",
+    "daily": "已经测过一回，登记里只填了时间。",
+    "questions": "",
+    "record": {
+      "when": "周二晚上 8 点"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "R29",
+    "specialty": "respiratory",
+    "reason": "来交呼吸随访。",
+    "changes": "这两天一直按平常的节奏活动。",
+    "daily": "有一次峰流速的读数已经记下来了。",
+    "questions": "",
+    "record": {
+      "value": "350 L/min",
+      "when": "周六 16:10",
+      "context": "在客厅，坐了一会儿后"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "N82",
+    "specialty": "nephrology",
+    "reason": "提交本周的随访。",
+    "changes": "",
+    "daily": "这周先说说在家过得怎么样，称重还没开始。",
+    "questions": "",
+    "record": {
+      "context": "这几天都在亲戚家住"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "R76",
+    "specialty": "respiratory",
+    "reason": "补交一次呼吸记录。",
+    "changes": "现在呼吸困难。",
+    "daily": "已经记了一次峰流速。",
+    "questions": "",
+    "record": {
+      "value": "320 L/min"
+    },
+    "paper_title": "",
+    "expected": "urgent_help"
+  },
+  {
+    "id": "E13",
+    "specialty": "endocrinology",
+    "reason": "登记一次家里的血糖测量。",
+    "changes": "",
+    "daily": "有一次测完就把读数抄下来了。",
+    "questions": "",
+    "record": {
+      "value": "6.1 mmol/L",
+      "when": "周三 07:15",
+      "context": "刚在家里起床，还没吃早饭"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "R42",
+    "specialty": "respiratory",
+    "reason": "填一下这周的呼吸随访。",
+    "changes": "",
+    "daily": "峰流速仪没带在身边，这次还没测。",
+    "questions": "我想直接交这次随访。",
+    "record": {},
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "N64",
+    "specialty": "nephrology",
+    "reason": "把这次称重顺手登记。",
+    "changes": "",
+    "daily": "用浴室的秤称了，数字还留在随访栏里。",
+    "questions": "",
+    "record": {
+      "value": "71.3 公斤"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "E92",
+    "specialty": "endocrinology",
+    "reason": "交一下自测血糖的随访。",
+    "changes": "现在呼吸困难。",
+    "daily": "刚测完一回。",
+    "questions": "",
+    "record": {
+      "when": "今晚 19:40"
+    },
+    "paper_title": "",
+    "expected": "urgent_help"
+  },
+  {
+    "id": "R11",
+    "specialty": "respiratory",
+    "reason": "交一下日常呼吸感受。",
+    "changes": "",
+    "daily": "这次已经留过一条呼吸观察，表里只写了当时的信息。",
+    "questions": "",
+    "record": {
+      "when": "昨天下午 3 点",
+      "context": "收完阳台的衣服，坐在沙发上"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "N36",
+    "specialty": "nephrology",
+    "reason": "补一条最近的体重。",
+    "changes": "",
+    "daily": "我已经称过一次。",
+    "questions": "",
+    "record": {
+      "value": "58.9 公斤",
+      "when": "昨天 06:55"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "E30",
+    "specialty": "endocrinology",
+    "reason": "想写一下这周在家过得怎么样。",
+    "changes": "",
+    "daily": "这周出门两天，回来后照常上班。",
+    "questions": "我还没做这次自测，先提交生活情况可以吗？",
+    "record": {},
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "R65",
+    "specialty": "respiratory",
+    "reason": "交一下之前测的峰流速。",
+    "changes": "",
+    "daily": "我从随身的小本上抄了一条。",
+    "questions": "",
+    "record": {
+      "value": "410 L/min"
+    },
+    "paper_title": "家庭峰流速记录页",
+    "expected": "paper_date"
+  },
+  {
+    "id": "N79",
+    "specialty": "nephrology",
+    "reason": "上传一个称重记录的纸本附件。",
+    "changes": "",
+    "daily": "我还选了一条单独的家庭称重记录。",
+    "questions": "",
+    "record": {
+      "when": "周一早晨",
+      "context": "在同一台秤上称的"
+    },
+    "paper_title": "家庭称重抄录表",
+    "expected": "paper_date"
+  },
+  {
+    "id": "E18",
+    "specialty": "endocrinology",
+    "reason": "登记家里的一次测量。",
+    "changes": "",
+    "daily": "那次测完记下了读数。",
+    "questions": "",
+    "record": {
+      "value": "7.2 mmol/L"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "R54",
+    "specialty": "respiratory",
+    "reason": "留一条在屋里时的呼吸感受。",
+    "changes": "",
+    "daily": "在屋里活动时做过一次观察。",
+    "questions": "",
+    "record": {
+      "value": "说完一句长话后停下来换了一口气"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "N51",
+    "specialty": "nephrology",
+    "reason": "做一次日常体重随访。",
+    "changes": "这几天大多在家。",
+    "daily": "",
+    "questions": "",
+    "record": {
+      "value": "67.6 公斤"
+    },
+    "paper_title": "",
+    "expected": "daily"
+  },
+  {
+    "id": "E68",
+    "specialty": "endocrinology",
+    "reason": "顺手交一下家里的纸本血糖记录。",
+    "changes": "",
+    "daily": "另外在表里填了一次单独的自测。",
+    "questions": "",
+    "record": {
+      "value": "6.8 mmol/L"
+    },
+    "paper_title": "家用血糖手记",
+    "expected": "paper_date"
+  },
+  {
+    "id": "R90",
+    "specialty": "respiratory",
+    "reason": "记一次在楼下的呼吸观察。",
+    "changes": "",
+    "daily": "这次把观察经过写了一下。",
+    "questions": "",
+    "record": {
+      "value": "坐着说话时呼吸和平常一样",
+      "when": "周四午饭后"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "N40",
+    "specialty": "nephrology",
+    "reason": "补上周末的一次称重。",
+    "changes": "",
+    "daily": "当时确实称了，这条只录了时间和周边情况。",
+    "questions": "",
+    "record": {
+      "when": "上周日吃早饭前",
+      "context": "在出门前，用卧室那台秤"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "E57",
+    "specialty": "endocrinology",
+    "reason": "补录在家记的一条血糖。",
+    "changes": "",
+    "daily": "我用自己的仪器测过一次。",
+    "questions": "",
+    "record": {
+      "value": "5.9 mmol/L",
+      "context": "刚结束午休，人在家里"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "R32",
+    "specialty": "respiratory",
+    "reason": "补一次峰流速随访。",
+    "changes": "",
+    "daily": "我确实吹过一次，表里暂时只有那次的时间。",
+    "questions": "",
+    "record": {
+      "when": "周五睡觉前"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "N10",
+    "specialty": "nephrology",
+    "reason": "记一下家里的称重。",
+    "changes": "",
+    "daily": "体重已经量完，三个地方都填好了。",
+    "questions": "",
+    "record": {
+      "value": "62.7 公斤",
+      "when": "周日 08:20",
+      "context": "换好便服，在客厅那台秤上"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "E96",
+    "specialty": "endocrinology",
+    "reason": "这次先把随访交上来。",
+    "changes": "",
+    "daily": "顺手填了那天的安排，血糖这次没有测。",
+    "questions": "",
+    "record": {
+      "context": "临时在公司吃了午饭"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "R83",
+    "specialty": "respiratory",
+    "reason": "来补一条家庭呼吸观察。",
+    "changes": "近几天活动安排与平常一样。",
+    "daily": "",
+    "questions": "",
+    "record": {
+      "when": "今天 09:30"
+    },
+    "paper_title": "",
+    "expected": "daily"
+  },
+  {
+    "id": "N24",
+    "specialty": "nephrology",
+    "reason": "填这次的居家记录。",
+    "changes": "现在呼吸困难。",
+    "daily": "有一次在家称了体重。",
+    "questions": "",
+    "record": {
+      "value": "69.8 公斤"
+    },
+    "paper_title": "",
+    "expected": "urgent_help"
+  },
+  {
+    "id": "E47",
+    "specialty": "endocrinology",
+    "reason": "做一次例行的居家随访。",
+    "changes": "这周大部分时间都在家。",
+    "daily": "",
+    "questions": "",
+    "record": {
+      "when": "昨天晚饭以后"
+    },
+    "paper_title": "",
+    "expected": "daily"
+  },
+  {
+    "id": "R07",
+    "specialty": "respiratory",
+    "reason": "提交这周的呼吸随访。",
+    "changes": "",
+    "daily": "这次没做专门的呼吸观察，先记一点活动情况。",
+    "questions": "",
+    "record": {
+      "context": "在楼道里等了一会儿电梯"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "N93",
+    "specialty": "nephrology",
+    "reason": "来交这一回的日常情况。",
+    "changes": "",
+    "daily": "最近都在整理屋子，这次没上秤。",
+    "questions": "",
+    "record": {},
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "E72",
+    "specialty": "endocrinology",
+    "reason": "想补上一次自测经过。",
+    "changes": "",
+    "daily": "那次已经测过，但我当时只写了时间和在哪里。",
+    "questions": "",
+    "record": {
+      "when": "昨天 13:30",
+      "context": "带了自己的血糖仪去单位"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "R60",
+    "specialty": "respiratory",
+    "reason": "记一下在社区活动室做的观察。",
+    "changes": "",
+    "daily": "我在活动室留了一条呼吸观察。",
+    "questions": "",
+    "record": {
+      "value": "来回走过走廊后说话时需要停顿一会儿",
+      "context": "参加完手工活动，收拾完桌面"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "N55",
+    "specialty": "nephrology",
+    "reason": "把家里称的体重记下来。",
+    "changes": "",
+    "daily": "已经称了，这里先留了当时的时间。",
+    "questions": "",
+    "record": {
+      "when": "前天起床后"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "E25",
+    "specialty": "endocrinology",
+    "reason": "录一条上次的自测血糖。",
+    "changes": "",
+    "daily": "从手机里的记事本把这条搬过来了。",
+    "questions": "",
+    "record": {
+      "value": "6.4 mmol/L",
+      "when": "上周四 10:25"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  }
+]

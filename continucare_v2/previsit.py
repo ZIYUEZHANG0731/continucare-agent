@@ -1,5 +1,3 @@
-"""Typed, resumable preparation and clinician confirmation for an orthopedic return visit."""
-
 import hashlib
 import http.client
 import json
@@ -8,30 +6,35 @@ from datetime import date
 from typing import Literal, Protocol
 from uuid import uuid4
 
-from .agent import education_urgent_notice
+from .agent import URGENT, education_urgent_notice
 from .discharge import VisitAuthority, hospital_namespace
 from .handoff import HospitalDataError, HospitalReader
-from .ortho_continuity import (
+from .pilot_previsit_review import PaperPromptReview
+from .pilot_store import PilotStore, local_day
+from .previsit_continuity import (
     HISTORY_LIMIT,
     ChartContinuity,
     ReplacementLookup,
+    require_round,
     signed_history,
 )
-from .ortho_reports import read_ortho_reports
-from .pilot_previsit_review import PaperPromptReview
-from .pilot_store import PilotStore, local_day
+from .previsit_profiles import (
+    LEGACY_SPECIALTY,
+    OBSERVATIONS,
+    PROFILES,
+    REQUIRED,
+    Specialty,
+    pinned_profile,
+)
+from .previsit_reports import read_previsit_reports
 from .previsit_skill import PAPER_PROMPTS, checked_fields, paper_step
+from .previsit_transfer import TransferReview
 from .store import WorkflowError, utc_now
 
 PATIENT_FIELDS = {"reason": 320, "changes": 800, "daily": 400, "questions": 500,
                   "paper_title": 120, "paper_date": 10, "paper_text": 3000, "remember": 1}
-SELF_REPORT_FIELDS = ("reason", "changes", "daily", "questions")
+SELF_REPORT_FIELDS = (*REQUIRED, "questions", *OBSERVATIONS)
 DOCTOR_FIELDS = {"note": 1200, "carry": 400, "source": 90, "report_basis": 64, "confirmed": 1, "same_appointment": 1}
-PROMPTS = {
-    "reason": "这次复诊，你最想解决什么？",
-    "changes": "上次见医生之后，你留意到哪些变化？没有变化也可以直接说明。",
-    "daily": "走路、上下楼或其他日常活动有什么变化？没有变化或暂不清楚也可以说明。",
-}
 Operation = Literal["start", "save", "submit", "sign"]
 
 
@@ -46,7 +49,7 @@ def _fingerprint(value: object) -> str:
 
 
 def next_prompt(intake: dict, previous: bool, planner: IntakePlanner | None = None) -> str:
-    missing = [key for key in PROMPTS if not intake.get(key, "").strip()]
+    missing = [key for key in REQUIRED if not intake.get(key, "").strip()]
     if not missing:
         return ""
     if planner and len(missing) > 1:
@@ -73,9 +76,14 @@ def _rehearsal_shape(intake: dict) -> int | None:
     return sum(1 << bit for bit, key in enumerate(PAPER_PROMPTS) if intake.get(key, "").strip())
 
 
-class OrthoPrevisit:
+def _can_rate(profile: Specialty, intake: dict) -> bool:
+    return any(intake.get(field.name) for field in profile.fields) and not _intake_notice(intake)
+
+
+class Previsit:
     def __init__(self, store: PilotStore, hospital: HospitalReader | None, planner: IntakePlanner | None = None,
                  *, paper_fields: tuple[str, ...] = (), paper_review: PaperPromptReview | None = None):
+        self.transfer = TransferReview(store)
         self.paper_review = paper_review
         self.paper_fields = checked_fields(paper_fields) if paper_fields else ()
         self.store = store
@@ -93,10 +101,12 @@ class OrthoPrevisit:
         bound = self.store._bound_source(db, visit, plan["revision"])
         if bound and not self.store._bound_granted(db, plan, bound):
             raise WorkflowError(403, "请由医院核对当前患者与接诊团队。")
-        row = db.execute("""SELECT r.id,r.sequence,e.version,e.revision,e.operation,e.payload,e.at
-                              FROM orthopedic_rounds r JOIN orthopedic_round_events e ON e.round_id=r.id
+        row = db.execute("""SELECT r.id,r.sequence,r.specialty,r.specialty_version,e.version,e.revision,e.operation,e.payload,e.at
+                              FROM previsit_rounds r JOIN orthopedic_round_events e ON e.round_id=r.id
                               WHERE r.visit_id=? ORDER BY r.sequence DESC,e.version DESC LIMIT 1""", (visit,)).fetchone()
         event = {**dict(row), **json.loads(row["payload"])} if row else None
+        if event:
+            event["profile"] = pinned_profile(row["specialty"], row["specialty_version"])
         return actor, plan, bound, event
 
     @staticmethod
@@ -120,16 +130,18 @@ class OrthoPrevisit:
         ).fetchone()
 
     @staticmethod
-    def _superseded(db, visit: str, doctor: bool) -> list[dict]:
+    def _superseded(db, visit: str, doctor: bool, profile: Specialty) -> list[dict]:
         rows = db.execute(
             """SELECT prior.operation,prior.revision,prior.payload,p.appointment FROM orthopedic_rounds r
                JOIN orthopedic_round_events started ON started.round_id=r.id AND started.operation='start'
                JOIN orthopedic_round_events prior ON prior.round_id=json_extract(started.payload,'$.supersedes.round')
                    AND prior.version=json_extract(started.payload,'$.supersedes.version')
+               JOIN previsit_rounds old ON old.id=prior.round_id
                JOIN plans p ON p.visit_id=r.visit_id AND p.revision=prior.revision
-               WHERE r.visit_id=? ORDER BY r.sequence DESC LIMIT ?""", (visit, HISTORY_LIMIT),
+               WHERE r.visit_id=? AND old.specialty=? ORDER BY r.sequence DESC LIMIT ?""", (visit, profile.code, HISTORY_LIMIT),
         )
         return [{"appointment": stored.get("appointment_day", row["appointment"]), "revision": row["revision"],
+                 "specialty": profile.code, "specialty_label": profile.label, "submitted": row["operation"] == "submit",
                  "intake": stored["intake"] if not doctor or row["operation"] == "submit" else {}}
                 for row in rows if (stored := json.loads(row["payload"]))]
 
@@ -155,22 +167,27 @@ class OrthoPrevisit:
         with self.store.tx() as db:
             actor, plan, bound, current = self._current(db, token, visit, ("patient", "doctor"))
             doctor = actor["role"] == "doctor"
+            linked = self.continuity.linked_specialty(db, visit)
+            profile: Specialty = current["profile"] if current else PROFILES[linked or LEGACY_SPECIALTY]
+            scope = {"specialty": profile.code, "specialty_label": profile.label}
             previous = None
-            local = signed_history(db, visit, through=current["sequence"] - 1) if current else []
-            carried = self.continuity.history(db, plan, bound, lookup) if len(local) < HISTORY_LIMIT else []
+            local = signed_history(db, visit, specialty=profile.code, through=current["sequence"] - 1) if current else []
+            carried = (self.continuity.history(db, plan, bound, lookup, specialty=profile.code)
+                       if linked and len(local) < HISTORY_LIMIT else [])
             older = (local + carried)[:HISTORY_LIMIT]
             history = []
             for old in older:
                 record = old["signed"]
-                history.append({"round": old["id"], "version": old["version"], "at": record["at"],
+                history.append({**scope, "round": old["id"], "version": old["version"], "at": record["at"],
                                 "appointment": record["appointment"], "note": record["note"],
                                 "author": record["author"], "report": record["report"]})
             if older and older[0]["intake"].get("remember") == "1" and older[0]["signed"]["carry"]:
-                previous = {**{key: history[0][key] for key in ("round", "version", "at", "appointment", "author")},
+                previous = {**scope, **{key: history[0][key] for key in ("round", "version", "at", "appointment", "author")},
                             "text": older[0]["signed"]["carry"]}
             signed = current.get("signed") if current else None
             cadence = None
             if signed:
+                signed = {**signed, **scope}
                 timer = db.execute("""SELECT id,starts,enabled FROM followup_cadences WHERE visit_id=? AND revision=?
                                        ORDER BY id DESC LIMIT 1""", (visit, plan["revision"])).fetchone()
                 if timer and timer["enabled"] and timer["id"] > signed["cadence_floor"] and not plan["withdrawn"]:
@@ -180,10 +197,12 @@ class OrthoPrevisit:
             result = {"stage": stage, "revision": plan["revision"], "appointment": plan["appointment"],
                       "round": current["id"] if current else "", "version": current["version"] if current else 0,
                       "hospital": bool(bound), "intake": intake, "previous": previous, "signed": signed, "history": history,
-                      "chart": self.store.orthopedic_chart_marker(db, visit),
+                      "chart": self.store.previsit_chart_marker(db, visit),
+                      "specialty": profile.code if current else "", "profile": profile.describe() if current else None,
+                      "profiles": [p.describe() for p in PROFILES.values() if not linked or linked == p.code] if doctor else [],
                       "appointment_changed": self._appointment_changed(current, plan, bound),
-                      "superseded": self._superseded(db, visit, doctor),
-                      "paper_handoff": not doctor and not bound and bool(signed_history(db, visit)),
+                      "superseded": self._superseded(db, visit, doctor, profile),
+                      "paper_handoff": not doctor and not bound and bool(signed_history(db, visit, specialty=profile.code)),
                       "intake_revision": current["revision"] if current else plan["revision"],
                       "followup": cadence, "can_start": doctor and self._next_round(db, plan, bound, current),
                       "can_restart": doctor and self._can_restart(db, current, plan, bound),
@@ -191,9 +210,11 @@ class OrthoPrevisit:
                       and plan["appointment"] <= local_day().isoformat(),
                       "can_edit": not doctor and stage in {"draft", "submitted"} and not plan["withdrawn"]
                       and plan["appointment"] >= local_day().isoformat()}
+            suggestions = self.transfer.suggestions(db, profile) if result["can_edit"] else []
             paper_fields = self.paper_fields if result["can_edit"] and (
                 self.paper_review is None or self.paper_review.enabled(db)
             ) else ()
+        result["feedback_allowed"] = bool(result["can_sign"] and _can_rate(profile, intake))
         notice = None if doctor else _intake_notice(intake)
         next_action = "open_followup" if signed else "wait_for_clinician"
         summary = "请核对本次就诊进度。"
@@ -202,33 +223,43 @@ class OrthoPrevisit:
         elif result["can_edit"] and stage == "draft":
             step = next_prompt(intake, bool(previous), self.planner) or paper_step(intake, paper_fields)
             next_action = step or "confirm_submission"
-            summary = PROMPTS.get(step) or PAPER_PROMPTS.get(step, "请核对填写内容，确认后提交给接诊医生。")
+            summary = profile.prompts.get(step) or PAPER_PROMPTS.get(step, "请核对填写内容，确认后提交给接诊医生。")
+            if not step and suggestions and not paper_step(intake, tuple(PAPER_PROMPTS)):
+                for rule in suggestions:
+                    if all(map(intake.get, rule["present"])) and not any(map(intake.get, rule["absent"])):
+                        next_action = rule["ask"]
+                        summary = next(field.prompt for field in profile.fields if field.name == next_action)
+                        break
         elif stage == "submitted" and not doctor:
             summary = "本次资料已提交，请等待接诊医生核对。"
         result["agent"] = {"status": "warning" if notice else "success", "summary": summary,
                            "next_action": next_action, "artifact": result["round"], "notice": notice}
+        if result["can_edit"] and not notice:
+            result["agent"]["suggestions"] = suggestions
+            result["agent"]["suppress_pattern"] = URGENT.pattern
         if paper_fields and not notice:
             result["agent"]["paper_prompts"] = {field: PAPER_PROMPTS[field] for field in paper_fields}
         return result
 
-    def _read_reports(self, bound: VisitAuthority) -> dict:
+    def _read_reports(self, bound: VisitAuthority, profile: Specialty) -> dict:
         if not self.hospital or bound["namespace"] != self.namespace:
             return {"state": "unavailable", "reports": []}
         try:
-            reports = read_ortho_reports(self.hospital, bound["subject"])
+            reports = read_previsit_reports(self.hospital, bound["subject"], profile.category)
         except HospitalDataError as problem:
             return {"state": problem.state, "reports": []}
         except (OSError, ValueError, http.client.HTTPException):
             return {"state": "offline", "reports": []}
         return {"state": "current" if reports else "empty", "reports": reports}
 
-    def reports(self, token: str, visit: str, revision: int) -> dict:
+    def reports(self, token: str, visit: str, revision: int, expected: str | None) -> dict:
         with self.store.tx() as db:
             actor, plan, bound, current = self._current(db, token, visit, ("patient", "doctor"))
             if not current or plan["revision"] != revision or plan["withdrawn"] or current["operation"] == "sign":
                 raise WorkflowError(409, "请重新读取本次复诊。")
+            require_round(current, expected)
             before = self.store._reply_draft_scope(db, actor, visit, bound)
-        result = self._read_reports(bound) if bound else {"state": "paper", "reports": []}
+        result = self._read_reports(bound, current["profile"]) if bound else {"state": "paper", "reports": []}
         with self.store.tx() as db:
             current_actor, after, same, latest = self._current(db, token, visit, actor["role"])
             if (after["revision"] != revision or after["withdrawn"] or not latest or latest["id"] != current["id"]
@@ -258,6 +289,12 @@ class OrthoPrevisit:
         if actor["role"] == "doctor" and fields.get("assignment") != self.store._reply_draft_scope(db, actor, plan["id"], bound):
             raise WorkflowError(409, "接诊授权已更新。请先重新读取。")
         if operation == "start":
+            code = fields.get("specialty", current["specialty"] if current else LEGACY_SPECIALTY)
+            if code not in PROFILES:
+                raise WorkflowError(400, "请选择支持的预问诊科室。")
+            linked = self.continuity.linked_specialty(db, plan["id"])
+            if linked and linked != code:
+                raise WorkflowError(409, "请先核对并停止其他科室的病历接续。")
             restart = fields.get("new_appointment") == "1"
             eligible = self._can_restart(db, current, plan, bound) if restart else self._next_round(db, plan, bound, current)
             if not eligible or fields.get("confirmed") != "1" or (restart and fields.get("round") != current["id"]):
@@ -270,6 +307,12 @@ class OrthoPrevisit:
                 raise WorkflowError(409, "请在接诊后核对患者已提交的资料，并填写本次接诊记录。")
             if self._appointment_changed(current, plan, bound) and fields.get("same_appointment") != "1":
                 raise WorkflowError(409, "预约编号或纸面日期已变更。请先核对是否属于同一次接诊。")
+            if feedback := fields.get("feedback"):
+                intake = current["intake"]
+                profile = current["profile"]
+                missing = {field.name for field in profile.fields if not intake.get(field.name)}
+                if not _can_rate(profile, intake) or (feedback != "complete" and feedback not in missing):
+                    raise WorkflowError(400, "请按本次提交的专科记录选择反馈，或留空。")
         elif plan["appointment"] < local_day().isoformat():
             raise WorkflowError(409, "本次预约已过，请联系随访科室。")
 
@@ -302,12 +345,12 @@ class OrthoPrevisit:
         evidence_bound = None
         if operation == "sign" and fields.get("source", "").startswith("DiagnosticReport/"):
             with self.store.tx() as db:
-                _, _, evidence_bound, _, saved = prepare(db)
+                _, _, evidence_bound, submission, saved = prepare(db)
                 if saved:
                     return saved
-            if not evidence_bound:
+            if not evidence_bound or submission is None:
                 raise WorkflowError(400, "本次预约未绑定医院报告来源。")
-            result = self._read_reports(evidence_bound)
+            result = self._read_reports(evidence_bound, submission["profile"])
             selected = next((item for item in result["reports"] if item["reference"] == fields["source"]
                              and item["basis"] == fields.get("report_basis")), None)
             if selected is None:
@@ -320,7 +363,9 @@ class OrthoPrevisit:
             if operation == "start":
                 round_id, number = uuid4().hex, 1
                 db.execute("INSERT INTO orthopedic_rounds VALUES (?,?,?)", (round_id, visit, current["sequence"] + 1 if current else 1))
-                payload: dict = {"intake": {}, "appointment_basis": self._appointment_basis(plan, bound),
+                profile = PROFILES[fields.get("specialty", current["specialty"] if current else LEGACY_SPECIALTY)]
+                payload: dict = {"specialty": profile.code, "specialty_version": profile.version,
+                                 "intake": {}, "appointment_basis": self._appointment_basis(plan, bound),
                                  "appointment_day": plan["appointment"]}
                 if fields.get("new_appointment") == "1":
                     if current is None:
@@ -329,6 +374,7 @@ class OrthoPrevisit:
             else:
                 if current is None:
                     raise WorkflowError(409, "本次接诊状态已更新。请先重新读取。")
+                profile = current["profile"]
                 round_id, number = current["id"], version + 1
                 if operation == "sign":
                     intake = current["intake"]
@@ -346,6 +392,8 @@ class OrthoPrevisit:
                     carry = fields.get("carry", "").strip()
                     if carry and intake.get("remember") != "1":
                         raise WorkflowError(409, "患者尚未选择延续本次确认事项。请清空下次带入的文字。")
+                    if feedback := fields.get("feedback"):
+                        self.transfer.record(db, profile, intake, feedback)
                     floor = db.execute("SELECT coalesce(max(id),0) FROM followup_cadences WHERE visit_id=?", (visit,)).fetchone()[0]
                     payload = {"intake": intake, "signed": {"note": fields["note"].strip(), "carry": carry, "report": report,
                                "appointment": plan["appointment"], "appointment_ref": bound["reference"] if bound else "",
@@ -354,6 +402,10 @@ class OrthoPrevisit:
                                "author": actor["label"], "at": utc_now()}}
                 else:
                     intake = {key: fields.get(key, "").strip() for key in PATIENT_FIELDS}
+                    supplied = fields.keys() & OBSERVATIONS.keys()
+                    if supplied - {field.name for field in profile.fields}:
+                        raise WorkflowError(400, "专科记录与本次接诊不符，请重新读取。")
+                    intake.update({key: fields[key] for key in supplied if fields[key]})
                     if intake["remember"] not in {"", "1"}:
                         raise WorkflowError(400, "请选择有效的记忆选项。")
                     self._paper_valid(intake, complete=operation == "submit")
@@ -369,5 +421,5 @@ class OrthoPrevisit:
             db.execute("INSERT INTO orthopedic_round_events VALUES (?,?,?,?,?,?,?,?,?)",
                        (round_id, number, revision, actor["id"], request, request_hash, utc_now(), operation,
                         json.dumps(payload, ensure_ascii=False)))
-            self.store._audit(db, actor["id"], visit, "ortho_previsit_" + operation)
+            self.store._audit(db, actor["id"], visit, "previsit_" + operation)
             return receipt(round_id, number)

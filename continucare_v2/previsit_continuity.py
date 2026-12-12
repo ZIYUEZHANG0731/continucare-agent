@@ -1,5 +1,3 @@
-"""Explicit, reversible references between independently registered orthopedic follow-ups."""
-
 import hashlib
 import hmac
 import json
@@ -10,6 +8,7 @@ from .clinical_records import FHIR_ID
 from .discharge import VisitAuthority, hospital_namespace
 from .handoff import HospitalDataError, HospitalReader
 from .pilot_store import PilotStore, local_day
+from .previsit_profiles import LEGACY_SPECIALTY
 from .store import WorkflowError, utc_now
 
 HISTORY_LIMIT = 5
@@ -19,14 +18,33 @@ def _digest(value: object) -> str:
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
-def signed_history(db, visit: str, *, through: int | None = None) -> list[dict]:
+def _latest_round(db, visit: str):
+    return db.execute(
+        """SELECT r.id,r.specialty,e.version FROM previsit_rounds r JOIN orthopedic_round_events e ON e.round_id=r.id
+           WHERE r.visit_id=? ORDER BY r.sequence DESC,e.version DESC LIMIT 1""", (visit,),
+    ).fetchone()
+
+
+def require_round(current, expected: str | None) -> str:
+    code = current["specialty"] if current else LEGACY_SPECIALTY
+    actual = current["id"] if current else ""
+    if (expected is None and code != LEGACY_SPECIALTY) or (expected is not None and expected != actual):
+        raise WorkflowError(409, "接诊轮次已变更，请重新读取后核对科室。")
+    return code
+
+
+def _code_hash(code: str, record: dict) -> str:
+    return _digest(code if record["legacy"] else [record["specialty"], record["id"], code])
+
+
+def signed_history(db, visit: str, *, specialty: str, through: int | None = None) -> list[dict]:
     rows = db.execute(
-        """SELECT r.id,r.sequence,e.version,e.payload FROM orthopedic_rounds r
+        """SELECT r.id,r.sequence,r.specialty,r.legacy,e.version,e.payload FROM previsit_rounds r
            JOIN orthopedic_round_events e ON e.round_id=r.id AND e.operation='sign'
-           WHERE r.visit_id=? AND (? IS NULL OR r.sequence<=?) ORDER BY r.sequence DESC LIMIT ?""",
-        (visit, through, through, HISTORY_LIMIT),
+           WHERE r.visit_id=? AND r.specialty=? AND (? IS NULL OR r.sequence<=?) ORDER BY r.sequence DESC LIMIT ?""",
+        (visit, specialty, through, through, HISTORY_LIMIT),
     )
-    return [{**dict(row), **json.loads(row["payload"])} for row in rows]
+    return [{**json.loads(row["payload"]), **dict(row)} for row in rows]
 
 
 ReplacementLookup = Callable[[VisitAuthority, VisitAuthority], str]
@@ -48,10 +66,16 @@ class ChartContinuity:
     @staticmethod
     def _incoming(db, target: str):
         return db.execute(
-            """SELECT l.* FROM orthopedic_chart_links l WHERE l.target_visit=?
+            """SELECT l.*,r.specialty FROM orthopedic_chart_links l
+               JOIN previsit_rounds r ON r.id=l.source_round AND r.visit_id=l.source_visit
+               WHERE l.target_visit=?
                AND NOT EXISTS (SELECT 1 FROM orthopedic_chart_unlinks u WHERE u.link_id=l.id)""",
             (target,),
         ).fetchone()
+
+    def linked_specialty(self, db, visit: str) -> str:
+        incoming = self._incoming(db, visit)
+        return incoming["specialty"] if incoming else ""
 
     def _case(self, db, prior: str):
         return db.execute(
@@ -72,8 +96,9 @@ class ChartContinuity:
             (doctor, bound["namespace"], bound["subject"]),
         ).fetchone() is not None
 
-    def _identity(self, db, doctor: str, target, bound: VisitAuthority | None, source) -> str:
+    def _identity(self, db, doctor: str, target, bound: VisitAuthority | None, source, specialty: str) -> str:
         if (not source or source["id"] == target["id"] or source["appointment"] >= target["appointment"]
+                or not (source_round := _latest_round(db, source["id"])) or source_round["specialty"] != specialty
                 or (not source["withdrawn"] and source["appointment"] >= local_day().isoformat())):
             return ""
         if source["withdrawn"] and db.execute(
@@ -155,7 +180,7 @@ class ChartContinuity:
 
         return project(checked)
 
-    def history(self, db, plan, bound: VisitAuthority | None, lookup: ReplacementLookup) -> list[dict]:
+    def history(self, db, plan, bound: VisitAuthority | None, lookup: ReplacementLookup, *, specialty: str) -> list[dict]:
         history = []
         verified_replacement = False
         current_doctor = plan["coordinator_id"]
@@ -163,13 +188,15 @@ class ChartContinuity:
         # Every edge is verified before reading its chart. A short remembered chain bounds the amount read.
         for _ in range(HISTORY_LIMIT):
             edge = self._incoming(db, plan["id"])
-            if edge is None or (expected is not None and (not expected or expected.pop(0) != edge["id"])):
+            if edge is None or edge["specialty"] != specialty:
+                break
+            if expected is not None and (not expected or expected.pop(0) != edge["id"]):
                 break
             if expected is None:
                 expected = json.loads(edge["ancestors"])
             source = self._case(db, edge["source_visit"])
             if (not source or source["revision"] != edge["source_revision"]
-                    or self._identity(db, plan["coordinator_id"], plan, bound, source) != edge["mode"]):
+                    or self._identity(db, plan["coordinator_id"], plan, bound, source, specialty) != edge["mode"]):
                 break
             old_bound = self.store._bound_source(db, source["id"], source["revision"])
             if old_bound and not self._hospital_grant(db, current_doctor, old_bound):
@@ -191,7 +218,7 @@ class ChartContinuity:
             ).fetchone()
             if anchor is None:
                 break
-            history.extend(signed_history(db, source["id"], through=anchor["sequence"]))
+            history.extend(signed_history(db, source["id"], specialty=specialty, through=anchor["sequence"]))
             if len(history) >= HISTORY_LIMIT:
                 break
             plan = source
@@ -216,15 +243,16 @@ class ChartContinuity:
     def _basis(source, record, ancestors, proof="") -> str:
         return _digest([source["id"], source["revision"], record["id"], record["version"], ancestors, proof])
 
-    def candidates(self, token: str, visit: str, prior: str = "") -> dict:
-        return self.read_with_replacement(lambda lookup: self._candidates(token, visit, prior, lookup))
+    def candidates(self, token: str, visit: str, prior: str, expected: str | None) -> dict:
+        return self.read_with_replacement(lambda lookup: self._candidates(token, visit, prior, expected, lookup))
 
-    def _candidates(self, token: str, visit: str, prior: str, lookup: ReplacementLookup) -> dict:
+    def _candidates(self, token: str, visit: str, prior: str, expected: str | None, lookup: ReplacementLookup) -> dict:
         with self.store.tx() as db:
             actor, plan, bound = self._target(db, token, visit, "doctor")
+            specialty = require_round(_latest_round(db, visit), expected)
             incoming = self._incoming(db, visit)
             if incoming:
-                visible = bool(self.history(db, plan, bound, lookup))
+                visible = bool(self.history(db, plan, bound, lookup, specialty=specialty))
                 return self._observation("linked" if visible else "review", "已接续原病历。" if visible else "原病历已变更，请重新核对。",
                                          "review_history" if visible else "review_link",
                                          link=incoming["id"], revision=plan["revision"], candidates=[], hospital=bool(bound))
@@ -239,10 +267,10 @@ class ChartContinuity:
                 )
                 for option in options:
                     source = self._case(db, option["id"])
-                    mode = self._identity(db, actor["id"], plan, bound, source)
+                    mode = self._identity(db, actor["id"], plan, bound, source, specialty)
                     if not mode or (mode != "hospital" and not prior):
                         continue
-                    records = signed_history(db, source["id"])
+                    records = signed_history(db, source["id"], specialty=specialty)
                     if records:
                         record = records[0]
                         proof = ""
@@ -259,14 +287,19 @@ class ChartContinuity:
                                      "select_prior" if candidates else "continue_current",
                                      revision=plan["revision"], candidates=candidates, hospital=bool(bound))
 
-    def handoff_code(self, token: str, visit: str, key: str) -> dict:
+    def handoff_code(self, token: str, visit: str, key: str, fields: dict) -> dict:
         code = hmac.digest(token.encode(), key.encode(), "sha256").hex()[:32]
-        hashed = _digest(code)
         now = datetime.now(UTC)
         with self.store.tx(write=True) as db:
             actor, plan, bound = self._target(db, token, visit, "patient")
-            if bound or not signed_history(db, visit):
+            current = _latest_round(db, visit)
+            specialty = require_round(current, fields.get("round"))
+            if fields and (not current or fields["version"] != str(current["version"]) or fields["revision"] != str(plan["revision"])):
+                raise WorkflowError(409, "接诊记录已更新，请核对签署内容后再生成接续码。")
+            records = signed_history(db, visit, specialty=specialty)
+            if bound or not records:
                 raise WorkflowError(409, "请从已有医生签署的纸面随访生成接续码。")
+            hashed = _code_hash(code, records[0])
             saved = db.execute("SELECT * FROM orthopedic_handoff_codes WHERE id=?", (key,)).fetchone()
             if saved:
                 if ((saved["visit_id"], saved["actor_id"], saved["code_hash"]) != (visit, actor["id"], hashed)
@@ -286,6 +319,7 @@ class ChartContinuity:
         if (str(plan["revision"]) != fields["revision"] or fields["confirmed"] != "1"
                 or fields["assignment"] != self.store._reply_draft_scope(db, actor, plan["id"], bound)):
             raise WorkflowError(409, "随访版本或接手人已变更，请重新读取后核对。")
+        return require_round(_latest_round(db, plan["id"]), fields.get("round"))
 
     def link(self, token: str, visit: str, key: str, fields: dict) -> dict:
         request_hash = _digest([visit, fields])
@@ -295,9 +329,9 @@ class ChartContinuity:
             actor, plan, bound = self._target(db, token, visit, "doctor")
             if saved := db.execute("SELECT * FROM orthopedic_chart_links WHERE id=?", (key,)).fetchone():
                 return self._replay_link(saved, visit, actor["id"], request_hash)
-            self._write_scope(db, actor, plan, bound, fields)
+            specialty = self._write_scope(db, actor, plan, bound, fields)
             source = self._case(db, prior)
-            if self._identity(db, actor["id"], plan, bound, source) == "replacement":
+            if self._identity(db, actor["id"], plan, bound, source, specialty) == "replacement":
                 old = self.store._bound_source(db, prior, source["revision"])
                 if old is None or bound is None:
                     raise WorkflowError(409, "患者档案已更新，请重新核对院内替换关系。")
@@ -308,18 +342,23 @@ class ChartContinuity:
             saved = db.execute("SELECT * FROM orthopedic_chart_links WHERE id=?", (key,)).fetchone()
             if saved:
                 return self._replay_link(saved, visit, actor["id"], request_hash)
-            self._write_scope(db, actor, plan, bound, fields)
+            specialty = self._write_scope(db, actor, plan, bound, fields)
             if plan["withdrawn"] or self._incoming(db, visit):
                 raise WorkflowError(409, "当前随访已接续或停止，请重新读取记录。")
             source = self._case(db, prior)
-            mode = self._identity(db, actor["id"], plan, bound, source)
+            mode = self._identity(db, actor["id"], plan, bound, source, specialty)
             if not mode:
                 raise WorkflowError(409, "原随访的患者身份或接续范围无法确认，请核对院内记录。")
+            records = signed_history(db, prior, specialty=specialty)
+            if not records:
+                raise WorkflowError(409, "原随访缺少医生签署，请核对原记录。")
+            record = records[0]
             code_id = None
             ancestors = self._ancestors(db, prior)
             if mode == "paper":
                 proof = fields.get("proof", "")
-                code = db.execute("SELECT * FROM orthopedic_handoff_codes WHERE code_hash=?", (_digest(proof),)).fetchone()
+                code = db.execute("SELECT * FROM orthopedic_handoff_codes WHERE code_hash=?",
+                                  (_code_hash(proof, record),)).fetchone()
                 if not code or code["expires"] <= datetime.now(UTC).isoformat() or code["visit_id"] != prior:
                     raise WorkflowError(409, "请核对原随访编号和患者提供的有效接续码。")
                 code_id = code["id"]
@@ -336,10 +375,8 @@ class ChartContinuity:
                    AND NOT EXISTS (SELECT 1 FROM orthopedic_chart_unlinks u WHERE u.link_id=l.id)""",
                 (prior,),
             ).fetchone()
-            records = signed_history(db, prior)
-            if used or not records:
-                raise WorkflowError(409, "这份原随访已接续或缺少医生签署，请核对原记录。")
-            record = records[0]
+            if used:
+                raise WorkflowError(409, "这份原随访已接续，请核对原记录。")
             if mode != "paper" and fields.get("basis") != self._basis(source, record, ancestors, proof_hash):
                 raise WorkflowError(409, "原病历已更新，请重新读取可接续的记录。")
             db.execute("INSERT INTO orthopedic_chart_links VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",

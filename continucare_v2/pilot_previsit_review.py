@@ -1,5 +1,3 @@
-"""Hospital decisions for the bundled, rehearsed orthopedic paper-report prompt."""
-
 import json
 import sqlite3
 

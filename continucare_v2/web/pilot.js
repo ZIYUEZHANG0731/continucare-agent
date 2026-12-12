@@ -90,6 +90,7 @@ let terminalWindow = { start: "", end: "", open: false };
 let terminalProvisionOpen;
 let guideImprovementDesk;
 let previsitSkillDesk;
+let previsitTransferDesk;
 let reportSubmission;
 const replyFollowupDrafts = new Map();
 let scheduledDraft;
@@ -527,6 +528,7 @@ function reset({ preserveReplies = false, preserveCallbackReceipts = false, pres
   terminalProvisionOpen = undefined;
   if (!preserveDesk) guideImprovementDesk = undefined;
   if (!preserveDesk) previsitSkillDesk = undefined;
+  if (!preserveDesk) previsitTransferDesk = undefined;
   if (!preserveReplies) {
     for (const editor of staffDraftEditors) editor.clear();
     if (preserveCallbackReceipts) {
@@ -1790,7 +1792,7 @@ function teamOverview() {
               item.invitation_unopened_since && statusTag("waiting", "邀请待确认打开")]
               : !direct && [item.trend_due > 0 && statusTag("waiting", "连续变化待医生复核"),
                 item.referred_checkins > 0 && statusTag("waiting", item.referred_checkins + " 条近况待医生回复")]),
-            item.ortho_pending && statusTag("open", "骨科待接诊")));
+            item.ortho_pending && statusTag("open", (item.previsit_specialty || "") + "待接诊")));
         if (nurseReportLink) return h("div", { class: "pilot-visit-row", "data-search-visit": searchKey }, open,
           h("div", { class: "care-actions team-work-links", role: "group", "aria-label": item.label + "待办" },
             button("查看待核对近况", "secondary", control => run(control, () => openNursePendingReport(item)))));
@@ -10878,23 +10880,25 @@ function orthopedicPrevisitPanel(isPatient) {
     ? orthopedicPrevisitPanel.retained : { scope, attempts: new Map() };
   orthopedicPrevisitPanel.retained = retained;
   const base = endpoint("previsit");
-  const summary = h("summary", {}, isPatient ? "骨科预问诊" : "骨科预问诊与接诊");
+  const heading = isPatient ? "预问诊" : "预问诊与接诊";
+  const summary = h("summary", {}, (visit.previsit_specialty || "") + heading);
   const feedback = h("p", { class: "helper", role: "status", tabindex: "-1" });
   const content = h("div", {});
   const refresh = button("重新读取本次记录", "subtle", control => run(control, () => read(true)));
-  const panel = h("details", { class: "panel pilot-later", id: "orthopedic-previsit", open: retained.open },
+  const panel = h("details", { class: "panel pilot-later previsit-panel", id: "orthopedic-previsit", open: retained.open },
     summary, content, feedback, h("div", { class: "care-actions" }, refresh));
   const active = () => panel.isConnected && visit?.id === id && visit.revision === revision
     && visit.reply_draft_scope === assignment && overview?.actor.id === actor && overview.actor.role === role
     && epoch === accountReadSequence && orthopedicPrevisitPanel.retained === retained;
   const dateCopy = value => value || "日期待核对";
   const patientFields = [
-    ["reason", "这次复诊最想解决什么？", 320, "这次复诊，你最想解决什么？"],
-    ["changes", "最近有什么变化？", 800, "上次见医生之后，你留意到哪些变化？没有变化也可以直接说明。"],
-    ["daily", "日常活动有什么变化？", 400, "走路、上下楼或其他日常活动有什么变化？没有变化或暂不清楚也可以说明。"],
+    ["reason", "这次复诊最想解决什么？", 320],
+    ["changes", "最近有什么变化？", 800],
+    ["daily", "日常活动有什么变化？", 400],
     ["questions", "想问医生的问题（选填）", 500],
   ];
-  let state, reading = false;
+  const paperFields = ["paper_title", "paper_date", "paper_text"];
+  let state, refreshSuggestions, reading = false;
 
   function showNotice(value) {
     content.querySelector("#ortho-previsit-urgent")?.remove();
@@ -10921,8 +10925,9 @@ function orthopedicPrevisitPanel(isPatient) {
     show(problem.status ? problem.message : "暂时无法连接。本页填写仍在，可重新读取或重试。", true);
   }
 
-  function textField(name, label, value, maxlength, required = false) {
-    return field(name, label, value || "", { id: "ortho-previsit-" + name, tag: "textarea", rows: 3, maxlength, required });
+  function textField(name, label, value, maxlength, options = {}) {
+    return field(name, label, value || "", {
+      id: "ortho-previsit-" + name, tag: "textarea", rows: 3, maxlength, required: false, ...options });
   }
 
   function valuesOf(form) {
@@ -10944,7 +10949,7 @@ function orthopedicPrevisitPanel(isPatient) {
   async function read(focus = false) {
     if (!active() || reading) return;
     reading = true;
-    show("正在读取本次骨科记录…");
+    show("正在读取本次" + (visit.previsit_specialty || "") + "记录…");
     try {
       const current = await request(base, undefined, {}, 12000);
       if (!active()) return;
@@ -10956,6 +10961,7 @@ function orthopedicPrevisitPanel(isPatient) {
       if (draft && draft.round !== current.round) delete retained.draft;
       const changed = draft?.round === current.round && draft.version !== current.version;
       state = current;
+      visit.previsit_specialty = state.profile?.label || "";
       paint();
       if (retained.saved) {
         show(retained.saved, focus);
@@ -10964,7 +10970,7 @@ function orthopedicPrevisitPanel(isPatient) {
       } else if (changed) {
         show("服务中的记录已有更新。此处保留了你的填写，请重新核对后提交。", focus);
       } else {
-        show(focus ? "已读取本次骨科记录。" : "", focus);
+        show(focus ? "已读取本次" + visit.previsit_specialty + "记录。" : "", focus);
       }
     } catch (problem) {
       if (retained.receipt && active()) {
@@ -11013,7 +11019,7 @@ function orthopedicPrevisitPanel(isPatient) {
     async function update(operation, values) {
       if (!current()) return;
       try {
-        const result = await sendOnce(operation, { ...values, revision: String(state.revision), assignment });
+        const result = await sendOnce(operation, { ...values, round: state.round, revision: String(state.revision), assignment });
         if (!current()) return;
         retained.saved = result.summary;
         retained.continuityOpen = true;
@@ -11029,7 +11035,7 @@ function orthopedicPrevisitPanel(isPatient) {
       if (!current()) return;
       status.textContent = "正在查找可接续的原病历…";
       try {
-        const suffix = priorRef ? "?prior=" + encodeURIComponent(priorRef) : "";
+        const suffix = "?round=" + encodeURIComponent(state.round) + (priorRef ? "&prior=" + encodeURIComponent(priorRef) : "");
         const view = await request(base + "/continuity" + suffix, undefined, {}, 12000);
         if (!current()) return;
         status.textContent = view.summary;
@@ -11091,7 +11097,8 @@ function orthopedicPrevisitPanel(isPatient) {
     const status = h("div", { role: "status" });
     const issue = button("生成接续码", "secondary", control => run(control, async () => {
       try {
-        const result = await sendOnce("handoff-code", {});
+        const result = await sendOnce("handoff-code", {
+          round: state.round, version: String(state.version), revision: String(state.revision) });
         if (active() && status.isConnected) status.replaceChildren(
           h("p", { class: "helper" }, "请把完整接续码交给这次接诊医生。有效期 15 分钟。"),
           field("paper-code", "完整接续码", result.visit + "." + result.code,
@@ -11102,12 +11109,13 @@ function orthopedicPrevisitPanel(isPatient) {
     }));
     return h("details", { class: "pilot-later", id: "ortho-paper-handoff" },
       h("summary", {}, "把纸面随访接到新档案"),
-      h("p", { class: "helper" }, "新建档案后，可把这份已签署记录接给本次接诊医生。接续码只能使用一次。"),
+      h("p", { class: "helper" }, "接续后，医生可查看最近五份" + state.profile.label + "已签署记录。接续码只能使用一次。"),
       issue, status);
   }
 
   function samePatientIntake(values) {
-    const fields = [...patientFields.map(([name]) => name), "paper_title", "paper_date", "paper_text", "remember"];
+    const fields = [...patientFields.map(([name]) => name), ...state.profile.fields.map(field => field.name),
+      ...paperFields, "remember"];
     return fields.every(name => (values[name] || "").trim() === (state.intake?.[name] || "").trim());
   }
 
@@ -11127,7 +11135,7 @@ function orthopedicPrevisitPanel(isPatient) {
   }
 
   function meta(item) {
-    const parts = [item.appointment, item.author];
+    const parts = [item.specialty_label, item.appointment, item.author];
     const at = new Date(item.at);
     if (item.at && !Number.isNaN(at.getTime())) parts.push(when.format(at));
     return parts.filter(Boolean).join(" · ");
@@ -11148,8 +11156,8 @@ function orthopedicPrevisitPanel(isPatient) {
       const oldSelection = choose?.();
       result.textContent = "正在核对院内来源…";
       try {
-        const found = await request(base + "/reports?revision=" + encodeURIComponent(basis.revision),
-          undefined, {}, 12000);
+        const params = new URLSearchParams({ revision: String(basis.revision), round: basis.round });
+        const found = await request(base + "/reports?" + params, undefined, {}, 12000);
         if (!active() || state !== basis) return;
         const reports = Array.isArray(found.reports) ? found.reports : [];
         if (oldSelection && !reports.some(report => report.reference === oldSelection.reference
@@ -11169,7 +11177,8 @@ function orthopedicPrevisitPanel(isPatient) {
         handle(problem);
       }
     }));
-    return h("details", { class: "pilot-later" }, h("summary", {}, "查看院内检查报告"), load, result);
+    return h("details", { class: "pilot-later" }, h("summary", {}, "查看院内检查报告"),
+      h("p", { class: "helper" }, "本次核对" + state.profile.report_label + "。"), load, result);
   }
 
   function patientForm() {
@@ -11187,29 +11196,51 @@ function orthopedicPrevisitPanel(isPatient) {
       paperInput.dispatchEvent(new Event("input", { bubbles: true }));
       paperInput.focus();
     });
+    const { profile, agent } = state;
     const missing = h("p", { class: "helper", role: "status" });
-    const missingField = values => {
-      const pending = patientFields.filter(([name, , , prompt]) => prompt && !values[name]?.trim());
-      const required = pending.find(([name]) => name === state.agent?.next_action) || pending[0];
-      if (required) return { name: required[0], prompt: required[3] };
-      const paper = Object.entries(state.agent?.paper_prompts || {});
-      if (paper.some(([name]) => values[name]?.trim())) {
-        const incomplete = paper.find(([name]) => !values[name]?.trim());
-        if (incomplete) return { name: incomplete[0], prompt: incomplete[1] };
+    let validationMessage;
+    const hint = h("p", { class: "helper", role: "status" });
+    const selfReport = [...patientFields.map(([name]) => name), ...profile.fields.map(field => field.name)];
+    let suppress;
+    try {
+      if (agent.suppress_pattern) suppress = new RegExp(agent.suppress_pattern, "u");
+    } catch {
+      suppress = null;
+    }
+    function missingPrompt(values) {
+      const pending = Object.keys(profile.prompts).filter(name => !values[name]?.trim());
+      if (pending.length) return profile.prompts[pending.includes(agent.next_action) ? agent.next_action : pending[0]];
+      const paper = Object.keys(agent.paper_prompts || {});
+      if (paper.some(name => values[name]?.trim())) {
+        return agent.paper_prompts[paper.find(name => !values[name]?.trim())];
       }
-      return null;
-    };
+    }
+    function incompletePaper(values) {
+      const count = paperFields.filter(name => values[name]?.trim()).length;
+      return count > 0 && count < paperFields.length;
+    }
     function showPrompt(values) {
-      const pending = missingField(values);
-      const prompt = pending?.name === state.agent?.next_action ? state.agent?.summary : pending?.prompt;
+      const pending = missingPrompt(values);
       const unchanged = state.stage === "submitted" && samePatientIntake(values);
-      const summary = state.agent?.notice ? "" : state.agent?.summary;
-      missing.textContent = prompt || (unchanged ? summary : "请核对填写和纸面资料，再提交给医生。");
+      const filled = name => !!values[name]?.trim();
+      const rule = suppress && !agent.notice && !pending && !unchanged && !incompletePaper(values)
+        && agent.suggestions?.find(item => item.present.every(filled) && !item.absent.some(filled));
+      const suggest = rule && !selfReport.some(name =>
+        suppress.test((values[name] || "").normalize("NFKC").replace(/[\s，,、。.!！?？]/gu, "")));
+      const optional = suggest ? profile.fields.find(field => field.name === rule.ask).prompt : "";
+      if (hint.textContent !== optional) hint.textContent = optional;
+      const message = agent.notice || validationMessage ? "" : pending || (unchanged ? agent.summary : "请核对填写和纸面资料，再提交给医生。");
+      if (missing.textContent !== message) missing.textContent = message;
     }
 
     const form = formNode([
-      ...patientFields.map(([name, title, limit]) => textField(name, title, intake[name], limit)),
-      h("fieldset", {}, h("legend", {}, "纸面检查报告（选填）"),
+      ...patientFields.map(([name, title, limit]) => textField(name, title, intake[name], limit, {
+        "aria-required": !!profile.prompts[name], placeholder: name === "reason" ? null : profile.prompts[name] })),
+      h("fieldset", { class: "previsit-group" },
+        h("legend", {}, profile.label + "补充记录（选填）"),
+        h("p", { class: "helper" }, "有记录可以填写，留空也能提交。"), hint,
+        profile.fields.map(({ name, label }) => textField(name, label, intake[name], 200, { rows: 2 }))),
+      h("fieldset", { class: "previsit-group" }, h("legend", {}, "纸面检查报告（选填）"),
         h("p", { class: "helper" }, "请对照纸面原件填写标题、检查日期和原文，核对数字与单位。接诊时可出示原件。"),
         field("paper_title", "报告标题", intake.paper_title || "", {
           id: "ortho-previsit-paper-title", maxlength: 120, required: false }),
@@ -11218,18 +11249,14 @@ function orthopedicPrevisitPanel(isPatient) {
         paperPhoto, paperText),
       h("label", { class: "hospital-reference-confirm" },
         h("input", { type: "checkbox", name: "remember", value: "1", checked: intake.remember === "1" }),
-        "同意保留医生确认的事项，供下一次骨科复诊查看"),
+        "同意保留医生确认的事项，供下一次" + profile.label + "复诊查看"),
       missing,
     ], state.stage === "submitted" ? "更新并提交给医生" : "提交给医生", values => {
-      const pending = missingField(values);
+      const pending = missingPrompt(values) || (incompletePaper(values) && "如填写纸面资料，请一并填写标题、检查日期和核对过的原文。");
       if (pending) {
-        showPrompt(values);
-        show(pending.prompt, true);
-        return;
-      }
-      const paper = ["paper_title", "paper_date", "paper_text"];
-      if (paper.some(key => values[key]?.trim()) && !paper.every(key => values[key]?.trim())) {
-        show("如填写纸面资料，请一并填写标题、检查日期和核对过的原文。", true);
+        missing.textContent = "";
+        validationMessage = pending;
+        show(pending, true);
         return;
       }
       return write("submit", { ...values, remember: values.remember || "" }, "已提交给医生。");
@@ -11239,16 +11266,26 @@ function orthopedicPrevisitPanel(isPatient) {
       void run(control, () => write("save", { ...values, remember: values.remember || "" }, "草稿已保存。"));
     });
     form.querySelector(":scope > .care-actions").append(save);
-    rememberDraft(form, showPrompt);
+    rememberDraft(form, values => {
+      if (validationMessage === feedback.textContent) feedback.textContent = "";
+      validationMessage = undefined;
+      showPrompt(values);
+    });
+    refreshSuggestions = rules => {
+      if (JSON.stringify(agent.suggestions) === JSON.stringify(rules)) return;
+      agent.suggestions = rules;
+      showPrompt(valuesOf(form));
+    };
     showPrompt(intake);
     return [state.stage === "submitted" && h("p", { class: "helper" },
       "医生可查看已提交的内容。改为草稿后，请再次提交给医生。"), form];
   }
 
-  function intakeDetails(intake) {
+  function intakeDetails(intake, submitted = true) {
+    const fields = [...patientFields, ...state.profile.fields.map(field => [field.name, field.label])];
     return [
-      h("h3", {}, "患者提交的情况"),
-      ...patientFields.filter(([name]) => intake[name]).map(([name, title]) =>
+      h("h3", {}, submitted ? "患者提交的情况" : "未提交的草稿"),
+      ...fields.filter(([name]) => intake[name]).map(([name, title]) =>
         h("div", {}, h("strong", {}, title.replace("（选填）", "")), h("blockquote", {}, intake[name]))),
       intake.paper_text && h("details", { class: "pilot-later", open: true },
         h("summary", {}, "患者核对录入的纸面报告"),
@@ -11281,12 +11318,19 @@ function orthopedicPrevisitPanel(isPatient) {
     }
 
     const form = formNode([
-      textField("note", "本次接诊记录", draft.note, 1200, true),
+      textField("note", "本次接诊记录", draft.note, 1200, { required: true }),
       allowCarry && textField("carry", "下次复诊可查看的确认事项（选填）", draft.carry, 400),
       h("div", { class: "pilot-field" },
         h("label", { for: source.id, class: "field-label" }, "本次报告核对来源"), source),
       state.hospital && hospitalReports(choose),
       evidence,
+      state.feedback_allowed && h("div", {},
+        selector("feedback", "补充记录反馈（选填）", [
+          ["complete", "现有记录已足够"],
+          ...state.profile.fields.filter(field => !state.intake[field.name]).map(field =>
+            [field.name, "建议补问 · " + field.label]),
+        ], { id: "previsit-feedback", required: false, placeholder: "暂不评价" }),
+        h("p", { class: "helper" }, "仅用于改进填写提示，不会向患者发送补问。")),
       state.appointment_changed && h("label", { class: "hospital-reference-confirm" },
         h("input", { type: "checkbox", name: "same_appointment", value: "1", required: true }),
         "核对预约变更后，我确认这是同一次接诊，患者提交的资料仍适用"),
@@ -11300,6 +11344,7 @@ function orthopedicPrevisitPanel(isPatient) {
       const report = values.source === selected?.reference ? selected : undefined;
       return write("sign", { note: values.note, carry: values.carry || "", source: values.source,
         report_basis: report?.basis || "", confirmed: values.confirmed || "",
+        ...(values.feedback && { feedback: values.feedback }),
         same_appointment: values.same_appointment || "" }, "本次接诊记录已签署。");
     });
     source.addEventListener("change", () => {
@@ -11324,7 +11369,7 @@ function orthopedicPrevisitPanel(isPatient) {
 
   function signedDetails() {
     if (!state.signed) return null;
-    return h("section", { "aria-label": "已签署的骨科接诊记录" },
+    return h("section", { "aria-label": "已签署的" + state.profile.label + "接诊记录" },
       h("h3", {}, "本次接诊已签署"), signedRecord(state.signed),
       state.followup?.starts && h("p", {}, "本次随访签到自 " + state.followup.starts + " 开始。"),
       isPatient ? (state.followup && h("a", { href: "#cadence-status", class: "source-link" }, "查看后续随访"))
@@ -11333,16 +11378,35 @@ function orthopedicPrevisitPanel(isPatient) {
           !state.followup && h("p", { class: "helper" }, "如没有可安排的签到日期，请先更新下一次复诊预约。")));
   }
 
+  function startForm(restart = false) {
+    const choices = state.profiles.map(profile => [profile.code, profile.label]);
+    const caption = restart ? "保留原资料并发起新接诊" : state.signed ? "确认发起下一次预问诊" : "确认发起本次预问诊";
+    return formNode([
+      selector("specialty", "预问诊科室", choices, {
+        id: "previsit-specialty", initial: state.specialty || choices[0][0], placeholder: null }),
+      h("p", { class: "helper" }, choices.length === 1
+        ? "已接续原病历，只能选择同一科室。如需更换，请先核对并撤销接续。"
+        : "请核对预约科室，发起后本次不能更换。"),
+      restart && h("label", { class: "hospital-reference-confirm" },
+        h("input", { type: "checkbox", name: "confirmed", value: "1", required: true }),
+        "已核对这是独立的新接诊"),
+    ], caption, values => {
+      const profile = state.profiles.find(item => item.code === values.specialty);
+      return write("start", { specialty: profile.code, confirmed: "1", ...(restart && { new_appointment: "1" }) },
+        restart ? "已为新预约发起单独的预问诊。" : "已发起本次" + profile.label + "预问诊。");
+    });
+  }
+
   function paint() {
+    refreshSuggestions = null;
     const { stage, signed, previous, intake = {}, can_start: canStart } = state;
     const description = {
-      inactive: isPatient ? "医生发起后，你可以填写本次复诊的情况。" : "当前尚未发起本次骨科预问诊。",
+      inactive: isPatient ? "医生发起后，你可以填写本次复诊的情况。" : "当前尚未发起本次预问诊。",
       draft: isPatient ? "请补充本次复诊的情况。" : "已发起预问诊，等待患者提交。",
       submitted: isPatient ? "本次资料已交给医生，接诊后可在这里查看记录。"
         : "患者已提交本次资料。完成接诊后，可核对并签署记录。",
     }[stage];
-    const label = stage === "signed" ? "骨科接诊记录" : isPatient ? "骨科预问诊" : "骨科预问诊与接诊";
-    summary.textContent = label;
+    summary.textContent = visit.previsit_specialty + (signed ? "接诊记录" : heading);
     content.replaceChildren(...[
       h("p", { class: "helper" }, "复诊预约 " + dateCopy(state.appointment)),
       description && h("p", {}, description),
@@ -11355,34 +11419,31 @@ function orthopedicPrevisitPanel(isPatient) {
       state.can_restart && h("details", { class: "pilot-later" },
         h("summary", {}, "这个预约是另一次接诊"),
         h("p", { class: "helper" }, "此前的资料保留在原预约。新接诊将重新请患者填写。"),
-        formNode(h("label", { class: "hospital-reference-confirm" },
-          h("input", { type: "checkbox", name: "confirmed", value: "1", required: true }),
-          "已核对这是独立的新接诊"), "保留原资料并发起新接诊", values =>
-          write("start", { ...values, new_appointment: "1" }, "已为新预约发起单独的预问诊。"))),
+        startForm(true)),
       !isPatient && stage === "submitted" && state.intake_revision !== state.revision && h("p", { class: "care-outcome" },
         "患者提交后预约安排有更新。请先核对本次预约和原资料。"),
       isPatient && state.hospital && (stage === "draft" || stage === "submitted") && hospitalReports(),
       isPatient && state.can_edit && patientForm(),
-      !isPatient && stage === "submitted" && intakeDetails(intake),
-      !isPatient && state.can_sign && doctorForm(),
-      !isPatient && stage === "submitted" && !state.can_sign &&
-        h("p", { class: "helper" }, "请在预约日期到达且完成接诊后签署。"),
-      !isPatient && stage === "submitted" && !state.can_sign && state.hospital && hospitalReports(),
+      !isPatient && stage === "submitted" && h("div", { class: "previsit-review" },
+        h("section", {}, intakeDetails(intake)),
+        state.can_sign ? doctorForm() : h("div", {},
+          h("p", { class: "helper" }, "请在预约日期到达且完成接诊后签署。"),
+          state.hospital && hospitalReports())),
+      !isPatient && canStart && !signed && startForm(),
       !isPatient && !visit.stopped && continuityControls(),
       !isPatient && h("details", { class: "pilot-later" }, h("summary", {}, "本次随访编号"),
         field("visit-ref", "ContinuCare 随访编号", id, { id: "ortho-visit-ref", readonly: true })),
       isPatient && state.paper_handoff && paperHandoff(),
       signedDetails(),
       state.history?.length > 0 && h("details", { class: "pilot-later", "data-ortho-history": "" },
-        h("summary", {}, "以往已签署的骨科记录"), state.history.map(record =>
+        h("summary", {}, "以往已签署的接诊记录"), state.history.map(record =>
           h("details", { class: "pilot-later" }, h("summary", {}, dateCopy(record.appointment)), signedRecord(record)))),
       state.superseded?.length > 0 && h("details", { class: "pilot-later" },
         h("summary", {}, "保留在原预约的资料"), state.superseded.map(record =>
           h("details", { class: "pilot-later" }, h("summary", {}, dateCopy(record.appointment)),
-            Object.keys(record.intake).length ? intakeDetails(record.intake) : h("p", {}, "患者尚未提交。")))),
+            Object.keys(record.intake).length ? intakeDetails(record.intake, record.submitted) : h("p", {}, "患者尚未提交。")))),
       !isPatient && signed && !canStart && h("p", { class: "helper" }, "开始下一轮预问诊前，请先更新并核对下一次复诊预约。"),
-      !isPatient && canStart && button(signed ? "确认发起下一次预问诊" : "确认发起本次预问诊", "primary",
-        control => run(control, () => write("start", { confirmed: "1" }, "已发起本次骨科预问诊。")))
+      !isPatient && canStart && signed && startForm()
     ].flat(Infinity).filter(Boolean));
     showNotice(state.agent?.notice);
   }
@@ -11393,7 +11454,15 @@ function orthopedicPrevisitPanel(isPatient) {
     if (panel.open) void read().catch(problem => { if (active()) void handleConflict(problem); });
   });
   panel.addEventListener("orthopedic-progress", ({ detail }) => {
-    if (!active() || !panel.open || !state) return;
+    if (!active()) return;
+    if (!panel.open && detail.specialty_label !== visit.previsit_specialty) {
+      visit.previsit_specialty = detail.specialty_label;
+      summary.textContent = detail.specialty_label + heading;
+    }
+    if (!panel.open || !state) return;
+    if (isPatient && (detail.round !== state.round || detail.version >= state.version)) {
+      refreshSuggestions?.(detail.round === state.round && detail.version === state.version ? detail.suggestions || [] : []);
+    }
     const chartChanged = detail.chart !== state.chart;
     if (chartChanged) for (const history of content.querySelectorAll("[data-ortho-history]")) history.remove();
     if (retained.draft || retained.attempts.size
@@ -11470,7 +11539,7 @@ function visitPage() {
       h("div", { id: "followup-current-appointment" }, appointmentPanel(isPatient, enrolled, ended)),
       historyReceiptFeedback("appointment"),
       !ended && patientPlanHistory()) : appointmentPanel(isPatient, enrolled, ended),
-    !visit.recovery && (isPatient ? visit.ortho_previsit : "escalated" in visit) && orthopedicPrevisitPanel(isPatient),
+    !visit.recovery && (isPatient ? visit.previsit_specialty : "escalated" in visit) && orthopedicPrevisitPanel(isPatient),
     isPatient && enrolled && rebookingPanel(),
     enrolled && !visit.slot && h("nav", { class: "patient-shortcuts", "aria-label": "随访常用操作" },
       !ended && h("a", { href: "#guide-title", class: "secondary", "data-active-followup": "" }, "问病症或准备事项"),
@@ -12281,7 +12350,7 @@ function terminalPrevisitSkill() {
   const current = () => state === previsitSkillDesk && overview?.actor.id === actor;
   const output = h("div");
   const panel = h("details", { class: "panel pilot-form-sheet", id: "terminal-previsit-skill", open: state.open },
-    h("summary", {}, "骨科诊前提示版本"), output);
+    h("summary", {}, "纸面报告填写提示"), output);
   const labels = { deployed: "随当前版本启用", paused: "医院终端已停用",
     resumed: "医院终端已启用", needs_review: "待本院终端重新启用" };
   function paint() {
@@ -12368,6 +12437,118 @@ function terminalPrevisitSkill() {
     if (state.open && !state.data && !state.message) void refresh();
   });
   paint();
+  return panel;
+}
+
+
+function previsitTransferEvidence({ fields, rules, evidence }) {
+  const labels = new Map(fields.map(field => [field.name, field.label]));
+  return h("ul", {}, rules.map(rule => {
+    const present = rule.present.map(name => labels.get(name)).join("、");
+    const absent = rule.absent.map(name => labels.get(name)).join("、");
+    const sources = evidence.find(item => item.ask === rule.ask)?.sources ?? [];
+    return h("li", {}, h("p", {}, "已填「" + present + "」、缺少「" + absent
+      + "」时，可邀请患者补充「" + labels.get(rule.ask) + "」。"),
+    h("ul", {}, sources.map(row => h("li", {}, row.label + " · 建议补问 " + row.missing
+      + " 次 · 已填齐 " + row.complete + " 次 · 对照无需补问 " + row.contrast + " 次"))));
+  }));
+}
+
+function terminalPrevisitTransfer() {
+  const path = "/api/terminal/previsit-transfer";
+  const actor = overview.actor.id;
+  if (previsitTransferDesk?.actor !== actor) previsitTransferDesk = { actor, open: false, message: "" };
+  const state = previsitTransferDesk;
+  const current = () => previsitTransferDesk === state && overview?.actor.id === actor;
+  const labels = { insufficient: "证据不足", pending: "待审核", enabled: "已启用", paused: "已暂停", needs_review: "需重新审核" };
+  const output = h("div");
+  const panel = h("details", { class: "panel pilot-form-sheet", id: "terminal-previsit-transfer", open: state.open },
+    h("summary", {}, "专科诊前补问审核"),
+    h("p", { class: "helper" }, "反馈来自医生签署诊前记录时主动标记的结果。每项提示须有至少两个其他专科的反馈支持。每个来源都要有建议补问、已填齐和对照无需补问的记录。"),
+    h("p", { class: "helper" }, "医院终端逐个专科审核。启用后，患者仍可跳过补问，直接提交。"), output);
+
+  state.paint = focus => {
+    const active = document.activeElement;
+    const keepFocus = active === document.body || panel.contains(active);
+    const profiles = state.profiles ?? [];
+    const selected = profiles.find(item => item.specialty === state.specialty) ?? profiles[0];
+    const picker = h("select", { id: "previsit-transfer-specialty", disabled: state.working || !!state.pending },
+      profiles.map(item => h("option", { value: item.specialty }, item.label)));
+    if (selected) picker.value = selected.specialty;
+    picker.addEventListener("change", () => {
+      state.specialty = picker.value;
+      state.message = "";
+      state.paint("specialty");
+    });
+    const status = h("p", { role: "status", tabindex: "-1", class: "helper" },
+      state.working ? "正在核对审核状态。" : state.message);
+    const action = selected?.state === "enabled" ? "pause" : "enable";
+    output.replaceChildren(
+      selected && h("div", { class: "pilot-field" },
+        h("label", { for: picker.id, class: "field-label" }, "审核专科"), picker),
+      selected && h("p", {}, h("strong", {}, labels[selected.state])),
+      selected?.state === "insufficient" && h("p", { class: "helper" }, "当前专科暂无满足条件的补问提示。"),
+      selected?.state === "needs_review" && h("p", { class: "helper" },
+        "补问提示目前关闭。现有依据与上次审核不同。" + (selected.rules.length ? "" : "当前暂无可审核的提示。")),
+      selected?.rules.length > 0 && previsitTransferEvidence(selected),
+      status,
+      h("div", { class: "care-actions" }, state.pending
+        ? button("核对上次操作", "secondary", () => update(), { disabled: state.working })
+        : [button("重新读取审核状态", "subtle", () => update(), { disabled: state.working }),
+          selected?.rules.length > 0 && button((action === "pause" ? "暂停" : "启用") + selected.label + "补问提示",
+            "secondary", () => update({ specialty: selected.specialty, operation: action, basis: selected.basis,
+              attempt: crypto.randomUUID() }), { disabled: state.working })]),
+      selected?.history.length > 0 && h("details", { class: "pilot-later" }, h("summary", {}, "最近审核记录"),
+        h("ol", {}, selected.history.map(row => h("li", {}, h("details", {},
+          h("summary", {}, "第 " + row.revision + " 次 · " + (row.operation === "enable" ? "启用" : "暂停")
+            + " · " + row.author + " · " + when.format(new Date(row.at))),
+          row.suspended_at && h("p", { class: "helper" }, "反馈发生变化，系统于 " + when.format(new Date(row.suspended_at)) + " 停用了该次审核。"),
+          previsitTransferEvidence(row.policy)))))));
+    if (focus === "specialty") picker.focus({ preventScroll: true });
+    if (focus === "status" && keepFocus && panel.open) status.focus({ preventScroll: true });
+  };
+
+  async function update(payload = state.pending, focus = true) {
+    if (!current() || state.working) return;
+    state.working = true;
+    state.pending = payload;
+    state.message = "";
+    state.paint();
+    try {
+      if (payload) {
+        const receipt = await request(path, payload, {}, followupRequestTimeoutMs);
+        if (!Number.isInteger(receipt.revision)) throw errorMessage(0);
+        state.pending = undefined;
+        state.message = "已记录本次操作。";
+      }
+    } catch (problem) {
+      if (current() && problem.status === 401) await handleConflict(problem);
+      else if (problem.status >= 400 && problem.status < 500 && problem.status !== 408) {
+        state.pending = undefined;
+        state.message = problem.message;
+      } else state.message = "尚未收到回执，可以核对上次操作。";
+    }
+    if (current() && !state.pending) {
+      state.profiles = undefined;
+      try {
+        const data = await request(path, undefined, {}, followupRequestTimeoutMs);
+        if (!Array.isArray(data.profiles)) throw errorMessage(0);
+        state.profiles = data.profiles;
+      } catch (problem) {
+        if (problem.status === 401) await handleConflict(problem);
+        else state.message += "暂时无法读取审核状态，请重试。";
+      }
+    }
+    state.working = false;
+    if (current()) state.paint(focus ? "status" : undefined);
+  }
+
+  panel.addEventListener("toggle", () => {
+    if (!panel.isConnected || !current() || state.open === panel.open) return;
+    state.open = panel.open;
+    if (state.open && !state.pending) void update(undefined, false);
+  });
+  state.paint();
   return panel;
 }
 
@@ -12750,7 +12931,7 @@ function terminalPage() {
               callbackHandoffTag(item.callback_handoff),
               item.appointment_notice && statusTag("waiting", item.recovery ? "备份时复诊待补告知" : "复诊待补告知"),
               item.trend_due > 0 && statusTag("waiting", (item.recovery ? "备份时" : "") + "连续变化待复核"),
-              !item.recovery && item.ortho_pending && statusTag("open", "骨科待接诊"),
+              !item.recovery && item.ortho_pending && statusTag("open", (item.previsit_specialty || "") + "待接诊"),
               !item.stopped && statusTag("open", item.patient_opened_at ? "已收到患者端打开请求" : item.invitation_at ? "已生成邀请" : "待生成邀请")),
             item.appointment_notice && h("p", { class: "helper" }, appointmentNoticeText(item.appointment_notice)),
             item.id === selected && callbackRegisterPanel(item.id, { caseEntry: true }),
@@ -12765,6 +12946,7 @@ function terminalPage() {
     !focusedList && h("div", { class: "terminal-column" },
       overview.guide_improvements && terminalGuideImprovements(),
       overview.previsit_skill_review && terminalPrevisitSkill(),
+      terminalPrevisitTransfer(),
       terminalProvisioning(staff.length),
       terminal.hospital_configured && (staff.length > 0 || terminalScopePair?.pending || terminalScopePair?.message) &&
         h("section", { class: "panel pilot-form-sheet" }, h("h2", {}, "院内名册权限"),
@@ -13462,7 +13644,7 @@ async function pollCadence() {
       const previsit = workspace.querySelector("#orthopedic-previsit");
       if (previsit) previsit.dispatchEvent(new CustomEvent("orthopedic-progress", { detail: orthoCursor }));
       if (!previsit && patientView && !visit.recovery) {
-        visit.ortho_previsit = true;
+        visit.previsit_specialty = orthoCursor.specialty_label;
         workspace.querySelector("#followup-appointment-header")?.after(orthopedicPrevisitPanel(true));
       }
     }

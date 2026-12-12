@@ -18,6 +18,14 @@ CREATE TABLE IF NOT EXISTS orthopedic_round_events (
     PRIMARY KEY(round_id,version)
 );
 
+CREATE VIEW IF NOT EXISTS previsit_rounds AS
+SELECT r.id, r.visit_id, r.sequence,
+       coalesce(json_extract(e.payload,'$.specialty'),'orthopedics') AS specialty,
+       coalesce(json_extract(e.payload,'$.specialty_version'),1) AS specialty_version,
+       json_type(e.payload,'$.specialty') IS NULL AS legacy
+FROM orthopedic_rounds r
+JOIN orthopedic_round_events e ON e.round_id=r.id AND e.version=1 AND e.operation='start';
+
 CREATE TABLE IF NOT EXISTS orthopedic_handoff_codes (
     id TEXT PRIMARY KEY,
     visit_id TEXT NOT NULL REFERENCES visits(id),
@@ -75,4 +83,36 @@ CREATE TABLE IF NOT EXISTS orthopedic_prompt_decisions (
     actor_id TEXT NOT NULL REFERENCES accounts(id),
     author TEXT NOT NULL,
     at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS previsit_feedback (
+    specialty TEXT NOT NULL,
+    profile_version INTEGER NOT NULL,
+    shape INTEGER NOT NULL CHECK(shape BETWEEN 1 AND 7),
+    choice TEXT NOT NULL CHECK(choice IN ('value','when','context','complete')),
+    votes INTEGER NOT NULL CHECK(votes > 0),
+    PRIMARY KEY(specialty,profile_version,shape,choice)
+);
+
+CREATE TABLE IF NOT EXISTS previsit_transfer_decisions (
+    specialty TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK(revision > 0),
+    operation TEXT NOT NULL CHECK(operation IN ('enable','pause')),
+    attempt TEXT NOT NULL UNIQUE,
+    basis TEXT NOT NULL,
+    manifest TEXT NOT NULL,
+    snapshot TEXT NOT NULL,
+    actor_id TEXT NOT NULL REFERENCES accounts(id),
+    author TEXT NOT NULL,
+    at TEXT NOT NULL,
+    policy TEXT NOT NULL CHECK(json_valid(policy)),
+    PRIMARY KEY(specialty,revision)
+);
+
+CREATE TABLE IF NOT EXISTS previsit_transfer_suspensions (
+    specialty TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    suspended_at TEXT NOT NULL,
+    PRIMARY KEY(specialty,revision),
+    FOREIGN KEY(specialty,revision) REFERENCES previsit_transfer_decisions(specialty,revision)
 );

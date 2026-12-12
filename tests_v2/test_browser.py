@@ -78,10 +78,11 @@ def test_terminal_appointment_signal_updates_without_displacing_an_edit(tmp_path
     day = (local_day() + timedelta(days=4)).isoformat()
     code = 200
     reads = []
+    unrounded_slot = "09:43"
 
     def hospital(_method, path, _body, _headers):
         reads.append(path)
-        return code, hospital_bundle(day) if code == 200 else {}
+        return code, hospital_bundle(day, unrounded_slot) if code == 200 else {}
 
     with stub_api(hospital) as upstream:
         for principal in (doctor_id, nurse_id):
@@ -129,7 +130,7 @@ def test_terminal_appointment_signal_updates_without_displacing_an_edit(tmp_path
             code = 200
             assert patient.request.get(url).json()["appointment_status"] == "current"
             expect(signal).to_contain_text("最近一次院内预约读取收到了响应", timeout=8500)
-            assert all(secret not in desk.locator("body").inner_text() for secret in ("TEST-A", "09:40", "病例姓名不显示"))
+            assert all(secret not in desk.locator("body").inner_text() for secret in ("TEST-A", unrounded_slot, "病例姓名不显示"))
             assert desk.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

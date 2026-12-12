@@ -18,6 +18,10 @@ from .alignment import VISIT_FIELDS, FocusProvider, _markers, compare, source_li
 PATIENT_REF = re.compile(r"[A-Za-z0-9.-]{1,64}")
 DISCHARGE_SYSTEM = "http://loinc.org"
 DISCHARGE_CODE = "18842-5"
+DIAGNOSTIC_REPORT_CATEGORY_SYSTEM = "http://terminology.hl7.org/CodeSystem/v2-0074"
+DIAGNOSTIC_REPORT_CATEGORY_TOKENS = {
+    code: f"{DIAGNOSTIC_REPORT_CATEGORY_SYSTEM}|{code}" for code in ("RAD", "EC", "PF", "LAB")
+}
 DEFAULT_FOLLOWUP_FORM = "urn:continucare:followup"
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 PAPER_AMBIGUITY = re.compile(r"改期|改约|已划除|原约|待回电|待确定|取消|无[须需]报到|不用到诊|[？?]")
@@ -485,14 +489,19 @@ class HospitalReader:
                 return {"state": "not_observed", "observed_at": None}
             return {"state": observed[3], "observed_at": observed[2].isoformat()}
 
-    def clinical(self, subject: str, resource: Literal["DocumentReference", "QuestionnaireResponse", "DiagnosticReport"]) -> dict:
+    def clinical(
+        self, subject: str, resource: Literal["DocumentReference", "QuestionnaireResponse", "DiagnosticReport"],
+        *, category: str = "RAD",
+    ) -> dict:
         if not PATIENT_REF.fullmatch(subject) or resource not in {"DocumentReference", "QuestionnaireResponse", "DiagnosticReport"}:
             raise HospitalDataError("invalid")
         params: dict[str, str | int] = {"patient": "Patient/" + subject, "_count": 30}
         if resource == "QuestionnaireResponse":
             params["questionnaire"] = self.followup_form
         elif resource == "DiagnosticReport":
-            params.update({"category": "http://terminology.hl7.org/CodeSystem/v2-0074|RAD", "_total": "accurate",
+            if not isinstance(category, str) or category not in DIAGNOSTIC_REPORT_CATEGORY_TOKENS:
+                raise HospitalDataError("invalid")
+            params.update({"category": DIAGNOSTIC_REPORT_CATEGORY_TOKENS[category], "_total": "accurate",
                            "status": "final,amended,corrected"})
         else:
             params["type"] = f"{DISCHARGE_SYSTEM}|{DISCHARGE_CODE}"

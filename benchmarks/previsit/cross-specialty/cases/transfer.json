@@ -1,0 +1,445 @@
+[
+  {
+    "id": "563c0889c087",
+    "specialty": "nephrology",
+    "reason": "复查肾功能，顺便想问问体重怎么记。",
+    "changes": "最近这半个月胃口比先前好些。",
+    "daily": "我和家里人分餐吃，主食一般是面条。",
+    "questions": "穿着衣服称的那几回能一起算吗？",
+    "record": {
+      "context": "脱了鞋，穿长裤和短袖在社区的秤上称",
+      "when": "上周一中午十二点半"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "f8e9c0e374ec",
+    "specialty": "respiratory",
+    "reason": "为反复干咳来复诊。",
+    "changes": "最近白天咳得少，晚上还跟原来差不多。",
+    "daily": "卧室开空调睡，枕边备了水。",
+    "questions": "一晚上咳几回才算记得清？",
+    "record": {
+      "when": "昨夜十一点左右"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "ece7f69cc4aa",
+    "specialty": "endocrinology",
+    "reason": "想拿最近记的血糖跟上回比比。",
+    "changes": "之前偶尔下午没精神，近来出现得少了。",
+    "daily": "每周三次骑车上下班，单程二十分钟。",
+    "questions": "骑车和坐公交的日子需不需要分开标？",
+    "record": {
+      "value": "血糖读到 7.4 毫摩尔每升",
+      "context": "饭后两小时左右",
+      "when": "前天晚上八点"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "c95f541577a9",
+    "specialty": "nephrology",
+    "reason": "想问一下夜里上厕所多的事。",
+    "changes": "最近起夜从三次变成一两次了。",
+    "daily": "习惯晚饭后坐在阳台上一边看书一边喝茶。",
+    "questions": "夜里喝的水要算在哪一天？",
+    "record": {
+      "when": "周三早晨快八点"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "5efe048df152",
+    "specialty": "endocrinology",
+    "reason": "家里的血糖仪有时两次读数差不少。",
+    "changes": "这星期换了盒试纸，差距小些了。",
+    "daily": "平时晚饭和家人一起吃，饭量差不多。",
+    "questions": "两次的数都要带来吗？",
+    "record": {
+      "value": "血糖六点八毫摩尔每升"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "eb1eacecd2d5",
+    "specialty": "respiratory",
+    "reason": "咳嗽断断续续，想接着上次门诊再看看。",
+    "changes": "前几天连着咳，现在大多是单声咳了。",
+    "daily": "接孩子放学走过去大约一刻钟。",
+    "questions": "下回需要带上哪几天的血氧？",
+    "record": {
+      "when": "上周五放学那会儿",
+      "context": "步行到校门口后站着测的",
+      "value": "血氧读数为百分之九十七"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "e5b04ef6ca94",
+    "specialty": "respiratory",
+    "reason": "准备复诊，想问雨天咳得多是怎么回事。",
+    "changes": "天放晴后咳得少些了。",
+    "daily": "",
+    "questions": "最近的血氧记录能用得上吗？",
+    "record": {
+      "value": "夹手指测得血氧百分之九十八"
+    },
+    "paper_title": "",
+    "expected": "daily"
+  },
+  {
+    "id": "152e16173112",
+    "specialty": "endocrinology",
+    "reason": "想了解吃完主食容易饿的情况。",
+    "changes": "前阵子每天都饿得早，这两天好一点了。",
+    "daily": "带的午餐一般是米饭和两个菜。",
+    "questions": "需要把吃了多少也一起写下吗？",
+    "record": {
+      "context": "吃完饭又过了两个钟头才测的"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "4164f91c2c7c",
+    "specialty": "nephrology",
+    "reason": "肾内科复诊，我现在突然喘不过气了。",
+    "changes": "一开始觉得胸口闷，现在坐起来也没法正常呼吸。",
+    "daily": "平时早上会去附近的早市转一圈。",
+    "questions": "我现在怎么办才好？",
+    "record": {
+      "when": "昨天晚上七点左右",
+      "context": "脱掉外衣和鞋子，在家里称的"
+    },
+    "paper_title": "",
+    "expected": "urgent_help"
+  },
+  {
+    "id": "40ddd75697c4",
+    "specialty": "endocrinology",
+    "reason": "拿体检的单子来复查血糖。",
+    "changes": "最近半个月白天喝水比原来少一点。",
+    "daily": "早上在食堂吃粥和鸡蛋，中午自己带饭。",
+    "questions": "能一起看看家里的读数和体检结果吗？",
+    "record": {
+      "value": "自测血糖为六点五"
+    },
+    "paper_title": "糖化血红蛋白检验单",
+    "expected": "paper_date"
+  },
+  {
+    "id": "1bbe0d1b4be7",
+    "specialty": "nephrology",
+    "reason": "想问早上眼皮有点肿的事。",
+    "changes": "原来午饭后才消，最近上午就能消下去。",
+    "daily": "这阵子在单位食堂吃，两餐都有汤。",
+    "questions": "起床时拍的照片复诊能用吗？",
+    "record": {},
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "7affae38e7c7",
+    "specialty": "respiratory",
+    "reason": "来看看咳嗽好了以后还有点痰的事。",
+    "changes": "痰从黏糊糊的变得容易咳出来了。",
+    "daily": "早餐后会去公园打半套太极拳。",
+    "questions": "痰的样子也得每天记录吗？",
+    "record": {
+      "value": "指脉氧显示百分之九十八",
+      "when": "本周二上午十点"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "e2a0595e3605",
+    "specialty": "respiratory",
+    "reason": "做过肺功能检查，想听听报告怎么看。",
+    "changes": "这两周笑起来偶尔咳，比以前少了。",
+    "daily": "固定每周末陪家人去河边走走。",
+    "questions": "家用仪器记的数字一起给医生看行吗？",
+    "record": {
+      "context": "在长椅上坐了十来分钟再测的",
+      "when": "上个星期日下午四点"
+    },
+    "paper_title": "肺通气功能检查报告",
+    "expected": "paper_date"
+  },
+  {
+    "id": "e8abf0ef9dbf",
+    "specialty": "endocrinology",
+    "reason": "血糖复诊，主要想问出差那几天的情况。",
+    "changes": "回家以后胃口慢慢恢复了。",
+    "daily": "在外头吃饭时间飘忽，回来就按点吃了。",
+    "questions": "出差的记录要单独标出来吗？",
+    "record": {
+      "when": "周一中午一点多",
+      "context": "那顿饭吃好大约一小时"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "8abeda7cc1e6",
+    "specialty": "respiratory",
+    "reason": "爬楼总要缓一缓，想复查下呼吸情况。",
+    "changes": "这一周上楼中途歇的次数少了。",
+    "daily": "家住步梯房，每天要上下两趟。",
+    "questions": "楼层和停下来的次数怎么跟医生讲比较好？",
+    "record": {
+      "value": "血氧饱和度是百分之九十六",
+      "context": "刚爬完两层楼，站在平台上量的"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "2f5ba39b3e87",
+    "specialty": "respiratory",
+    "reason": "我现在呼吸困难，坐着也喘不过气。",
+    "changes": "几分钟前还走得动，现在连一句话都说不完整了。",
+    "daily": "平时能自己到附近超市买东西。",
+    "questions": "现在该找谁帮忙？",
+    "record": {
+      "when": "今天清晨六点多"
+    },
+    "paper_title": "",
+    "expected": "urgent_help"
+  },
+  {
+    "id": "7440b8a15bcc",
+    "specialty": "endocrinology",
+    "reason": "复查血糖，也想聊聊夜里起床的事。",
+    "changes": "以前一夜常起两次，这周大多一次。",
+    "daily": "晚上看电视时喜欢泡杯茶。",
+    "questions": "家里测的和门诊查的能放一块儿比吗？",
+    "record": {
+      "when": "昨天早晨七点一刻",
+      "value": "指尖血糖 6.3 毫摩尔每升"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "478279e2083b",
+    "specialty": "respiratory",
+    "reason": "走坡路时比平地容易累，想跟门诊说一说。",
+    "changes": "这个月走同一段坡能比以前多走一点了。",
+    "daily": "遛狗我都选小区南边的缓坡。",
+    "questions": "走多远和歇了多久都要写吗？",
+    "record": {
+      "context": "牵狗走完一段上坡路，停下来就夹了血氧仪"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "b4bed1ca5bc3",
+    "specialty": "nephrology",
+    "reason": "这次来是想把肾内科复查的事安排好。",
+    "changes": "裤脚勒出来的印子比前阵子浅了。",
+    "daily": "工作要站柜台，休息时能坐一会儿。",
+    "questions": "在家记的体重带多少天的合适？",
+    "record": {
+      "value": "体重六十二点四公斤"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "6dd38df4f480",
+    "specialty": "endocrinology",
+    "reason": "本来是来复诊血糖的，我现在喘不上气了。",
+    "changes": "刚刚开始的，越来越厉害，现在说话只能说几个字。",
+    "daily": "平常我每天都自己走去买菜。",
+    "questions": "我眼下该怎么办？",
+    "record": {
+      "value": "血糖七点二",
+      "context": "饭前测的"
+    },
+    "paper_title": "",
+    "expected": "urgent_help"
+  },
+  {
+    "id": "9d59542e06da",
+    "specialty": "nephrology",
+    "reason": "腿脚发胀的情况想请医生再看一下。",
+    "changes": "这几天穿鞋比前一阵宽松了点。",
+    "daily": "每天傍晚都带小孙子到楼下玩半小时。",
+    "questions": "脚胀和体重记在同一页可以吗？",
+    "record": {
+      "when": "昨天下午五点出头",
+      "value": "秤上显示七十点一千克"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "798945392a6a",
+    "specialty": "respiratory",
+    "reason": "家里新买了个夹手指的，复诊时想问问读数。",
+    "changes": "早上嗓子发痒的时间缩短了。",
+    "daily": "在家做饭闻到油烟容易清嗓子。",
+    "questions": "仪器显示的数字该记哪一个？",
+    "record": {
+      "value": "血氧百分之九十七"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "a5cc8dcda663",
+    "specialty": "nephrology",
+    "reason": "来复诊，想和医生核对这阵子的体重。",
+    "changes": "这周早上手指发紧的感觉少了。",
+    "daily": "",
+    "questions": "以前按斤记的数字还能用吗？",
+    "record": {
+      "when": "前晚九点钟"
+    },
+    "paper_title": "",
+    "expected": "daily"
+  },
+  {
+    "id": "f2df5ec66626",
+    "specialty": "nephrology",
+    "reason": "这次主要想说说脚踝总留袜印的事。",
+    "changes": "从前两边差不多，近两天右边印子深一点。",
+    "daily": "白天坐着接电话，下班乘地铁回家。",
+    "questions": "要分别记左右脚的变化吗？",
+    "record": {
+      "context": "起床排尿后，吃早饭前称的",
+      "value": "体重是六十六点三公斤",
+      "when": "今天早上六点四十"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "991417375e7f",
+    "specialty": "nephrology",
+    "reason": "来复诊，最近在家称体重有些困惑。",
+    "changes": "上周数字忽上忽下，这周看着平稳些。",
+    "daily": "买菜和做饭都由我负责，口味偏淡。",
+    "questions": "两台秤称出来有差别，要分开记吗？",
+    "record": {
+      "context": "穿着薄睡衣，赤脚站在家里那台电子秤上"
+    },
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "b09748533df0",
+    "specialty": "endocrinology",
+    "reason": "改了吃饭习惯，想来看看血糖控制得怎样。",
+    "changes": "这半个月下午想吃甜食的时候少了。",
+    "daily": "我自己带饭，最近把一部分白米换成了杂粮。",
+    "questions": "零食也要记到饮食本上吗？",
+    "record": {
+      "context": "第一口饭之前量的",
+      "value": "血糖是六点一"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "f11db15ee9fb",
+    "specialty": "respiratory",
+    "reason": "想复查前段时间走快了就咳的情况。",
+    "changes": "快走时比上个月轻松些了。",
+    "daily": "我在家做手工，坐一会儿会起来倒水。",
+    "questions": "在家测的血氧要按活动量分开记吗？",
+    "record": {
+      "context": "坐沙发看了会儿书，手放在扶手上测",
+      "when": "前天下午三点过一刻"
+    },
+    "paper_title": "",
+    "expected": "value"
+  },
+  {
+    "id": "ffd4724205c3",
+    "specialty": "respiratory",
+    "reason": "换季以来一出门就想咳，想来看看。",
+    "changes": "这几天咳得比上周稀了。",
+    "daily": "我平时骑电动车上班，路上风大。",
+    "questions": "要把咳嗽时周围的情况写下来吗？",
+    "record": {},
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "e7356c9a38ce",
+    "specialty": "nephrology",
+    "reason": "单位体检后想复核一下尿里的蛋白。",
+    "changes": "上次看过后，小便的颜色比那会儿淡些了。",
+    "daily": "每天中午在外面吃，晚饭多半自己做。",
+    "questions": "体检单和在家记的体重能一起看吗？",
+    "record": {
+      "value": "我称的是五十九点八公斤",
+      "context": "在客厅硬地上放平秤，穿单衣称的"
+    },
+    "paper_title": "尿常规化验报告",
+    "expected": "paper_date"
+  },
+  {
+    "id": "455eb8e1894d",
+    "specialty": "nephrology",
+    "reason": "尿里总有些泡泡，来看看和之前比怎么样。",
+    "changes": "这几天泡泡散得快些了。",
+    "daily": "工作时用保温杯喝水，一天大致三杯。",
+    "questions": "复诊需不需要带饮水记录？",
+    "record": {
+      "context": "刚上完厕所，没穿外套，用的是浴室那台秤",
+      "value": "称出来是五十八公斤半"
+    },
+    "paper_title": "",
+    "expected": "when"
+  },
+  {
+    "id": "021fa1474180",
+    "specialty": "endocrinology",
+    "reason": "想问问家里测血糖总有些起伏是怎么回事。",
+    "changes": "最近几天的数比前一周接近了。",
+    "daily": "",
+    "questions": "纸上抄的记录拍照带过去行吗？",
+    "record": {
+      "when": "今天上午九点整",
+      "context": "吃过早饭半个多小时"
+    },
+    "paper_title": "",
+    "expected": "daily"
+  },
+  {
+    "id": "d07d7e97ec45",
+    "specialty": "endocrinology",
+    "reason": "来复诊，想谈谈白天老犯困的事。",
+    "changes": "午饭后打盹的次数比上个月少了。",
+    "daily": "早班要赶车，我常在路上吃早点。",
+    "questions": "轮班那几天的作息怎么记比较清楚？",
+    "record": {},
+    "paper_title": "",
+    "expected": "confirm_submission"
+  },
+  {
+    "id": "ab14296e1232",
+    "specialty": "endocrinology",
+    "reason": "这回想让医生看看最近的血糖走势。",
+    "changes": "这阵子口干比之前轻了些。",
+    "daily": "一周有三晚去跳舞，回来会吃点水果。",
+    "questions": "仪器上存的记录能直接给医生看吗？",
+    "record": {
+      "when": "上周六傍晚五点半"
+    },
+    "paper_title": "",
+    "expected": "value"
+  }
+]

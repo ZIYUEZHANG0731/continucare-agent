@@ -75,13 +75,6 @@ from .knowledge import (
 )
 from .models import EvidenceRanker
 from .ocr import IMAGE_TYPES, MAX_IMAGE, LocalOCR, OCRError
-from .ortho_previsit import (
-    DOCTOR_FIELDS,
-    PATIENT_FIELDS,
-    IntakePlanner,
-    Operation,
-    OrthoPrevisit,
-)
 from .patient_assist import (
     CALLBACK_HISTORY_HOURS,
     NEXT,
@@ -150,6 +143,14 @@ from .pilot_summary import HandoffSummaries
 from .pilot_summary_archive import HospitalSummaryArchive, SummaryArchives
 from .pilot_terminal_gzip import terminal_content_encoding
 from .pilot_terminal_poll import TerminalPoll, matches_etag
+from .previsit import (
+    DOCTOR_FIELDS,
+    PATIENT_FIELDS,
+    IntakePlanner,
+    Operation,
+    Previsit,
+)
+from .previsit_profiles import OBSERVATIONS
 from .previsit_skill import RELEASED_SKILL, read_previsit_record
 from .reply_draft import (
     QuestionAssignmentChanged,
@@ -553,7 +554,7 @@ def create_pilot_app(
         paper_review = PaperPromptReview(store, record)
     else:
         paper_fields = previsit_skill
-    orthopedic = OrthoPrevisit(store, hospital, previsit_planner, paper_fields=paper_fields, paper_review=paper_review)
+    previsit = Previsit(store, hospital, previsit_planner, paper_fields=paper_fields, paper_review=paper_review)
     callback_contacts = CallbackContacts(store)
     report_drafts = PatientReportDrafts(store)
     summaries = HandoffSummaries(store)
@@ -2033,55 +2034,61 @@ def create_pilot_app(
         await run_in_threadpool(cadence.sign, token(request), _uuid(request.path_params["visit"]), fields)
         return JSONResponse({"saved": True})
 
-    async def ortho_read(request: Request) -> Response:
-        return JSONResponse(await run_in_threadpool(orthopedic.read, token(request), _uuid(request.path_params["visit"])))
+    async def previsit_read(request: Request) -> Response:
+        return JSONResponse(await run_in_threadpool(previsit.read, token(request), _uuid(request.path_params["visit"])))
 
-    async def ortho_reports(request: Request) -> Response:
+    async def previsit_reports(request: Request) -> Response:
         visit = _uuid(request.path_params["visit"])
         revision = _integer(request.query_params.get("revision", ""))
-        return JSONResponse(await run_in_threadpool(orthopedic.reports, token(request), visit, revision))
+        return JSONResponse(await run_in_threadpool(previsit.reports, token(request), visit, revision,
+                                                   request.query_params.get("round")))
 
-    async def ortho_continuity(request: Request) -> Response:
+    async def previsit_continuity(request: Request) -> Response:
         visit = _uuid(request.path_params["visit"])
         prior = request.query_params.get("prior")
-        return JSONResponse(await run_in_threadpool(orthopedic.continuity.candidates, token(request), visit,
-                                                   _uuid(prior) if prior is not None else ""))
+        return JSONResponse(await run_in_threadpool(previsit.continuity.candidates, token(request), visit,
+                                                   _uuid(prior) if prior is not None else "", request.query_params.get("round")))
 
-    async def ortho_link(request: Request) -> Response:
+    async def previsit_link(request: Request) -> Response:
         visit = _uuid(request.path_params["visit"])
         fields = await _fields(request, {"request_id": 36, "revision": 7, "assignment": 64, "confirmed": 1,
-                                         "prior": 36, "basis": 64, "proof": 32},
-                               optional=("confirmed",), omittable=("basis", "proof"))
+                                         "prior": 36, "basis": 64, "proof": 32, "round": 36},
+                               optional=("confirmed",), omittable=("basis", "proof", "round"), sparse=("round",))
         fields["prior"] = _uuid(fields["prior"])
         key = _uuid(fields.pop("request_id"))
-        return JSONResponse(await run_in_threadpool(orthopedic.continuity.link, token(request), visit, key, fields))
+        return JSONResponse(await run_in_threadpool(previsit.continuity.link, token(request), visit, key, fields))
 
-    async def ortho_unlink(request: Request) -> Response:
+    async def previsit_unlink(request: Request) -> Response:
         visit = _uuid(request.path_params["visit"])
-        fields = await _fields(request, {"request_id": 36, "revision": 7, "assignment": 64, "confirmed": 1, "link": 36})
+        fields = await _fields(request, {"request_id": 36, "revision": 7, "assignment": 64, "confirmed": 1, "link": 36,
+                                         "round": 36}, omittable=("round",), sparse=("round",))
         fields["link"] = _uuid(fields["link"])
         key = _uuid(fields.pop("request_id"))
-        return JSONResponse(await run_in_threadpool(orthopedic.continuity.unlink, token(request), visit, key, fields))
+        return JSONResponse(await run_in_threadpool(previsit.continuity.unlink, token(request), visit, key, fields))
 
-    async def ortho_handoff_code(request: Request) -> Response:
+    async def previsit_handoff_code(request: Request) -> Response:
         visit = _uuid(request.path_params["visit"])
-        fields = await _fields(request, {"request_id": 36})
-        return JSONResponse(await run_in_threadpool(orthopedic.continuity.handoff_code,
-                                                   token(request), visit, _uuid(fields["request_id"])))
+        scope = {"round": 36, "version": 7, "revision": 7}
+        fields = await _fields(request, {"request_id": 36, **scope}, omittable=tuple(scope), sparse=tuple(scope))
+        key = _uuid(fields.pop("request_id"))
+        if fields and fields.keys() != scope.keys():
+            raise WorkflowError(400, "请核对接续码的接诊轮次和版本。")
+        return JSONResponse(await run_in_threadpool(previsit.continuity.handoff_code, token(request), visit, key, fields))
 
-    async def ortho_command(request: Request) -> Response:
+    async def previsit_command(request: Request) -> Response:
         operation = request.path_params["operation"]
         if operation not in {"start", "save", "submit", "sign"}:
             raise WorkflowError(404, "该接诊操作不可用。")
         common = {"revision": 7, "version": 7, "request_id": 36, "round": 36}
         content = ({"confirmed": 1, "new_appointment": 1} if operation == "start"
                    else DOCTOR_FIELDS if operation == "sign" else PATIENT_FIELDS)
-        constraints = {**common, **content, **({"assignment": 64} if operation in {"start", "sign"} else {})}
-        fields = await _fields(request, constraints, omittable=("round", *content))
+        extra = {"specialty": 32} if operation == "start" else {"feedback": 40} if operation == "sign" else OBSERVATIONS
+        constraints = {**common, **content, **extra, **({"assignment": 64} if operation in {"start", "sign"} else {})}
+        fields = await _fields(request, constraints, omittable=("round", *content, *extra), sparse=tuple(extra))
         visit = _uuid(request.path_params["visit"])
         revision, version, key = _integer(fields.pop("revision")), _integer(fields.pop("version")), _uuid(fields.pop("request_id"))
         return JSONResponse(await run_in_threadpool(
-            orthopedic.command, token(request), visit, cast(Operation, operation), key, revision, version, fields,
+            previsit.command, token(request), visit, cast(Operation, operation), key, revision, version, fields,
         ))
 
     async def cadence_status(request: Request) -> Response:
@@ -2469,6 +2476,15 @@ def create_pilot_app(
 
         return JSONResponse(_patient_guide(await run_in_threadpool(execute)))
 
+    async def review_previsit_transfer(request: Request) -> Response:
+        value = token(request)
+        if request.method == "GET":
+            return JSONResponse(await run_in_threadpool(previsit.transfer.read, value))
+        fields = await _fields(request, {"specialty": 32, "operation": 12, "basis": 64, "attempt": 36})
+        return JSONResponse(await run_in_threadpool(
+            previsit.transfer.change, value, fields["specialty"], fields["operation"], fields["basis"], _uuid(fields["attempt"]),
+        ))
+
     async def review_previsit_skill(request: Request) -> Response:
         value = token(request)
         if paper_review is None:
@@ -2637,6 +2653,7 @@ def create_pilot_app(
         Route("/api/team/handoff-register", handoff_register),
         Route("/api/terminal", team_terminal),
         Route("/api/terminal/previsit-skill", review_previsit_skill, methods=["GET", "POST"]),
+        Route("/api/terminal/previsit-transfer", review_previsit_transfer, methods=["GET", "POST"]),
         Route("/api/terminal/guide-improvements", review_guide_improvements, methods=["GET", "POST"]),
         Route("/api/terminal/staff", terminal_create, methods=["POST"]),
         Route("/api/terminal/scope", terminal_scope, methods=["POST"]),
@@ -2720,13 +2737,13 @@ def create_pilot_app(
         Route("/api/visits/{visit}/education/{card}", education, methods=["GET"]),
         Route("/api/visits/{visit}/guide", guide_window, methods=["GET"]),
         Route("/api/visits/{visit}/response-window", response_window, methods=["POST"]),
-        Route("/api/visits/{visit}/previsit", ortho_read),
-        Route("/api/visits/{visit}/previsit/reports", ortho_reports),
-        Route("/api/visits/{visit}/previsit/continuity", ortho_continuity),
-        Route("/api/visits/{visit}/previsit/link", ortho_link, methods=["POST"]),
-        Route("/api/visits/{visit}/previsit/unlink", ortho_unlink, methods=["POST"]),
-        Route("/api/visits/{visit}/previsit/handoff-code", ortho_handoff_code, methods=["POST"]),
-        Route("/api/visits/{visit}/previsit/{operation}", ortho_command, methods=["POST"]),
+        Route("/api/visits/{visit}/previsit", previsit_read),
+        Route("/api/visits/{visit}/previsit/reports", previsit_reports),
+        Route("/api/visits/{visit}/previsit/continuity", previsit_continuity),
+        Route("/api/visits/{visit}/previsit/link", previsit_link, methods=["POST"]),
+        Route("/api/visits/{visit}/previsit/unlink", previsit_unlink, methods=["POST"]),
+        Route("/api/visits/{visit}/previsit/handoff-code", previsit_handoff_code, methods=["POST"]),
+        Route("/api/visits/{visit}/previsit/{operation}", previsit_command, methods=["POST"]),
         Route("/api/visits/{visit}/summary", summary_preview),
         Route("/api/visits/{visit}/summary", sign_summary, methods=["POST"]),
         Route("/api/visits/{visit}/summary/{summary}/print", printed_summary),

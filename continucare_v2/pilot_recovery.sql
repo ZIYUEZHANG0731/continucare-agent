@@ -11,6 +11,12 @@ BEGIN
     DELETE FROM orthopedic_prompt_shape_counts;
 END;
 
+CREATE TRIGGER IF NOT EXISTS discard_previsit_feedback_in_backup
+AFTER INSERT ON followup_backup_snapshots
+BEGIN
+    DELETE FROM previsit_feedback;
+END;
+
 CREATE TABLE IF NOT EXISTS followup_backup_cases (
     snapshot_id TEXT NOT NULL REFERENCES followup_backup_snapshots(id),
     visit_id TEXT NOT NULL REFERENCES visit_staffing(visit_id),

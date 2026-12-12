@@ -15,8 +15,8 @@ from test_patient_discharge import ORIGIN, hospital_bundle, send
 from continucare_v2.discharge import hospital_namespace, read_visit
 from continucare_v2.handoff import HospitalReader
 from continucare_v2.knowledge import URGENT_NOTICE, URGENT_URL
-from continucare_v2.ortho_previsit import next_prompt
 from continucare_v2.pilot import create_pilot_app
+from continucare_v2.previsit import next_prompt
 
 
 def radiology(day, *, version="1", patient="TEST-A"):
@@ -207,6 +207,7 @@ def test_two_orthopedic_appointments_share_verified_memory_and_run_the_original_
             # Amend this appointment without creating a new encounter or discarding the submitted intake.
             if source == "hospital-offline":
                 encounter_number = "replacement-number"
+                assert reader is not None
                 authority = read_visit(reader, "TEST-A")
             store.replace(physician, visit, 1, False, {**plan, "instruction": "本次合成安排补充。"}, authority)
             assert command(doctor, route, "sign", reviewed, assignment=assignment).status_code == 409
@@ -366,7 +367,7 @@ def test_portrait_patient_and_doctor_finish_previsit_and_keep_followup(browser, 
         doctor = clinic.new_page()
         login(doctor, address, doctor_key)
         doctor_panel = doctor.locator("#orthopedic-previsit")
-        doctor_panel.get_by_text("骨科预问诊与接诊", exact=True).click()
+        doctor_panel.get_by_text("预问诊与接诊", exact=True).click()
         doctor_panel.get_by_role("button", name="确认发起本次预问诊", exact=True).click()
         expect(doctor_panel).to_contain_text("已发起本次骨科预问诊")
 

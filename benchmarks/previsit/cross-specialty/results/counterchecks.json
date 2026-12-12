@@ -1,0 +1,81 @@
+{
+  "directions": [
+    {
+      "sources": [
+        "cardiology",
+        "endocrinology"
+      ],
+      "target": "orthopedics",
+      "trigger": "value",
+      "ask": "when",
+      "correct": 8,
+      "total": 8,
+      "target_veto": true
+    },
+    {
+      "sources": [
+        "endocrinology",
+        "respiratory"
+      ],
+      "target": "cardiology",
+      "trigger": "value",
+      "ask": "context",
+      "correct": 8,
+      "total": 8,
+      "target_veto": true
+    },
+    {
+      "sources": [
+        "respiratory",
+        "nephrology"
+      ],
+      "target": "endocrinology",
+      "trigger": "when",
+      "ask": "value",
+      "correct": 8,
+      "total": 8,
+      "target_veto": true
+    },
+    {
+      "sources": [
+        "nephrology",
+        "orthopedics"
+      ],
+      "target": "respiratory",
+      "trigger": "when",
+      "ask": "context",
+      "correct": 8,
+      "total": 8,
+      "target_veto": true
+    },
+    {
+      "sources": [
+        "orthopedics",
+        "cardiology"
+      ],
+      "target": "nephrology",
+      "trigger": "context",
+      "ask": "value",
+      "correct": 8,
+      "total": 8,
+      "target_veto": true
+    },
+    {
+      "sources": [
+        "cardiology",
+        "endocrinology"
+      ],
+      "target": "orthopedics",
+      "trigger": "context",
+      "ask": "when",
+      "correct": 8,
+      "total": 8,
+      "target_veto": true
+    }
+  ],
+  "incomplete": {
+    "correct": 25,
+    "total": 25,
+    "required_field": "changes"
+  }
+}

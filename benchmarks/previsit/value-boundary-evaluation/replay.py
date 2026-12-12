@@ -10,6 +10,7 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import timedelta
 from hashlib import sha256
+from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -614,17 +615,17 @@ def main():
     dependency = importlib.util.spec_from_file_location(
         "profile_evaluation", profile_suite / "verify.py"
     )
+    assert dependency and dependency.loader
     api = importlib.util.module_from_spec(dependency)
     dependency.loader.exec_module(api)
     sys.path[:0] = [str(app), str(ward_base)]
-
-    import synthetic
 
     from continucare_v2 import pilot
     from continucare_v2.pilot_store import PilotStore
 
     assert Path(pilot.__file__).resolve().parents[1] == app
-    assert Path(synthetic.__file__).resolve().parent == ward_base
+    synthetic = import_module("synthetic")
+    assert synthetic.__file__ and Path(synthetic.__file__).resolve().parent == ward_base
     cases = {
         "mobile-value": mobile_value,
         "calendar": calendar,
@@ -669,7 +670,7 @@ def main():
                     path: hash_file(app / "continucare_v2" / path)
                     for path in (
                         "pilot.py",
-                        "ortho_previsit.py",
+                        "previsit.py" if (app / "continucare_v2/previsit.py").exists() else "ortho_previsit.py",
                         "web/pilot.js",
                         "previsit_audit/field_combinations.py",
                     )
