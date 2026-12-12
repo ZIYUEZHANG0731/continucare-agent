@@ -1761,9 +1761,18 @@ def create_pilot_app(
         )
         return JSONResponse({"saved": saved})
 
-    async def terminal_revoke(request: Request) -> Response:
+    async def terminal_revoke_impact(request: Request) -> Response:
         fields = await _fields(request, {"account": 36})
-        await run_in_threadpool(store.terminal_revoke, token(request), _uuid(fields["account"]))
+        return JSONResponse(await run_in_threadpool(
+            store.terminal_revocation_impact, token(request), _uuid(fields["account"]),
+        ))
+
+    async def terminal_revoke(request: Request) -> Response:
+        fields = await _fields(request, {"account": 36, "basis": 64}, omittable=("basis",), sparse=("basis",))
+        basis = fields.get("basis")
+        if basis is not None and not re.fullmatch("[a-f0-9]{64}", basis):
+            raise WorkflowError(400, "请重新核对停用账号影响的随访。")
+        await run_in_threadpool(store.terminal_revoke, token(request), _uuid(fields["account"]), basis=basis)
         return JSONResponse({"saved": True})
 
     async def terminal_recovery(request: Request) -> Response:
@@ -2661,6 +2670,7 @@ def create_pilot_app(
         Route("/api/terminal/reassign", terminal_reassign, methods=["POST"]),
         Route("/api/terminal/reassign-doctor", terminal_reassign_doctor, methods=["POST"]),
         Route("/api/terminal/reassign-receipt", terminal_handoff_receipt, methods=["GET"]),
+        Route("/api/terminal/revoke-impact", terminal_revoke_impact, methods=["POST"]),
         Route("/api/terminal/revoke", terminal_revoke, methods=["POST"]),
         Route("/api/terminal/shift-window", terminal_shift_window, methods=["GET"]),
         Route("/api/terminal/handoff-question", terminal_handoff_question, methods=["POST"]),

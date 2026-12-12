@@ -1112,7 +1112,7 @@ class PilotStore:
                    WHERE a.id=? AND a.revoked_at IS NULL AND COALESCE(r.kind,a.role) IN ('doctor','nurse','coordinator')""",
                 (account,),
             ).fetchone():
-                raise WorkflowError(404, "找不到在用的协调员账号。")
+                raise WorkflowError(404, "该账号不可用，请更新名册后重新选择。")
             if label:
                 self._add_hospital_scope(db, account, namespace, subject, label)
             else:
@@ -1793,22 +1793,15 @@ class PilotStore:
                           (visit, revision, question["version"], actor["id"], utc_now())).rowcount:
                 self._audit(db, actor["id"], visit, "escalated_to_doctor")
 
-    def terminal_status(self, token: str, namespace: str = "", *, search: DeskSearch | None = None) -> dict:
-        with self.tx() as db:
-            actor = self._actor(db, token, "terminal")
-            at = utc_now()
-            now = datetime.fromisoformat(at)
-            today = now.astimezone(SHANGHAI).date().isoformat()
-            people = [dict(row) for row in db.execute(
-                """SELECT a.id,a.label,r.kind AS role,a.revoked_at IS NOT NULL AS revoked,coalesce(v.version,0) AS scope_version,
-                          (SELECT count(*) FROM hospital_followup_scope s WHERE s.account_id=a.id) AS scope_count
-                   FROM accounts a JOIN staff_roles r ON r.account_id=a.id
-                   LEFT JOIN hospital_scope_versions v ON v.account_id=a.id
-                   WHERE r.kind IN ('doctor','nurse') ORDER BY a.label,a.id"""
-            )]
-            match = "v.id GLOB :desk_prefix AND " if search else ""
-            events = [dict(row) for row in db.execute(
-                f"""SELECT v.id,p.appointment,v.invitation_at,v.patient_opened_at,v.withdrawn,
+    @staticmethod
+    def _terminal_visits(
+        db: sqlite3.Connection, today: str, *, search: DeskSearch | None = None, owner: str = "",
+    ) -> list[dict]:
+        match = "v.id GLOB :desk_prefix AND " if search else ""
+        if owner:
+            match += "(v.doctor_id=:owner OR v.nurse_id=:owner) AND "
+        return [dict(row) for row in db.execute(
+            f"""SELECT v.id,p.appointment,v.invitation_at,v.patient_opened_at,v.withdrawn,
                           bkp.evidence_through AS recovery_at,
                           (v.withdrawn OR p.appointment<:today) AS stopped,
                           d.label AS doctor,n.label AS nurse,
@@ -1871,8 +1864,23 @@ class PilotStore:
                       OR rebooking_phase IS NOT NULL OR ortho_pending IS NOT NULL
                       OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id))
                    ORDER BY (nurse_available AND doctor_available), escalated DESC, p.appointment, v.created_at, v.id""",
-                {"today": today, "desk_prefix": search.prefix if search else ""},
+            {"today": today, "desk_prefix": search.prefix if search else "", "owner": owner},
+        )]
+
+    def terminal_status(self, token: str, namespace: str = "", *, search: DeskSearch | None = None) -> dict:
+        with self.tx() as db:
+            actor = self._actor(db, token, "terminal")
+            at = utc_now()
+            now = datetime.fromisoformat(at)
+            today = now.astimezone(SHANGHAI).date().isoformat()
+            people = [dict(row) for row in db.execute(
+                """SELECT a.id,a.label,r.kind AS role,a.revoked_at IS NOT NULL AS revoked,coalesce(v.version,0) AS scope_version,
+                          (SELECT count(*) FROM hospital_followup_scope s WHERE s.account_id=a.id) AS scope_count
+                   FROM accounts a JOIN staff_roles r ON r.account_id=a.id
+                   LEFT JOIN hospital_scope_versions v ON v.account_id=a.id
+                   WHERE r.kind IN ('doctor','nurse') ORDER BY a.label,a.id"""
             )]
+            events = self._terminal_visits(db, today, search=search)
             threshold = now - timedelta(hours=24)
             for row in events:
                 if row["ortho_pending"]:
@@ -1897,11 +1905,38 @@ class PilotStore:
                     "scope_basis": self._roster_basis(db, namespace),
                     "cadence_health": {"last_tick": last_tick, "stalled": stalled}}
 
-    def terminal_revoke(self, token: str, account: str) -> None:
+    def _revocation_impact(self, db: sqlite3.Connection, account: str) -> dict:
+        person = db.execute(
+            """SELECT r.kind FROM staff_roles r JOIN accounts a ON a.id=r.account_id
+               WHERE r.account_id=? AND r.kind IN ('doctor','nurse') AND a.revoked_at IS NULL""", (account,),
+        ).fetchone()
+        if not person:
+            raise WorkflowError(404, "找不到在用的医护账号，请更新名册。")
+        role = person["kind"]
+        others = {row[0] for row in db.execute(
+            """SELECT r.account_id FROM staff_roles r JOIN accounts a ON a.id=r.account_id
+               WHERE r.kind=? AND r.account_id<>? AND a.revoked_at IS NULL""", (role, account),
+        )}
+        cases = sorted(
+            (item["id"], item[role + "_basis"], others.isdisjoint(json.loads(item["eligible_owner_ids"])))
+            for item in self._terminal_visits(db, local_day().isoformat(), owner=account)
+        )
+        basis = hashlib.sha256(json.dumps([account, cases]).encode()).hexdigest()
+        return {"assigned": len(cases), "uncovered": sum(missing for _, _, missing in cases), "basis": basis}
+
+    def terminal_revocation_impact(self, token: str, account: str) -> dict:
+        with self.tx() as db:
+            self._actor(db, token, "terminal")
+            return self._revocation_impact(db, account)
+
+    def terminal_revoke(self, token: str, account: str, *, basis: str | None = None) -> None:
         with self.tx(write=True) as db:
             actor = self._actor(db, token, "terminal")
-            if not db.execute("SELECT 1 FROM staff_roles WHERE account_id=? AND kind IN ('doctor','nurse')",
-                              (account,)).fetchone():
+            if basis is not None:
+                if self._revocation_impact(db, account)["basis"] != basis:
+                    raise WorkflowError(409, "随访负责人或接手条件已变化，账号未停用。请重新核对。")
+            elif not db.execute("SELECT 1 FROM staff_roles WHERE account_id=? AND kind IN ('doctor','nurse')",
+                                (account,)).fetchone():
                 raise WorkflowError(404, "找不到可管理的医护账号。")
             if db.execute("UPDATE accounts SET revoked_at=? WHERE id=? AND revoked_at IS NULL",
                           (utc_now(), account)).rowcount:

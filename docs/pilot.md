@@ -270,6 +270,22 @@ python -m continucare_v2 --pilot --revoke-account ACCOUNT_ID
 
 手机通过同一 HTTPS 工作区打开。浏览器支持时可用「安装」或浏览器的添加到主屏幕。离线打开只显示静态重连页，患者数据没有写入浏览器离线缓存。 [PWA 安装说明](https://web.dev/learn/pwa/installation)
 
+### 工作台操作与维护
+
+- 患者可在访问码旁临时显示内容核对。预问诊提示缺项时，点「去填写这一项」。页面重新读取同轮记录时保留正在输入的位置。同科室换到新一轮后，原预约的未保存文字可在原页面展开核对，新表单不会自动带入。浏览器关闭、刷新或更换账号后，请勿依赖未提交的草稿。
+- 医护可按待办筛选或直接查找病例。用「返回计划列表」回到原页，病例仍在时焦点回到原行。医生签署前对照患者称呼、随访编号、原话和准备期限。计划变动时重新核对，已转交的草稿不可沿用。主动退出账号会清除本页未提交的回复草稿。
+- 终端顶部可直达交班原件、时段查询、签发登记、分科审核和医护账号。筛选或翻页时，本页保留未提交的账号与授权表单。接收人失效须重选。点「立即更新」会重查已展开的交班查询，不会发送未提交的问题。
+- 停用账号前核对负责份数和暂无可接手的份数。确认期间清单或接手条件变化时，更新后重试。读取失败请先取消，确需立即停用时须输入「紧急停用」，此时无法核对影响。停用不会自动完成交接，应另行核查并逐例转派。
+
+维护时一并更新工作台网页和配套接口。用合成数据复测键盘返回、慢请求下的编辑、交接变更与停用确认。以下命令在仓库根目录运行，WebKit 复测可在命令前加 `CONTINUCARE_V2_BROWSER_ENGINE=webkit`。
+
+```sh
+.venv/bin/python -m pytest -q tests_v2/test_role_workspace.py tests_v2/test_previsit_editing.py \
+  tests_v2/test_doctor_reply_context.py tests_v2/test_terminal_refresh_context.py \
+  tests_v2/test_terminal_revocation_impact.py tests_v2/test_patient_appointment_file.py \
+  tests_v2/test_four_role_continuity.py
+```
+
 ### 查交班原件和询问助手
 
 登录「医院随访终端」，展开「交班原件与助手」。填入 12 位随访编号或完整编号，可查这个病例历次实际换人的交接。也可以输入一个北京时间班次，开始时刻计入，结束时刻归到下一班。两种条件同时使用时只列出它们的交集。

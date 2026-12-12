@@ -51,6 +51,7 @@ def travel_case(tmp_path, request):
             instruction = "到诊地点：" + place + "\n" + instruction
         fields = {**original_fields, "instruction": instruction}
         visit = store.publish(doctor, fields, uuid4().hex, bound, nurse=nurse_id)["id"]
+        assert visit
         invite = store.release_invitation(nurse, visit, 1, uuid4().hex)
 
         def revise():
@@ -197,14 +198,15 @@ def test_copy_shares_only_the_currently_verified_place_and_keeps_the_draft(brows
     kind = request.node.callspec.params["travel_case"]
     with browser.new_context(viewport={"width": 320, "height": 750}, has_touch=True) as phone:
         page = visit_page(phone, travel_case)
-        expect(page.locator("#followup-appointment-source")).to_have_text(
-            "已核对院内预约" if kind == "his" else "医护已确认"
-        )
+        source = {"his": "已核对院内预约", "signed": "医护已确认", "incomplete": "报到时间待核对"}
+        expect(page.locator("#followup-appointment-source")).to_have_text(source[kind])
         install_clipboard_probe(page)
         copy = page.get_by_role("button", name="复制到诊地点", exact=True)
         draft = page.get_by_label("想告诉护士的变化", exact=True)
         draft.fill("写给护士的合成草稿保留。")
         if kind == "incomplete":
+            expect(page.locator("[data-followup-slot] [data-appointment=time]")).to_have_text("待核对")
+            expect(page.locator("[data-followup-slot] [data-appointment=place]")).to_have_text(travel_case["place"])
             expect(page.get_by_role("button", name="下载到院信息", exact=True)).to_have_count(0)
         with page.expect_response("**/appointment?revision=1") as checked:
             copy.click(timeout=4000)

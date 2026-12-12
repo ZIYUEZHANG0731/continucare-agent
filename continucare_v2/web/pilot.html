@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#173c34">
+  <meta name="theme-color" content="#103e3a">
   <title>ContinuCare · 院外随访</title>
   <link rel="manifest" href="/followup.webmanifest">
   <link rel="apple-touch-icon" href="/followup-180.png">
@@ -12,6 +12,42 @@
   <script type="module" src="/pilot.js"></script>
 </head>
 <body class="pilot">
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M20 10a8.3 8.3 0 0 0-15-3M4 14a8.3 8.3 0 0 0 15 3"/></symbol>
+    <symbol id="icon-add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="icon-back" viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="icon-handoff" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="icon-ledger" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 4v16m4-12h4m-4 4h3"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 14l3 3 5-6"/><rect x="8" y="2" width="8" height="5" rx="2"/></symbol>
+    <symbol id="icon-staff" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1m0-16a4 4 0 0 1 0 8m2 2a5 5 0 0 1 4 5v1"/></symbol>
+  </svg>
+  <template id="access-art">
+    <svg class="access-art" viewBox="0 0 400 224" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M33 167C-9 130 33 81 90 117s89 32 127-20 115-82 145-31c26 44-1 88-45 88" stroke="#59998e" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <ellipse cx="201" cy="198" rx="150" ry="12" fill="#174942" opacity=".08"/>
+      <g stroke="#155952" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M74 86a10 10 0 0 1 10-11h66l17 18h86a10 10 0 0 1 10 10l10 79H95a11 11 0 0 1-11-10z" fill="#3d9785"/>
+        <g transform="rotate(-8 173 98)">
+          <rect x="113" y="28" width="133" height="149" rx="9" fill="#fff"/>
+          <path d="M136 48h8v8h8v8h-8v8h-8v-8h-8v-8h8z" stroke="none" fill="#e89842"/>
+          <path d="M167 55h48m-48 12h24M130 88h95m-95 13h72m-72 13h89" stroke="#629e92" stroke-width="4"/>
+        </g>
+        <path d="M86 176l20-60a11 11 0 0 1 11-8h163a9 9 0 0 1 9 12l-19 58a14 14 0 0 1-13 10H96a10 10 0 0 1-10-12z" fill="#afdcca"/>
+        <path d="M127 129h36" stroke-width="6" stroke="#327869"/>
+        <g transform="rotate(6 276 132)">
+          <rect x="217" y="86" width="120" height="106" rx="13" fill="#fff"/>
+          <path d="M217 113V99a13 13 0 0 1 13-13h94a13 13 0 0 1 13 13v14z" fill="#ffc77c"/>
+          <path d="M244 78v16m66-16v16" stroke-width="6"/>
+          <path d="M238 134h7m16 0h7m16 0h7m16 0h7m-76 20h7m16 0h7m-30 18h7m16 0h7" stroke-width="7" stroke="#87b6aa"/>
+        </g>
+        <circle cx="308" cy="171" r="29" fill="#126b61"/>
+        <path d="m296 171 8 8 16-18" stroke="white" stroke-width="5"/>
+        <path d="M310 32v20m-10-10h20M46 64v10m-5-5h10" stroke="#b8742c" stroke-width="3"/>
+      </g>
+    </svg>
+  </template>
   <a class="skip" href="#workspace">跳到主要内容</a>
   <header class="topbar">
     <div class="topbar-inner pilot-nav">
