@@ -3,6 +3,7 @@
 import hmac
 import sqlite3
 import time
+from collections.abc import Callable
 from threading import BoundedSemaphore
 
 from starlette.concurrency import run_in_threadpool
@@ -15,18 +16,8 @@ from .pilot_cadence import FollowupCadence
 from .previsit import Previsit
 from .store import WorkflowError
 from .timeline_progress import TimelineProgress
-from .tool_learning import RULES, ToolLearning
+from .tool_learning import OPTIONAL, REQUIRED, RULES, ToolLearning, recovery_tools
 
-REQUIRED = {
-    "visit": ("previous", "agenda"),
-    "followup": ("reports", "replies"),
-    "continuity": ("history", "agenda"),
-}
-OPTIONAL = {
-    "visit": ("history", "reports", "replies"),
-    "followup": ("agenda",),
-    "continuity": ("previous",),
-}
 SOURCES = {"reports": ("report", "correction"), "replies": ("reply", "question_reply", "cadence_reply")}
 PROMPT = """Plan the next step of a read-only patient task. Return exactly one JSON object
 {"tool":"name"} using a name from available. Never supply arguments. Check required sources
@@ -117,22 +108,28 @@ class TimelineWorkspace:
 
     @staticmethod
     def _receipt(db: sqlite3.Connection, scope: str, snapshot: str, goal: str,
-                 failed: str, recovery: str, expires: int) -> str:
+                 failed: str, recovery: str, expires: int, replay: tuple[str, ...] = (), context: str = "") -> str:
         key = db.execute("SELECT secret FROM followup_tool_observation_seed WHERE id=1").fetchone()[0]
         prefix = f"{expires}.{failed}.{recovery}"
+        if replay:
+            prefix += "." + ",".join(replay)
         message = f"timeline-retry/v2:{scope}:{snapshot}:{goal}:{prefix}"
+        if context:
+            message = f"timeline-retry/v3:{context}:{scope}:{snapshot}:{goal}:{prefix}"
         return prefix + "." + hmac.digest(key, message.encode(), "sha256").hex()
 
-    def _verify_retry(self, scope: str, snapshot: str, goal: str, retry: str) -> tuple[str, str]:
+    def _verify_retry(self, scope: str, snapshot: str, goal: str, retry: str,
+                      context: str = "") -> tuple[str, str, tuple[str, ...]]:
         parts = retry.split(".")
-        if len(parts) != 4 or not retry.isascii() or not parts[0].isdecimal():
+        if len(parts) not in (4, 5) or not retry.isascii() or not parts[0].isdecimal():
             raise WorkflowError(409, STALE)
-        expiry, failed, recovery, _ = parts
+        expiry, failed, recovery = parts[:3]
+        replay = tuple(parts[3].split(",")) if len(parts) == 5 else ()
         with self.timeline.store.tx() as db:
-            expected = self._receipt(db, scope, snapshot, goal, failed, recovery, int(expiry))
+            expected = self._receipt(db, scope, snapshot, goal, failed, recovery, int(expiry), replay, context)
         if int(expiry) < time.time() or not hmac.compare_digest(expected, retry):
             raise WorkflowError(409, STALE)
-        return failed, recovery
+        return failed, recovery, replay
 
     def _history(self, token: str, visit: str, revision: int) -> dict:
         try:
@@ -146,7 +143,9 @@ class TimelineWorkspace:
         return {"tool": "history", "state": "unavailable", "items": []}
 
     def _finish(self, token: str, visit: str, revision: int, scope: str, snapshot: str, goal: str,
-                steps: dict, mode: str, retried: bool) -> dict:
+                steps: dict, mode: str, retried: bool, *, required: tuple[str, ...] = (),
+                attempts: frozenset[tuple[str, str]] = frozenset(),
+                validate: Callable[[sqlite3.Connection], None] | None = None, context: str = "") -> dict:
         args = (token, visit, revision)
         # Same-specialty recall may need an external appointment check. Keep it outside the writer.
         if "previous" in steps and steps["previous"] != self._execute("previous", *args):
@@ -154,8 +153,29 @@ class TimelineWorkspace:
         paths = [(failed, recovery) for task, failed, recovery in RULES if task == goal and (
             retried if failed == "history_unavailable" else steps.get(failed, {}).get("state") == "empty"
         )]
+        for failed in REQUIRED.get(goal, ()):
+            if steps.get(failed, {}).get("state") == "empty" and (failed != "history" or self.timeline.namespace):
+                paths.extend((failed, tool) for tool in recovery_tools(goal, failed)
+                             if (goal, failed, tool) not in RULES)
+
+        def relevant(failed: str, recovery: str) -> bool:
+            if recovery not in steps or failed == "history_unavailable":
+                return True
+            # Two verified empty sources contradict an active route in either order.
+            # A hit only counts if the recovery followed the failed lookup.
+            attempted = (failed, recovery) in attempts
+            if attempted and steps[recovery]["state"] == "empty":
+                return True
+            if list(steps).index(recovery) < list(steps).index(failed):
+                return False
+            if attempted:
+                return mode == "manual" or recovery not in required
+            return mode != "manual" and recovery not in required and (goal, failed, recovery) in RULES
+
+        paths = [pair for pair in paths if relevant(*pair)]
         # Acquire the writer before checking evidence so a concurrent withdrawal cannot win the gap.
-        with self.timeline.store.tx(write=any(recovery in steps for _, recovery in paths)) as db:
+        writing = validate is not None or any(recovery in steps for _, recovery in paths)
+        with self.timeline.store.tx(write=writing) as db:
             # A patient can pause check-ins without changing the timeline snapshot.
             if "agenda" in steps and steps["agenda"] != self._execute("agenda", *args):
                 raise WorkflowError(409, STALE)
@@ -170,31 +190,47 @@ class TimelineWorkspace:
                 elif steps["history"] != fresh:
                     raise WorkflowError(409, STALE)
 
+            if validate is not None:
+                validate(db)
             history = steps.get("history", {}).get("state")
             partial = history == "unavailable"
-            offers = []
+            offers, discovery = [], []
             expires = int(time.time()) + 300
+            # Recheck prior optional sources on a supplement. A patient should not lose
+            # a result or generate new evidence simply by replaying a previous lookup.
+            replay = tuple(tool for tool in OPTIONAL.get(goal, ())
+                           if tool in steps and steps[tool]["state"] != "unavailable")
+
+            def receipt(failed: str, recovery: str) -> str:
+                return self._receipt(db, scope, snapshot, goal, failed, recovery, expires, replay, context)
+
             for failed, recovery in paths:
-                if failed == "history_unavailable" and history == "empty":
+                discovered = (goal, failed, recovery) not in RULES
+                if (failed == "history_unavailable" and history == "empty") or (discovered and partial):
                     continue
                 if recovery not in steps:
-                    if recovery != "history" or self.timeline.namespace:
-                        offers.append({"tool": recovery, "failed": failed,
-                                       "retry": self._receipt(db, scope, snapshot, goal, failed, recovery, expires)})
+                    if recovery == "history" and not self.timeline.namespace:
+                        continue
+                    if not any(row["tool"] == recovery for row in offers + discovery):
+                        target = discovery if discovered else offers
+                        target.append({"tool": recovery, "failed": failed, "retry": receipt(failed, recovery)})
                     continue
-                if failed != "history_unavailable" and (
-                    list(steps).index(recovery) < list(steps).index(failed) or steps[recovery]["state"] == "unavailable"
-                ):
+                if failed != "history_unavailable" and steps[recovery]["state"] == "unavailable":
                     continue
-                self.learning.observe(db, token, visit, revision, goal, failed, recovery,
-                                      bool(steps[recovery]["items"]), namespace=self.timeline.namespace)
+                found = bool(steps[recovery]["items"])
+                self.learning.observe(db, token, visit, revision, goal, failed, recovery, found,
+                                      namespace=self.timeline.namespace, selected=mode == "manual")
             result = {"mode": mode, "steps": list(steps.values()), "snapshot": snapshot, "offers": offers,
                       "partial": partial, "recovered": retried and history == "found"}
+            if discovery:
+                result["discovery"] = discovery
             if partial:
-                result["retry"] = self._receipt(db, scope, snapshot, goal, "history_unavailable", "history", expires)
+                result["retry"] = receipt("history_unavailable", "history")
             return result
 
-    async def ask(self, token: str, visit: str, revision: int, goal: str, retry: str = "") -> dict:
+    async def ask(self, token: str, visit: str, revision: int, goal: str, retry: str = "", *,
+                  required: tuple[str, ...] = (), validate: Callable[[sqlite3.Connection], None] | None = None,
+                  context: str = "") -> dict:
         if goal not in REQUIRED:
             raise WorkflowError(400, "请选择要核对的就医记录。")
         args = (token, visit, revision)
@@ -208,16 +244,19 @@ class TimelineWorkspace:
         tools = pending + list(OPTIONAL[goal])
         if goal == "visit" and not (initial["team"] and self.timeline.namespace):
             tools.remove("history")
+        pending.extend(t for t in required if t in tools and t not in pending)
         mode = "model" if self.planner else "local"
+        attempts = set()
         retried = False
         missing = ""
         if retry:
-            failed, recovery = await run_in_threadpool(self._verify_retry, scope, snapshot, goal, retry)
-            if recovery not in tools:
-                raise WorkflowError(409, STALE)
-            if recovery not in pending:
-                pending.append(recovery)
+            failed, recovery, replay = await run_in_threadpool(self._verify_retry, scope, snapshot, goal, retry, context)
             retried = failed == "history_unavailable"
+            if (not retried and failed not in pending) or any(t not in tools for t in (*replay, recovery)):
+                raise WorkflowError(409, STALE)
+            required = (*required, *replay, recovery)
+            pending.extend(t for t in (*replay, recovery) if t not in pending)
+            attempts.add((failed, recovery))
             if not retried:
                 missing, mode = failed, "manual"
 
@@ -250,9 +289,13 @@ class TimelineWorkspace:
                 step = await run_in_threadpool(self._execute, tool, *args)
             if tool == missing and step["state"] != "empty":
                 raise WorkflowError(409, STALE)
-            if mode != "manual" and step["state"] == "empty" and any(rule[:2] == (goal, tool) for rule in RULES):
+            if mode != "manual" and step["state"] == "empty" and recovery_tools(goal, tool):
                 approved = await run_in_threadpool(self.learning.approved, goal, tool)
-                if approved in tools and approved not in pending:
-                    pending.append(approved)
+                if approved and (tool != "history" or self.timeline.namespace):
+                    if approved in tools or steps.get(approved, {}).get("state") == "empty":
+                        attempts.add((tool, approved))
+                    if approved in tools and approved not in pending:
+                        pending.append(approved)
             steps[tool] = step
-        return await run_in_threadpool(self._finish, *args, scope, snapshot, goal, steps, mode, retried)
+        return await run_in_threadpool(self._finish, *args, scope, snapshot, goal, steps, mode, retried,
+                                       required=required, attempts=frozenset(attempts), validate=validate, context=context)

@@ -1,5 +1,5 @@
 import { browserScanner, rotatedPreview } from "./browser-ocr.js";
-import { patientTimeline, toolLearningReview } from "./patient-timeline.js";
+import { patientTimeline, preparationEvidence, toolLearningReview } from "./patient-timeline.js";
 import { sharedHistory } from "./shared-history.js";
 import { signedReplyAudio, stopSignedReplyAudio } from "./signed-reply-audio.js";
 import { cancelVoiceInput, reconcileVoiceInput, voiceBlocksSubmit, voiceInput, voiceInputActiveIn } from "./voice-input.js";
@@ -709,6 +709,7 @@ async function loadVisit(id, { change = false, preserve = false, background = fa
   }
   visit = next || undefined;
   if (visit && actor.role === "patient") {
+    if (personalAnswer?.preparation && personalAnswer.preparation.version !== visit.task.version) clearPreparationReview();
     for (const [key, receipt] of patientHistoryReceipts) {
       if (!patientHistoryReceiptCurrent(receipt)) patientHistoryReceipts.delete(key);
     }
@@ -4242,6 +4243,7 @@ function applyQuestionInbox(inbox) {
     const formChanged = stoppedChanged || oldTask.status !== task.status || oldTask.version !== task.version
       || oldQuestion !== marker.question
       || JSON.stringify(oldOptions) !== JSON.stringify(reviewOptions);
+    if (personalAnswer?.preparation && personalAnswer.preparation.version !== task.version) clearPreparationReview();
     refreshPatientQuestion(formChanged, answered);
     refreshPlanDraftActions();
   } else {
@@ -9557,6 +9559,12 @@ function checkinMemoryAnswer(reply) {
     source);
 }
 
+function clearPreparationReview() {
+  if (!personalAnswer?.preparation) return;
+  personalAnswer = null;
+  workspace.querySelector("#personal-answer")?.remove();
+}
+
 function planReply(reply, showContact) {
   if (reply.callback_history) return datedCallbackHistoryAnswer(reply);
   if (reply.scheduled_checkin_days) return datedCheckinStatusAnswer(reply);
@@ -9594,6 +9602,10 @@ function planReply(reply, showContact) {
     reply.question && h("h4", {}, reply.question),
     reply.notice ? urgentBox(reply.notice, true) : callback ? h("p", { "data-callback-copy": "", "data-snapshot": JSON.stringify([reply.callback_status, !!reply.callback_stale]) },
       callbackReplyCopy(reply.callback_status, reply.callback_stale)) : h("p", {}, reply.answer),
+    reply.preparation && preparationEvidence(reply.preparation, {
+      h, button, urgentBox, retry: (control, ticket) => run(control, () =>
+        lookup("local", reply.reviewQuestion, { preparationRetry: ticket })),
+    }),
     reply.prompt && h("small", {}, reply.prompt),
     reply.source && (reply.source_url ? safeLink(reply.source, reply.source_url) : h("small", {}, reply.source)),
     reply.source_credit && h("p", { class: "helper" }, reply.source_credit),
@@ -9608,6 +9620,8 @@ function planReply(reply, showContact) {
         h("a", { href: "#patient-callback-suggestion", class: "source-link" }, "提供方便接听的时间"),
       reply.rebooking && button("打开改约申请", "secondary", openRebooking),
       target,
+      reply.preparation?.stage === "draft" && visit.previsit_specialty &&
+        h("a", { href: "#orthopedic-previsit", class: "source-link" }, "打开诊前资料"),
       (reply.draft || reply.report) && button("整理给护士", "secondary", () => {
         if (!canPreparePlanMessage()) return;
         if (symptomSupplement?.reply === reply && symptomSupplement.text.trim()) directToSymptomSupplement();
@@ -9778,7 +9792,7 @@ function guidePanel() {
     h("p", { class: "helper" }, "联网时只发送相关公开资料。你的问题和随访计划留在这里。"),
     button("查看公开指南", "secondary", control => ask(control, "public", "")));
   const prompts = "escalated" in visit
-    ? ["今天先做什么", "复诊在哪儿", "我有点不舒服", "我上次报了什么？"]
+    ? ["今天先做什么", "复诊在哪儿", "我有点不舒服", "我上次报了什么？", "复诊还缺哪些材料？"]
     : ["复诊在哪儿", "几点到", "需要带什么"];
   const canReadPhoto = !visit.stopped && !updates?.planNeedsRefresh && !updates?.planEnded;
   const browserPhoto = canReadPhoto && overview.browser_ocr_ready
@@ -9920,7 +9934,7 @@ function typedSymptomReply(question) {
   return undefined;
 }
 
-async function lookup(mode, question, { symptomReply, chosenReport, organizeSource } = {}) {
+async function lookup(mode, question, { symptomReply, chosenReport, organizeSource, preparationRetry } = {}) {
   const { id, revision } = visit;
   const actor = overview.actor.id;
   const headers = { "X-Continu-Actor": actor };
@@ -9952,11 +9966,13 @@ async function lookup(mode, question, { symptomReply, chosenReport, organizeSour
     const callbackContext = !symptomContext && !previousAnswer?.replies && previousAnswer?.callback_history;
     const personal = await request(`/api/visits/${id}/ask-plan`, {
       question, revision: String(revision), ...(symptomContext && { symptom_context: symptomContext }),
+      ...(preparationRetry && { preparation_retry: preparationRetry }),
       ...(reportContext && { report_context: reportContext }), ...(reportFocus && { report_focus: reportFocus }),
       ...(callbackContext && { callback_context_day: callbackContext.day, callback_context_period: callbackContext.period }),
       ...evidence,
     }, headers).catch(keepPhoto);
-    if (!current()) return;
+    if (!current() || (personal.preparation && (updates?.planNeedsRefresh || updates?.planEnded))) return;
+    if (personal.preparation) personal.reviewQuestion = question;
     if (personal.notice) {
       guideThreadRun = null;
       clearGuideSource();
@@ -11181,6 +11197,7 @@ function orthopedicPrevisitPanel(isPatient) {
       retained.saved = message;
       showNotice(receipt.notice);
       if (isPatient) {
+        clearPreparationReview();
         lastCadencePoll = ++cadencePollSequence;
         if (operation === "submit" && updates?.cadence?.next_action?.previsit_round === state.round) {
           refreshTodayAction(null);
@@ -11707,7 +11724,7 @@ function visitOverview(isPatient, enrolled, ended) {
     isPatient && enrolled && rebookingPanel(),
     isPatient && !ended && !visit.recovery && patientTimeline({
       scope: patientPlanContext({ trackAction: false }), h, button, icon, urgentBox, handleConflict,
-      crossSpecialty: visit.hospital_bound && visit.previsit_specialty,
+      crossSpecialty: visit.hospital_bound && visit.previsit_specialty, sharingChanged: clearPreparationReview,
       read: (path, fields) => request(endpoint("timeline") + path, fields, {}, followupRequestTimeoutMs),
     }),
     enrolled && !visit.slot && h("nav", { class: "patient-shortcuts", "aria-label": "随访常用操作" },
@@ -14078,6 +14095,11 @@ async function pollCadence() {
     const questionChanged = applyQuestionInbox(inbox);
     if (patientView) refreshPatientResponseHours(responseWindow, next.reception?.revision);
     if (orthoCursor) {
+      if (patientView && personalAnswer?.preparation) {
+        const record = personalAnswer.preparation.items.find(item => item.kind === "previsit");
+        if (record?.source_round !== orthoCursor.round || record.version !== orthoCursor.version ||
+            record.chart !== orthoCursor.chart) clearPreparationReview();
+      }
       const previsit = workspace.querySelector("#orthopedic-previsit");
       if (previsit) previsit.dispatchEvent(new CustomEvent("orthopedic-progress", { detail: orthoCursor }));
       if (!previsit && patientView && !visit.recovery) {

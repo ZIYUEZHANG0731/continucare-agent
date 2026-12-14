@@ -10,6 +10,16 @@ from .store import WorkflowError, utc_now
 if TYPE_CHECKING:
     from .pilot_store import PilotStore
 
+REQUIRED = {
+    "visit": ("previous", "agenda"),
+    "followup": ("reports", "replies"),
+    "continuity": ("history", "agenda"),
+}
+OPTIONAL = {
+    "visit": ("history", "reports", "replies"),
+    "followup": ("agenda",),
+    "continuity": ("previous",),
+}
 Rule = tuple[str, str, str]
 RULES = (
     ("visit", "previous", "history"),
@@ -21,6 +31,18 @@ RULES = (
 POLICY_VERSION = 1
 CANDIDATE_POSITIVES = 2
 VALIDATED_POSITIVES = CANDIDATE_POSITIVES + 1
+
+
+def recovery_tools(goal: str, failed: str) -> tuple[str, ...]:
+    # A missing current plan cannot be replaced with an older source.
+    if failed == "agenda" or failed not in REQUIRED.get(goal, ()):
+        return ()
+    return OPTIONAL[goal]
+
+
+def _allowed(rule: Rule) -> bool:
+    goal, failed, recovery = rule
+    return rule in RULES or recovery in recovery_tools(goal, failed)
 
 
 def reset_tool_learning(db: sqlite3.Connection) -> None:
@@ -57,11 +79,16 @@ def _round(db: sqlite3.Connection, rule: Rule) -> int:
 
 
 def _approved(db: sqlite3.Connection, goal: str, failed: str) -> str | None:
-    for rule in RULES:
-        if rule[:2] == (goal, failed):
-            event = _latest(db, rule)
-            if event and event["operation"] == "approve":
-                return rule[2]
+    # Competing routes for one trigger are mutually exclusive.
+    event = db.execute(
+        """SELECT operation,recovery FROM followup_tool_learning_events
+           WHERE policy=? AND goal=? AND failed=?
+             AND version>(SELECT through_version FROM followup_tool_restore_floor WHERE id=1)
+           ORDER BY version DESC LIMIT 1""",
+        (POLICY_VERSION, goal, failed),
+    ).fetchone()
+    if event and event["operation"] == "approve" and _allowed((goal, failed, event["recovery"])):
+        return event["recovery"]
     return None
 
 
@@ -121,9 +148,9 @@ class ToolLearning:
         self.store = store
 
     def observe(self, db: sqlite3.Connection, token: str, visit: str, revision: int, goal: str,
-                failed: str, recovery: str, found: bool, *, namespace: str) -> None:
+                failed: str, recovery: str, found: bool, *, namespace: str, selected: bool = False) -> None:
         rule = (goal, failed, recovery)
-        if rule not in RULES or type(found) is not bool:
+        if not _allowed(rule) or type(found) is not bool:
             raise WorkflowError(400, "不支持这项工具恢复记录。")
         actor = self.store._actor(db, token, "patient")
         row = self.store._visit(db, actor, visit)
@@ -135,6 +162,9 @@ class ToolLearning:
             identity = ("hospital", bound["namespace"], bound["subject"])
         else:
             identity = ("patient", actor["id"])
+        # Until approval, only an explicit patient supplement can discover a route.
+        if rule not in RULES and not selected and _approved(db, goal, failed) != recovery:
+            return
         specimen = json.dumps(["observation", POLICY_VERSION, rule, identity]).encode()
         sample = hmac.digest(_seed(db), specimen, "sha256")
         db.execute(
@@ -153,11 +183,19 @@ class ToolLearning:
     def review(self, token: str) -> dict:
         with self.store.tx() as db:
             self.store._actor(db, token, "terminal")
-            return {"rules": [_proposal(db, rule) for rule in RULES]}
+            rules = [_proposal(db, rule) for rule in RULES]
+            for goal, failed, recovery in db.execute(
+                """SELECT DISTINCT goal,failed,recovery FROM followup_tool_observations
+                   WHERE policy=? ORDER BY goal,failed,recovery""", (POLICY_VERSION,),
+            ):
+                rule = (goal, failed, recovery)
+                if rule not in RULES and _allowed(rule):
+                    rules.append({**_proposal(db, rule), "discovered": True})
+            return {"rules": rules}
 
     def decide(self, token: str, goal: str, failed: str, recovery: str, operation: str, basis: str) -> dict:
         rule = (goal, failed, recovery)
-        if rule not in RULES or operation not in {"approve", "pause"}:
+        if not _allowed(rule) or operation not in {"approve", "pause"}:
             raise WorkflowError(400, "不支持这项工具恢复审核。")
         with self.store.tx(write=True) as db:
             actor = self.store._actor(db, token, "terminal")

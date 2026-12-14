@@ -1,0 +1,108 @@
+"""Join preparation progress and the patient's requested evidence without exporting their words."""
+
+import json
+import re
+from hashlib import sha256
+
+from starlette.concurrency import run_in_threadpool
+
+from .discharge import appointment_question
+from .pilot_rebooking import PATIENT_REBOOKING
+from .preparation_memory import PreparationMemory
+from .timeline_workspace import TimelineWorkspace
+
+_CONTEXT = re.compile(r"复诊|复查|回诊|再去医院|下次去|看诊|门诊|诊前|预问诊|准备|材料|资料|带的东西|清单")
+_PROGRESS_PLACE = re.compile(r"(?:办|做|弄|填|备|进展)到哪(?:儿|里|一?步)?")
+_MISSING = re.compile(
+    r"还(?:有.{0,10})?(?:缺|差|漏|少|剩|需要补|要补|得补)|缺(?:哪|啥|什|漏)|[漏落](?:掉|带|了|下)|"
+    r"齐(?:了?[吗没]|不齐)|剩(?:下|哪|什么|啥)|(?:还|有)(?:得|要|需).{0,5}(?:哪|什么|啥)"
+)
+# A checklist has its own state vocabulary, separate from missing documents or a missing reply.
+_CHECKLIST = re.compile(r"清单|材料|资料|证件|带的东西|单子|表格|[哪几][一几]?[项样份栏]")
+_ITEM_STATE = re.compile(
+    r"(?:还没|没有|没|未|已|待|得|还要|还需)(?:经|接着|继续|有)?"
+    r"(?:备|准备|带|交|补|弄|收拾|整理|办|做|装|填|完成|确认|选|勾|点|打勾|划|画)|"
+    r"(?:打|点|选|划|画).{0,4}勾|勾(?:上|过|选|了|的)|[划画]掉|一半|空(?:着|白|的|项|栏)"
+)
+_REVIEW = re.compile(
+    r"备[得的]怎么|准备进度|对(?:一对|一下)?清单|(?:核对|盘点|过一遍).{0,6}(?:材料|资料|进度|清单)|"
+    r"(?:没|未)(?:有)?(?:备好|备齐|准备|带齐|交齐|做完|办完|勾)"
+)
+_EXCLUDED = re.compile(
+    r"改[期约]|改时间|不是问|不想问|(?:别|不(?:要|用))(?:帮我)?(?:查|看|带入|核对|盘点|整理)|"
+    r"停药|改药|剂量|加量|减量|要不要吃|能不能吃|该不该吃|用不用吃|怎么办|怎么治"
+)
+_CROSS = re.compile(r"跨科|(?:别|另|其[他它])的?(?:一?个)?(?:科|门诊)|[内外]科|五官科|转科|带入|共享|分享")
+_CHANGES = re.compile(r"近况|更正|改过|上报|报过|报的|补过|补交|补充|补了|填了|传了|发过|提交|新情况|新变化")
+_REPLIES = re.compile(r"回(?:复(?!诊|查)|信|话|过|了|我|给)|答复|留言|怎么[回说]|答过")
+_NO_MESSAGE = re.compile(
+    r"(?:别(?!的|科)|不用|不必|不想|不要|无需|不需要|先不|暂不|不麻烦|不(?=发|转|写|拟|留|联系))"
+    r"[^，。！？,!?]{0,9}(?:护士|联系|发|转|问|留言|草稿|拟稿)"
+)
+
+
+def requested_sources(question: str) -> tuple[str, ...] | None:
+    """Reserve the compound workflow for progress checks. Ordinary lookups keep their existing routes."""
+    text = re.sub(r"\s+", "", question)
+    if not _CONTEXT.search(text) or _EXCLUDED.search(text):
+        return None
+    checklist = _CHECKLIST.search(text) and _ITEM_STATE.search(text)
+    if not (checklist or _MISSING.search(text) or _REVIEW.search(text) or _PROGRESS_PLACE.search(text)):
+        return None
+    # Separate asking how far the checklist has progressed from asking where to go.
+    clauses = re.split(r"[，,。；;？?！!]", _PROGRESS_PLACE.sub("", text))
+    for clause in clauses:
+        if PATIENT_REBOOKING.search(clause) or (appointment_question(clause) == "appointment" and "联系" not in clause):
+            return None
+    text = _NO_MESSAGE.sub("", text)
+    return tuple(name for name, cue in (
+        ("history", _CROSS), ("reports", _CHANGES), ("replies", _REPLIES),
+    ) if cue.search(text))
+
+
+async def review_preparation(
+    workspace: TimelineWorkspace, token: str, visit: str, revision: int, question: str, required: tuple[str, ...],
+    retry: str,
+) -> dict:
+    args = (token, visit, revision)
+    memory = PreparationMemory(workspace.timeline, workspace.previsit)
+    initial, validate = await run_in_threadpool(memory.capture, *args)
+    for item in initial["items"]:
+        if item.get("notice"):
+            return {"notice": item["notice"]}
+
+    # An offer from this answer is valid only for this question and the same preparation progress.
+    context = sha256(json.dumps([question, initial], sort_keys=True).encode()).hexdigest()
+    plan = await workspace.ask(*args, "visit", retry, required=required, validate=validate, context=context)
+    steps = {step["tool"]: step for step in plan["steps"]}
+    task = initial["task"]
+    pending = [item["label"] for item in task["checklist"] if not item["checked"]]
+    if task["status"] == "done":
+        answer = "你已确认办妥本次准备。"
+    elif pending:
+        answer = "清单上还没勾选的有「" + "」「".join(pending) + "」。"
+    else:
+        answer = "本次清单已全部勾选。"
+    if task["status"] == "waiting":
+        answer += "已有留言在等回复，无需重复发送。"
+    if initial["stage"] == "draft":
+        answer += "诊前资料还没提交，可以接着填。"
+
+    # The preparation projection includes the current plan and the permitted same-specialty carry.
+    # An agenda fallback is the plan itself. Do not present either source twice.
+    evidence = [step for name, step in steps.items() if name != "previous" and not (
+        name == "agenda" and any(item.get("kind") == "plan" for item in step["items"])
+    )]
+    review = {
+        "mode": plan["mode"], "team": initial["team"], "stage": initial["stage"], "items": initial["items"],
+        "version": task["version"], "checked": [i["label"] for i in task["checklist"] if i["checked"]],
+        "offers": plan["offers"] + plan.get("discovery", []), "retry": plan.get("retry"),
+        "steps": evidence, "history_missing": "history" in required and "history" not in steps,
+    }
+    response = {"answer": answer, "preparation": review}
+    if not _NO_MESSAGE.search(re.sub(r"\s+", "", question)):
+        if "联系" in question:
+            response["contact"] = True
+        if initial["team"] and task["status"] != "waiting":
+            response["draft"] = question
+    return response

@@ -145,6 +145,7 @@ from .pilot_summary import HandoffSummaries
 from .pilot_summary_archive import HospitalSummaryArchive, SummaryArchives
 from .pilot_terminal_gzip import terminal_content_encoding
 from .pilot_terminal_poll import TerminalPoll, matches_etag
+from .preparation_review import requested_sources, review_preparation
 from .previsit import (
     DOCTOR_FIELDS,
     PATIENT_FIELDS,
@@ -403,6 +404,8 @@ def _split_plan_questions(question: str, today: date, release: Release) -> list[
             return "next"
         if scheduled_checkin_question(text):
             return "scheduled_checkin"
+        if requested_sources(text) is not None:
+            return "preparation_review"
         if not describes_symptom(text) and barrier_question(text):
             return "barrier"
         return appointment_question(text) if PATIENT_PLAN_SCOPE.search(text) and not describes_symptom(text) else ""
@@ -1349,8 +1352,8 @@ def create_pilot_app(
         value, visit_id = token(request), _uuid(request.path_params["visit"])
         fields = await _fields(
             request, {"question": 800, "revision": 7, "symptom_context": 800, "report_context": 36,
-                      "report_focus": 36, "callback_context_day": 10, "callback_context_period": 9, **GUIDE_REFERENCE_FIELDS},
-            omittable=("symptom_context", "report_context", "report_focus", "callback_context_day",
+                      "report_focus": 36, "preparation_retry": 128, "callback_context_day": 10, "callback_context_period": 9, **GUIDE_REFERENCE_FIELDS},
+            omittable=("symptom_context", "report_context", "report_focus", "preparation_retry", "callback_context_day",
                        "callback_context_period", *GUIDE_REFERENCE_FIELDS),
         )
         question, revision = fields["question"], _integer(fields["revision"])
@@ -1442,6 +1445,17 @@ def create_pilot_app(
                         active_report = explicit_focus
                     if active_report is not None:
                         report_queries[i] = active_report
+            # Preserve specific lookups. A broader request may include recent reports,
+            # but should not replace a separate question, a dated report or a follow-up.
+            sources = requested_sources(question)
+            if (sources is not None and len(parts) <= MAX_QUESTIONS
+                    and not (callback_history or callback_intents or scheduled_intents or next_questions)
+                    and all(reply is REPORT_HELP["clarify"] for reply in results.values())
+                    and all(ref == "" and "reports" in sources and requested_sources(parts[i]) is not None
+                            for i, ref in report_queries.items())
+                    and not (reference and contains_source_reference(question))
+                    and not (describes_symptom(question) or barrier_question(question))):
+                return {"review_sources": sources}
             show_text = {ref for i, ref in report_queries.items() if REPORT_CONTENT.search(parts[i])}
             if report_queries:
                 references = tuple(dict.fromkeys(report_queries.values()))
@@ -1576,7 +1590,14 @@ def create_pilot_app(
                 response["continued_reference"] = context.card_id
             return include_previsit_memory(response)
 
-        return JSONResponse(await run_in_threadpool(answer))
+        result = await run_in_threadpool(answer)
+        if "review_sources" in result:
+            result = await review_preparation(
+                timeline, value, visit_id, revision, question, result["review_sources"], fields["preparation_retry"],
+            )
+        elif fields["preparation_retry"] and "notice" not in result:
+            raise WorkflowError(409, "请重新提问，再选择补查。")
+        return JSONResponse(result)
 
     async def revise(request: Request) -> Response:
         value, visit = token(request), _uuid(request.path_params["visit"])

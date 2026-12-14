@@ -14,7 +14,45 @@ const tools = {
   replies: ["医护回复", "未查到与当前版本对应的署名回复。"],
 };
 
-export function patientTimeline({ scope, h, button, icon, read, urgentBox, handleConflict, crossSpecialty }) {
+const supplements = {
+  history: "补查已带入的跨科记录", reports: "补查近期近况", agenda: "补查本次待办",
+  previous: "补查同科签署事项", replies: "补查医护回复",
+};
+
+function toolLabels(tool, team) {
+  return tool === "replies" && !team ? ["协调员回复", "未查到本次留言的协调员回复。"] : tools[tool];
+}
+
+function sourceList(h, items) {
+  return h("ul", {}, items.map(item => h("li", {},
+    item.title && h("strong", {}, item.title),
+    h("p", { class: "record-text" }, item.text),
+    h("small", {}, item.source, item.at && " · " + timestamp.format(new Date(item.at))))));
+}
+
+export function preparationEvidence(review, { h, button, retry, urgentBox }) {
+  const previsit = review.items.find(item => item.kind === "previsit");
+  const details = review.steps.filter(step => !(step.tool === "agenda" && previsit?.text === step.items[0]?.text));
+  const status = {
+    manual: "已按你的选择补查", fallback: "规划服务暂不可用，已按固定顺序核对",
+    local: "已按固定顺序核对", model: "已按查询结果整理",
+  };
+  return h("div", { class: "timeline-brief preparation-review" },
+    review.checked.length > 0 && h("p", {}, "你已勾选 · " + review.checked.join("、")),
+    h("p", { class: "helper" }, "勾选只记录你的准备进度。材料是否齐全，请和医护核对。"),
+    sourceList(h, review.items),
+    review.history_missing && h("p", {}, "当前随访无法核对跨科记录，请联系随访团队。"),
+    details.map(step => h("section", {}, h("h4", {}, toolLabels(step.tool, review.team)[0]),
+      step.state === "unavailable"
+        ? h("p", {}, "暂时无法核对跨科记录。", button("重试未完成的查询", "secondary", c => retry(c, review.retry)))
+        : step.items[0]?.notice ? urgentBox(step.items[0].notice, true)
+        : step.items.length ? sourceList(h, step.items) : h("p", { class: "helper" }, toolLabels(step.tool, review.team)[1]))),
+    h("p", { class: "helper" }, status[review.mode] + "。未自动发送留言或更改安排。"),
+    review.offers.length > 0 && h("div", { class: "care-actions" }, review.offers.map(offer =>
+      button(supplements[offer.tool], "secondary", c => retry(c, offer.retry)))));
+}
+
+export function patientTimeline({ scope, h, button, icon, read, urgentBox, handleConflict, crossSpecialty, sharingChanged }) {
   const summary = h("summary", {}, icon("timeline"), "就医时间线");
   const panel = h("details", { id: "patient-timeline", class: "pilot-later" }, summary);
   let prepareOnOpen = false;
@@ -93,15 +131,14 @@ export function patientTimeline({ scope, h, button, icon, read, urgentBox, handl
   }
 
   function showPlan(plan, goal) {
-    const actions = { history: "补查已带入的跨科记录", reports: "补查近期近况", agenda: "补查本次待办" };
+    const offers = [...plan.offers, ...(plan.discovery || [])];
     const heading = plan.mode === "manual" ? "已按你的选择补查"
       : plan.mode === "model" ? "已按查询结果整理" : plan.mode === "fallback"
       ? "规划服务暂不可用，已按固定顺序核对" : "已按固定顺序核对";
     answer.replaceChildren(h("h3", {}, heading),
       ...(plan.recovered ? [h("p", {}, "已重试并取回跨科记录。")] : []),
       ...plan.steps.map(step => {
-        const [title, empty] = step.tool === "replies" && !data.team
-          ? ["协调员回复", "未查到本次留言的协调员回复。"] : tools[step.tool];
+        const [title, empty] = toolLabels(step.tool, data.team);
         if (step.state === "unavailable") return h("section", {}, h("h4", {}, title),
           h("p", {}, "暂时无法读取跨科记录，以下结果可能不完整。"),
           button("重试未完成的查询", "secondary", () => perform(goal, { retry: plan.retry })));
@@ -109,8 +146,8 @@ export function patientTimeline({ scope, h, button, icon, read, urgentBox, handl
           ? h("ul", {}, step.items.map(item => item.notice ? h("li", {}, urgentBox(item.notice, true)) : entry(item)))
           : h("p", { class: "helper" }, empty));
       }),
-      ...(plan.offers.length ? [h("div", { class: "care-actions" }, plan.offers.map(offer =>
-        button(actions[offer.tool], "secondary", () => perform(goal, { retry: offer.retry }))))] : []),
+      ...(offers.length ? [h("div", { class: "care-actions" }, offers.map(offer =>
+        button(supplements[offer.tool], "secondary", () => perform(goal, { retry: offer.retry }))))] : []),
       h("p", { class: "helper" }, "各来源分别列出，请按时间和原件核对。不会自动提交或更改安排。"));
     answer.hidden = false;
     if (panel.contains(document.activeElement) || document.activeElement === document.body) answer.focus();
@@ -147,7 +184,10 @@ export function patientTimeline({ scope, h, button, icon, read, urgentBox, handl
         }
       }
       if (action === "memory") {
-        if (fields) await read("/memory", { ...fields, revision });
+        if (fields) {
+          sharingChanged();
+          await read("/memory", { ...fields, revision });
+        }
         if (!active()) return;
         const current = await read("/memory?revision=" + revision);
         if (!active()) return;
@@ -205,9 +245,13 @@ export function patientTimeline({ scope, h, button, icon, read, urgentBox, handl
 
 export function toolLearningReview({ h, button, request }) {
   const path = "/api/terminal/tool-learning";
-  const names = {
+  const empty = {
     previous: "未查到同科安排", replies: "暂无署名回复", history_unavailable: "跨科服务暂不可用",
+    history: "未查到已带入的跨科记录", reports: "未查到近期近况",
+  };
+  const names = {
     agenda: "核对本次待办", history: "查询已带入的跨科记录", reports: "核对近期近况",
+    previous: "核对同科签署事项", replies: "核对医护回复",
   };
   const states = { observing: "观察中", candidate: "等待新病例验证", verified: "已验证", active: "已启用", paused: "已暂停" };
   const status = h("p", { role: "status", tabindex: "-1" });
@@ -222,7 +266,8 @@ export function toolLearningReview({ h, button, request }) {
     const action = failed === "history_unavailable" ? "自动重试一次" : names[recovery];
     const decide = operation => refresh({ goal, failed, recovery, basis, operation });
     return h("li", { class: "care-message" },
-      h("strong", {}, names[failed] + "时，" + action),
+      h("strong", {}, empty[failed] + "时，" + action),
+      rule.discovered && h("div", { class: "helper" }, "从患者主动补查中发现"),
       h("p", {}, states[rule.state] + " · 本轮成功 " + rule.positive + "，失败 " + rule.negative
         + "，最近连续成功 " + rule.consecutive_positive + " 次"),
       rule.last_decision === "counterexample" && h("p", {}, "上次因补查失败自动暂停。"),

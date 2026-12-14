@@ -228,6 +228,16 @@ class Previsit:
             (plan["id"], bound["reference"]),
         ).fetchone()
 
+    def prior_rounds(self, db: sqlite3.Connection, plan: sqlite3.Row, bound: VisitAuthority | None,
+                     current: dict | None, lookup: ReplacementLookup) -> tuple[str, Specialty, list[dict]]:
+        visit = plan["id"]
+        linked = self.continuity.linked_specialty(db, visit)
+        profile = current["profile"] if current else PROFILES[linked or LEGACY_SPECIALTY]
+        local = signed_history(db, visit, specialty=profile.code, through=current["sequence"] - 1) if current else []
+        carried = (self.continuity.history(db, plan, bound, lookup, specialty=profile.code)
+                   if linked and len(local) < HISTORY_LIMIT else [])
+        return linked, profile, (local + carried)[:HISTORY_LIMIT]
+
     def read(self, token: str, visit: str) -> dict:
         return self.continuity.read_with_replacement(lambda lookup: self._read(token, visit, lookup))
 
@@ -244,14 +254,9 @@ class Previsit:
             if recall_revision is not None:
                 self.store._plan_open(plan, recall_revision)
             doctor = actor["role"] == "doctor"
-            linked = self.continuity.linked_specialty(db, visit)
-            profile: Specialty = current["profile"] if current else PROFILES[linked or LEGACY_SPECIALTY]
+            linked, profile, older = self.prior_rounds(db, plan, bound, current, lookup)
             scope = {"specialty": profile.code, "specialty_label": profile.label}
             previous = None
-            local = signed_history(db, visit, specialty=profile.code, through=current["sequence"] - 1) if current else []
-            carried = (self.continuity.history(db, plan, bound, lookup, specialty=profile.code)
-                       if linked and len(local) < HISTORY_LIMIT else [])
-            older = (local + carried)[:HISTORY_LIMIT]
             history = []
             for old in older:
                 record = old["signed"]
