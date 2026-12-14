@@ -188,3 +188,22 @@ def test_access_code_can_be_checked_then_remasked_and_corrected_in_place(browser
         code.press("Enter")
         expect(page.get_by_role("heading", name="医院随访终端", exact=True)).to_be_visible()
         expect(page.get_by_label("访问码", exact=True)).to_have_count(0)
+
+
+def test_reading_size_persists_without_reloading_a_patient_draft(browser, cadence):
+    with patient_page(browser, cadence) as page:
+        question = page.get_by_label("我想问", exact=True)
+        question.fill("合成患者暂存的问题")
+        toggle = page.get_by_role("button", name="大字模式", exact=True)
+        original = question.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+        toggle.tap()
+        expect(toggle).to_have_attribute("aria-pressed", "true")
+        expect(question).to_have_value("合成患者暂存的问题")
+        assert question.evaluate("el => parseFloat(getComputedStyle(el).fontSize)") > original
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        question.fill("")
+        page.reload()
+        expect(toggle).to_have_attribute("aria-pressed", "true")
+        toggle.press("Enter")
+        expect(toggle).to_have_attribute("aria-pressed", "false")
+        assert question.evaluate("el => parseFloat(getComputedStyle(el).fontSize)") == original

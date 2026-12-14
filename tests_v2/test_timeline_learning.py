@@ -330,3 +330,32 @@ def test_pause_while_waiting_for_learning_write_discards_outdated_agenda(cadence
     assert paused and result.status_code == 409
     assert "可以先完成今天的随访签到" not in result.text
     assert rule(terminal, "followup", "agenda")["positive"] == 0
+
+
+def test_patient_quick_review_asks_once_only_after_explicit_request(clinic, browser):
+    store, _, cases, _, _ = clinic
+    _, invite = cases[0]
+    with (voice_browser_server(store.path, None) as origin,
+          browser.new_context(viewport={"width": 320, "height": 740}, has_touch=True) as ctx):
+        page = ctx.new_page()
+        requests = []
+        page.on("request", lambda req: requests.append(req) if req.url.endswith("/timeline/ask") else None)
+        page.goto(origin + "/preparation#invite=" + invite)
+        timeline = page.locator("#patient-timeline")
+        quick = page.get_by_role("button", name="一键整理复诊要点", exact=True)
+        expect(quick).to_be_visible(timeout=2000)
+        timeline.locator("summary").tap()
+        expect(timeline.get_by_role("button", name="整理复诊要点")).to_be_visible()
+        expect(quick).to_be_hidden()
+        timeline.locator("summary").tap()
+        assert not requests
+        quick.tap()
+        expect(timeline.locator(".timeline-brief")).to_be_visible()
+        assert [req.post_data_json["goal"] for req in requests] == ["visit"]
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        timeline.locator("summary").tap()
+        expect(quick).to_be_visible()
+        timeline.locator("summary").tap()
+        expect(timeline.get_by_role("button", name="整理复诊要点")).to_be_enabled()
+        expect(timeline.locator(".timeline-brief")).to_be_hidden()
+        assert len(requests) == 1

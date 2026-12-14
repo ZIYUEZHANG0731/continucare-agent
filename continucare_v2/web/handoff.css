@@ -1,6 +1,5 @@
 .desk .hero { padding-top: 12px; }
-.desk .hero h1 { font-size: clamp(34px, 4.6vw, 55px); }
-.desk-login { max-width: 650px; margin: clamp(24px, 8vh, 95px) auto; }
+.desk-login { max-width: 590px; margin: clamp(24px, 8vh, 80px) auto; }
 .desk-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .task-grid { grid-template-columns: minmax(195px, .58fr) minmax(0, 2fr); }
 .new-run, .recent, .agent-detail, .task-list { padding: clamp(14px, 2.3vw, 27px); min-width: 0; }
@@ -9,29 +8,30 @@
 .entry-modes { border: 0; padding: 2px 0; margin: 0; display: flex; gap: 8px 14px; flex-wrap: wrap; }
 .entry-modes legend { font-size: .9rem; font-weight: 700; margin-bottom: 4px; }
 .entry-modes label,.check { display: flex; align-items: center; gap: 7px; min-height: 44px; }
-.entry-modes input,.check input { accent-color: var(--violet); width: 17px; height: 17px; flex-shrink: 0; }
+.entry-modes input,.check input { accent-color: var(--blue); width: 17px; height: 17px; flex-shrink: 0; }
 .summary-strip {
   display: flex; flex-wrap: wrap; gap: 13px 33px; align-items: center;
-  color: #f8f3ff; background: #302746; border-radius: 10px; padding: 11px 21px; margin-bottom: 18px;
+  color: var(--ink); background: var(--blue-soft); border: 1px solid #d4e4f8;
+  border-radius: 16px; padding: 13px 20px; margin-bottom: 18px;
 }
-.summary-strip strong { font: 710 29px/1.1 system-ui; }
-.task-list .roster-row { padding-inline: 9px; border-radius: 6px; overflow-wrap: anywhere; }
-.task-list .roster-row[aria-current="true"] { background: var(--violet-soft); border-color: #bfaed0; }
+.summary-strip strong { color: var(--blue); font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
+.task-list .roster-row { padding-inline: 9px; border-radius: var(--control-radius); overflow-wrap: anywhere; }
+.task-list .roster-row[aria-current="true"] { background: var(--blue-soft); border-color: #c6def9; }
 .task-list > .subtle { margin-top: 11px; }
 .agent-detail h3 { margin: 4px 0; }
 .next-review,.accepted {
-  padding: 14px 17px; border-radius: 8px; border-left: 4px solid var(--accent); background: var(--accent-soft);
+  padding: 14px 17px; border-radius: var(--control-radius); border-left: 4px solid var(--amber); background: var(--amber-soft);
   margin-bottom: 14px;
 }
-.accepted { border-color: var(--violet); background: var(--violet-soft); }
+.accepted { border-color: var(--blue); background: var(--blue-soft); }
 .agent-evidence details, .agent-material, .tool-trace {
   padding: 9px 0; border-top: 1px solid var(--line);
 }
-.agent-evidence summary,.agent-material summary,.tool-trace summary { cursor: pointer; font-weight: 670; color: var(--violet); }
+.agent-evidence summary,.agent-material summary,.tool-trace summary { cursor: pointer; font-weight: 670; color: var(--blue); }
 .agent-evidence pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .92rem/1.6 inherit; margin: 7px 0 2px; }
 .agent-action-bar,.agent-editor,.agent-material .actions { margin-block: 12px; }
-.agent-editor { border-radius: 8px; border: 1px solid #dfced8; background: #f6f1f7; padding: 14px; }
-.agent-photo { width: 100%; max-height: 270px; object-fit: contain; display: block; background: #fffaf3; }
+.agent-editor { border-radius: var(--control-radius); border: 1px solid var(--line); background: #f6f8fc; padding: 14px; }
+.agent-photo { width: 100%; max-height: 270px; object-fit: contain; display: block; background: #fff; }
 .photo-tool input,.agent-material input { min-width: 0; max-width: 100%; }
 @media (max-width: 730px) {
   .desk-grid,.task-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
@@ -57,6 +57,7 @@
   border-collapse: collapse;
   width: 100%;
   text-align: left;
+  font-variant-numeric: tabular-nums;
   font-size: .9rem;
 }
 
@@ -81,8 +82,8 @@
   min-height: 2.75rem;
   padding: .5rem;
   border: 1px solid color-mix(in srgb, currentColor, transparent 75%);
-  border-radius: .5rem;
-  background: transparent;
+  border-radius: var(--control-radius);
+  background: #fbfbfd;
 }
 
 .review-entry {
@@ -156,11 +157,22 @@
 
 .feedback-option {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  min-height: 44px;
   gap: .65rem;
   overflow-wrap: anywhere;
 }
 
 .feedback-option small {
   display: block;
+}
+
+.preview-table:focus-visible {
+  outline: 3px solid #007aff;
+  outline-offset: 3px;
+}
+
+@media print {
+  .preview-table { overflow: visible; }
+  .preview-table :is(th, td) { min-width: 0; }
 }

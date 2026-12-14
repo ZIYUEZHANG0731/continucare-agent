@@ -7,6 +7,20 @@ import { cancelVoiceInput, reconcileVoiceInput, voiceBlocksSubmit, voiceInput, v
 const workspace = document.querySelector("#workspace");
 const account = document.querySelector("#account");
 const brand = document.querySelector(".pilot-nav .brand");
+const readingSize = document.getElementById("reading-size");
+const sizeKey = "continu-reading-large";
+try {
+  readingSize.setAttribute("aria-pressed", String(localStorage.getItem(sizeKey) === "1"));
+} catch { /* Reading controls still work without persistent storage. */ }
+readingSize.addEventListener("click", () => {
+  const large = readingSize.getAttribute("aria-pressed") !== "true";
+  readingSize.setAttribute("aria-pressed", String(large));
+  try {
+    if (large) localStorage.setItem(sizeKey, "1");
+    else localStorage.removeItem(sizeKey);
+  } catch { /* Only keep the current page preference. */ }
+});
+
 const statuses = {
   open: "准备中", later: "稍后继续", waiting: "待回复", returned: "等患者确认",
   done: "患者已办妥", closed: "已撤回求助",
@@ -1037,7 +1051,7 @@ function accessForm(patientEntry) {
     code.removeAttribute("aria-invalid");
     error.textContent = "";
   });
-  fieldNode.append(h("div", { class: "access-input" }, code, reveal));
+  fieldNode.append(h("div", { class: "access-input" }, icon("lock"), code, reveal));
   const form = formNode(fieldNode, "进入工作区", async fields => {
     mask(true);
     const path = patientEntry ? "/api/invite" : "/api/login";
@@ -1054,6 +1068,7 @@ function accessForm(patientEntry) {
     }
   });
   form.id = "access-form";
+  form.querySelector("button[type=submit]").append(icon("next"));
   return form;
 }
 
@@ -1081,10 +1096,10 @@ function signIn() {
   const patientEntry = fromReminder || invitationInterrupted || invitationRejected || reopen || inviteReopen || bedsideReopen;
   return h("div", { class: "pilot-login" + (patientEntry ? "" : " access-door") },
   h("div", { class: "access-intro" },
+    !patientEntry && document.getElementById("access-art").content.cloneNode(true),
     title("出院随访", fromReminder ? "查看签到提醒" : "查看我的复诊安排",
       patientEntry ? "验证后继续查看今天的签到和随访记录。"
-        : "打开医院发来的随访邀请，就能查看安排、报近况或给护士留言。"),
-    !patientEntry && document.getElementById("access-art").content.cloneNode(true)),
+        : ["通过医院邀请查看复诊安排，", h("br"), "记录近况或给护士留言。"])),
   h("section", { class: "panel pilot-enter" },
     h("h2", {}, patientEntry ? "继续随访" : "打开工作区"),
     reopen && h("p", { class: "care-outcome", role: "status" }, "当前登录已变更或过期。请用医院最近给你的邀请重新打开。"),
@@ -1516,7 +1531,7 @@ function deskSearchPage(rows, key) {
 function deskSearchForm(terminalOnly = false) {
   const fieldId = "desk-search-query";
   const form = formNode(field("search", terminalOnly ? "随访编号" : "患者姓名或随访编号", deskSearchDraft, {
-    id: fieldId, type: "search", maxlength: 80, autocomplete: "off", placeholder: terminalOnly ? "输入随访编号" : "输入姓名或随访编号",
+    id: fieldId, type: "search", maxlength: 80, autocomplete: "off", placeholder: terminalOnly ? "随访编号" : "姓名或随访编号",
   }), "查找", async values => {
     const query = values.search.normalize("NFKC").trim().toUpperCase();
     if (!query) {
@@ -1533,6 +1548,7 @@ function deskSearchForm(terminalOnly = false) {
     workspace.querySelector("#desk-queue-title")?.focus();
   });
   form.classList.add("desk-search");
+  form.elements.search.before(icon("search"));
   form.setAttribute("role", "search");
   form.setAttribute("aria-label", "查找随访");
   form.elements.search.addEventListener("input", () => { deskSearchDraft = form.elements.search.value; });
@@ -1743,18 +1759,18 @@ function teamOverview() {
       (unopened.length || !filtered) && invitationFilter(unopened.length),
     ], (appointmentNotices.length || !filtered) && appointmentNoticeFilter(appointmentNotices.length)),
   defaultList && h("div", { class: "team-metrics" },
-    metric(isNurse ? "待护士回复" : "待医生回复", owned),
+    metric(isNurse ? "待护士回复" : "待医生回复", owned, "chat"),
     metric(isNurse ? "待回访" : "连续变化待复核",
       current.reduce((total, item) => total + (isNurse
         ? callbackSubmissions.has(item.contact_task) ? 0 : item.contact_due - (item.callback_planned || 0)
-        : item.trend_due), 0)),
+        : item.trend_due), 0), "clock"),
     isNurse
-      ? [metric("待人工核对近况", current.reduce((total, item) => total + item.unread_checkins, 0)),
+      ? [metric("待人工核对近况", current.reduce((total, item) => total + item.unread_checkins, 0), "heart"),
         current.some(item => item.routine_checkins > 0)
-          && metric("最近 7 天例行签到", current.reduce((total, item) => total + item.routine_checkins, 0)),
-        metric("待生成邀请", visits.filter(item => !item.stopped && !item.invitation_at).length)]
-      : [metric("待处理近况转交", current.reduce((total, item) => total + item.referred_checkins, 0)),
-        metric("预问诊待接诊", current.filter(item => item.ortho_pending).length)]),
+          && metric("最近 7 天例行签到", current.reduce((total, item) => total + item.routine_checkins, 0), "chart"),
+        metric("待生成邀请", visits.filter(item => !item.stopped && !item.invitation_at).length, "staff")]
+      : [metric("待处理近况转交", current.reduce((total, item) => total + item.referred_checkins, 0), "handoff"),
+        metric("预问诊待接诊", current.filter(item => item.ortho_pending).length, "check")]),
   defaultList && staffQueueTabs(queue),
   deskUpdateStrip(),
   h("div", { class: isNurse || deskSearchQuery ? "team-single" : "pilot-overview" },
@@ -1843,6 +1859,7 @@ function teamOverview() {
             id: invites ? "nurse-invite-" + item.id : paper ? "nurse-paper-" + item.id
               : suggestions ? "nurse-suggestion-" + item.id : null });
         open.prepend(h("strong", { class: "queue-name" }, open.firstChild));
+        open.append(h("span", { class: "case-avatar", "aria-hidden": "true" }, icon("person")));
         open.append(h("small", {}, (item.stopped ? "原复诊 " : "复诊 ") + item.appointment));
         if (deskSearchQuery) open.append(h("small", {}, "随访编号 " + caseRef(item.id)));
         if (invites) open.append(h("small", {}, "邀请生成于 " + when.format(new Date(item.invitation_unopened_since))));
@@ -1892,8 +1909,8 @@ function teamOverview() {
           h("summary", {}, "使用已核实的纸质安排"), planForm())] : planForm())));
 }
 
-function metric(label, value) {
-  return h("div", { class: "panel team-metric" }, h("span", {}, label), h("strong", {}, String(value)));
+function metric(label, value, symbol) {
+  return h("div", { class: "team-metric" }, icon(symbol), h("span", {}, label), h("strong", {}, String(value)));
 }
 
 function selector(name, label, options, { id = name, initial = "", placeholder = "请选择", required = true } = {}) {
@@ -3089,7 +3106,7 @@ function rebookingPanel() {
     patient && h("a", { href: "#followup-contact", class: "source-link" }, "查看随访科室联系方式"));
   return h("div", { id: "rebooking-panel", class: "rebooking-surface" },
     patient ? h("details", { id: "rebooking-details", open: editor.open || waiting || readOnly },
-      h("summary", {}, titleText),
+      h("summary", {}, icon("clock"), titleText),
       h("h2", { id: "rebooking-title", class: "visually-hidden", tabindex: "-1" }, titleText), body)
       : h("section", { "aria-labelledby": "rebooking-title" }, h("h3", { id: "rebooking-title", tabindex: "-1" }, titleText), body));
 }
@@ -5274,9 +5291,10 @@ function applyPatientReception(reception) {
   const unverified = ["changed", "unavailable"].includes(visit.appointment_status);
   for (const control of workspace.querySelectorAll("[data-followup-slot]")) control.hidden = planChanged || unverified;
   for (const history of workspace.querySelectorAll("#patient-plan-history, #patient-timeline")) {
-    history.hidden = planChanged;
+    const region = history.closest(".timeline-access") || history;
+    region.hidden = planChanged;
     if (planChanged) {
-      if (history.contains(previousFocus)) workspace.querySelector("#reload-followup-plan")?.focus({ preventScroll: true });
+      if (region.contains(previousFocus)) workspace.querySelector("#reload-followup-plan")?.focus({ preventScroll: true });
       history.dispatchEvent(new Event("plan-history-close"));
     }
   }
@@ -5302,7 +5320,10 @@ function applyPatientReception(reception) {
       if (control.hidden && control === previousFocus) workspace.querySelector("#checkin-title")?.focus({ preventScroll: true });
       continue;
     }
-    if (!reportSubmission) control.textContent = ended ? "查看近况记录" : control.dataset.followupRecordLink;
+    if (!reportSubmission) {
+      const label = control.querySelector(".record-label") || control;
+      label.textContent = ended ? "查看近况记录" : control.dataset.followupRecordLink;
+    }
   }
   const checkinTitle = workspace.querySelector("#checkin-title");
   if (checkinTitle) checkinTitle.textContent = (ended || visit.stopped) ? "近况记录" : "报个近况";
@@ -7318,7 +7339,8 @@ function showReportFeedback() {
 
 function reportEntryLink(label, style = "source-link", attrs = {}) {
   return h("a", { class: style, href: reportSubmission ? "#report-submission" : "#checkin-title", ...attrs },
-    reportSubmission ? "查看提交状态" : label);
+    attrs["data-followup-record-link"] && icon("heart"),
+    h("span", { class: "record-label" }, reportSubmission ? "查看提交状态" : label));
 }
 
 function patientReplyLinks(contactId) {
@@ -8248,7 +8270,7 @@ function cadencePanel() {
       receptionNotice("cadence"),
       !ended && state.patient_pause && patientPauseCard(state),
       today && h("section", { class: "panel cadence-card", "aria-label": "出院计划签到", "data-active-followup": "" },
-        h("div", { class: "care-detail-heading" }, h("h2", { id: "reminder-checkin-title", tabindex: "-1" }, heading),
+        h("div", { class: "care-detail-heading" }, h("h2", { id: "reminder-checkin-title", tabindex: "-1" }, icon("heart"), heading),
           statusTag("open", when.format(new Date(today.due_at)) + " 签到")),
         description && h("p", { "data-checkin-instruction": instruction ? "" : null, hidden: instruction && !canReport },
           description, canFill && today.stage === "overdue" && h("span", {
@@ -9630,7 +9652,7 @@ function patientHomeAction(action) {
     h("span", {}, h("small", {}, next.source), h("strong", { id: "previsit-next-prompt" }, next.answer)),
     h("span", { class: "primary" }, next.target_label));
   }
-  return next && h("a", { class: "primary", href: next.target }, next.target_label);
+  return next && h("a", { class: "primary", href: next.target }, next.target_label, icon("next"));
 }
 
 function refreshPatientHomeAction(action) {
@@ -10915,14 +10937,15 @@ function patientPlanHistory() {
 
 function appointmentPanel(isPatient, enrolled, ended) {
   return visit.slot && h("section", { class: "panel patient-appointment", "aria-label": "本次复诊安排" },
-      h("div", { class: "care-detail-heading" }, h("h2", isPatient ? { id: "current-appointment-title", tabindex: "-1" } : {}, "本次复诊"),
+      h("div", { class: "care-detail-heading" }, h("h2", isPatient ? { id: "current-appointment-title", tabindex: "-1" } : {},
+        icon("calendar"), "本次复诊"),
         h("span", { class: "appointment-source", id: "followup-appointment-source" }, appointmentSource())),
       slotDetails(visit.slot, true, { "data-followup-slot": "", hidden: !!updates?.planNeedsRefresh }),
       isPatient && [
         (!ended || enrolled) && h("div", { class: "care-actions appointment-actions" },
           enrolled && reportEntryLink(ended ? "查看近况记录" : "报个近况", "secondary", { "data-followup-record-link": "报个近况" }),
           !ended && h("a", { href: "#guide-title", class: "secondary", "data-active-followup": "" },
-            enrolled ? "问病症或准备事项" : "问这次复诊")),
+            icon("chat"), enrolled ? "问病症或准备事项" : "问这次复诊")),
         h("div", { class: "care-actions appointment-utilities" },
           visit.telephone ? h("a", { href: "tel:" + visit.telephone, class: "source-link", "data-followup-phone": "",
             hidden: !!updates?.planVersionChanged }, "拨打随访电话")
@@ -11671,6 +11694,32 @@ function orthopedicPrevisitPanel(isPatient) {
   return panel;
 }
 
+function visitOverview(isPatient, enrolled, ended) {
+  const plan = [
+    isPatient ? h("div", { id: "followup-appointment-header" },
+      h("div", { id: "followup-current-appointment" }, appointmentPanel(isPatient, enrolled, ended)),
+      historyReceiptFeedback("appointment"),
+      !ended && patientPlanHistory()) : appointmentPanel(isPatient, enrolled, ended),
+    !visit.recovery && (isPatient ? visit.previsit_specialty : "escalated" in visit) && orthopedicPrevisitPanel(isPatient),
+    overview.actor.role === "doctor" && !ended && !visit.recovery && visit.hospital_bound && visit.previsit_specialty &&
+      sharedHistory({ h, button, revision: visit.revision,
+        read: revision => request(endpoint("timeline/memory") + "?revision=" + revision, undefined, {}, followupRequestTimeoutMs) }),
+    isPatient && enrolled && rebookingPanel(),
+    isPatient && !ended && !visit.recovery && patientTimeline({
+      scope: patientPlanContext({ trackAction: false }), h, button, icon, urgentBox, handleConflict,
+      crossSpecialty: visit.hospital_bound && visit.previsit_specialty,
+      read: (path, fields) => request(endpoint("timeline") + path, fields, {}, followupRequestTimeoutMs),
+    }),
+    enrolled && !visit.slot && h("nav", { class: "patient-shortcuts", "aria-label": "随访常用操作" },
+      !ended && h("a", { href: "#guide-title", class: "secondary", "data-active-followup": "" }, "问病症或准备事项"),
+      reportEntryLink(ended ? "查看近况记录" : "记录今天的变化", "secondary", { "data-followup-record-link": "记录今天的变化" })),
+  ];
+  if (!isPatient) return plan;
+  return h("div", { class: "patient-overview" },
+    h("div", { class: "visit-plan" }, plan),
+    enrolled && updates?.cadence && cadencePanel());
+}
+
 function visitPage() {
   const isPatient = overview.actor.role === "patient";
   const enrolled = isPatient && "escalated" in visit;
@@ -11734,24 +11783,7 @@ function visitPage() {
       patientReportReplyNotice()),
     enrolled && h("div", { class: "care-actions", id: "patient-home-action", hidden: !homeAction }, homeAction),
     enrolled && updates?.cadence && cadenceReplySection(true),
-    isPatient ? h("div", { id: "followup-appointment-header" },
-      h("div", { id: "followup-current-appointment" }, appointmentPanel(isPatient, enrolled, ended)),
-      historyReceiptFeedback("appointment"),
-      !ended && patientPlanHistory()) : appointmentPanel(isPatient, enrolled, ended),
-    !visit.recovery && (isPatient ? visit.previsit_specialty : "escalated" in visit) && orthopedicPrevisitPanel(isPatient),
-    overview.actor.role === "doctor" && !ended && !visit.recovery && visit.hospital_bound && visit.previsit_specialty &&
-      sharedHistory({ h, button, revision: visit.revision,
-        read: revision => request(endpoint("timeline/memory") + "?revision=" + revision, undefined, {}, followupRequestTimeoutMs) }),
-    isPatient && enrolled && rebookingPanel(),
-    isPatient && !ended && !visit.recovery && patientTimeline({
-      scope: patientPlanContext({ trackAction: false }), h, button, urgentBox, handleConflict,
-      crossSpecialty: visit.hospital_bound && visit.previsit_specialty,
-      read: (path, fields) => request(endpoint("timeline") + path, fields, {}, followupRequestTimeoutMs),
-    }),
-    enrolled && !visit.slot && h("nav", { class: "patient-shortcuts", "aria-label": "随访常用操作" },
-      !ended && h("a", { href: "#guide-title", class: "secondary", "data-active-followup": "" }, "问病症或准备事项"),
-      reportEntryLink(ended ? "查看近况记录" : "记录今天的变化", "secondary", { "data-followup-record-link": "记录今天的变化" })),
-    enrolled && updates?.cadence && cadencePanel(),
+    visitOverview(isPatient, enrolled, ended),
     isPatient && previousSymptomNotes(),
     h("div", { class: "pilot-case-grid" + (updates ? " has-updates" : "") },
       h("article", { class: "panel care-detail" },
@@ -13189,11 +13221,11 @@ function terminalPage() {
     nurseOptions.length > 0 && terminalOwnerPicker("nurse", nurseOptions),
     doctorOptions.length > 0 && terminalOwnerPicker("doctor", doctorOptions)),
   !focusedList && h("div", { class: "team-metrics" },
-    metric("待生成邀请", current.filter(item => !item.stopped && !item.invitation_at).length),
-    metric(["待回复", h("span", { class: "metric-threshold" }, "超过 24 小时")], current.filter(item => item.overdue).length),
-    metric("未核对近况", current.reduce((total, item) => total + item.unread_checkins, 0)),
-    metric("签到待回访", current.reduce((total, item) => total + item.contact_due - (item.callback_planned || 0), 0)),
-    metric("责任人需处理", owned.filter(item => item.owner_unavailable).length)),
+    metric("待生成邀请", current.filter(item => !item.stopped && !item.invitation_at).length, "staff"),
+    metric(["待回复", h("span", { class: "metric-threshold" }, "超过 24 小时")], current.filter(item => item.overdue).length, "chat"),
+    metric("未核对近况", current.reduce((total, item) => total + item.unread_checkins, 0), "heart"),
+    metric("签到待回访", current.reduce((total, item) => total + item.contact_due - (item.callback_planned || 0), 0), "clock"),
+    metric("责任人需处理", owned.filter(item => item.owner_unavailable).length, "check")),
   canGroup && staffQueueTabs(forDoctor),
   !focusedList && owned.some(item => item.recovery && item.recovery.decision !== "keep_stopped")
     && h("p", { class: "care-outcome", role: "status" }, "备份中的随访需要逐例核对后恢复。"),

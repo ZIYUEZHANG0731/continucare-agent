@@ -204,7 +204,8 @@ def test_change_to_live_scope_invalidates_a_previous_share(visits, updated):
     assert read(memory, target, "doctor")["entries"] == []
 
 
-def test_phone_doctor_refreshes_two_patient_shares_and_hides_revoked_record_on_return(visits, browser):
+@pytest.mark.parametrize("interruption", ["blur", "offline", "case_switch"])
+def test_phone_doctor_refreshes_two_patient_shares_and_ignores_stale_response(visits, browser, interruption):
     store, appointment, move = visits
     signed_day = move(2, 9).date().isoformat()
 
@@ -217,6 +218,10 @@ def test_phone_doctor_refreshes_two_patient_shares_and_hides_revoked_record_on_r
         appointment(1, "cardiology", namespace=namespace, text="合成心内确认原文")
         reader = HospitalReader(upstream)
         target = appointment(2, "endocrinology", hospital=reader)
+        other_patient = "合成另一位患者"
+        if interruption == "case_switch":
+            store.publish(target["doctor"], {**target["fields"], "label": other_patient}, uuid4().hex,
+                          nurse=target["nurse_id"])
         with (voice_browser_server(store.path, None, hospital=reader) as address,
               browser.new_context(viewport={"width": 390, "height": 780}, has_touch=True) as clinician,
               browser.new_context(viewport={"width": 360, "height": 740}, has_touch=True) as patient):
@@ -264,13 +269,32 @@ def test_phone_doctor_refreshes_two_patient_shares_and_hides_revoked_record_on_r
             }""")
             shared.get_by_role("button", name="刷新分享记录").tap()
             expect(doctor.locator("html")).to_have_attribute("data-share-response-held", "true")
-            doctor.evaluate("window.dispatchEvent(new Event('blur'))")
+            if interruption == "offline":
+                clinician.set_offline(True)
+                expect(shared.get_by_role("status")).to_have_text("暂时无法读取分享记录，可以刷新重试。")
+            elif interruption == "case_switch":
+                shared.evaluate("node => { window.priorSharePanel = node; }")
+                doctor.get_by_role("button", name="返回计划列表").tap()
+                doctor.get_by_role("button", name=other_patient).tap()
+                expect(doctor.get_by_role("heading", name=other_patient)).to_be_visible()
+                expect(shared).to_have_count(0)
+            else:
+                doctor.evaluate("window.dispatchEvent(new Event('blur'))")
             expect(shared.locator("blockquote")).to_have_count(0)
             phone.bring_to_front()
             timeline.locator("li").filter(has_text="合成骨科确认原文").get_by_role("button", name="撤回带入").tap()
             expect(timeline.get_by_text("已撤回，本次就诊不再显示这条原文。", exact=True)).to_be_visible()
             doctor.bring_to_front()
-            doctor.evaluate("window.dispatchEvent(new Event('focus'))")
+            if interruption == "offline":
+                clinician.set_offline(False)
+                if not doctor.evaluate("document.hasFocus()"):
+                    shared.get_by_role("button", name="刷新分享记录").tap()
+            elif interruption == "case_switch":
+                doctor.get_by_role("button", name="返回计划列表").tap()
+                doctor.get_by_role("button", name=target["fields"]["label"]).tap()
+                shared.locator("summary").tap()
+            else:
+                doctor.evaluate("window.dispatchEvent(new Event('focus'))")
             expect(shared.get_by_role("listitem")).to_have_count(1)
             expect(shared).to_contain_text("合成心内确认原文")
             doctor.evaluate("""async () => {
@@ -278,4 +302,100 @@ def test_phone_doctor_refreshes_two_patient_shares_and_hides_revoked_record_on_r
               await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             }""")
             expect(shared).not_to_contain_text("合成骨科确认原文")
-            capture(doctor, "doctor-mobile-after-patient-revocation", full_page=False)
+            if interruption == "case_switch":
+                assert doctor.evaluate("!window.priorSharePanel.isConnected && !window.priorSharePanel.querySelector('blockquote')")
+            capture(doctor, "doctor-mobile-after-patient-revocation-" + interruption, full_page=False)
+
+
+def test_foreground_doctor_rechecks_shared_records_after_patient_revokes(visits, browser):
+    store, appointment, move = visits
+    signed_day = move(2, 9).date().isoformat()
+
+    def hospital(*_):
+        return 200, hospital_bundle(signed_day, "09:00", "合成复诊门诊")
+
+    with stub_api(hospital) as upstream:
+        namespace = hospital_namespace(upstream)
+        revoked_text = "合成骨科确认原文"
+        remaining_text = "合成心内确认原文"
+        appointment(0, "orthopedics", namespace=namespace, text=revoked_text)
+        appointment(1, "cardiology", namespace=namespace, text=remaining_text)
+        reader = HospitalReader(upstream)
+        target = appointment(2, "endocrinology", hospital=reader)
+        memory = LongitudinalMemory(store)
+        for candidate in read(memory, target, namespace=namespace)["candidates"]:
+            change(memory, target, candidate, "share", namespace=namespace)
+
+        with (voice_browser_server(store.path, None, hospital=reader) as address,
+              browser.new_context(viewport={"width": 390, "height": 780}) as clinician,
+              browser.new_context(viewport={"width": 360, "height": 740}) as patient):
+            phone = patient.new_page()
+            phone.goto(address + "/preparation#invite=" + target["invite"])
+            timeline = phone.locator("#patient-timeline")
+            timeline.locator("summary").first.click()
+            timeline.get_by_role("button", name="跨科就诊记录").click()
+            revoke = timeline.locator("li").filter(has_text=revoked_text).get_by_role("button", name="撤回带入")
+            expect(revoke).to_be_enabled()
+
+            doctor = clinician.new_page()
+            doctor.clock.install()
+            doctor.goto(address + "/preparation")
+            doctor.get_by_label("访问码", exact=True).fill(target["doctor_key"])
+            doctor.get_by_role("button", name="进入工作区", exact=True).click()
+            doctor.get_by_role("button", name=target["fields"]["label"]).click()
+            shared = doctor.locator("#doctor-shared-history")
+            memory_reads = []
+            doctor.on("request", lambda request: memory_reads.append(request) if "/timeline/memory?" in request.url else None)
+            shared.locator("summary").click()
+            expect(shared.locator("blockquote")).to_have_text([remaining_text, revoked_text])
+            shared.locator("summary").click()
+            expect(shared.locator("blockquote")).to_have_count(0)
+            read_count = len(memory_reads)
+            doctor.clock.fast_forward(12_000)
+            assert len(memory_reads) == read_count
+
+            shared.locator("summary").click()
+            expect(shared.locator("blockquote")).to_have_text([remaining_text, revoked_text])
+            refresh = shared.get_by_role("button", name="刷新分享记录")
+            refresh.focus()
+            shared.locator("blockquote").first.evaluate("node => { window.firstSharedQuote = node; }")
+            with doctor.expect_response("**/timeline/memory?revision=1") as recheck:
+                doctor.clock.fast_forward(12_000)
+            assert recheck.value.ok
+            shared.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            assert shared.locator("blockquote").first.evaluate("node => node === window.firstSharedQuote")
+            expect(refresh).to_be_focused()
+            shared.locator("summary").evaluate("node => node.scrollIntoView({ block: 'start' })")
+            capture(doctor, "doctor-foreground-before-patient-revocation", full_page=False)
+
+            doctor.evaluate("""() => {
+              window.shareContextChanged = false;
+              const changed = () => { window.shareContextChanged = true; };
+              window.addEventListener('blur', changed);
+              window.addEventListener('focus', changed);
+              document.addEventListener('visibilitychange', changed);
+            }""")
+
+            # The patient is on another device. Activate their control without switching the doctor's window.
+            revoke.evaluate("button => button.click()")
+            expect(timeline.get_by_text("已撤回，本次就诊不再显示这条原文。", exact=True)).to_be_visible()
+            doctor.clock.fast_forward(12_000)
+            expect(shared.locator("blockquote")).to_have_text([remaining_text], timeout=1500)
+            assert doctor.evaluate("!window.shareContextChanged && !document.hidden")
+            capture(doctor, "doctor-foreground-after-patient-revocation", full_page=False)
+
+            # Model a denied read while the case itself remains open.
+            doctor.evaluate("""() => {
+              const fetchNow = window.fetch;
+              window.deniedShareReads = 0;
+              window.fetch = async (url, options) => {
+                if (!url.includes('/timeline/memory?')) return fetchNow(url, options);
+                window.deniedShareReads++;
+                return new Response(null, { status: 403 });
+              };
+            }""")
+            doctor.clock.fast_forward(12_000)
+            expect(shared.locator("blockquote")).to_have_count(0)
+            expect(shared.get_by_role("status")).to_have_text("本次接诊或分享授权已有变化，请重新核对。")
+            doctor.clock.fast_forward(30_000)
+            assert doctor.evaluate("window.deniedShareReads") == 1

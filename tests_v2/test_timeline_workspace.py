@@ -24,7 +24,10 @@ class Script:
         choice = self.choices.pop(0)
         if choice == "offline":
             raise OSError
-        return {"tool": choice} if isinstance(choice, str) else choice
+        if isinstance(choice, str):
+            message: dict[str, object] = {"tool": choice}
+            return message
+        return choice
 
 
 @pytest.fixture
@@ -223,13 +226,15 @@ def test_legacy_coordinator_timeline_has_no_clinical_recall_and_keeps_attributio
     owner = store.login(code)
     arrangement = plan(4)
     saved = store.publish(owner, arrangement, uuid4().hex)
-    visit = saved["id"]
+    visit, access = saved["id"], saved["access_code"]
+    assert visit and access
     path = "/api/visits/" + visit
-    question(store, store.login(saved["access_code"]), visit, "合成时间核对。")
-    version = store.detail(owner, visit)["task"]["version"]
-    store.advance(owner, visit, 1, version, uuid4().hex, "answer", "合成协调员确认。")
+    question(store, store.login(access), visit, "合成时间核对。")
+    task = store.detail(owner, visit)["task"]
+    assert isinstance(task, dict) and isinstance(task["version"], int)
+    store.advance(owner, visit, 1, task["version"], uuid4().hex, "answer", "合成协调员确认。")
     with TestClient(create_pilot_app(store.path, origin=ORIGIN), base_url=ORIGIN) as patient:
-        send(patient, "/api/invite", {"code": saved["access_code"]}).raise_for_status()
+        send(patient, "/api/invite", {"code": access}).raise_for_status()
         brief = ask(patient, path, "visit").raise_for_status().json()
         assert [step["tool"] for step in brief["steps"]] == ["agenda"]
         assert arrangement["appointment"] in str(brief)
@@ -248,6 +253,7 @@ def test_open_timeline_is_cleared_when_staff_replaces_plan(browser, tmp_path):
 
     store = PilotStore(tmp_path / "changed.sqlite")
     visit, invite, doctor, *_ = publish(store)
+    assert visit and invite
     with voice_browser_server(store.path, None) as origin, browser.new_context() as context:
         page = context.new_page()
         page.goto(origin + "/preparation#invite=" + invite)
@@ -259,7 +265,10 @@ def test_open_timeline_is_cleared_when_staff_replaces_plan(browser, tmp_path):
         expect(page.locator("#checkin-reception-status")).to_contain_text("随访安排有更新", timeout=13000)
         expect(timeline).to_be_hidden(timeout=2000)
         expect(timeline).not_to_contain_text("合成准备事项。")
+        quick = page.get_by_role("button", name="一键整理复诊要点")
+        expect(quick).to_be_hidden(timeout=1000)
         page.locator("#reload-followup-plan").click()
+        expect(quick).to_be_visible()
         timeline.locator("summary").click()
         expect(timeline).to_contain_text("合成新的准备事项。")
         expect(timeline).not_to_contain_text("合成准备事项。")
@@ -273,6 +282,7 @@ def test_timeline_rechecks_authority_after_external_bookmark_read(tmp_path, monk
 
     store = PilotStore(tmp_path / "stale.sqlite")
     visit, invite, doctor, *_ = publish(store)
+    assert visit and invite
 
     def revised_while_waiting(self, scope):
         store.replace(doctor, visit, 1, False, plan(6, instruction="合成替换后的计划"))

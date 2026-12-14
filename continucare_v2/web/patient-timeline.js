@@ -14,16 +14,23 @@ const tools = {
   replies: ["医护回复", "未查到与当前版本对应的署名回复。"],
 };
 
-export function patientTimeline({ scope, h, button, read, urgentBox, handleConflict, crossSpecialty }) {
-  const panel = h("details", { id: "patient-timeline", class: "panel pilot-later" },
-    h("summary", {}, "就医时间线"));
+export function patientTimeline({ scope, h, button, icon, read, urgentBox, handleConflict, crossSpecialty }) {
+  const summary = h("summary", {}, icon("timeline"), "就医时间线");
+  const panel = h("details", { id: "patient-timeline", class: "pilot-later" }, summary);
+  let prepareOnOpen = false;
+  const quick = button([icon("spark"), "整理复诊要点"], "timeline-quick secondary", () => {
+    if (!scope.current() || panel.open) return;
+    prepareOnOpen = true;
+    panel.open = true;
+    summary.focus({ preventScroll: true });
+  }, { "aria-label": "一键整理复诊要点", "aria-controls": "patient-timeline" });
   const status = h("p", { role: "status", class: "helper" });
   const answer = h("div", { class: "timeline-brief", tabindex: "-1", hidden: true });
   const list = h("ol", { class: "timeline-events" });
   const progress = h("span", { class: "helper", role: "status", tabindex: "-1" });
   const save = button("记住看到这里", "secondary", () => perform("bookmark"));
   const refresh = button("刷新记录", "subtle", () => perform("load"));
-  const visit = button("整理复诊要点", "secondary", () => perform("visit"));
+  const visit = button([icon("spark"), "整理复诊要点"], "secondary", () => perform("visit"));
   const followup = button("核对近况和回复", "secondary", () => perform("followup"));
   const memory = h("section", { class: "timeline-memory", hidden: true, tabindex: "-1" });
   const manage = button("跨科就诊记录", "subtle", () => perform("memory"));
@@ -106,7 +113,7 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
         button(actions[offer.tool], "secondary", () => perform(goal, { retry: offer.retry }))))] : []),
       h("p", { class: "helper" }, "各来源分别列出，请按时间和原件核对。不会自动提交或更改安排。"));
     answer.hidden = false;
-    answer.focus();
+    if (panel.contains(document.activeElement) || document.activeElement === document.body) answer.focus();
   }
 
   async function perform(action, fields) {
@@ -115,7 +122,9 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
     const active = () => panel.isConnected && panel.open && id === sequence && scope.current();
     const controls = [...panel.querySelectorAll("button")];
     controls.forEach(node => { node.disabled = true; });
-    status.textContent = action === "load" ? "正在读取记录…" : action === "bookmark" ? "正在保存…" : "正在核对记录…";
+    panel.setAttribute("aria-busy", "true");
+    const loading = action === "load" || action === "prepare";
+    status.textContent = loading ? "正在读取记录…" : action === "bookmark" ? "正在保存…" : "正在核对记录…";
     const revision = String(scope.revision);
     if (action !== "bookmark") {
       answer.hidden = memory.hidden = true;
@@ -123,7 +132,7 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
       memory.replaceChildren();
     }
     try {
-      if (action === "load") {
+      if (loading) {
         const result = await read("?revision=" + revision);
         if (!active()) return;
         data = result;
@@ -132,7 +141,12 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
         answer.hidden = true;
         list.replaceChildren(...data.events.map(entry));
         content.hidden = false;
-      } else if (action === "memory") {
+        if (action === "prepare") {
+          status.textContent = "正在整理复诊要点…";
+          action = "visit";
+        }
+      }
+      if (action === "memory") {
         if (fields) await read("/memory", { ...fields, revision });
         if (!active()) return;
         const current = await read("/memory?revision=" + revision);
@@ -144,7 +158,7 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
         const result = await read("/bookmark", { revision, previous: data.bookmark, snapshot: data.snapshot });
         if (!active()) return;
         data.bookmark = result.bookmark;
-      } else {
+      } else if (action !== "load") {
         answer.hidden = true;
         const result = await read("/ask", { revision, goal: action, ...fields });
         if (!active()) return;
@@ -160,18 +174,24 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
     } catch (error) {
       if (!active()) return;
       if ([401, 404].includes(error.status)) return handleConflict(error);
-      if ([403, 409].includes(error.status) || action === "load") content.hidden = true;
+      if ([403, 409].includes(error.status) || loading) content.hidden = true;
       status.textContent = error.message || "暂时无法读取，请刷新记录。";
     } finally {
-      if (active()) controls.forEach(node => { node.disabled = false; });
+      if (active()) {
+        panel.removeAttribute("aria-busy");
+        controls.forEach(node => { node.disabled = false; });
+      }
     }
   }
 
   panel.addEventListener("plan-history-close", () => { panel.open = false; });
   panel.addEventListener("toggle", () => {
-    if (panel.open) void perform("load");
+    const prepare = prepareOnOpen;
+    prepareOnOpen = false;
+    if (panel.open) void perform(prepare ? "prepare" : "load");
     else {
       sequence++;
+      panel.removeAttribute("aria-busy");
       data = null;
       content.hidden = true;
       list.replaceChildren();
@@ -180,7 +200,7 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
       memory.hidden = true;
     }
   });
-  return panel;
+  return h("div", { class: "panel timeline-access" }, panel, quick);
 }
 
 export function toolLearningReview({ h, button, request }) {
