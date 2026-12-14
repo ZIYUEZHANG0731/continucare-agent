@@ -1336,3 +1336,12 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
 #patient-timeline footer { color: var(--muted); font-size: .84rem; }
 #patient-timeline li p { white-space: pre-wrap; margin-block: 5px; }
 #patient-timeline time { display: inline-block; }
+
+.timeline-memory { margin-top: 16px; border: 1px solid var(--line); padding: 14px; border-radius: var(--radius); }
+.timeline-memory h3, .timeline-memory h4 { margin: 0 0 8px; font-size: 1rem; }
+.timeline-memory ul { list-style: none; padding: 0; }
+.timeline-memory li { border-top: 1px solid var(--line); padding: 12px 0; }
+.timeline-memory li button { margin-top: 10px; }
+#terminal-tool-learning ul { list-style: none; padding: 0; margin-top: 12px; }
+#terminal-tool-learning li p { color: var(--muted); font-size: .875rem; }
+#terminal-tool-learning li button { margin-top: 8px; }

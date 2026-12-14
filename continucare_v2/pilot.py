@@ -747,6 +747,9 @@ def create_pilot_app(
     async def patient_timeline_script(_request: Request) -> Response:
         return FileResponse(WEB / "patient-timeline.js", media_type="text/javascript")
 
+    async def shared_history_script(_request: Request) -> Response:
+        return FileResponse(WEB / "shared-history.js", media_type="text/javascript")
+
     async def browser_ocr_script(_request: Request) -> Response:
         return FileResponse(WEB / "browser-ocr.js", media_type="text/javascript")
 
@@ -2118,9 +2121,37 @@ def create_pilot_app(
         ))
 
     async def timeline_ask(request: Request) -> Response:
-        fields = await _fields(request, {"revision": 7, "goal": 16})
+        fields = await _fields(request, {"revision": 7, "goal": 16, "retry": 128},
+                               omittable=("retry",), optional=("retry",))
         return JSONResponse(await timeline.ask(
-            token(request), _uuid(request.path_params["visit"]), _integer(fields["revision"]), fields["goal"],
+            token(request), _uuid(request.path_params["visit"]), _integer(fields["revision"]), fields["goal"], fields["retry"],
+        ))
+
+    async def timeline_memory(request: Request) -> Response:
+        value, visit = token(request), _uuid(request.path_params["visit"])
+        if request.method == "GET":
+            revision = _integer(request.query_params.get("revision", ""))
+            result = await run_in_threadpool(timeline.memory.read, value, visit, revision, namespace=namespace)
+        else:
+            fields = await _fields(request, {
+                "revision": 7, "round": 36, "source_round": 36, "source_version": 7, "operation": 8,
+                "basis": 64, "request_id": 36,
+            })
+            result = await run_in_threadpool(
+                timeline.memory.change, value, visit, _integer(fields["revision"]), _uuid(fields["round"]),
+                _uuid(fields["source_round"]), _integer(fields["source_version"]), fields["operation"],
+                fields["basis"], _uuid(fields["request_id"]), namespace=namespace,
+            )
+        return JSONResponse(result)
+
+    async def review_tool_learning(request: Request) -> Response:
+        value = token(request)
+        if request.method == "GET":
+            return JSONResponse(await run_in_threadpool(timeline.learning.review, value))
+        fields = await _fields(request, {"goal": 16, "failed": 24, "recovery": 16, "operation": 8, "basis": 64})
+        return JSONResponse(await run_in_threadpool(
+            timeline.learning.decide, value, fields["goal"], fields["failed"], fields["recovery"],
+            fields["operation"], fields["basis"],
         ))
 
     async def previsit_read(request: Request) -> Response:
@@ -2718,6 +2749,7 @@ def create_pilot_app(
         Route("/preparation", preparation),
         Route("/pilot.js", script),
         Route("/patient-timeline.js", patient_timeline_script),
+        Route("/shared-history.js", shared_history_script),
         Route("/browser-ocr.js", browser_ocr_script),
         Route("/browser-ocr/{asset}", browser_ocr_asset),
         Route("/voice-input.js", voice_input_script),
@@ -2748,6 +2780,7 @@ def create_pilot_app(
         Route("/api/terminal", team_terminal),
         Route("/api/terminal/previsit-skill", review_previsit_skill, methods=["GET", "POST"]),
         Route("/api/terminal/previsit-transfer", review_previsit_transfer, methods=["GET", "POST"]),
+        Route("/api/terminal/tool-learning", review_tool_learning, methods=["GET", "POST"]),
         Route("/api/terminal/guide-improvements", review_guide_improvements, methods=["GET", "POST"]),
         Route("/api/terminal/staff", terminal_create, methods=["POST"]),
         Route("/api/terminal/scope", terminal_scope, methods=["POST"]),
@@ -2835,6 +2868,7 @@ def create_pilot_app(
         Route("/api/visits/{visit}/timeline", timeline_read),
         Route("/api/visits/{visit}/timeline/bookmark", timeline_bookmark, methods=["POST"]),
         Route("/api/visits/{visit}/timeline/ask", timeline_ask, methods=["POST"]),
+        Route("/api/visits/{visit}/timeline/memory", timeline_memory, methods=["GET", "POST"]),
         Route("/api/visits/{visit}/previsit", previsit_read),
         Route("/api/visits/{visit}/previsit/reports", previsit_reports),
         Route("/api/visits/{visit}/previsit/continuity", previsit_continuity),

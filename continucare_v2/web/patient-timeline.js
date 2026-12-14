@@ -7,13 +7,14 @@ const labels = {
   submitted: "已提交", signed: "已签署", unverified: "待核对",
 };
 const tools = {
+  history: ["跨科签署事项", "未查到本次已带入的跨科记录。"],
   agenda: ["本次安排与待办", "暂无需要处理的随访任务。"],
   previous: ["上次确认的安排", "未查到同意带入本次复诊的确认事项。"],
   reports: ["最近的近况", "未查到可核对的近况。"],
   replies: ["医护回复", "未查到与当前版本对应的署名回复。"],
 };
 
-export function patientTimeline({ scope, h, button, read, urgentBox, handleConflict }) {
+export function patientTimeline({ scope, h, button, read, urgentBox, handleConflict, crossSpecialty }) {
   const panel = h("details", { id: "patient-timeline", class: "panel pilot-later" },
     h("summary", {}, "就医时间线"));
   const status = h("p", { role: "status", class: "helper" });
@@ -24,9 +25,12 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
   const refresh = button("刷新记录", "subtle", () => perform("load"));
   const visit = button("整理复诊要点", "secondary", () => perform("visit"));
   const followup = button("核对近况和回复", "secondary", () => perform("followup"));
+  const memory = h("section", { class: "timeline-memory", hidden: true, tabindex: "-1" });
+  const manage = button("跨科就诊记录", "subtle", () => perform("memory"));
+  const combine = button("整理跨科复诊", "secondary", () => perform("continuity"));
   const intro = h("p", { class: "helper" });
   const content = h("div", { hidden: true }, intro,
-    h("div", { class: "care-actions" }, visit, followup), answer,
+    h("div", { class: "care-actions" }, visit, followup, crossSpecialty && [manage, combine]), memory, answer,
     h("div", { class: "timeline-position" }, progress, save),
     h("p", { class: "helper" }, "书签仅供自己查看，不代替确认回复。最近记录在前，时间为北京时间。"),
     list);
@@ -52,28 +56,72 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
     if (wasFocused && save.hidden) progress.focus();
   }
 
-  function showPlan(plan) {
-    const heading = plan.mode === "model" ? "已按查询结果整理" : plan.mode === "fallback"
+  function showMemory(current, message) {
+    function card(item, shared) {
+      const line = entry({ ...item, title: item.specialty_label + " · " + item.appointment,
+        source: "签署医生 · " + item.source });
+      line.append(button(shared ? "撤回带入" : "带入本次就诊", shared ? "subtle" : "secondary",
+        () => perform("memory", { round: current.round, source_round: item.source_round,
+          source_version: String(item.source_version), basis: item.basis,
+          operation: shared ? "revoke" : "share", request_id: crypto.randomUUID() })));
+      return line;
+    }
+    const { entries, candidates, specialty_label: department } = current;
+    const rows = [];
+    if (entries.length) rows.push(h("h4", {}, "已带入" + department),
+      h("ul", {}, entries.map(item => card(item, true))));
+    if (candidates.length) rows.push(h("h4", {}, "仅自己可见"),
+      h("ul", {}, candidates.map(item => card(item, false))));
+    memory.replaceChildren(h("h3", {}, "选择其他科室的签署事项"),
+      h("p", { role: "status" }, message || (rows.length
+        ? "带入后，本次" + department + "的接诊医生可以查看所选原文。你可随时撤回。"
+        : "暂无可带入的签署事项。只能选择同一院内档案中同意保留的记录。")),
+      ...rows, button("收起记录", "subtle", () => {
+        memory.hidden = true;
+        memory.replaceChildren();
+        manage.focus();
+      }));
+    memory.hidden = false;
+    memory.focus();
+  }
+
+  function showPlan(plan, goal) {
+    const actions = { history: "补查已带入的跨科记录", reports: "补查近期近况", agenda: "补查本次待办" };
+    const heading = plan.mode === "manual" ? "已按你的选择补查"
+      : plan.mode === "model" ? "已按查询结果整理" : plan.mode === "fallback"
       ? "规划服务暂不可用，已按固定顺序核对" : "已按固定顺序核对";
-    answer.replaceChildren(h("h3", {}, heading), ...plan.steps.map(step => {
-      const [title, empty] = step.tool === "replies" && !data.team
-        ? ["协调员回复", "未查到本次留言的协调员回复。"] : tools[step.tool];
-      return h("section", {}, h("h4", {}, title), step.items.length
-        ? h("ul", {}, step.items.map(item => item.notice ? h("li", {}, urgentBox(item.notice, true)) : entry(item)))
-        : h("p", { class: "helper" }, empty));
-    }), h("p", { class: "helper" }, "各来源分别列出，请按时间和原件核对。不会自动提交或更改安排。"));
+    answer.replaceChildren(h("h3", {}, heading),
+      ...(plan.recovered ? [h("p", {}, "已重试并取回跨科记录。")] : []),
+      ...plan.steps.map(step => {
+        const [title, empty] = step.tool === "replies" && !data.team
+          ? ["协调员回复", "未查到本次留言的协调员回复。"] : tools[step.tool];
+        if (step.state === "unavailable") return h("section", {}, h("h4", {}, title),
+          h("p", {}, "暂时无法读取跨科记录，以下结果可能不完整。"),
+          button("重试未完成的查询", "secondary", () => perform(goal, { retry: plan.retry })));
+        return h("section", {}, h("h4", {}, title), step.items.length
+          ? h("ul", {}, step.items.map(item => item.notice ? h("li", {}, urgentBox(item.notice, true)) : entry(item)))
+          : h("p", { class: "helper" }, empty));
+      }),
+      ...(plan.offers.length ? [h("div", { class: "care-actions" }, plan.offers.map(offer =>
+        button(actions[offer.tool], "secondary", () => perform(goal, { retry: offer.retry }))))] : []),
+      h("p", { class: "helper" }, "各来源分别列出，请按时间和原件核对。不会自动提交或更改安排。"));
     answer.hidden = false;
     answer.focus();
   }
 
-  async function perform(action) {
+  async function perform(action, fields) {
     if (!scope.current() || !panel.open) return;
     const id = ++sequence;
     const active = () => panel.isConnected && panel.open && id === sequence && scope.current();
-    const controls = [save, refresh, visit, followup];
+    const controls = [...panel.querySelectorAll("button")];
     controls.forEach(node => { node.disabled = true; });
     status.textContent = action === "load" ? "正在读取记录…" : action === "bookmark" ? "正在保存…" : "正在核对记录…";
     const revision = String(scope.revision);
+    if (action !== "bookmark") {
+      answer.hidden = memory.hidden = true;
+      answer.replaceChildren();
+      memory.replaceChildren();
+    }
     try {
       if (action === "load") {
         const result = await read("?revision=" + revision);
@@ -84,20 +132,28 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
         answer.hidden = true;
         list.replaceChildren(...data.events.map(entry));
         content.hidden = false;
+      } else if (action === "memory") {
+        if (fields) await read("/memory", { ...fields, revision });
+        if (!active()) return;
+        const current = await read("/memory?revision=" + revision);
+        if (!active()) return;
+        const message = !fields ? "" : fields.operation === "share"
+          ? "已带入本次就诊，接诊医生可查看所选原文。" : "已撤回，本次就诊不再显示这条原文。";
+        showMemory(current, message);
       } else if (action === "bookmark") {
         const result = await read("/bookmark", { revision, previous: data.bookmark, snapshot: data.snapshot });
         if (!active()) return;
         data.bookmark = result.bookmark;
       } else {
         answer.hidden = true;
-        const result = await read("/ask", { revision, goal: action });
+        const result = await read("/ask", { revision, goal: action, ...fields });
         if (!active()) return;
         if (data.snapshot !== result.snapshot) {
           content.hidden = true;
           status.textContent = "就医记录已有更新，请刷新记录。";
           return;
         }
-        showPlan(result);
+        showPlan(result, action);
       }
       status.textContent = data.more ? "最近 " + data.events.length + " 条记录" : "可查看 " + data.events.length + " 条记录";
       showBookmark();
@@ -120,7 +176,59 @@ export function patientTimeline({ scope, h, button, read, urgentBox, handleConfl
       content.hidden = true;
       list.replaceChildren();
       answer.replaceChildren();
+      memory.replaceChildren();
+      memory.hidden = true;
     }
+  });
+  return panel;
+}
+
+export function toolLearningReview({ h, button, request }) {
+  const path = "/api/terminal/tool-learning";
+  const names = {
+    previous: "未查到同科安排", replies: "暂无署名回复", history_unavailable: "跨科服务暂不可用",
+    agenda: "核对本次待办", history: "查询已带入的跨科记录", reports: "核对近期近况",
+  };
+  const states = { observing: "观察中", candidate: "等待新病例验证", verified: "已验证", active: "已启用", paused: "已暂停" };
+  const status = h("p", { role: "status", tabindex: "-1" });
+  const list = h("ul", { class: "care-conversation" });
+  const panel = h("details", { class: "panel pilot-form-sheet", id: "terminal-tool-learning" },
+    h("summary", {}, "查询失败与恢复策略"),
+    h("p", { class: "helper" }, "只调整查询顺序或重试。最近三名患者须连续补查成功，且本轮成功数至少是失败数的两倍。启用后遇到反例会自动暂停。"),
+    status, list);
+  let generation = 0;
+  function row(rule) {
+    const { goal, failed, recovery, basis } = rule;
+    const action = failed === "history_unavailable" ? "自动重试一次" : names[recovery];
+    const decide = operation => refresh({ goal, failed, recovery, basis, operation });
+    return h("li", { class: "care-message" },
+      h("strong", {}, names[failed] + "时，" + action),
+      h("p", {}, states[rule.state] + " · 本轮成功 " + rule.positive + "，失败 " + rule.negative
+        + "，最近连续成功 " + rule.consecutive_positive + " 次"),
+      rule.last_decision === "counterexample" && h("p", {}, "上次因补查失败自动暂停。"),
+      rule.can_approve && button("审核并启用", "secondary", () => decide("approve")),
+      rule.can_pause && button("暂停策略", "secondary", () => decide("pause")));
+  }
+  async function refresh(fields) {
+    const id = ++generation;
+    const active = () => panel.isConnected && panel.open && generation === id;
+    list.replaceChildren();
+    status.textContent = fields ? "正在保存…" : "正在核对恢复记录…";
+    try {
+      if (fields) await request(path, fields);
+      const result = await request(path);
+      if (!active()) return;
+      list.replaceChildren(...result.rules.map(row));
+      status.textContent = !fields ? "按独立患者统计。审核前请核对成功和失败次数。"
+        : fields.operation === "approve" ? "已启用恢复策略。" : "已暂停恢复策略。";
+      if (fields) status.focus();
+    } catch (error) {
+      if (active()) status.replaceChildren(error.message, button("刷新策略", "subtle", () => refresh()));
+    }
+  }
+  panel.addEventListener("toggle", () => {
+    if (panel.open) void refresh();
+    else { generation++; list.replaceChildren(); }
   });
   return panel;
 }

@@ -1,0 +1,45 @@
+CREATE TABLE IF NOT EXISTS followup_tool_observation_seed (
+    id INTEGER PRIMARY KEY CHECK (id=1),
+    secret BLOB NOT NULL CHECK (length(secret)=32)
+);
+INSERT OR IGNORE INTO followup_tool_observation_seed VALUES (1,randomblob(32));
+
+CREATE TABLE IF NOT EXISTS followup_tool_observations (
+    sequence INTEGER PRIMARY KEY,
+    policy INTEGER NOT NULL,
+    goal TEXT NOT NULL,
+    failed TEXT NOT NULL,
+    recovery TEXT NOT NULL,
+    sample BLOB NOT NULL CHECK (length(sample)=32),
+    round INTEGER NOT NULL,
+    found INTEGER NOT NULL CHECK (found IN (0,1)),
+    UNIQUE (policy,goal,failed,recovery,sample)
+);
+
+CREATE TABLE IF NOT EXISTS followup_tool_learning_events (
+    version INTEGER PRIMARY KEY,
+    policy INTEGER NOT NULL,
+    goal TEXT NOT NULL,
+    failed TEXT NOT NULL,
+    recovery TEXT NOT NULL,
+    operation TEXT NOT NULL CHECK (operation IN ('approve','pause','counterexample')),
+    actor_id TEXT REFERENCES accounts(id),
+    at TEXT NOT NULL,
+    CHECK ((actor_id IS NULL) = (operation='counterexample'))
+);
+CREATE INDEX IF NOT EXISTS tool_learning_events_by_rule
+    ON followup_tool_learning_events(policy,goal,failed,recovery,version);
+CREATE TRIGGER IF NOT EXISTS frozen_followup_tool_learning_events_update
+    BEFORE UPDATE ON followup_tool_learning_events BEGIN
+        SELECT RAISE(ABORT, 'immutable record');
+    END;
+CREATE TRIGGER IF NOT EXISTS frozen_followup_tool_learning_events_delete
+    BEFORE DELETE ON followup_tool_learning_events BEGIN
+        SELECT RAISE(ABORT, 'immutable record');
+    END;
+
+CREATE TABLE IF NOT EXISTS followup_tool_restore_floor (
+    id INTEGER PRIMARY KEY CHECK (id=1),
+    through_version INTEGER NOT NULL
+);
+INSERT OR IGNORE INTO followup_tool_restore_floor VALUES (1,0);

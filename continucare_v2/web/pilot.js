@@ -1,5 +1,6 @@
 import { browserScanner, rotatedPreview } from "./browser-ocr.js";
-import { patientTimeline } from "./patient-timeline.js";
+import { patientTimeline, toolLearningReview } from "./patient-timeline.js";
+import { sharedHistory } from "./shared-history.js";
 import { signedReplyAudio, stopSignedReplyAudio } from "./signed-reply-audio.js";
 import { cancelVoiceInput, reconcileVoiceInput, voiceBlocksSubmit, voiceInput, voiceInputActiveIn } from "./voice-input.js";
 
@@ -11738,9 +11739,13 @@ function visitPage() {
       historyReceiptFeedback("appointment"),
       !ended && patientPlanHistory()) : appointmentPanel(isPatient, enrolled, ended),
     !visit.recovery && (isPatient ? visit.previsit_specialty : "escalated" in visit) && orthopedicPrevisitPanel(isPatient),
+    overview.actor.role === "doctor" && !ended && !visit.recovery && visit.hospital_bound && visit.previsit_specialty &&
+      sharedHistory({ h, button, revision: visit.revision,
+        read: revision => request(endpoint("timeline/memory") + "?revision=" + revision, undefined, {}, followupRequestTimeoutMs) }),
     isPatient && enrolled && rebookingPanel(),
     isPatient && !ended && !visit.recovery && patientTimeline({
       scope: patientPlanContext({ trackAction: false }), h, button, urgentBox, handleConflict,
+      crossSpecialty: visit.hospital_bound && visit.previsit_specialty,
       read: (path, fields) => request(endpoint("timeline") + path, fields, {}, followupRequestTimeoutMs),
     }),
     enrolled && !visit.slot && h("nav", { class: "patient-shortcuts", "aria-label": "随访常用操作" },
@@ -13273,6 +13278,7 @@ function terminalPage() {
       overview.guide_improvements && terminalGuideImprovements(),
       overview.previsit_skill_review && terminalPrevisitSkill(),
       terminalPrevisitTransfer(),
+      toolLearningReview({ h, button, request }),
       terminalProvisioning(staff.length),
       terminal.hospital_configured && (staff.length > 0 || terminalScopePair?.pending || terminalScopePair?.message) &&
         h("section", { class: "panel pilot-form-sheet" }, h("h2", {}, "院内名册权限"),

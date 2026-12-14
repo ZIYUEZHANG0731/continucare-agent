@@ -58,6 +58,7 @@ from .reply_draft import (
     followup_draft_basis,
 )
 from .store import WorkflowError, check_care_action, token_hash, utc_now
+from .tool_learning import reset_tool_learning
 
 if TYPE_CHECKING:
     from .previsit import Previsit
@@ -264,6 +265,8 @@ class PilotStore:
             schema += Path(__file__).with_name("pilot_summary.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_rebooking.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_learning.sql").read_text(encoding="utf-8")
+            schema += Path(__file__).with_name("longitudinal_memory.sql").read_text(encoding="utf-8")
+            schema += Path(__file__).with_name("tool_learning.sql").read_text(encoding="utf-8")
             for table in ("actions", "plans", "guide_runs", "access_events", "alignment_drafts", "alignment_events", "hospital_plan_sources",
                           "escalations", "invitation_requests", "followup_staff_transfers", "followup_checkins", "followup_checkin_reviews",
                           "followup_checkin_submissions", "followup_checkin_request_closures", "followup_routine_checkins",
@@ -476,6 +479,7 @@ class PilotStore:
                     target.execute("DELETE FROM followup_callback_contacts")
                     target.execute("DELETE FROM followup_patient_report_drafts")
                     target.execute("DELETE FROM timeline_progress")
+                    reset_tool_learning(target)
                     target.execute("DELETE FROM followup_bedside_codes")
                     target.execute("DELETE FROM followup_push_device_sessions")
                     target.execute("DELETE FROM followup_push_runtime")
