@@ -88,3 +88,14 @@ PYTHONPATH="$work/base:$repo/benchmarks/hospital" python benchmarks/hospital/shi
 普通服务启动在高峰时可能先受到 Uvicorn 的连接上限制约。120 个活跃角色的两轮回放中，试用有界排队后全部业务完成，读写尾延迟仍超出本机参考线。不同启动口径的结果分别保留。[默认与可选排队](cli-capacity/README.md) · [应用进程数与写锁](worker-capacity/README.md) · [真实丢回执和原号重试](cli-admission-tcp/README.md)
 
 在随后集成版本的普通 CLI 中，60 角色三轮完成 180/180 次工作流，另验有界排队与 gzip、旧会话、在线备份同时可用。[集成复跑](cli-capacity/integration/README.md)
+
+## 时间线书签并发与重启
+
+从仓库根目录运行。第二条命令需要先[启动 Java 与 PostgreSQL](../../hospital-java/README.md)，请使用独立的合成数据库。
+
+```sh
+.venv/bin/python -m benchmarks.hospital.timeline_burst
+.venv/bin/python -m benchmarks.hospital.timeline_burst --progress-url http://127.0.0.1:18791/timeline-progress
+```
+
+脚本创建 6 名医生、6 名护士与 120 名患者，以 `--pilot-bounded-http` 启动本机试点。患者逐个登录，随后并发打开时间线，再并发保存书签。重启 Python 服务后重新登录，并发核对每个人的原版本。三段应各完成 120 次。SQLite 模式本地有 120 条书签，Java 模式本地应为 0 条。医护账号只用于准备随访，测量范围限于患者端的分批请求。

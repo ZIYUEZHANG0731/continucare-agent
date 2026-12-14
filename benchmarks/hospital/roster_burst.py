@@ -62,13 +62,13 @@ def seed(store, counts):
 
 
 @contextmanager
-def server(database):
+def server(database, *pilot_options):
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
     process = subprocess.Popen(
         [sys.executable, "-B", "-m", "continucare_v2", "--pilot", "--pilot-bounded-http",
-         "--db", str(database), "--port", str(port)],
+         "--db", str(database), "--port", str(port), *pilot_options],
         cwd=Path(__file__).resolve().parents[2], env={"PATH": os.defpath, "TMPDIR": str(database.parent)},
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )

@@ -57,6 +57,7 @@ from .discharge import (
 from .doctor_source_learning import SourceRules
 from .education_language import spoken_topics
 from .handoff import HospitalReader
+from .handoff_review import Planner
 from .harness import (
     MAX_QUESTIONS,
     CareHarness,
@@ -104,6 +105,7 @@ from .patient_plan_history import (
     record_plan_display,
 )
 from .patient_question_history import read_patient_question_history
+from .patient_timeline import PatientTimeline
 from .pilot_appointment_notice import AppointmentNotices, NoticeCommand
 from .pilot_bedside import BedsideAccess
 from .pilot_cadence import SHANGHAI, ContactRequestClosed, FollowupCadence
@@ -162,6 +164,8 @@ from .reply_draft import (
 )
 from .server import CSP, WEB, _bounded_body, _fields, _uuid
 from .store import WorkflowError, utc_now
+from .timeline_progress import TimelineProgress
+from .timeline_workspace import TimelineWorkspace
 from .voice import MAX_AUDIO, VoiceProvider, read_audio
 from .ward_handoff_skill import answer_ward_question
 
@@ -546,6 +550,7 @@ def create_pilot_app(
     previsit_planner: IntakePlanner | None = None, previsit_skill: tuple[str, ...] | None = None,
     terminal_gzip_level: int = 0, doctor_source_names: dict[str, RecordKind] | None = None,
     doctor_source_rules: SourceRules | None = None,
+    timeline_planner: Planner | None = None, timeline_progress_url: str = "",
 ) -> Starlette:
     if not 0 <= terminal_gzip_level <= 9:
         raise ValueError("Invalid terminal gzip level.")
@@ -590,6 +595,8 @@ def create_pilot_app(
     local_guide_locks = tuple(Lock() for _ in range(16))
     voice_slot = BoundedSemaphore()
     namespace = hospital_namespace(hospital.base) if hospital else ""
+    timeline = TimelineWorkspace(PatientTimeline(store, namespace), TimelineProgress(store, timeline_progress_url),
+                                 cadence, previsit, timeline_planner)
     terminal_poll = TerminalPoll(store) if push_transport is None else None
 
     @asynccontextmanager
@@ -736,6 +743,9 @@ def create_pilot_app(
 
     async def script(_request: Request) -> Response:
         return FileResponse(WEB / "pilot.js", media_type="text/javascript")
+
+    async def patient_timeline_script(_request: Request) -> Response:
+        return FileResponse(WEB / "patient-timeline.js", media_type="text/javascript")
 
     async def browser_ocr_script(_request: Request) -> Response:
         return FileResponse(WEB / "browser-ocr.js", media_type="text/javascript")
@@ -2092,6 +2102,27 @@ def create_pilot_app(
         await run_in_threadpool(cadence.sign, token(request), _uuid(request.path_params["visit"]), fields)
         return JSONResponse({"saved": True})
 
+    async def timeline_read(request: Request) -> Response:
+        revision = _integer(request.query_params.get("revision", ""))
+        return JSONResponse(await run_in_threadpool(
+            timeline.read, token(request), _uuid(request.path_params["visit"]), revision,
+        ))
+
+    async def timeline_bookmark(request: Request) -> Response:
+        fields = await _fields(request, {"revision": 7, "snapshot": 64, "previous": 64}, optional=("previous",))
+        if not re.fullmatch("[0-9a-f]{64}", fields["snapshot"]):
+            raise WorkflowError(400, "阅读进度格式无效。")
+        return JSONResponse(await run_in_threadpool(
+            timeline.bookmark, token(request), _uuid(request.path_params["visit"]), _integer(fields["revision"]),
+            fields["previous"], fields["snapshot"],
+        ))
+
+    async def timeline_ask(request: Request) -> Response:
+        fields = await _fields(request, {"revision": 7, "goal": 16})
+        return JSONResponse(await timeline.ask(
+            token(request), _uuid(request.path_params["visit"]), _integer(fields["revision"]), fields["goal"],
+        ))
+
     async def previsit_read(request: Request) -> Response:
         return JSONResponse(await run_in_threadpool(previsit.read, token(request), _uuid(request.path_params["visit"])))
 
@@ -2686,6 +2717,7 @@ def create_pilot_app(
         Route("/studio.css", studio_styles),
         Route("/preparation", preparation),
         Route("/pilot.js", script),
+        Route("/patient-timeline.js", patient_timeline_script),
         Route("/browser-ocr.js", browser_ocr_script),
         Route("/browser-ocr/{asset}", browser_ocr_asset),
         Route("/voice-input.js", voice_input_script),
@@ -2800,6 +2832,9 @@ def create_pilot_app(
         Route("/api/visits/{visit}/education/{card}", education, methods=["GET"]),
         Route("/api/visits/{visit}/guide", guide_window, methods=["GET"]),
         Route("/api/visits/{visit}/response-window", response_window, methods=["POST"]),
+        Route("/api/visits/{visit}/timeline", timeline_read),
+        Route("/api/visits/{visit}/timeline/bookmark", timeline_bookmark, methods=["POST"]),
+        Route("/api/visits/{visit}/timeline/ask", timeline_ask, methods=["POST"]),
         Route("/api/visits/{visit}/previsit", previsit_read),
         Route("/api/visits/{visit}/previsit/reports", previsit_reports),
         Route("/api/visits/{visit}/previsit/continuity", previsit_continuity),

@@ -1309,3 +1309,30 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
   .pilot .urgent { grid-template-columns: auto minmax(0, 1fr); }
   .pilot .urgent .care-actions { grid-column: 2; }
 }
+
+/* Patient timeline */
+#patient-timeline { padding: 8px 16px; }
+#patient-timeline[open] { padding-bottom: 16px; }
+#patient-timeline > summary { min-height: 44px; align-content: center; }
+.timeline-heading, .timeline-position, #patient-timeline li > div, #patient-timeline li > footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap;
+}
+.timeline-position { padding: 14px 0 8px; margin-top: 16px; border-top: 1px solid var(--line); }
+.timeline-brief { padding: 16px; border-radius: var(--radius); background: var(--mint); margin-top: 16px; }
+.timeline-brief section { margin-block: 13px; }
+.timeline-brief h3, .timeline-brief h4 { font-size: 1rem; margin: 0 0 6px; }
+.timeline-brief ul, .timeline-events { padding: 0; list-style: none; margin: 0; }
+.timeline-brief li + li { margin-top: 10px; }
+.timeline-events { margin-top: 18px; padding-left: 7px; }
+.timeline-events li { position: relative; padding: 0 0 23px 20px; border-left: 2px solid var(--line); }
+.timeline-events li:last-child { padding-bottom: 4px; border-color: transparent; }
+.timeline-events li::before {
+  content: ""; position: absolute; top: .45em; left: -6px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--pine); outline: 3px solid var(--card);
+}
+.timeline-events li[data-history]::before { background: var(--line); }
+#patient-timeline li small { color: var(--pine); background: var(--mint); border-radius: 5px; padding: 2px 7px; }
+#patient-timeline li[data-history] small { background: var(--soft-amber); color: var(--amber); }
+#patient-timeline footer { color: var(--muted); font-size: .84rem; }
+#patient-timeline li p { white-space: pre-wrap; margin-block: 5px; }
+#patient-timeline time { display: inline-block; }

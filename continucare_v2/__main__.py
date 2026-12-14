@@ -50,6 +50,10 @@ def main() -> None:
                         help="Allow evidence lookups against an approved clinical HIS endpoint in --pilot.")
     parser.add_argument("--pilot-evidence-planning", action="store_true",
                         help="Enable bounded repair for incomplete cross-source clinical evidence.")
+    parser.add_argument("--pilot-timeline-planning", action="store_true",
+                        help="Let the configured model select read-only patient timeline tools.")
+    parser.add_argument("--pilot-timeline-progress-url", default="",
+                        help="Use the local Java timeline bookmark service instead of SQLite.")
     parser.add_argument("--pilot-summary-archive", action="store_true",
                         help="Allow a doctor to explicitly submit a signed summary to the configured FHIR inbox.")
     evidence_roles = ("planner", "reviewer")
@@ -93,10 +97,12 @@ def main() -> None:
     if not args.pilot and (args.pilot_origin or args.voice_model or args.browser_ocr_assets or
                            args.pilot_clinical_evidence or args.patient_passkeys or args.pilot_guide_improvements
                            or args.pilot_routine_checkins or args.pilot_terminal_gzip_level or args.pilot_bounded_http
-                           or operator_action):
+                           or args.pilot_timeline_progress_url or args.pilot_timeline_planning or operator_action):
         parser.error("pilot options require --pilot")
     if operator_action and args.pilot_bounded_http:
         parser.error("HTTP admission requires running the pilot server")
+    if args.pilot_timeline_planning and not (args.model_base_url and args.model):
+        parser.error("timeline planning requires a model endpoint and model name")
     if args.pilot_clinical_evidence and not args.his_base_url:
         parser.error("pilot clinical evidence requires an authorized HIS endpoint")
     if args.pilot_summary_archive and not (args.pilot and args.his_base_url):
@@ -223,6 +229,8 @@ def main() -> None:
                 enable_guide_improvements=args.pilot_guide_improvements, evidence_planning=evidence_planning,
                 enable_routine_checkins=args.pilot_routine_checkins,
                 summary_archive=archive,
+                timeline_planner=focus if args.pilot_timeline_planning else None,
+                timeline_progress_url=args.pilot_timeline_progress_url,
                 previsit_skill=paper_skill, terminal_gzip_level=args.pilot_terminal_gzip_level,
             )
         else:

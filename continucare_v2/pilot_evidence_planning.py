@@ -10,6 +10,7 @@ from anyio import move_on_after, to_thread
 
 from .clinical_records import ClinicalRead, RecordKind
 from .handoff_review import Planner
+from .model_choice import choose
 
 PLAN_SECONDS = 8.0
 MODEL_SECONDS = 1.25
@@ -77,27 +78,8 @@ class EvidencePlanning:
 
     async def _pick(self, model: Planner, prompt: str, observations: dict, allowed: tuple[str, ...],
                     deadline: float) -> str | None:
-        remaining = min(MODEL_SECONDS, deadline - time.monotonic())
-        if remaining <= 0:
-            return None
-        def complete() -> object:
-            budget = min(MODEL_SECONDS, deadline - time.monotonic())
-            if budget <= 0 or not self._model_slots.acquire(blocking=False):
-                return None
-            try:
-                return model.complete_json(prompt, observations, timeout=budget)
-            finally:
-                self._model_slots.release()
-
-        try:
-            with move_on_after(remaining) as limit:
-                response = await to_thread.run_sync(complete, abandon_on_cancel=True)
-                if not limit.cancel_called and isinstance(response, dict) and set(response) == {"retry"}:
-                    value = response["retry"]
-                    return value if isinstance(value, str) and value in allowed else None
-        except (OSError, ValueError, TypeError, RuntimeError):
-            return None
-        return None
+        return await choose(model, prompt, observations, allowed, key="retry", slots=self._model_slots,
+                            deadline=deadline, timeout=MODEL_SECONDS)
 
     async def repair(
         self,

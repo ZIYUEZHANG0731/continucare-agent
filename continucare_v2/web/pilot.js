@@ -1,4 +1,5 @@
 import { browserScanner, rotatedPreview } from "./browser-ocr.js";
+import { patientTimeline } from "./patient-timeline.js";
 import { signedReplyAudio, stopSignedReplyAudio } from "./signed-reply-audio.js";
 import { cancelVoiceInput, reconcileVoiceInput, voiceBlocksSubmit, voiceInput, voiceInputActiveIn } from "./voice-input.js";
 
@@ -5271,8 +5272,7 @@ function applyPatientReception(reception) {
   }
   const unverified = ["changed", "unavailable"].includes(visit.appointment_status);
   for (const control of workspace.querySelectorAll("[data-followup-slot]")) control.hidden = planChanged || unverified;
-  const history = workspace.querySelector("#patient-plan-history");
-  if (history) {
+  for (const history of workspace.querySelectorAll("#patient-plan-history, #patient-timeline")) {
     history.hidden = planChanged;
     if (planChanged) {
       if (history.contains(previousFocus)) workspace.querySelector("#reload-followup-plan")?.focus({ preventScroll: true });
@@ -11739,6 +11739,10 @@ function visitPage() {
       !ended && patientPlanHistory()) : appointmentPanel(isPatient, enrolled, ended),
     !visit.recovery && (isPatient ? visit.previsit_specialty : "escalated" in visit) && orthopedicPrevisitPanel(isPatient),
     isPatient && enrolled && rebookingPanel(),
+    isPatient && !ended && !visit.recovery && patientTimeline({
+      scope: patientPlanContext({ trackAction: false }), h, button, urgentBox, handleConflict,
+      read: (path, fields) => request(endpoint("timeline") + path, fields, {}, followupRequestTimeoutMs),
+    }),
     enrolled && !visit.slot && h("nav", { class: "patient-shortcuts", "aria-label": "随访常用操作" },
       !ended && h("a", { href: "#guide-title", class: "secondary", "data-active-followup": "" }, "问病症或准备事项"),
       reportEntryLink(ended ? "查看近况记录" : "记录今天的变化", "secondary", { "data-followup-record-link": "记录今天的变化" })),

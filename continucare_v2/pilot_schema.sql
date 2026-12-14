@@ -13,6 +13,11 @@ CREATE TABLE IF NOT EXISTS account_sessions (
 );
 CREATE INDEX IF NOT EXISTS sessions_by_account ON account_sessions(account_id);
 
+CREATE TABLE IF NOT EXISTS timeline_progress (
+    scope TEXT PRIMARY KEY NOT NULL,
+    snapshot TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS visits (
     id TEXT PRIMARY KEY,
     label TEXT NOT NULL,

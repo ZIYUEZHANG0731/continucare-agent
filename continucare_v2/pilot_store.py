@@ -475,6 +475,7 @@ class PilotStore:
                     target.execute("DELETE FROM followup_push_devices")
                     target.execute("DELETE FROM followup_callback_contacts")
                     target.execute("DELETE FROM followup_patient_report_drafts")
+                    target.execute("DELETE FROM timeline_progress")
                     target.execute("DELETE FROM followup_bedside_codes")
                     target.execute("DELETE FROM followup_push_device_sessions")
                     target.execute("DELETE FROM followup_push_runtime")

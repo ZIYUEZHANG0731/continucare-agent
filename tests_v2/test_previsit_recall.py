@@ -62,6 +62,10 @@ def test_ask_plan_rechecks_consent_for_explicit_prior_signed_recall(cadence, rem
         assert result.headers["Cache-Control"] == "no-store"
         return result.raise_for_status().json()
 
+    def brief():
+        result = send(patient, path + "/timeline/ask", {"goal": "visit", "revision": "2"})
+        return {step["tool"]: step["items"] for step in result.raise_for_status().json()["steps"]}
+
     replay = {"question": historical, "request_id": uuid4().hex, "mode": "local"}
 
     def check_no_guide_history(revision):
@@ -98,12 +102,18 @@ def test_ask_plan_rechecks_consent_for_explicit_prior_signed_recall(cadence, rem
     assert ask(current, revision="2")["answer"] == "新版预约请带合成预约单。"
     assert ask(revision="2")["answer"] == (carry if remember else unavailable["answer"])
     assert patient.get(route).json()["agent"]["next_action"] == "changes"
+    summary = brief()
+    assert [item["text"] for item in summary["previous"]] == ([carry] if remember else [])
+    assert summary["agenda"][0]["text"] == patient.get(route).json()["agent"]["summary"]
+    assert "合成完整签署内容" not in str(summary)
+    assert carry not in patient.get(path + "/timeline?revision=2").text
     assert send(patient, path + "/ask-plan", {"question": historical, "revision": "1"}).status_code == 409
     assert send(old_patient, path + "/ask-plan", {"question": historical, "revision": "2"}).status_code == 404
 
     send(doctor, route + "/unlink", {**basis, "revision": "2", "assignment": doctor.get(path).json()["reply_draft_scope"],
                                     "request_id": uuid4().hex, "link": linked["link"]}).raise_for_status()
     assert ask(revision="2") == unavailable
+    assert brief()["previous"] == []
     assert ask("上回大夫交代了什么？", revision="2") == unavailable
     assert patient.get(route).json()["previous"] is None
     check_no_guide_history("2")
