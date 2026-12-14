@@ -116,3 +116,29 @@ def test_terminal_can_see_why_a_revised_prompt_skips_a_completed_combination(tmp
         panel.get_by_text("最近审核记录", exact=True).click()
         panel.get_by_text("第 1 次 · 启用", exact=False).click()
         expect(panel.get_by_text("无需再问 1 次", exact=False).filter(visible=True)).to_have_count(4)
+
+
+def test_terminal_reviews_two_required_signals_and_their_contrasts(tmp_path, browser):
+    store = PilotStore(tmp_path / "pair.sqlite")
+    _, key = store.issue_staff("合成审核终端", "terminal")
+    review = TransferReview(store)
+    for source in SOURCES:
+        record(review, source, ["value", "when"], "context")
+        record(review, source, ["value", "when", "context"])
+        record(review, source, ["value"])
+        record(review, source, ["when"])
+    with voice_browser_server(store.path, None) as origin, browser.new_context() as context:
+        desk = context.new_page()
+        staff(desk, origin, key)
+        panel = desk.locator("#terminal-previsit-transfer")
+        panel.locator("summary").first.click()
+        panel.get_by_label("审核专科").select_option(TARGET)
+        expect(panel).to_contain_text("同时填写")
+        expect(panel).to_contain_text("只填「一次体重记录和原有单位」无需补问 1 次")
+        expect(panel).to_contain_text("只填「这次称重的时间」无需补问 1 次")
+        expect(panel).not_to_contain_text("合成内容")
+        panel.get_by_role("button", name="启用肾内科补问提示").click()
+        expect(panel.get_by_text("已启用", exact=True)).to_be_visible()
+        panel.get_by_text("最近审核记录", exact=True).click()
+        panel.get_by_text("第 1 次 · 启用", exact=False).click()
+        expect(panel.get_by_text("同时填写", exact=False).filter(visible=True)).to_have_count(2)

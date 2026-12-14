@@ -319,7 +319,9 @@ def asks_next_action(text: str) -> bool:
     return MY_NEXT_ACTION.fullmatch(re.sub(r"\s+", "", text).strip("，。？！?!、")) is not None
 
 
-def next_followup_action(state: dict, now: datetime, *, unread_question: bool, skip_replies: bool = False) -> dict | None:
+def next_followup_action(
+    state: dict, now: datetime, *, unread_question: bool, skip_replies: bool = False, previsit: dict | None = None,
+) -> dict | None:
     if not skip_replies:
         if any(not item["seen_at"] for item in state["replies"]):
             return {"answer": "先看医生给你的新回复。", "source": "本次随访 · 医生署名回复",
@@ -334,15 +336,17 @@ def next_followup_action(state: dict, now: datetime, *, unread_question: bool, s
     if callback and callback["state"] == "due":
         return {"answer": "已到护士回拨时间，可以先查看回访进展。", "source": "本次随访 · 护士回访记录",
                 "target": "#patient-callback", "target_label": "查看回访进展"}
+    if previsit and previsit["previsit_step"] == "urgent_help":
+        return previsit
     today = state["today"]
     pause = state["patient_pause"]
     if pause:
         through = date.fromisoformat(pause["through_day"])
-        return {"answer": f"签到已暂停至 {through.month}月{through.day}日（含当天）。",
-                "source": "本次随访 · 你设置的签到暂停",
-                "target": "#cadence-status", "target_label": "查看签到暂停"}
+        return previsit or {"answer": f"签到已暂停至 {through.month}月{through.day}日（含当天）。",
+                            "source": "本次随访 · 你设置的签到暂停",
+                            "target": "#cadence-status", "target_label": "查看签到暂停"}
     if not today:
-        return None
+        return previsit
     stage = today["stage"]
     source = "本次随访 · 医生签署的签到安排"
     if stage in {"due", "reminded", "overdue"}:
@@ -351,6 +355,8 @@ def next_followup_action(state: dict, now: datetime, *, unread_question: bool, s
                     "target": "#followup-contact", "target_label": "查看科室联系方式"}
         answer = "今天的近况还没记录，可以先补填。" if stage == "overdue" else "可以先完成今天的随访签到。"
         return {"answer": answer, "source": source, "target": "#reminder-checkin-title", "target_label": "填写今天的签到"}
+    if previsit:
+        return previsit
     if stage == "answered":
         return {"answer": "今天的签到已记录。可以查看刚保存的签到。", "source": "本次随访 · 已提交的签到",
                 "target": "#reminder-checkin-title", "target_label": "查看签到记录"}

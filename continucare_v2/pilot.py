@@ -567,7 +567,6 @@ def create_pilot_app(
             raise ValueError("启用患者通行密钥前，请安装 requirements-v2-passkeys.txt。") from None
         passkeys = PilotPasskeys(store, origin)
     passkey_cookie = "__Host-continucare-verify"
-    cadence = FollowupCadence(store)
     paper_review = None
     if previsit_skill is None:
         record, paper_fields = read_previsit_record(RELEASED_SKILL)
@@ -575,6 +574,7 @@ def create_pilot_app(
     else:
         paper_fields = previsit_skill
     previsit = Previsit(store, hospital, previsit_planner, paper_fields=paper_fields, paper_review=paper_review)
+    cadence = FollowupCadence(store, previsit)
     callback_contacts = CallbackContacts(store)
     report_drafts = PatientReportDrafts(store)
     summaries = HandoffSummaries(store)
@@ -1454,6 +1454,8 @@ def create_pilot_app(
             callback = None
             if next_questions:
                 action, callback = cadence.patient_agenda(value, visit_id, revision)
+                if action and action.get("notice"):
+                    return {**action, "today_action": True}
                 if action:
                     for i in next_questions:
                         results[i] = {**action, "today_action": True}
@@ -1832,6 +1834,7 @@ def create_pilot_app(
         contact = request.query_params.get("contact", "")
         return JSONResponse(await run_in_threadpool(
             store.checkins, token(request), _uuid(request.path_params["visit"]), include=_uuid(include) if include else "",
+            previsit=previsit,
             **({"contact": _uuid(contact)} if contact else {}),
         ))
 

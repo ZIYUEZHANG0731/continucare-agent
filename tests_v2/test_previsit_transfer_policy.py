@@ -202,6 +202,77 @@ def test_target_vote_cannot_resolve_ambiguity_among_sources(desk):
     assert read(review, token)["rules"] == []
 
 
+def test_two_source_singleton_controls_recover_both_specific_prompts(desk):
+    review, token = desk
+    teach_single_relation_with_context_and_time(review)
+    review.change(token, TARGET, "enable", read(review, token)["basis"], uuid4().hex)
+    assert suggestions(review) == [RULE]
+
+    add_competing_request(review)
+    record(review, SOURCES[0], ["context"])
+    record(review, TARGET, ["context"])
+    assert read(review, token)["rules"] == [] and suggestions(review) == []
+
+    record(review, SOURCES[1], ["context"])
+    profile = read(review, token)
+    assert profile["state"] == "needs_review" and profile["history"][0]["suspended_at"]
+    assert {
+        rule["ask"]: (set(rule["present"]), rule["absent"])
+        for rule in profile["rules"]
+    } == {
+        "weight_value": ({"weight_when", "weight_context"}, ["weight_value"]),
+        "weight_when": ({"weight_value", "weight_context"}, ["weight_when"]),
+    }
+    for row in profile["evidence"]:
+        controls = set(next(rule["present"] for rule in profile["rules"] if rule["ask"] == row["ask"]))
+        assert {source["specialty"] for source in row["sources"]} == set(SOURCES)
+        for source in row["sources"]:
+            assert (source["missing"], source["complete"], source["contrast"]) == (1, 1, 2)
+            assert source["singleton_contrasts"] == dict.fromkeys(controls, 1)
+    assert "合成内容" not in json.dumps(profile, ensure_ascii=False)
+    assert suggestions(review) == []
+
+    review.change(token, TARGET, "enable", profile["basis"], uuid4().hex)
+    assert suggestions(review) == profile["rules"]
+    record(review, TARGET, ["context", "when"])
+    revised = read(review, token)
+    assert revised["state"] == "needs_review" and revised["history"][0]["suspended_at"]
+    assert [rule["ask"] for rule in revised["rules"]] == ["weight_when"]
+    assert suggestions(review) == []
+    review.change(token, TARGET, "enable", revised["basis"], uuid4().hex)
+    assert suggestions(review) == revised["rules"]
+
+
+@pytest.mark.parametrize("omitted", ["pair", "first_singleton", "second_singleton", "filled"])
+def test_specific_prompt_needs_each_control_in_each_source(desk, omitted):
+    review, token = desk
+    for source in SOURCES:
+        for key, present, choice in (
+            ("pair", ["when", "context"], "value"),
+            ("first_singleton", ["when"], "complete"),
+            ("second_singleton", ["context"], "complete"),
+            ("filled", ["value", "when", "context"], "complete"),
+        ):
+            if source == SOURCES[0] or key != omitted:
+                record(review, source, present, choice)
+    record(review, TARGET, ["when", "context"], "value")
+    record(review, TARGET, ["when"])
+    record(review, TARGET, ["context"])
+    record(review, TARGET, ["value", "when", "context"])
+    assert read(review, token)["rules"] == []
+
+
+def test_specific_prompt_cannot_use_a_disputed_singleton_control(desk):
+    review, token = desk
+    teach_single_relation_with_context_and_time(review)
+    for source in SOURCES:
+        record(review, source, ["context"])
+    assert [rule["ask"] for rule in read(review, token)["rules"]] == ["weight_value"]
+
+    record(review, "cardiology", ["when"], "context")
+    assert read(review, token)["rules"] == []
+
+
 def test_rule_returning_after_conflict_stays_off_until_another_review(desk):
     review, token = desk
     teach_single_relation_with_context_and_time(review)

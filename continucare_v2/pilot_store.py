@@ -13,7 +13,7 @@ from contextlib import closing, contextmanager
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Literal, TypedDict, cast
+from typing import TYPE_CHECKING, Literal, TypedDict, cast
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -58,6 +58,9 @@ from .reply_draft import (
     followup_draft_basis,
 )
 from .store import WorkflowError, check_care_action, token_hash, utc_now
+
+if TYPE_CHECKING:
+    from .previsit import Previsit
 
 DOCUMENTS, QUESTIONS = STEPS
 APPOINTMENT = Step(
@@ -896,14 +899,15 @@ class PilotStore:
         return inbox
 
     @staticmethod
-    def previsit_cursor(db: sqlite3.Connection, visit: str, *, editable: bool = False) -> dict | None:
-        row = db.execute("""SELECT r.id AS round,e.version,e.operation,r.specialty,r.specialty_version FROM previsit_rounds r
+    def previsit_cursor(db: sqlite3.Connection, visit: str, *, editable: bool = False,
+                        event: sqlite3.Row | None = None) -> dict | None:
+        row = event or db.execute("""SELECT r.id,e.version,e.operation,r.specialty,r.specialty_version FROM previsit_rounds r
                             JOIN orthopedic_round_events e ON e.round_id=r.id WHERE r.visit_id=?
                             ORDER BY r.sequence DESC,e.version DESC LIMIT 1""", (visit,)).fetchone()
         if not row:
             return None
         profile = pinned_profile(row["specialty"], row["specialty_version"])
-        cursor = {"round": row["round"], "version": row["version"], "chart": PilotStore.previsit_chart_marker(db, visit),
+        cursor = {"round": row["id"], "version": row["version"], "chart": PilotStore.previsit_chart_marker(db, visit),
                   "specialty": profile.code, "specialty_label": profile.label}
         if editable and row["operation"] != "sign":
             cursor["suggestions"] = TransferReview.suggestions(db, profile)
@@ -2136,7 +2140,9 @@ class PilotStore:
                 self._audit(db, actor["id"], visit, "opened_checkin_memory")
             return result
 
-    def checkins(self, token: str, visit: str, *, include: str = "", contact: str = "") -> dict:
+    def checkins(
+        self, token: str, visit: str, *, include: str = "", contact: str = "", previsit: "Previsit | None" = None,
+    ) -> dict:
         with self.tx(write=True) as db:
             actor = self._actor(db, token, CLINICAL_STAFF + ("patient",))
             if include and actor["role"] != "patient" and not contact:
@@ -2213,7 +2219,8 @@ class PilotStore:
             reception = self._reception(db, row, day)
             cadence = None
             if row["nurse_id"]:
-                cadence = FollowupCadence.project(db, row, actor["role"], now, reception if is_patient else None)
+                cadence = FollowupCadence.project(db, row, actor["role"], now, reception if is_patient else None,
+                                                 previsit=previsit)
                 if is_patient and entries:
                     cadence["checkin_version"] = FollowupCadence.checkin_version(db, visit)
             context = {}

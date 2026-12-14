@@ -925,6 +925,20 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
   letter-spacing: -.018em;
 }
 .patient-visit .page-heading .lede:empty { display: none; }
+.patient-visit .previsit-resume {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 24px;
+  width: 100%; margin-bottom: 14px; padding: 14px clamp(14px, 2.5vw, 23px);
+  background: var(--mint); color: var(--deep); border: 1px solid var(--line);
+  border-radius: var(--radius); text-decoration: none;
+}
+.previsit-resume small { display: block; color: var(--muted); margin-bottom: 4px; }
+.previsit-resume strong { display: block; line-height: 1.6; }
+.previsit-resume .primary { display: grid; place-items: center; flex: none; }
+.previsit-resume:hover .primary { background: var(--deep); }
+.patient-visit .previsit-resume[data-warning] { background: var(--soft-amber); color: var(--error); }
+@media (max-width: 540px) {
+  .patient-visit .previsit-resume { flex-direction: column; align-items: stretch; }
+}
 .patient-appointment { padding: clamp(14px, 2.5vw, 23px); margin-bottom: 14px; }
 .patient-visit .patient-appointment { border-inline-start: 4px solid var(--record-gold); }
 .patient-appointment h2 { font-size: 1.17rem; }

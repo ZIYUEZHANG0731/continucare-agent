@@ -24,6 +24,7 @@ from .store import WorkflowError
 
 if TYPE_CHECKING:
     from .pilot_store import PilotStore
+    from .previsit import Previsit
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 OPEN_CONTACT_OUTCOMES = ("no_answer", "reached")
@@ -417,8 +418,9 @@ def routine_occurrence(db: sqlite3.Connection, visit: str, revision: int, occurr
 
 
 class FollowupCadence:
-    def __init__(self, store: "PilotStore"):
+    def __init__(self, store: "PilotStore", previsit: "Previsit | None" = None):
         self.store = store
+        self.previsit = previsit
 
     @staticmethod
     def checkin_version(db: sqlite3.Connection, visit: str) -> int:
@@ -483,7 +485,10 @@ class FollowupCadence:
             self.store._audit(db, actor["id"], visit, "signed_checkin_schedule" if enabled else "paused_checkin_schedule")
 
     @staticmethod
-    def project(db: sqlite3.Connection, row: sqlite3.Row, role: str, now: datetime, reception: dict | None) -> dict:
+    def project(
+        db: sqlite3.Connection, row: sqlite3.Row, role: str, now: datetime, reception: dict | None, *,
+        previsit: "Previsit | None" = None, with_cursor: bool = False,
+    ) -> dict:
         today = now.astimezone(SHANGHAI).date().isoformat()
         pause = _active_patient_pause(db, row["id"], stamp(now))
         cadence = _latest(db, row["id"])
@@ -607,8 +612,15 @@ class FollowupCadence:
                            )
                        )""", {"visit": row["id"], "revision": row["revision"], "patient": row["patient_id"]},
                 ).fetchone()[0]
-                result["next_action"] = next_followup_action(result, now, unread_question=bool(unread))
-                result["after_reply_action"] = next_followup_action(result, now, unread_question=False, skip_replies=True)
+                draft = None
+                if previsit:
+                    draft, cursor = previsit.patient_progress(db, row, with_cursor=with_cursor)
+                    if cursor:
+                        result["ortho_cursor"] = cursor
+                result["next_action"] = next_followup_action(result, now, unread_question=bool(unread), previsit=draft)
+                result["after_reply_action"] = next_followup_action(
+                    result, now, unread_question=False, skip_replies=True, previsit=draft,
+                )
         return result
 
     def status(
@@ -623,13 +635,13 @@ class FollowupCadence:
             now = datetime.now(UTC)
             today = now.astimezone(SHANGHAI).date()
             reception = self.store._reception(db, row, today.isoformat()) if actor["role"] == "patient" else None
-            state = self.project(db, row, actor["role"], now, reception)
+            state = self.project(db, row, actor["role"], now, reception, previsit=self.previsit, with_cursor=True)
             if reception:
                 state["response_window"] = self.store._response_window(db, row["id"], row["revision"])
-            if actor["role"] in {"doctor", "patient"}:
-                editable = actor["role"] == "patient" and not row["withdrawn"] and row["appointment"] >= today.isoformat()
-                if cursor := self.store.previsit_cursor(db, visit, editable=editable):
-                    state["ortho_cursor"] = cursor
+            editable = bool(reception and not reception["stopped"])
+            needs_cursor = actor["role"] in {"doctor", "patient"} and not (editable and self.previsit)
+            if needs_cursor and (cursor := self.store.previsit_cursor(db, visit, editable=editable)):
+                state["ortho_cursor"] = cursor
             state["rebooking"] = project_rebooking(self.store, db, actor, row)
             if checkin_hint and actor["role"] == "patient":
                 seen_version, checkins = checkin_hint
@@ -743,7 +755,7 @@ class FollowupCadence:
                 return None, None
             now = datetime.now(UTC)
             reception = self.store._reception(db, row, now.astimezone(SHANGHAI).date().isoformat())
-            agenda = self.project(db, row, "patient", now, reception)
+            agenda = self.project(db, row, "patient", now, reception, previsit=self.previsit)
             return agenda["next_action"], agenda["callback"]
 
     def _pending_review(self, db: sqlite3.Connection, row: sqlite3.Row, revision: int, task: str, basis: str):

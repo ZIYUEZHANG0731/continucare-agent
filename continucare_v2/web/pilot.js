@@ -9290,9 +9290,10 @@ function cadenceForm(state) {
     })));
 }
 
-function urgentBox(notice) {
-  return h("aside", { class: "urgent" + (urgent ? " urgent-strong" : ""), id: "urgent-result", tabindex: "-1",
-    role: urgent ? "alert" : null }, h("span", { class: "urgent-icon", "aria-hidden": "true" }, "!"),
+function urgentBox(notice, inline = false) {
+  const alert = inline || urgent;
+  return h("aside", { class: "urgent" + (alert ? " urgent-strong" : ""), id: inline ? null : "urgent-result", tabindex: "-1",
+    role: alert ? "alert" : null }, h("span", { class: "urgent-icon", "aria-hidden": "true" }, "!"),
   h("span", {}, notice.text),
   h("div", { class: "care-actions" }, h("a", { href: "tel:120", class: "call-emergency" }, "拨打 120"),
     safeLink("急救说明", notice.url)));
@@ -9568,7 +9569,7 @@ function planReply(reply, showContact) {
     "data-callback-reply": callback ? "" : null,
     "data-hospital-appointment": reply.hospital_appointment ? "" : null },
     reply.question && h("h4", {}, reply.question),
-    callback ? h("p", { "data-callback-copy": "", "data-snapshot": JSON.stringify([reply.callback_status, !!reply.callback_stale]) },
+    reply.notice ? urgentBox(reply.notice, true) : callback ? h("p", { "data-callback-copy": "", "data-snapshot": JSON.stringify([reply.callback_status, !!reply.callback_stale]) },
       callbackReplyCopy(reply.callback_status, reply.callback_stale)) : h("p", {}, reply.answer),
     reply.prompt && h("small", {}, reply.prompt),
     reply.source && (reply.source_url ? safeLink(reply.source, reply.source_url) : h("small", {}, reply.source)),
@@ -9615,11 +9616,19 @@ function safePatientAction(action) {
   if (!action || !updates || !visit || visit.stopped || updates.planEnded || updates.planNeedsRefresh || reportSubmission) return null;
   const checkin = action.target === "#reminder-checkin-title" && action.target_label === "填写今天的签到" && updates.available;
   const callback = action.target === "#patient-callback";
-  return checkin || callback ? action : null;
+  const previsit = action.target === "#orthopedic-previsit" && visit.previsit_specialty
+    && action.previsit_revision === visit.revision && !urgent && !visit.recovery;
+  return checkin || callback || previsit ? action : null;
 }
 
 function patientHomeAction(action) {
   const next = safePatientAction(action);
+  if (next?.target === "#orthopedic-previsit") {
+    return h("a", { class: "previsit-resume", href: next.target, "aria-label": next.target_label,
+      "aria-describedby": "previsit-next-prompt", "data-warning": next.previsit_step === "urgent_help" },
+    h("span", {}, h("small", {}, next.source), h("strong", { id: "previsit-next-prompt" }, next.answer)),
+    h("span", { class: "primary" }, next.target_label));
+  }
   return next && h("a", { class: "primary", href: next.target }, next.target_label);
 }
 
@@ -9628,7 +9637,7 @@ function refreshPatientHomeAction(action) {
   if (!slot) return;
   const current = slot.querySelector("a");
   const next = patientHomeAction(action);
-  if (current?.getAttribute("href") === next?.getAttribute("href")) return;
+  if (current ? current.isEqualNode(next || null) : !next) return;
   const restore = current === document.activeElement;
   slot.replaceChildren(...(next ? [next] : []));
   slot.hidden = !next;
@@ -9948,6 +9957,11 @@ async function lookup(mode, question, { symptomReply, chosenReport, organizeSour
       guideThreadRun = null;
       clearGuideSource();
       const replies = personal.replies || [personal];
+      const today = replies.find(reply => reply.today_action);
+      if (today?.previsit_specialty && today.previsit_revision === visit.revision && !visit.recovery) {
+        visit.previsit_specialty = today.previsit_specialty;
+        if (updates?.cadence) updates.cadence.next_action = today;
+      }
       const carriedCard = source && personal.continued_reference === source.card
         && replies.flatMap(reply => reply.citations || []).find(card => card.reference === source.card);
       const guideReference = carriedCard ? { ...source, title: carriedCard.title } : undefined;
@@ -11007,7 +11021,7 @@ function orthopedicPrevisitPanel(isPatient) {
     ["questions", "想问医生的问题（选填）", 500],
   ];
   const paperFields = ["paper_title", "paper_date", "paper_text"];
-  let state, refreshSuggestions, reading = false;
+  let state, refreshSuggestions, resumeField, reading = false, resumeRequested = false;
 
   function showNotice(value) {
     content.querySelector("#ortho-previsit-urgent")?.remove();
@@ -11104,6 +11118,13 @@ function orthopedicPrevisitPanel(isPatient) {
       } else {
         show(focus ? "已读取本次" + visit.previsit_specialty + "记录。" : "", focusFeedback);
       }
+      if (resumeRequested && panel.open && document.activeElement === summary) {
+        const notice = content.querySelector("#ortho-previsit-urgent");
+        const field = !changed && current.stage === "draft" && current.can_edit && resumeField?.();
+        const target = notice || field || (changed ? feedback : summary);
+        (target.closest(".pilot-field") || target).scrollIntoView({ block: "center" });
+        target.focus({ preventScroll: true });
+      }
     } catch (problem) {
       if (retained.receipt && active()) {
         if (problem.status === 401) throw problem;
@@ -11112,6 +11133,7 @@ function orthopedicPrevisitPanel(isPatient) {
         handle(problem);
       }
     } finally {
+      resumeRequested = false;
       reading = false;
     }
   }
@@ -11134,7 +11156,14 @@ function orthopedicPrevisitPanel(isPatient) {
       retained.receipt = true;
       retained.saved = message;
       showNotice(receipt.notice);
+      if (isPatient) {
+        lastCadencePoll = ++cadencePollSequence;
+        if (operation === "submit" && updates?.cadence?.next_action?.previsit_round === state.round) {
+          refreshTodayAction(null);
+        }
+      }
       if (active()) await read(true);
+      if (isPatient && active()) window.setTimeout(() => { if (active()) void pollCadence(); }, 0);
     } catch (problem) {
       handle(problem);
     }
@@ -11353,8 +11382,10 @@ function orthopedicPrevisitPanel(isPatient) {
       const count = paperFields.filter(name => values[name]?.trim()).length;
       return count > 0 && count < paperFields.length;
     }
+    let nextField;
     function showPrompt(values) {
-      const pending = promptFor(missingField(values));
+      const required = missingField(values);
+      const pending = promptFor(required);
       const unchanged = state.stage === "submitted" && samePatientIntake(values);
       const filled = name => !!values[name]?.trim();
       const rule = suppress && !agent.notice && !pending && !unchanged && !incompletePaper(values)
@@ -11362,6 +11393,7 @@ function orthopedicPrevisitPanel(isPatient) {
       const suggest = rule && !selfReport.some(name =>
         suppress.test((values[name] || "").normalize("NFKC").replace(/[\s，,、。.!！?？]/gu, "")));
       const optional = suggest ? profile.fields.find(field => field.name === rule.ask).prompt : "";
+      nextField = required || (incompletePaper(values) && paperFields.find(name => !filled(name))) || (suggest && rule.ask);
       if (hint.textContent !== optional) hint.textContent = optional;
       const message = agent.notice || validationMessage ? "" : pending || (unchanged ? agent.summary : "请核对填写和纸面资料，再提交给医生。");
       if (missing.textContent !== message) missing.textContent = message;
@@ -11404,6 +11436,7 @@ function orthopedicPrevisitPanel(isPatient) {
       void run(control, () => write("save", { ...values, remember: values.remember || "" }, "草稿已保存。"));
     });
     form.querySelector(":scope > .care-actions").append(save);
+    resumeField = () => nextField ? form.elements.namedItem(nextField) : form.querySelector("button[type='submit']");
     rememberDraft(form, values => {
       if (validationMessage === feedback.textContent) feedback.textContent = "";
       correction.hidden = true;
@@ -11607,6 +11640,15 @@ function orthopedicPrevisitPanel(isPatient) {
     if (!active()) return;
     retained.open = panel.open;
     if (panel.open) void read().catch(problem => { if (active()) void handleConflict(problem); });
+  });
+  panel.addEventListener("resume-previsit", () => {
+    if (!active() || !isPatient || visit.stopped || updates?.planNeedsRefresh || updates?.planEnded) return;
+    resumeRequested = true;
+    const alreadyOpen = panel.open;
+    panel.open = true;
+    summary.scrollIntoView({ block: "start" });
+    summary.focus({ preventScroll: true });
+    if (alreadyOpen) void read().catch(problem => { if (active()) void handleConflict(problem); });
   });
   panel.addEventListener("orthopedic-progress", ({ detail }) => {
     if (!active()) return;
@@ -12703,16 +12745,19 @@ function terminalPrevisitSkill() {
 function previsitTransferEvidence({ fields, rules, evidence }) {
   const labels = new Map(fields.map(field => [field.name, field.label]));
   return h("ul", {}, rules.map(rule => {
-    const present = rule.present.map(name => labels.get(name)).join("、");
+    const present = rule.present.map(name => labels.get(name));
     const ask = labels.get(rule.ask);
     const exceptions = rule.absent.filter(name => name !== rule.ask).map(name => labels.get(name));
     const sources = evidence.find(item => item.ask === rule.ask)?.sources ?? [];
-    return h("li", {}, h("p", {}, "已填「" + present + "」、缺少「" + ask
+    const condition = present.length > 1 ? "同时填写「" + present.join("」和「") : "已填「" + present[0];
+    return h("li", {}, h("p", {}, condition + "」、缺少「" + ask
       + "」时，可邀请患者补充「" + ask + "」。"
       + (exceptions.length ? "已填写「" + exceptions.join("」或「") + "」时不再补问。" : "")),
     h("ul", {}, sources.map(row => h("li", {}, row.label + " · 建议补问 " + row.missing
       + " 次 · 已填齐 " + row.complete + " 次 · 对照无需补问 " + row.contrast + " 次"
-      + (row.exceptions ? " · 已有其他记录，无需再问 " + row.exceptions + " 次" : "")))));
+      + (row.exceptions ? " · 已有其他记录，无需再问 " + row.exceptions + " 次" : ""),
+    row.singleton_contrasts && h("ul", {}, rule.present.map(name =>
+      h("li", {}, "只填「" + labels.get(name) + "」无需补问 " + row.singleton_contrasts[name] + " 次")))))));
   }));
 }
 
@@ -14247,6 +14292,10 @@ workspace.addEventListener("click", event => {
   }
   if (!target) return;
   event.preventDefault();
+  if (id === "orthopedic-previsit") {
+    target.dispatchEvent(new Event("resume-previsit"));
+    return;
+  }
   if (target.matches("details") && link.classList.contains("desk-link")) {
     target.open = true;
     target.scrollIntoView({ block: "start" });

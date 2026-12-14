@@ -38,7 +38,7 @@ def command(client, route, verb, state, *, assignment=None, data=None, key=None)
 
 
 @pytest.fixture
-def started_previsit(cadence):
+def planned_previsit(cadence):
     _, move, scheduler = cadence
     store = scheduler.store
     _, doctor_key = store.issue_staff("合成医生", "doctor")
@@ -50,10 +50,21 @@ def started_previsit(cadence):
     route = path + "/previsit"
     with TestClient(create_pilot_app(store.path, origin=ORIGIN), base_url=ORIGIN) as doctor:
         send(doctor, "/api/login", {"code": doctor_key}).raise_for_status()
-        command(doctor, route, "start", doctor.get(route).json(), assignment=doctor.get(path).json()["reply_draft_scope"],
-                data={"confirmed": "1"}).raise_for_status()
         invite = store.release_invitation(store.login(nurse_key), visit, 1, uuid4().hex)
         yield store, doctor, route, invite
+
+
+def start_previsit(doctor, route):
+    assignment = doctor.get(route.removesuffix("/previsit")).json()["reply_draft_scope"]
+    command(doctor, route, "start", doctor.get(route).json(), assignment=assignment,
+            data={"confirmed": "1"}).raise_for_status()
+
+
+@pytest.fixture
+def started_previsit(planned_previsit):
+    _, doctor, route, _ = planned_previsit
+    start_previsit(doctor, route)
+    return planned_previsit
 
 
 @pytest.mark.parametrize("field", ["reason", "changes", "daily", "questions"])
@@ -540,3 +551,90 @@ def test_portrait_patient_and_doctor_finish_previsit_and_keep_followup(browser, 
         next_patient.get_by_role("button", name="更新计划", exact=True).click()
         expect(next_reason).to_have_value("本次正在写的合成问题")
         assert fresh != visit
+
+
+def test_home_and_assistant_resume_the_current_draft_without_losing_local_edits(browser, started_previsit):
+    store, _, _, invite = started_previsit
+    with (
+        voice_browser_server(store.path, None) as origin,
+        browser.new_context(viewport={"width": 320, "height": 740}, has_touch=True) as phone,
+    ):
+        page = phone.new_page()
+        requests = []
+        page.on("request", lambda request: requests.append(request) if "/previsit" in request.url else None)
+        page.goto(origin + "/preparation#invite=" + invite)
+        home = page.locator("#patient-home-action")
+        panel = page.locator("#orthopedic-previsit")
+        first = home.get_by_role("link", name="开始填写诊前资料")
+        expect(first).to_be_visible(timeout=3000)
+        assert not requests
+        first.click()
+        reason = panel.locator('[name="reason"]')
+        expect(reason).to_be_focused()
+        assert len(requests) == 1
+        reason.fill("想整理这次复诊资料")
+        panel.get_by_role("button", name="保存草稿").click()
+        expect(home.get_by_role("link", name="继续填写诊前资料")).to_be_visible(timeout=3000)
+        expect(home).to_contain_text("哪些变化")
+        page.reload()
+        page.get_by_role("button", name="今天先做什么", exact=True).click()
+        answer = page.locator("#personal-answer")
+        expect(answer).to_contain_text("哪些变化")
+        answer.get_by_role("link", name="继续填写诊前资料").click()
+        changes = panel.locator('[name="changes"]')
+        expect(changes).to_be_focused()
+        expect(reason).to_have_value("想整理这次复诊资料")
+        changes.fill("今天暂时没有新的变化")
+        panel.locator("summary").first.click()
+        home.get_by_role("link", name="继续填写诊前资料").click()
+        daily = panel.locator('[name="daily"]')
+        expect(daily).to_be_focused()
+        expect(changes).to_have_value("今天暂时没有新的变化")
+        daily.fill("照常出门")
+        panel.get_by_role("button", name="保存草稿").click()
+        check = home.get_by_role("link", name="核对诊前资料")
+        expect(check).to_be_visible(timeout=3000)
+        expect(answer).to_contain_text("请核对")
+        check.click()
+        submit = panel.get_by_role("button", name="提交给医生", exact=True)
+        expect(submit).to_be_focused()
+        assert not any(req.url.endswith("/previsit/submit") for req in requests)
+        submit.click()
+        expect(home).to_be_hidden(timeout=3000)
+        expect(answer).not_to_contain_text("核对诊前资料")
+        assert sum(req.url.endswith("/previsit/submit") for req in requests) == 1
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+def test_assistant_opens_previsit_started_since_patient_page_loaded(browser, planned_previsit):
+    store, doctor, route, invite = planned_previsit
+    with voice_browser_server(store.path, None) as origin, browser.new_context() as context:
+        page = context.new_page()
+        page.goto(origin + "/preparation#invite=" + invite)
+        agenda = page.get_by_role("button", name="今天先做什么", exact=True)
+        expect(agenda).to_be_visible()
+        expect(page.get_by_text("骨科预问诊", exact=True)).to_have_count(0)
+        page.route("**/cadence", lambda poll: poll.abort())
+        start_previsit(doctor, route)
+
+        agenda.click()
+        answer = page.locator("#personal-answer")
+        answer.get_by_role("link", name="开始填写诊前资料", exact=True).click()
+        expect(page.get_by_label("这次复诊最想解决什么？", exact=True)).to_be_focused(timeout=3000)
+
+
+def test_assistant_shows_saved_previsit_urgent_notice_with_a_calendar_question(browser, started_previsit):
+    store, doctor, route, invite = started_previsit
+    with TestClient(doctor.app, base_url=ORIGIN) as patient:
+        send(patient, "/api/invite", {"code": invite}).raise_for_status()
+        command(patient, route, "save", patient.get(route).json(),
+                data={"reason": "合成草稿：我现在喘不上气。"}).raise_for_status()
+
+    with voice_browser_server(store.path, None) as origin, browser.new_context() as context:
+        page = context.new_page()
+        page.goto(origin + "/preparation#invite=" + invite)
+        page.get_by_label("我想问", exact=True).fill("今天先做什么？我昨天的近况是几点提交的？")
+        page.get_by_role("button", name="提问", exact=True).click()
+        alert = page.get_by_role("alert").filter(has_text=URGENT_NOTICE)
+        expect(alert).to_be_visible(timeout=3000)
+        expect(alert.get_by_role("link", name="拨打 120", exact=True)).to_have_attribute("href", "tel:120")

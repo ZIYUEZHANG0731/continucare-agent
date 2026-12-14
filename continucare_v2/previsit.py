@@ -2,7 +2,7 @@ import hashlib
 import http.client
 import json
 import sqlite3
-from datetime import date
+from datetime import date, datetime
 from typing import Literal, Protocol
 from uuid import uuid4
 
@@ -10,7 +10,7 @@ from .agent import URGENT, education_urgent_notice
 from .discharge import VisitAuthority, hospital_namespace
 from .handoff import HospitalDataError, HospitalReader
 from .pilot_previsit_review import PaperPromptReview
-from .pilot_store import PilotStore, local_day
+from .pilot_store import SHANGHAI, PilotStore, local_day
 from .previsit_continuity import (
     HISTORY_LIMIT,
     ChartContinuity,
@@ -69,6 +69,19 @@ def _intake_notice(intake: dict) -> dict[str, str] | None:
     return None
 
 
+def _draft_step(profile: Specialty, intake: dict, suggestions: list[dict], paper_fields: tuple[str, ...], *,
+                previous: bool = False, planner: IntakePlanner | None = None) -> tuple[str, str]:
+    step = next_prompt(intake, previous, planner) or paper_step(intake, paper_fields)
+    if step:
+        return step, profile.prompts.get(step) or PAPER_PROMPTS[step]
+    if suggestions and not paper_step(intake, tuple(PAPER_PROMPTS)):
+        for rule in suggestions:
+            if all(map(intake.get, rule["present"])) and not any(map(intake.get, rule["absent"])):
+                field = next(field for field in profile.fields if field.name == rule["ask"])
+                return field.name, field.prompt
+    return "confirm_submission", "请核对填写内容，确认后提交给接诊医生。"
+
+
 def _rehearsal_shape(intake: dict) -> int | None:
     # A paper prompt is reachable only after the required intake and any urgent notice.
     if next_prompt(intake, False) or _intake_notice(intake):
@@ -92,6 +105,13 @@ class Previsit:
         self.planner = planner
         self.continuity = ChartContinuity(store, hospital)
 
+    @staticmethod
+    def _latest_event(db: sqlite3.Connection, visit: str) -> sqlite3.Row | None:
+        return db.execute("""SELECT r.id,r.sequence,r.specialty,r.specialty_version,e.version,e.revision,
+                                    e.operation,e.payload,e.at
+                             FROM previsit_rounds r JOIN orthopedic_round_events e ON e.round_id=r.id
+                             WHERE r.visit_id=? ORDER BY r.sequence DESC,e.version DESC LIMIT 1""", (visit,)).fetchone()
+
     def _current(self, db: sqlite3.Connection, token: str, visit: str, role: str | tuple[str, ...]):
         actor = self.store._actor(db, token, role)
         plan = self.store._visit(db, actor, visit)
@@ -101,13 +121,61 @@ class Previsit:
         bound = self.store._bound_source(db, visit, plan["revision"])
         if bound and not self.store._bound_granted(db, plan, bound):
             raise WorkflowError(403, "请由医院核对当前患者与接诊团队。")
-        row = db.execute("""SELECT r.id,r.sequence,r.specialty,r.specialty_version,e.version,e.revision,e.operation,e.payload,e.at
-                              FROM previsit_rounds r JOIN orthopedic_round_events e ON e.round_id=r.id
-                              WHERE r.visit_id=? ORDER BY r.sequence DESC,e.version DESC LIMIT 1""", (visit,)).fetchone()
+        row = self._latest_event(db, visit)
         event = {**dict(row), **json.loads(row["payload"])} if row else None
         if event:
-            event["profile"] = pinned_profile(row["specialty"], row["specialty_version"])
+            event["profile"] = pinned_profile(event["specialty"], event["specialty_version"])
         return actor, plan, bound, event
+
+    def _paper_fields(self, db: sqlite3.Connection) -> tuple[str, ...]:
+        return self.paper_fields if self.paper_review is None or self.paper_review.enabled(db) else ()
+
+    def patient_progress(self, db: sqlite3.Connection, plan: sqlite3.Row, *,
+                         with_cursor: bool = False) -> tuple[dict | None, dict | None]:
+        event = self._latest_event(db, plan["id"])
+        if not event:
+            return None, None
+        cursor = self.store.previsit_cursor(db, plan["id"], editable=True, event=event) if with_cursor else None
+        return self._draft_action(db, plan, event, cursor), cursor
+
+    def _draft_action(self, db: sqlite3.Connection, plan: sqlite3.Row, event: sqlite3.Row, cursor: dict | None) -> dict | None:
+        if event["operation"] not in {"start", "save"}:
+            return None
+        bound = self.store._bound_source(db, plan["id"], plan["revision"])
+        if bound and not self.store._bound_granted(db, plan, bound):
+            return None
+        draft = json.loads(event["payload"])
+        if self._appointment_changed(draft, plan, bound):
+            return None
+        try:
+            profile = pinned_profile(event["specialty"], event["specialty_version"])
+        except WorkflowError:
+            return None
+        intake = draft["intake"]
+        notice = _intake_notice(intake)
+        started = event["operation"] == "start"
+        label = "开始填写诊前资料" if started else "继续填写诊前资料"
+        if notice:
+            step, answer, label = "urgent_help", notice["text"], "查看诊前紧急提示"
+        elif self.planner and sum(not intake.get(key, "").strip() for key in REQUIRED) > 1:
+            # The full editor can check authorized history and ask the planner. Polling cannot.
+            step, answer = "resume_intake", "打开诊前资料，查看本次还需要补充的内容。"
+        else:
+            suggestions = cursor["suggestions"] if cursor else self.transfer.suggestions(db, profile)
+            step, answer = _draft_step(profile, intake, suggestions, self._paper_fields(db))
+            if step == "confirm_submission":
+                label = "核对诊前资料"
+                if paper_step(intake, tuple(PAPER_PROMPTS)):
+                    step, answer = "review_paper", "纸面资料还没填全，请打开草稿核对。"
+            elif step in OBSERVATIONS:
+                answer = "此项可跳过。" + answer
+        day = datetime.fromisoformat(event["at"]).astimezone(SHANGHAI).date()
+        origin = f"预问诊 · {day} 发起" if started else f"诊前草稿 · {day} 保存"
+        return {"answer": answer, "source": f"{origin} · {profile.label}",
+                "target": "#orthopedic-previsit", "target_label": label, "previsit_step": step,
+                "previsit_round": event["id"], "previsit_version": event["version"], "previsit_revision": plan["revision"],
+                "previsit_specialty": profile.label,
+                **({"notice": notice} if notice else {})}
 
     @staticmethod
     def _appointment_basis(plan: sqlite3.Row, bound: VisitAuthority | None) -> str:
@@ -222,9 +290,7 @@ class Previsit:
                       "can_edit": not doctor and stage in {"draft", "submitted"} and not plan["withdrawn"]
                       and plan["appointment"] >= local_day().isoformat()}
             suggestions = self.transfer.suggestions(db, profile) if result["can_edit"] else []
-            paper_fields = self.paper_fields if result["can_edit"] and (
-                self.paper_review is None or self.paper_review.enabled(db)
-            ) else ()
+            paper_fields = self._paper_fields(db) if result["can_edit"] else ()
         result["feedback_allowed"] = bool(result["can_sign"] and _can_rate(profile, intake))
         notice = None if doctor else _intake_notice(intake)
         next_action = "open_followup" if signed else "wait_for_clinician"
@@ -232,15 +298,8 @@ class Previsit:
         if result["can_edit"] and notice:
             next_action, summary = "urgent_help", notice["text"]
         elif result["can_edit"] and stage == "draft":
-            step = next_prompt(intake, bool(previous), self.planner) or paper_step(intake, paper_fields)
-            next_action = step or "confirm_submission"
-            summary = profile.prompts.get(step) or PAPER_PROMPTS.get(step, "请核对填写内容，确认后提交给接诊医生。")
-            if not step and suggestions and not paper_step(intake, tuple(PAPER_PROMPTS)):
-                for rule in suggestions:
-                    if all(map(intake.get, rule["present"])) and not any(map(intake.get, rule["absent"])):
-                        next_action = rule["ask"]
-                        summary = next(field.prompt for field in profile.fields if field.name == next_action)
-                        break
+            next_action, summary = _draft_step(profile, intake, suggestions, paper_fields,
+                                               previous=bool(previous), planner=self.planner)
         elif stage == "submitted" and not doctor:
             summary = "本次资料已提交，请等待接诊医生核对。"
         result["agent"] = {"status": "warning" if notice else "success", "summary": summary,
