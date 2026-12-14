@@ -27,6 +27,7 @@ class TerminalSnapshot:
     observation: AppointmentReadObservation | None
     captured: datetime
     through: datetime
+    compact_roster: bool
 
 
 def _terminal_deadline(status: dict, captured: datetime) -> datetime:
@@ -88,7 +89,9 @@ class TerminalPoll:
             self._reset()
             return None
 
-    def unchanged(self, token: str, condition: str, observation: AppointmentReadObservation | None) -> str | None:
+    def unchanged(
+        self, token: str, condition: str, observation: AppointmentReadObservation | None, *, compact_roster: bool,
+    ) -> str | None:
         if not condition:
             return None
         with self.store.tx() as db:
@@ -97,7 +100,8 @@ class TerminalPoll:
         now = datetime.fromisoformat(utc_now())
         with self._lock:
             saved = self._saved.get(actor)
-            if (saved and saved.version == version and saved.captured <= now < saved.through
+            if (saved and saved.version == version and saved.compact_roster == compact_roster
+                    and saved.captured <= now < saved.through
                     and saved.observation == observation and matches_etag(condition, saved.tag)):
                 self._saved.move_to_end(actor)
                 return saved.tag
@@ -112,7 +116,7 @@ class TerminalPoll:
         except (KeyError, TypeError, ValueError):
             return
         observed = status["hospital_appointment_read"]
-        snapshot = TerminalSnapshot(before, tag, observed, captured, through)
+        snapshot = TerminalSnapshot(before, tag, observed, captured, through, "shared_owner_ids" in status)
         with self._lock:
             self._saved[actor] = snapshot
             self._saved.move_to_end(actor)

@@ -123,13 +123,16 @@ def test_restart_replays_case_but_retrieves_current_evidence(tmp_path):
     assert all(term not in saved for term in (SECRET_TEXT, question, "09:00", "合成甲", "PRIVATE-HIS-ID"))
 
 
-def test_loopback_react_changes_evidence_and_limits_payload(tmp_path):
+@pytest.mark.parametrize("base_path", ["/v1", "/v1/chat/completions/"])
+def test_loopback_react_changes_evidence_and_limits_payload(tmp_path, base_path):
     calls = []
     source = "inspect_local_source"
 
     def model(method, path, payload, headers):
-        assert method == "POST" and path == "/v1/chat/completions"
+        if (method, path) != ("POST", "/v1/chat/completions"):
+            return 404, {}
         assert headers["Authorization"] == "Bearer fixture-key"
+        assert payload["max_tokens"] == 96 and payload["stream"] is False
         observation = json.loads(payload["messages"][1]["content"])
         calls.append(observation)
         actions = observation["available_actions"]
@@ -143,7 +146,7 @@ def test_loopback_react_changes_evidence_and_limits_payload(tmp_path):
     db.change(run, 2, case, "attach", note(f"复诊日期：{material}\n报到时间：14:15\n内部备注：{SECRET_TEXT}"))
     assert db.view(run)["cases"][0]["result"]["reason"] == "conflict"
     with stub_api(model) as url:
-        agent = ReviewAgent(db, CompatibleFocus(url + "/v1", "test-model", "fixture-key"))
+        agent = ReviewAgent(db, CompatibleFocus(url + base_path, "test-model", "fixture-key"))
         first = agent.ask(run, 3, uuid4().hex, "为什么有冲突？" + SECRET_TEXT, case)
         source = "inspect_hospital_source"
         second = agent.ask(run, 3, uuid4().hex, "那冲突的依据呢？", "remember")
@@ -178,6 +181,34 @@ def test_provider_error_is_bounded_and_cannot_execute_mutations(tmp_path, status
     assert len(calls) == expected_calls
     assert result["mode"] == "fallback" and "09:00" in result["answer"]
     assert db.view(run)["approved"] == 0 and db.view(run)["revision"] == 2
+
+
+@pytest.mark.parametrize(("finish_reason", "message_fields"), [
+    ("length", {}),
+    ("stop", {"tool_calls": [{"id": "synthetic-call"}]}),
+    ("stop", {"function_call": {"name": "synthetic-action"}}),
+])
+def test_review_falls_back_on_incomplete_or_tool_call_response(tmp_path, finish_reason, message_fields):
+    calls = []
+
+    def model(method, path, payload, headers):
+        current = json.loads(payload["messages"][1]["content"])
+        calls.append(path)
+        result = completion(current["available_actions"][0])
+        choice = result["choices"][0]
+        choice["finish_reason"] = finish_reason
+        choice["message"].update(message_fields)
+        return 200, result
+
+    db = Ledger(tmp_path / "incomplete.sqlite")
+    run, (case, _) = fixture_run(db)
+    db.change(run, 1, case, "import", scheduled())
+    with stub_api(model) as url:
+        agent = ReviewAgent(db, CompatibleFocus(url + "/v1", "test-model"))
+        result = agent.ask(run, 2, uuid4().hex, "几点报到？", case)
+
+    assert result["mode"] == "fallback" and "09:00" in result["answer"]
+    assert calls == ["/v1/chat/completions"]
 
 
 def test_his_upstream_change_forces_retrieval_and_invalidates_live_answer(tmp_path):

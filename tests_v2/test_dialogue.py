@@ -92,8 +92,8 @@ def test_deepseek_http_contract(monkeypatch):
             return json.dumps({"choices": [choice]}).encode()
 
     class Connection:
-        def __init__(self, host, timeout):
-            assert host == DEEPSEEK_HOST and timeout == 12
+        def __init__(self, host, port, timeout):
+            assert (host, port, timeout) == (DEEPSEEK_HOST, None, 12)
 
         def request(self, method, path, payload, headers):
             assert method == "POST" and path == "/chat/completions"
@@ -102,6 +102,7 @@ def test_deepseek_http_contract(monkeypatch):
             assert body["model"] == "deepseek-flash"
             assert body["thinking"] == {"type": "disabled"}
             assert body["response_format"] == {"type": "json_object"}
+            assert body["max_tokens"] == 600 and body["stream"] is False
             assert "synthetic-only-key" not in payload
 
         def getresponse(self):
@@ -110,8 +111,22 @@ def test_deepseek_http_contract(monkeypatch):
         def close(self):
             pass
 
-    monkeypatch.setattr("continucare_v2.dialogue.http.client.HTTPSConnection", Connection)
+    monkeypatch.setattr("continucare_v2.chat.http.client.HTTPSConnection", Connection)
     assert DeepSeekDialogue("synthetic-only-key").organize([], followup=False)["opening"] == "plan"
+
+
+@pytest.mark.parametrize("choice_fields", [{}, {"finish_reason": "length"}])
+def test_public_dialogue_requires_a_finished_completion(choice_fields):
+    def endpoint(method, path, payload, headers):
+        selected = json.loads(payload["messages"][1]["content"])
+        reply = Composer().organize(selected["turns"], followup=selected["followup"])
+        return 200, {"choices": [{**choice_fields, "message": {"content": json.dumps(reply)}}]}
+
+    with stub_api(endpoint) as address:
+        harness = CareHarness(dialogue=CompatibleDialogue(address, "synthetic-model"))
+        result = harness.inquire("药单怎么整理？")
+        assert result["dialogue"]["status"] == "fallback"
+        assert result["answers"][0]["citations"][0]["id"] == "medication-list"
 
 
 def test_compatible_provider_at_normal_pilot_entrypoint_uses_only_approved_public_material(tmp_path, monkeypatch):

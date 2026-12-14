@@ -12,6 +12,7 @@ from continucare_v2.store import WorkflowError
 SOURCES = ("respiratory", "orthopedics")
 TARGET = "nephrology"
 RULE = {"present": ["weight_context"], "absent": ["weight_value"], "ask": "weight_value"}
+NARROW_RULE = {**RULE, "absent": ["weight_value", "weight_when"]}
 
 
 @pytest.fixture
@@ -63,6 +64,81 @@ def test_held_out_target_and_both_controls_required_in_two_distinct_sources(desk
     assert {s["label"]: (s["missing"], s["complete"], s["contrast"]) for s in sources} == {
         "呼吸科": (2, 2, 2), "骨科": (1, 1, 1)
     }
+    assert all("exceptions" not in source for source in sources)
+
+
+def test_narrow_rule_requires_two_non_target_exceptions_and_fresh_terminal_review(desk):
+    review, token = desk
+    for source in (*SOURCES, TARGET):
+        teach(review, source)
+    broad = read(review, token)
+    assert review.change(token, TARGET, "enable", broad["basis"], uuid4().hex) == {"revision": 1}
+    assert suggestions(review) == [RULE]
+
+    record(review, TARGET, ["context", "when"])
+    profile = read(review, token)
+    assert profile["rules"] == [] and profile["history"][0]["suspended_at"]
+    assert not suggestions(review)
+    for _ in range(2):
+        record(review, SOURCES[0], ["context", "when"])
+    assert read(review, token)["rules"] == []
+
+    record(review, SOURCES[1], ["context", "when"])
+    narrow = read(review, token)
+    assert narrow["state"] == "needs_review" and narrow["rules"] == [NARROW_RULE]
+    assert narrow["history"][0]["policy"]["evidence"] == broad["evidence"]
+    assert not suggestions(review)
+    assert narrow["evidence"] == [{
+        "ask": "weight_value",
+        "sources": [
+            {"specialty": "orthopedics", "label": "骨科", "missing": 1, "complete": 1,
+             "contrast": 1, "exceptions": 1},
+            {"specialty": "respiratory", "label": "呼吸科", "missing": 1, "complete": 1,
+             "contrast": 1, "exceptions": 2},
+        ],
+    }]
+    assert "合成内容" not in json.dumps(narrow, ensure_ascii=False)
+    assert review.change(token, TARGET, "enable", narrow["basis"], uuid4().hex) == {"revision": 2}
+    review = TransferReview(PilotStore(review.store.path))
+    assert suggestions(review) == [NARROW_RULE]
+
+
+@pytest.mark.parametrize("missing_control", ["positive", "filled", "contrast"])
+def test_each_narrow_source_needs_all_controls(desk, missing_control):
+    review, token = desk
+    teach(review, SOURCES[0])
+    record(review, SOURCES[0], ["context", "when"])
+    for control, present, choice in (
+        ("positive", ["context"], "value"),
+        ("filled", ["context", "value"], "complete"),
+        ("contrast", ["when"], "complete"),
+        ("exception", ["context", "when"], "complete"),
+    ):
+        if control != missing_control:
+            record(review, SOURCES[1], present, choice)
+    assert read(review, token)["rules"] == []
+
+
+@pytest.mark.parametrize(("specialty", "present", "choice"), [
+    (TARGET, ["context", "when"], "value"),
+    ("cardiology", ["context", "when"], "value"),
+    (SOURCES[0], ["context"], "when"),
+    (SOURCES[0], ["context", "value"], "when"),
+    (SOURCES[0], ["when"], "context"),
+])
+def test_one_inconsistent_or_competing_vote_stops_an_enabled_narrow_rule(desk, specialty, present, choice):
+    review, token = desk
+    for source in SOURCES:
+        teach(review, source)
+        record(review, source, ["context", "when"])
+    review.change(token, TARGET, "enable", read(review, token)["basis"], uuid4().hex)
+    assert suggestions(review) == [NARROW_RULE]
+
+    record(review, specialty, present, choice)
+    profile = read(review, token)
+    assert profile["state"] == "needs_review" and profile["rules"] == []
+    assert profile["history"][0]["suspended_at"]
+    assert not suggestions(review)
 
 
 def test_enable_requires_current_votes_then_pause_and_retry_survive_restart(desk):

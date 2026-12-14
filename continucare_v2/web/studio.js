@@ -124,8 +124,10 @@ async function start() {
     session = await request("/api/studio");
     const target = new URL(location.href).searchParams.get("case");
     const available = session.visits.find(item => item.id === target);
-    if (available || session.actor.role === "patient" && session.visits.length) {
-      await openCase(available?.id || session.visits[0].id, { quiet: true });
+    const next = session.actor.role === "patient" ? available || session.visits[0]
+      : roleStaff() ? available : null;
+    if (next) {
+      await openCase(next.id, { quiet: true });
     } else {
       clearCase();
       render();
@@ -214,6 +216,11 @@ function staffHome() {
         render("#page-title");
       }))),
   );
+}
+
+function emptyHome() {
+  return node("section", {}, hero("照护对照", "当前没有可核对的安排", "请在随访工作区查看当前计划。"),
+    node("a", { href: "/preparation", class: "text-link" }, "返回随访工作区"));
 }
 
 function roleStaff() {
@@ -548,7 +555,8 @@ function render(selector) {
       render("#code");
     })),
   ] : [node("span", { class: "fine" }, "照护工作区")]));
-  main.replaceChildren(error, session ? (visit ? caseView() : staffHome()) : signIn());
+  const view = !session ? signIn() : visit ? caseView() : roleStaff() ? staffHome() : emptyHome();
+  main.replaceChildren(error, view);
   if (selector) focus(selector);
 }
 

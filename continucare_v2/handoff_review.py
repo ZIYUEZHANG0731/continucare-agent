@@ -7,7 +7,7 @@ import time
 from threading import BoundedSemaphore, Lock
 from typing import Literal, Protocol
 
-from .alignment import ModelUnavailable
+from .chat import ModelUnavailable
 from .clinical_rag import (
     MEDICAL_DECISION,
     PUBLIC_REFERENCE,

@@ -20,7 +20,7 @@ from .handoff_store import (
     ReviewTurn,
     RunView,
 )
-from .knowledge import Card, compact
+from .knowledge import Card, candidates, compact
 from .learning import (
     CLINICAL_RELEASE,
     MAX_OPTIONS,
@@ -60,13 +60,14 @@ RESULT_REQUEST = re.compile(
     r"|多少(?![次天日年回份项])|(?:阳性|阴性)\s*(?:或|还是|[/／])\s*(?:阳性|阴性)"
 )
 SCOPED_TERM = re.compile(
-    r"(?:关于|有关(?!于))\s*" + NAMED_TERM
+    r"(?:关于|有关(?!于))\s*(?:(?:我|本人|患者)的)?\s*" + NAMED_TERM
     + r"\s*的(?:(?:记录|原文|数据|资料|原值)|(?:检查|检验|化验|筛查|检测|测量)?(?:结果|结论)"
     r"|(?:原始|实际)?(?:数值|读数)|检查|化验)",
 )
 SOURCE_NOUN_PHRASE = re.compile(
     r"(?:请|麻烦)?(?:再查|再看|核对|查看|查|看)?(?:院内)?(?:出院病历|出院小结|病历|随访问卷|随访记录)"
-    r"(?:里|中)(?:的)?(?:关于)?" + NAMED_TERM + r"(?:的(?:记录|原文|数据|数值|出处))?"
+    r"(?:里|中)(?:的)?(?:关于)?" + NAMED_TERM
+    + r"(?:的(?:记录|原文|数据|出处)|的?(?:原值|(?:原始|实际)?(?:数值|读数)))?"
 )
 DEFINITION_TERM = re.compile(r"^(?:那么?|请问)?\s*" + NAMED_TERM + r"\s*(?:是什么|什么意思|代表什么)[。？！?!]?$")
 CONTEXT_TERM = re.compile(r"^(?:这个|那个|该项|该指标|这项|那项|这份|那份|两份|这两份|刚才|上次|出处|依据|原文)")
@@ -78,6 +79,7 @@ TOPIC_SEPARATOR = r"\s*(?:、|，|,|以及|和|与|及)\s*"
 TOPIC_ALIASES = {compact(word): card.id for card in CLINICAL_RELEASE.cards for word in card.terms}
 TOPIC_WORD = "(?:" + "|".join(re.escape(word) for word in sorted(TOPIC_ALIASES, key=len, reverse=True)) + ")"
 TOPIC_LIST = re.compile(rf"{TOPIC_WORD}(?:{TOPIC_SEPARATOR}{TOPIC_WORD})+")
+AFTER_NAMED_TOPIC = "(?:" + "|".join(rf"(?<={re.escape(word)})" for word in TOPIC_ALIASES) + ")"
 # A source-only follow-up can identify a prior topic if that source belonged
 # to exactly one of the topics. Keep the grammar closed to other requested data.
 READBACK_FIELD = r"(?:原文|(?:原始|实际)?(?:读数|数值|记录|结果)|出处|来源)"
@@ -94,7 +96,7 @@ SOURCE_RECHECK = re.compile(
 TOPIC_ORDINAL = re.compile(r"前者|后者|第[一二三123]项")
 ORDINAL_INDEX = {"前者": 0, "后者": 1, "第一项": 0, "第1项": 0, "第二项": 1, "第2项": 1, "第三项": 2, "第3项": 2}
 TOPIC_PLURAL = re.compile(r"这[两三几]项|那[两三几]项|刚才的?[两三几]项|上一轮的?[两三几]项")
-EXCLUDED_LOOKUP = re.compile(r"不查|忽略|排除|(?:不要|别|不用|无需|不必)(?:查|核对|引用|看|读)")
+EXCLUDED_LOOKUP = re.compile(r"忽略|排除|(?:不要|(?<!分)别|不用|无需|不必|不)再?(?:查|核对|引用|看|读)")
 GLUCOSE_TOPIC = "glucose-log"
 GLUCOSE_LABELS: dict[GlucoseSelector, str] = {
     "fasting": "空腹血糖", "post-meal": "餐后血糖", "two-hours-after-meal": "餐后2小时血糖",
@@ -164,8 +166,9 @@ INDICATOR_RECHECK = re.compile(
 )
 INDICATOR_SOURCE_UPDATE = re.compile(rf"(?P<source>{INDICATOR_SOURCE})(?:后来|刚刚|刚|已经)?(?:修订|更正|更新)了?,")
 TOPIC_CLAUSES = re.compile(
-    r"[，,、；;。？！?!]|以及|并(?:请)?核对|还有(?=(?:院内|出院|病历|随访))|(?:(?<=的(?:记录|原文|数据|检查|化验|结果|数值|资料))|(?<=的检查结果))"
-    r"(?:和|与)(?=病历|随访|院内|出院)",
+    r"[，,、；;。？！?!]|以及|并(?:请)?核对|还有(?=(?:院内|出院|病历|随访))|"
+    rf"{AFTER_NAMED_TOPIC}(?:和|与)(?={INDICATOR_SOURCE}(?:里|中|上))|"
+    r"(?:(?<=的(?:记录|原文|数据|检查|化验|结果|数值|资料))|(?<=的检查结果))(?:和|与)(?=病历|随访|院内|出院)",
 )
 
 
@@ -263,6 +266,13 @@ def _requested_sources(text: str) -> list[ClinicalSource]:
     return [source for source, present in conditions if present]
 
 
+def _scoped_topic(clause: str, term: str) -> str:
+    if term and (SCOPED_TERM.search(clause) or MEASUREMENT_DURATION.match(term)):
+        return _known_term(term)
+    hits = candidates(term or clause, CLINICAL_RELEASE)
+    return hits[0].card.id if hits and (len(hits) == 1 or hits[0].score > hits[1].score) else ""
+
+
 def requested_result_topics(question: str, topics: list[str]) -> set[str]:
     # A result request with its own indicator applies to that indicator. A
     # source-only follow-up already binds the selected topics in the query.
@@ -271,7 +281,7 @@ def requested_result_topics(question: str, topics: list[str]) -> set[str]:
     for clause in TOPIC_CLAUSES.split(question):
         if not RESULT_REQUEST.search(clause):
             continue
-        named = set(_named_topics(clause) or [base_topic(clause)]) & selected
+        named = set(_named_topics(clause) or [_scoped_topic(clause, clinical_term(clause))]) & selected
         if not named:
             return selected
         requested.update(named)
@@ -288,7 +298,7 @@ def _separate_topics(question: str) -> dict[str, list[ClinicalSource]]:
         if len(_named_topics(clause)) > 1:
             return {}
         term = clinical_term(clause)
-        topic = _known_term(term) if term else base_topic(clause)
+        topic = _scoped_topic(clause, term)
         if not topic:
             general_reference |= sources == ["knowledge"] and not term
         else:
@@ -499,19 +509,50 @@ def _selected_glucose(question: str, continued: bool, prior: ClinicalQuery | Non
     return glucose_selector_for(prior, GLUCOSE_TOPIC) if continued and "血糖" not in compact(question) else None
 
 
+def _positive_lookup(question: str, prior: ClinicalQuery | None) -> ClinicalQuery | None:
+    clauses = [part.strip() for part in TOPIC_CLAUSES.split(question) if part.strip()]
+    positive = [part for part in clauses if not EXCLUDED_LOOKUP.search(part)]
+    negative = [part for part in clauses if EXCLUDED_LOOKUP.match(part.removeprefix("请"))]
+    if len(clauses) != 2 or len(positive) != 1 or len(negative) != 1:
+        return None
+    [clause], [exclusion] = positive, negative
+    excluded = set(_requested_sources(exclusion))
+    if "问卷" in exclusion:
+        excluded.add("followup")
+    if not excluded:
+        return None
+
+    named = _scoped_topic(clause, clinical_term(clause))
+    explicit = _requested_sources(clause)
+    if explicit and named:
+        prior = None
+    elif named and prior:
+        previous = prior.get("topics", [])
+        for match in TOPIC_ORDINAL.finditer(clause):
+            index = ORDINAL_INDEX[match[0]]
+            if index >= len(previous) or previous[index] != named:
+                return None
+    selected = clinical_query(clause, prior)
+    if not selected or selected.get("choose_topic"):
+        return None
+    topics = selected.get("topics") or [selected["topic"]]
+    if len(topics) != 1 or not topics[0]:
+        return None
+    kind = selected["kind"]
+    sources = (sources_for_topic(selected, topics[0]) or explicit
+               or (["record", "followup"] if kind == "combined" else [kind]))
+    return {**selected, "sources": sources} if excluded.isdisjoint(sources) else None
+
+
 def _topic_query(question: str, prior: ClinicalQuery | None) -> ClinicalQuery | None:
     topic_sources = _separate_topics(question)
     topics = list(dict.fromkeys([*_named_topics(question), *topic_sources]))
-    if topic_sources and EXCLUDED_LOOKUP.search(question):
-        clauses = [part.strip() for part in TOPIC_CLAUSES.split(question) if part.strip()]
-        positive = [part for part in clauses if not EXCLUDED_LOOKUP.search(part)]
-        if (len(clauses) == 2 and len(positive) == 1
-                and any(EXCLUDED_LOOKUP.match(part.removeprefix("请")) for part in clauses)
-                and base_topic(positive[0]) in topic_sources):
-            return clinical_query(positive[0], None)
-        return {"kind": "knowledge", "topic": "", "carry": "", "topics": topics, "choose_topic": True}
     previous = prior.get("topics", []) if prior else []
-    if previous and prior:
+    if EXCLUDED_LOOKUP.search(question) and (previous or _requested_sources(question)):
+        return _positive_lookup(question, prior) or {
+            "kind": "knowledge", "topic": "", "carry": "", "topics": topics or previous, "choose_topic": True,
+        }
+    if previous and prior and not topic_sources:
         normalized = re.sub(r"\s+", "", unicodedata.normalize("NFKC", question).casefold())
         if recheck := SOURCE_RECHECK.fullmatch(normalized):
             indicator = recheck["indicator"]
@@ -591,24 +632,29 @@ def clinical_query(
         return grouped
     if term is None:
         term = clinical_term(question)
-    if MEASUREMENT_DURATION.match(term):
+    followup = _requests_followup(question)
+    record = bool((RECORD_DOCUMENT_SCOPE if followup else RECORD_SCOPE).search(question))
+    if record or followup:
+        known_topic = _scoped_topic(question, term)
+    elif MEASUREMENT_DURATION.match(term):
         known_topic = TOPIC_ALIASES.get(term, "")
     else:
         known_topic = GLUCOSE_TOPIC if explicit_glucose_selector(term) else base_topic(term or question)
     topic = known_topic or learned_topic(question, active_aliases)
     if public_alias(question) and not known_topic:
         return {"kind": "knowledge", "topic": topic, "carry": ""}
-    followup = _requests_followup(question)
-    record = bool((RECORD_DOCUMENT_SCOPE if followup else RECORD_SCOPE).search(question))
     explicit_knowledge = bool(REFERENCE.search(question))
     continued = bool(prior and not term and FROM_HISTORY.search(question))
     carry: Literal["", "record", "followup", "combined"] = ""
     kind: Literal["record", "followup", "knowledge", "combined"]
     if continued and prior:
-        if prior.get("needs_indicator") and not topic and not re.search(r"原文全文|整份|全部|完整|列出|展示", question):
-            return {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True}
+        previous_topic = prior["topic"]
+        if not topic and (prior.get("needs_indicator") or (previous_topic and not clinical_topic_card(previous_topic))):
+            if not re.search(r"原文全文|整份|全部|完整|列出|展示", question):
+                return {"kind": "knowledge", "topic": "", "carry": "", "needs_indicator": True}
+            previous_topic = ""
         carry = prior["carry"] if "这两份" not in question else "combined"
-        topic = topic or prior["topic"]
+        topic = topic or previous_topic
     if record and followup:
         kind = "combined"
     elif record or followup:
@@ -634,8 +680,12 @@ def clinical_query(
     return query
 
 
+def clinical_topic_card(topic: str) -> Card | None:
+    return CLINICAL_RELEASE.get(topic)
+
+
 def active_clinical_card(topic: str) -> Card | None:
-    card = CLINICAL_RELEASE.get(topic)
+    card = clinical_topic_card(topic)
     return card if card and card.active(today()) else None
 
 
@@ -868,6 +918,9 @@ class ClinicalEvidence:
         if self.query.get("choose_topic"):
             return ["finish"]
         if sources := self.query.get("sources"):
+            if topics := self.query.get("topics"):
+                sources = [source for topic in topics if clinical_topic_card(topic)
+                           for source in sources_for_topic(self.query, topic)]
             if self.case is None and kind != "knowledge":
                 return ["finish"]
             if "record" in sources and "record" not in self.reads:
@@ -925,11 +978,11 @@ class ClinicalEvidence:
 
     def _selected(self, topic: str | None = None) -> tuple[dict[RecordKind, list[RecordExcerpt]], bool]:
         selected_topic = self.query["topic"] if topic is None else topic
-        card = active_clinical_card(selected_topic)
+        card = clinical_topic_card(selected_topic)
         glucose = glucose_selector_for(self.query, selected_topic)
         rows: dict[RecordKind, list[RecordExcerpt]] = {
             kind: (match_clinical(read["excerpts"], card, self.term, glucose=glucose)
-                   if topic is None or card else [])
+                   if card or (topic is None and not selected_topic) else [])
             for kind, read in self.reads.items()
             if topic is None or kind in sources_for_topic(self.query, topic)
         }
@@ -987,14 +1040,14 @@ class ClinicalEvidence:
         if not self.query.get("choose_topic"):
             return []
         return [{"topic": topic, "title": card.title} for topic in self.query.get("topics", [])
-                if (card := active_clinical_card(topic))]
+                if (card := clinical_topic_card(topic))]
 
     def topic_answers(self, turn: ReviewTurn) -> list[TopicAnswer]:
         if self.query.get("choose_topic") or not self.verify():
             return []
         answers: list[TopicAnswer] = []
         for topic in self.query.get("topics", []):
-            card = CLINICAL_RELEASE.get(topic)
+            card = clinical_topic_card(topic)
             if card:
                 answer, citations = self._answer_topic(turn, topic)
                 answers.append({"topic": topic, "title": card.title, "answer": answer, "citations": citations})
@@ -1007,6 +1060,8 @@ class ClinicalEvidence:
             return "请再写明要核对的指标名称。", []
         if not self.verify():
             return "请先选定要核对的病例。也可以直接问例如「糖化血红蛋白是什么」。", []
+        if self.query.get("topics"):
+            return "请写明要核对的指标和来源。", []
         return self._answer_topic(turn)
 
     def _answer_topic(self, turn: ReviewTurn, topic: str | None = None) -> tuple[str, list[Citation]]:

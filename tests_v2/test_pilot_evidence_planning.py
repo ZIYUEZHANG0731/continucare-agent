@@ -6,6 +6,7 @@ from threading import Event, Lock
 from time import monotonic
 
 import pytest
+from test_clinical_rag import FOLLOWUP_QUOTE, HOSPITAL_QUOTE
 from test_followup_cadence import amend
 from test_followup_cadence import cadence as cadence  # noqa: PLC0414
 from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
@@ -59,17 +60,26 @@ def test_repair_uses_one_tool_and_respects_current_evidence_priority(sources, re
     asyncio.run(policy.repair(plan, reads, read, lambda: None, monotonic() + 5))
     assert called == ([expected] if expected else [])
     assert {kind for kind, result in reads.items() if result != before[kind]} == set(called)
+    if planner and requirements[0] != requirements[1]:
+        assert not planner.inputs
 
 
 @pytest.fixture
 def planned_case(request, monkeypatch):
     mode = request.param
     wait = (Event(), Event()) if mode in {"race", "slow"} else None
-    planner = Choice({"retry": "record"}, wait) if mode in {"two-model", "invalid", "race", "slow", "stop"} else None
+    proposal = {
+        "two-model": "record", "invalid": "record", "race": "record", "slow": "record", "stop": "record",
+        "planner-record": "record", "planner-followup": "followup", "planner-invalid": "patient",
+        "reviewer-override": "followup", "reviewer-veto": "followup",
+    }.get(mode)
+    planner = Choice({"retry": proposal}, wait) if proposal else None
     reviewer = {
         "two-model": Choice({"retry": "followup"}),
         "invalid": Choice({"retry": "patient", "text": "invented clinical note"}),
         "stop": Choice({"retry": ""}),
+        "reviewer-override": Choice({"retry": "record"}),
+        "reviewer-veto": Choice({"retry": ""}),
     }.get(mode)
     if mode != "fixed":
         profile = EvidencePlanning(planner=planner, reviewer=reviewer)
@@ -81,7 +91,7 @@ def planned_case(request, monkeypatch):
     return request.getfixturevalue("evidence_case"), planner, reviewer, wait
 
 
-def fail_first_clinical_read(case, *, only_followup_recovers=False):
+def fail_first_clinical_read(case, *, only_recovers=None):
     team, _, _, calls, *_ = case
     source = team[-1]
     prior = source["clinical"]
@@ -90,7 +100,7 @@ def fail_first_clinical_read(case, *, only_followup_recovers=False):
     def endpoint(method, path, payload, headers):
         kind = "record" if "DocumentReference" in path else "followup"
         counts[kind] += 1
-        if counts[kind] == 1 or (only_followup_recovers and kind == "record"):
+        if counts[kind] == 1 or (only_recovers is not None and kind != only_recovers):
             calls.append(kind)
             return 503, {}
         return prior(method, path, payload, headers)
@@ -99,32 +109,42 @@ def fail_first_clinical_read(case, *, only_followup_recovers=False):
     return counts
 
 
-@pytest.mark.parametrize("planned_case, recovered, expected_calls", [
-    ("fixed", (), 2),
-    ("local", (), 3),
-    ("two-model", ("followup",), 3),
-    ("invalid", (), 3),
-    ("stop", (), 2),
+@pytest.mark.parametrize("planned_case, only_recovers, retried, suggested", [
+    ("fixed", "followup", None, None),
+    ("local", "followup", "record", None),
+    ("two-model", "followup", "followup", "record"),
+    ("invalid", "followup", "record", "record"),
+    ("stop", "followup", None, "record"),
+    ("planner-record", "record", "record", None),
+    ("planner-followup", "followup", "followup", None),
+    ("planner-invalid", "record", "record", None),
+    ("reviewer-override", "record", "record", "followup"),
+    ("reviewer-veto", "followup", None, "followup"),
 ], indirect=["planned_case"])
-def test_fixed_and_adaptive_evidence_paths_preserve_partial_results(planned_case, recovered, expected_calls):
+def test_fixed_and_adaptive_evidence_paths_preserve_partial_results(planned_case, only_recovers, retried, suggested):
     case, planner, reviewer, _ = planned_case
     (_, _, doctor, _, path, *_), fields, _, calls, *_ = case
-    counts = fail_first_clinical_read(case, only_followup_recovers=True)
+    counts = fail_first_clinical_read(case, only_recovers=only_recovers)
     result = send(doctor, path + "/evidence", fields)
     assert result.is_success, result.text
     lane = sources(result.json())
     assert lane["patient"]["citations"][0]["text"] == LOCAL_QUOTE
     assert lane["knowledge"]["citations"] and lane["knowledge"]["state"] == "available"
-    assert tuple(kind for kind in ("record", "followup") if lane[kind]["citations"]) == recovered
-    assert len(calls) == expected_calls and max(counts.values()) <= 2
+    for kind, quote in (("record", HOSPITAL_QUOTE), ("followup", FOLLOWUP_QUOTE)):
+        if kind == retried == only_recovers:
+            assert lane[kind]["citations"][0]["text"] == quote
+        else:
+            assert lane[kind] == {"kind": kind, "state": "offline", "citations": []}
+    assert counts == {kind: 1 + (kind == retried) for kind in ("record", "followup")}
+    assert len(calls) == sum(counts.values())
     assert "trace" not in result.json() and "plan" not in result.json()
     assert "invented clinical note" not in result.text
     if planner:
         assert len(planner.inputs) == 1
-    if reviewer:
-        assert len(reviewer.inputs) == 1 and reviewer.inputs[0][1]["suggested"] == "record"
-        seen = str(planner.inputs + reviewer.inputs)
+        seen = str(planner.inputs + (reviewer.inputs if reviewer else []))
         assert all(value not in seen for value in (LOCAL_QUOTE, path, "TEST-A", "糖化血红蛋白"))
+    if reviewer:
+        assert len(reviewer.inputs) == 1 and reviewer.inputs[0][1]["suggested"] == suggested
 
 
 @pytest.mark.parametrize("planned_case", ["local", "two-model"], indirect=True)

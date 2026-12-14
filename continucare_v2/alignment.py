@@ -4,13 +4,13 @@ import http.client
 import json
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Literal, Protocol, TypedDict
-from urllib.parse import urlsplit
 
-from .dialogue import DEEPSEEK_HOST, deepseek_key
+from .chat import DEEPSEEK_HOST, ChatEndpoint, parse_model_url
+from .dialogue import deepseek_key
 
 Facet = Literal["date", "time", "place"]
 MAX_LINES = 30
@@ -113,34 +113,14 @@ def compare(plan: str, incoming: str, provider: FocusProvider | None = None) -> 
     return {"differences": differences, "focus": focus, "method": method}
 
 
-class ModelUnavailable(ValueError):
-    """A temporary upstream failure with a safe, local error message."""
-
-
 @dataclass(frozen=True)
-class CompatibleFocus:
+class CompatibleFocus(ChatEndpoint):
     """Provider configuration lives in the operator process."""
-
-    base: str
-    model: str
-    key: str = field(default="", repr=False)
-
-    def __post_init__(self) -> None:
-        parsed = urlsplit(self.base)
-        if (
-            parsed.scheme not in {"https", "http"} or not parsed.hostname
-            or parsed.username or parsed.password or parsed.query or parsed.fragment
-            or (parsed.scheme == "http" and parsed.hostname != "127.0.0.1")
-            or not re.fullmatch(r"[\w./:@+-]{1,120}", self.model)
-            or (self.key and not re.fullmatch(r"[!-~]{1,512}", self.key))
-        ):
-            raise ValueError("模型地址或凭据格式有误。")
-        _ = parsed.port
 
     @classmethod
     def configured(cls, base: str, model: str, key: str, *, deepseek_env: Path | None = None):
         if deepseek_env is not None:
-            parsed = urlsplit(base)
+            parsed = parse_model_url(base)
             if parsed.scheme != "https" or parsed.netloc not in {DEEPSEEK_HOST, DEEPSEEK_HOST + ":443"}:
                 raise ValueError("指定的密钥文件仅用于 DeepSeek 官方 HTTPS 接口。")
             key = deepseek_key(deepseek_env, use_environment=False)
@@ -157,43 +137,7 @@ class CompatibleFocus:
         return reply["candidate"]
 
     def complete_json(self, prompt: str, observations: object, *, timeout: float) -> dict[str, object]:
-        parsed = urlsplit(self.base)
-        host = parsed.hostname
-        if not host:
-            raise ValueError("model endpoint has no host")
-        connect = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
-        client = connect(host, parsed.port, timeout=timeout)
-        payload: dict[str, object] = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": prompt},
-                {"role": "user", "content": json.dumps(observations, ensure_ascii=True)},
-            ],
-            "response_format": {"type": "json_object"},
-            "max_tokens": 96,
-        }
-        if parsed.scheme == "https" and host == DEEPSEEK_HOST and parsed.port in {None, 443}:
-            payload["thinking"] = {"type": "disabled"}
-        headers = {"Content-Type": "application/json", "Accept": "application/json"}
-        if self.key:
-            headers["Authorization"] = "Bearer " + self.key
-        try:
-            client.request("POST", parsed.path.rstrip("/") + "/chat/completions", json.dumps(payload), headers)
-            response = client.getresponse()
-            if response.status in {408, 425, 429} or 500 <= response.status <= 599:
-                raise ModelUnavailable("model temporarily unavailable")
-            if response.status != 200:
-                raise ValueError("model request failed")
-            data = response.read(32_769)
-            if len(data) > 32_768:
-                raise ValueError("model response too long")
-            reply = json.loads(json.loads(data)["choices"][0]["message"]["content"])
-            if not isinstance(reply, dict):
-                raise TypeError("model response schema")
-            return reply
-        except (OSError, http.client.HTTPException):
-            raise ModelUnavailable("model temporarily unavailable") from None
-        except (IndexError, KeyError, TypeError, UnicodeError, RecursionError, json.JSONDecodeError):
-            raise ValueError("model response schema") from None
-        finally:
-            client.close()
+        return self._request_json(
+            prompt, json.dumps(observations, ensure_ascii=True),
+            timeout=timeout, max_tokens=96, max_response=32_768, require_stop=False,
+        )

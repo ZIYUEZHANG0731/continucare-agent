@@ -853,11 +853,17 @@ async function readDesk(isTerminal, previous, expectedPatient, timeoutMs) {
   const validator = previous && deskValidators.get(previous);
   const headers = validator ? { "If-None-Match": validator }
     : expectedPatient ? { "X-Continu-Actor": expectedPatient } : {};
+  if (isTerminal) headers["X-Continu-Roster"] = "shared";
   const desk = await request(isTerminal ? "/api/terminal" : "/api/visits", undefined, headers, timeoutMs).catch(problem => {
     if (problem.status) throw problem;
     throw errorMessage(0);
   });
   if (desk === deskUnchanged) return previous;
+  if (isTerminal && Array.isArray(desk?.visits) && Array.isArray(desk.shared_owner_ids)) {
+    for (const item of desk.visits) {
+      if (item?.eligible_owner_ids === null) item.eligible_owner_ids = desk.shared_owner_ids;
+    }
+  }
   if (!Array.isArray(desk?.visits) || (isTerminal
     ? !Array.isArray(desk.staff) || typeof desk.cadence_health?.stalled !== "boolean"
       || desk.visits.some(item => !Array.isArray(item?.eligible_owner_ids))
@@ -9753,13 +9759,13 @@ function guidePanel() {
     h("div", { id: "guide-source-context" }, guideSourceContext()),
     h("div", { id: "patient-report-focus" }, reportFocusContext()),
     form,
-    browserPhoto && photoPanel(question, true),
+    browserPhoto && localPhotoPanel(question),
     canReadPhoto && paperCheckPanel(),
     h("div", { id: "personal-answer-slot" }, planAnswerContent()),
     publicHelp,
     canReadPhoto && educationLibrary(),
     canReadPhoto && educationTopic("stroke-rehab-log", "查看中风（脑卒中）出院后康复记录", "stroke-rehabilitation-source"),
-    canReadPhoto && !browserPhoto && overview.ocr_ready && photoPanel(question, false),
+    canReadPhoto && !browserPhoto && overview.ocr_ready && photoPanel(question),
     h("div", { id: "patient-guide-history" }, visit.guide.length > 0 && guideRuns()),
   );
 }
@@ -10410,8 +10416,7 @@ function localPhotoPanel(question, reportTarget) {
   return section;
 }
 
-function photoPanel(question, local) {
-  if (local) return localPhotoPanel(question);
+function photoPanel(question) {
   const scope = patientPlanContext({ trackAction: false });
   const picker = h("input", {
     type: "file", accept: "image/jpeg,image/png,image/heic,image/heif", "aria-label": "选择资料图片",
@@ -12699,12 +12704,15 @@ function previsitTransferEvidence({ fields, rules, evidence }) {
   const labels = new Map(fields.map(field => [field.name, field.label]));
   return h("ul", {}, rules.map(rule => {
     const present = rule.present.map(name => labels.get(name)).join("、");
-    const absent = rule.absent.map(name => labels.get(name)).join("、");
+    const ask = labels.get(rule.ask);
+    const exceptions = rule.absent.filter(name => name !== rule.ask).map(name => labels.get(name));
     const sources = evidence.find(item => item.ask === rule.ask)?.sources ?? [];
-    return h("li", {}, h("p", {}, "已填「" + present + "」、缺少「" + absent
-      + "」时，可邀请患者补充「" + labels.get(rule.ask) + "」。"),
+    return h("li", {}, h("p", {}, "已填「" + present + "」、缺少「" + ask
+      + "」时，可邀请患者补充「" + ask + "」。"
+      + (exceptions.length ? "已填写「" + exceptions.join("」或「") + "」时不再补问。" : "")),
     h("ul", {}, sources.map(row => h("li", {}, row.label + " · 建议补问 " + row.missing
-      + " 次 · 已填齐 " + row.complete + " 次 · 对照无需补问 " + row.contrast + " 次"))));
+      + " 次 · 已填齐 " + row.complete + " 次 · 对照无需补问 " + row.contrast + " 次"
+      + (row.exceptions ? " · 已有其他记录，无需再问 " + row.exceptions + " 次" : "")))));
   }));
 }
 

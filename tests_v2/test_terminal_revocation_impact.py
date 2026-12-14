@@ -1,4 +1,4 @@
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 from uuid import uuid4
 
 from playwright.sync_api import expect
@@ -7,6 +7,7 @@ from test_browser import browser as browser  # noqa: PLC0414
 from test_browser import voice_browser_server
 from test_callback_case_entry import staff
 from test_desk_search import desk as desk  # noqa: PLC0414
+from test_followup_cadence import cadence as cadence  # noqa: PLC0414
 from test_patient_discharge import ORIGIN, send
 from test_staff_work_queue import publish
 
@@ -50,6 +51,53 @@ def test_revoke_rechecks_the_affected_case_set_and_allowed_replacements(desk):
         assert current["uncovered"] == len(cases) + 1
         assert send(terminal, REVOKE, {**nurse, "basis": current["basis"]}).is_success
         assert owner.get("/api/visits").status_code == 401
+
+
+def test_revoke_impact_covers_elapsed_cutoff_before_worker_records_it(cadence):
+    fields, move, scheduler = cadence
+    store = scheduler.store
+    nurse, _ = store.issue_staff("合成责任护士", "nurse")
+    relief, _ = store.issue_staff("合成接班护士", "nurse")
+    _, terminal_code = store.issue_staff("合成终端", "terminal")
+    _, doctor_code = store.issue_staff("合成医生", "doctor")
+    doctor = store.login(doctor_code)
+    fields["ends"] = fields["starts"]
+    plan = {"kind": "check-appointment", "label": "合成末日随访", "instruction": "合成随访安排",
+            "provenance": "合成签署", "contact": "010-55550123", "appointment": fields["starts"]}
+
+    def publish_schedule(owner):
+        visit = store.publish(doctor, plan, uuid4().hex, nurse=owner)["id"]
+        scheduler.sign(doctor, visit, fields)
+        return visit
+
+    due = publish_schedule(nurse)
+    superseded = publish_schedule(nurse)
+    other = publish_schedule(relief)
+    store.replace(doctor, superseded, 1, False, plan)
+    move(0, 16, 59, tick=False)
+
+    app = create_pilot_app(store.path, origin=ORIGIN)
+    account = {"account": nurse}
+    client_without_scheduler = TestClient(app, base_url=ORIGIN)
+    with closing(client_without_scheduler) as terminal:
+        assert send(terminal, "/api/login", {"code": terminal_code}).is_success
+        before_cutoff = send(terminal, PREVIEW, account).json()
+        assert (before_cutoff["assigned"], before_cutoff["uncovered"]) == (2, 0)
+        before_board = {item["id"]: item for item in terminal.get("/api/terminal").json()["visits"]}
+        assert before_board[due]["contact_due"] == 0
+
+        move(1, 0, tick=False)
+        impact = send(terminal, PREVIEW, account).json()
+        assert (impact["assigned"], impact["uncovered"]) == (1, 0)
+        assert send(terminal, REVOKE, {**account, "basis": before_cutoff["basis"]}).status_code == 409
+
+        scheduler.tick()
+        assert send(terminal, PREVIEW, account).json() == impact
+        assert send(terminal, REVOKE, {**account, "basis": impact["basis"]}).is_success
+        board = {item["id"]: item for item in terminal.get("/api/terminal").json()["visits"]}
+        assert set(board) == {due, other}
+        assert board[due]["contact_due"] == 1 and not board[due]["nurse_available"]
+        assert board[other]["contact_due"] == 1 and board[other]["nurse_available"]
 
 
 def test_terminal_rechecks_responsibility_before_and_after_the_confirmation(browser, tmp_path):

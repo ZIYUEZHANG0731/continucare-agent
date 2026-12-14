@@ -23,9 +23,14 @@ class _Vote(NamedTuple):
 class _Rule(NamedTuple):
     present: Role
     ask: Role
+    excluded: Role | None = None
+
+    @property
+    def absent(self) -> tuple[Role, ...]:
+        return (self.ask, self.excluded) if self.excluded else (self.ask,)
 
     def applies(self, shape: int) -> bool:
-        return bool(shape & _BITS[self.present]) and not (shape & _BITS[self.ask])
+        return bool(shape & _BITS[self.present]) and not any(shape & _BITS[role] for role in self.absent)
 
     def overlaps(self, other: "_Rule") -> bool:
         return any(self.applies(shape) and other.applies(shape) for shape in range(1, 1 << len(ROLES)))
@@ -44,15 +49,24 @@ def _consistent(rule: _Rule, votes: list[_Vote]) -> bool:
 
 
 def _sources(rule: _Rule, votes: list[_Vote]) -> list[dict]:
+    trigger, ask = _BITS[rule.present], _BITS[rule.ask]
+    exception = trigger | _BITS[rule.excluded] if rule.excluded else None
+    categories = ("missing", "complete", "contrast")
+    if exception is not None:
+        categories += ("exceptions",)
     counts = {}
     for vote in votes:
         if rule.applies(vote.shape):
             category = "missing"
-        elif vote.choice == "complete" and bool(vote.shape & _BITS[rule.present]) == bool(vote.shape & _BITS[rule.ask]):
-            category = "complete" if vote.shape & _BITS[rule.present] else "contrast"
+        elif vote.choice != "complete":
+            continue
+        elif vote.shape == exception:
+            category = "exceptions"
+        elif bool(vote.shape & trigger) == bool(vote.shape & ask):
+            category = "complete" if vote.shape & trigger else "contrast"
         else:
             continue
-        tally = counts.setdefault(vote.specialty, {"missing": 0, "complete": 0, "contrast": 0})
+        tally = counts.setdefault(vote.specialty, dict.fromkeys(categories, 0))
         tally[category] += vote.votes
     return [{"specialty": code, "label": PROFILES[code].label, **tally}
             for code, tally in counts.items() if all(tally.values())]
@@ -61,10 +75,11 @@ def _sources(rule: _Rule, votes: list[_Vote]) -> list[dict]:
 def _policy(profile: Specialty, votes: list[_Vote]) -> dict:
     training = [v for v in votes if v.specialty != profile.code]
     candidates = {}
-    for trigger, ask in permutations(ROLES, 2):
-        rule = _Rule(trigger, ask)
-        if _consistent(rule, training) and len(sources := _sources(rule, training)) >= 2:
-            candidates[rule] = sources
+    for trigger, ask, other in permutations(ROLES):
+        for rule in (_Rule(trigger, ask), _Rule(trigger, ask, other)):
+            if _consistent(rule, training) and len(sources := _sources(rule, training)) >= 2:
+                candidates[rule] = sources
+                break
 
     names = {field.role: field.name for field in profile.fields}
     rules, evidence = [], []
@@ -73,7 +88,8 @@ def _policy(profile: Specialty, votes: list[_Vote]) -> dict:
             continue
         if not _consistent(rule, votes):
             continue
-        rules.append({"present": [names[rule.present]], "absent": [names[rule.ask]], "ask": names[rule.ask]})
+        rules.append({"present": [names[rule.present]], "absent": [names[role] for role in rule.absent],
+                      "ask": names[rule.ask]})
         evidence.append({"ask": names[rule.ask], "sources": sources})
     return {"fields": [{"name": field.name, "label": field.label} for field in profile.fields],
             "rules": rules, "evidence": evidence}

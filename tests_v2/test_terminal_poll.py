@@ -197,3 +197,31 @@ def test_terminal_poll_does_not_store_precommit_board_when_version_changes_durin
         assert len(calls) == 2
         assert read_again(api, fresh).status_code == 304
         assert len(calls) == 2
+
+
+def test_terminal_shared_roster_and_legacy_validators_do_not_cross(terminal_desk, monkeypatch):
+    store, terminal, *_, calls = terminal_desk
+    monkeypatch.setattr(FollowupCadence, "tick", lambda cadence: None)
+    shared = {"X-Continu-Roster": "shared"}
+    with TestClient(create_pilot_app(store.path, origin=ORIGIN, terminal_gzip_level=1), base_url=ORIGIN) as api:
+        opened(api, terminal)
+        legacy = api.get(TERMINAL)
+        expected = legacy.json()["visits"][0]["eligible_owner_ids"]
+        compact = api.get(TERMINAL, headers={**shared, "If-None-Match": legacy.headers["etag"]})
+        assert compact.status_code == 200
+        assert compact.headers["etag"] != legacy.headers["etag"]
+        assert "X-Continu-Roster" in compact.headers["vary"]
+        assert compact.json()["shared_owner_ids"] == expected
+        assert compact.json()["visits"] == [{**legacy.json()["visits"][0], "eligible_owner_ids": None}]
+        conditional = {**shared, "If-None-Match": compact.headers["etag"]}
+        count = len(calls)
+        assert api.get(TERMINAL, headers=conditional).status_code == 304
+        assert len(calls) == count
+        restored = read_again(api, compact)
+        assert restored.status_code == 200
+        assert "shared_owner_ids" not in restored.json()
+        assert restored.json()["visits"] == legacy.json()["visits"]
+        extra, _ = store.issue_staff("新增合成护士", "nurse")
+        refreshed = api.get(TERMINAL, headers=conditional)
+        assert refreshed.status_code == 200
+        assert refreshed.json()["shared_owner_ids"] == sorted([*expected, extra])

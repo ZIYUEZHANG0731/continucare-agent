@@ -259,6 +259,17 @@ GUIDE_REFERENCE_FIELDS = {"evidence_run": 36, "evidence_card": 60}
 PATIENT_PLAN_SCOPE = re.compile(r"复诊|预约|报到|出院(?:小结|须知|说明)")
 PATIENT_CLAUSE = re.compile(r"[，,；;。\r\n]")
 PATIENT_CONDITION = re.compile(r"如果|要是|万一|假如")
+PATIENT_PREVISIT_RECALL_SCOPE = re.compile(
+    r"(?:请问[，,]?|我想问问?[，,]?)?(?:(?:医生|大夫)(?:上一次|上一回|上次|上回)(?:复诊|接诊|看诊)?"
+    r"|(?:上一次|上一回|上次|上回)(?:(?:复诊|接诊|看诊)(?:的?(?:医生|大夫))?|医生|大夫))"
+)
+PATIENT_PREVISIT_RECALL_REQUEST = re.compile(
+    r"(?:(?:有)?(?:说|签署|签|确认|交代|嘱咐|留)(?:了|过)?(?:些|点)?(?:什么|哪些(?:事项)?|啥(?:事)?)"
+    r"|怎么(?:说|交代|嘱咐)的?|(?:有)?(?:说|交代|嘱咐|让|叫|要求|提醒)[^，。？！?!]{0,17}"
+    r"带(?:什么|哪些(?:东西|资料|材料)?|啥))(?:来着|吗|呢)?"
+)
+PATIENT_PREVISIT_RECALL_NEGATION = re.compile(r"不是|不想问|不用问|不需要带|不用带|无需带|别带|不要带")
+NO_PREVISIT_RECALL = "当前没有可核对的上次复诊确认事项。"
 PATIENT_LOCAL_GUIDE_CARDS = {
     "copy-medical-records", "community-followup", "home-bp-recording", "home-glucose-recording", "wound-observation-recording",
     "home-temperature-recording",
@@ -369,8 +380,17 @@ def _patient_public_guide(question: str, today: date, release: Release, *, refer
     return len(topics) == 1 and bool(process_cards.intersection(topics))
 
 
+def _asks_previsit_recall(question: str) -> bool:
+    text = re.sub(r"\s+", "", question).strip("，。？！?!、")
+    scope = PATIENT_PREVISIT_RECALL_SCOPE.match(text)
+    return (scope is not None and PATIENT_PREVISIT_RECALL_REQUEST.fullmatch(text[scope.end():]) is not None
+            and not PATIENT_PREVISIT_RECALL_NEGATION.search(text) and not describes_symptom(question))
+
+
 def _split_plan_questions(question: str, today: date, release: Release) -> list[str]:
     def plan_intent(text: str) -> str:
+        if _asks_previsit_recall(text):
+            return "previsit_recall"
         if callback_history_question(text) or callback_history_followup(text):
             return "callback_history"
         if callback_question(text):
@@ -1361,6 +1381,9 @@ def create_pilot_app(
             active_report: str | date | None = report_id or None
             focused_report = report_focus
             for i, part in enumerate(parts[:MAX_QUESTIONS]):
+                if _asks_previsit_recall(part):
+                    results[i] = {"answer": NO_PREVISIT_RECALL, "previsit_memory": None}
+                    continue
                 if wording := callback_history_question(part):
                     if window := callback_history_day(wording, today):
                         callback_history[i] = window
@@ -1450,10 +1473,29 @@ def create_pilot_app(
                         "callback_history": {"day": day.isoformat(), "period": period, "attempts": attempts,
                                              **({"hours": CALLBACK_HISTORY_HOURS[period]} if period != "day" else {})},
                     }
+
+            def include_previsit_memory(result: dict) -> dict:
+                pending = [reply for reply in result.get("replies", [result]) if "previsit_memory" in reply]
+                if not pending:
+                    return result
+                previous = previsit.recall(value, visit_id, revision)
+                for reply in pending:
+                    if not previous:
+                        reply.pop("previsit_memory")
+                        continue
+                    reply["answer"] = previous["text"]
+                    reply["previsit_memory"] = {key: item for key, item in previous.items() if key != "text"}
+                    reply["source"] = " · ".join((
+                        "上次复诊确认的事项", previous["appointment"], previous["specialty_label"], previous["author"],
+                    ))
+                return result
+
             if results and len(results) == len(parts):
                 if len(facts := [value for value in results.values() if value]) == 1:
-                    return facts[0]
-                return {"replies": [{"question": parts[i], **result} for i, result in sorted(results.items()) if result]}
+                    return include_previsit_memory(facts[0])
+                return include_previsit_memory({
+                    "replies": [{"question": parts[i], **result} for i, result in sorted(results.items()) if result]
+                })
             if _propose_check(question, template) is not None:
                 return {"answer": None}
             guide_only = {
@@ -1517,7 +1559,7 @@ def create_pilot_app(
             visible_cards = {card["reference"] for reply in replies for card in reply.get("citations", ())}
             if context and continued_cards and set(continued_cards) == visible_cards == {context.card_id}:
                 response["continued_reference"] = context.card_id
-            return response
+            return include_previsit_memory(response)
 
         return JSONResponse(await run_in_threadpool(answer))
 
@@ -1592,15 +1634,15 @@ def create_pilot_app(
                                 _integer(fields["revision"]), _integer(fields["version"]), assignment=fields["assignment"])
         return JSONResponse({"saved": True})
 
-    def terminal_response(value: str, condition: str) -> Response:
+    def terminal_response(value: str, condition: str, compact_roster: bool) -> Response:
         before = None
         if terminal_poll:
             if condition:
                 observed = hospital.appointment_observation() if hospital else None
-                if tag := terminal_poll.unchanged(value, condition, observed):
+                if tag := terminal_poll.unchanged(value, condition, observed, compact_roster=compact_roster):
                     return Response(status_code=304, headers={"ETag": tag})
             before = terminal_poll.version()
-        status = store.terminal_status(value, namespace)
+        status = store.terminal_status(value, namespace, compact_roster=compact_roster)
         actor = status.pop("terminal_account")
         status["hospital_configured"] = hospital is not None
         status["hospital_appointment_read"] = hospital.appointment_observation() if hospital else None
@@ -1615,6 +1657,8 @@ def create_pilot_app(
             None if push is None else (push["stalled"], push["last_scan"] if push["stalled"] else None,
                                        push["unconfirmed_attempts"], push["gone_attempts"], push["observation_minutes"]),
         ]
+        if compact_roster:
+            snapshot.append(status["shared_owner_ids"])
         response = conditional_json(status, condition, snapshot)
         if terminal_poll:
             terminal_poll.remember(actor, before, status, response.headers["ETag"])
@@ -1639,13 +1683,15 @@ def create_pilot_app(
     async def team_terminal(request: Request) -> Response:
         condition = ",".join(request.headers.getlist("if-none-match"))
         value = token(request)
-        if not terminal_gzip_level or request.method != "GET":
-            return await run_in_threadpool(terminal_response, value, condition)
+        compact_roster = request.headers.get("X-Continu-Roster") == "shared"
         accept_encoding = ",".join(request.headers.getlist("accept-encoding"))
 
         def encode() -> Response:
-            response = terminal_response(value, condition)
-            return terminal_content_encoding(response, accept_encoding, terminal_gzip_level)
+            response = terminal_response(value, condition, compact_roster)
+            response.headers.add_vary_header("X-Continu-Roster")
+            if terminal_gzip_level and request.method == "GET":
+                return terminal_content_encoding(response, accept_encoding, terminal_gzip_level)
+            return response
 
         return await run_in_threadpool(encode)
 
@@ -2433,6 +2479,10 @@ def create_pilot_app(
         if mode == "local" and (notice := education_urgent_notice(question)) is not None:
             await run_in_threadpool(store.require_patient, value, visit, revision)
             return JSONResponse(_patient_guide(local.inquire(question, safety_notice=notice, allow_model=False)))
+        if (mode == "local" and PATIENT_PREVISIT_RECALL_SCOPE.search(re.sub(r"\s+", "", question))
+                and any(_asks_previsit_recall(part) for part in _split_plan_questions(question, local_day(), local.release))):
+            await run_in_threadpool(store.require_patient, value, visit, revision)
+            raise WorkflowError(400, "请在随访助手查询上次复诊确认的事项。")
 
         def execute():
             template = store.require_patient(value, visit, revision)

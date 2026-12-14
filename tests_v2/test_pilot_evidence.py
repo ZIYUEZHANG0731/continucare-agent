@@ -2,12 +2,14 @@ import json
 import re
 from base64 import urlsafe_b64decode
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from threading import Event
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from starlette.testclient import TestClient
 from test_clinical_rag import FOLLOWUP_QUOTE, HOSPITAL_QUOTE, bundle, doc, followup
+from test_clinical_rag import expire_pressure_reference as expire_pressure_reference  # noqa: PLC0414
 from test_followup_cadence import amend, report, status
 from test_followup_cadence import cadence as cadence  # noqa: PLC0414 — shared clock fixture
 from test_followup_cadence import team_on_controlled_clock as team_on_controlled_clock  # noqa: PLC0414
@@ -15,7 +17,7 @@ from test_followup_team import nurse_checkin_action, reassign
 from test_followup_team import team as team  # noqa: PLC0414 — shared case fixture
 from test_patient_discharge import ORIGIN, send
 
-from continucare_v2 import pilot_evidence
+from continucare_v2 import clinical_rag, pilot_evidence
 from continucare_v2.knowledge import RELEASE
 from continucare_v2.pilot import create_pilot_app
 
@@ -199,6 +201,147 @@ def test_doctor_multi_topic_evidence_preserves_sources_and_discards_failed_read(
     assert chart_pressure not in str(recovered)
     assert sorted(calls[-2:]) == ["followup", "record"]
     assert patient.get(path + "/checkins").json()["entries"][0]["reply"] is None
+
+
+def test_doctor_single_topic_reads_only_matching_chart_when_reference_expires(
+    evidence_case, expire_pressure_reference, monkeypatch,
+):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    chart = "合成病历家庭血压记录已核对。"
+    values["record"] = (200, bundle(
+        doc(chart, subject="TEST-A"), doc(HOSPITAL_QUOTE, subject="TEST-A", identifier="unrelated-chart"),
+    ))
+    url = path + "/evidence"
+    result = send(doctor, url, {**fields, "question": "查一下病历里记录的家庭血压"})
+    assert result.is_success, result.text
+    payload = result.json()
+    lanes = sources(payload)
+    assert [citation["text"] for citation in lanes["record"]["citations"]] == [chart]
+    assert lanes["knowledge"] == {"kind": "knowledge", "state": "empty", "citations": []}
+    assert calls == ["record"]
+
+    reread = send(doctor, url, {
+        **fields, "question": "再查一次原文", "continuation": payload["continuation"],
+    })
+    assert reread.is_success, reread.text
+    assert sources(reread.json())["record"] == lanes["record"] and calls == ["record", "record"]
+    definition = send(doctor, url, {**fields, "question": "家庭血压代表什么？"})
+    assert definition.is_success, definition.text
+    assert all(not lane["citations"] for lane in definition.json()["sources"])
+
+    chart_only = send(doctor, url, {**fields, "question": "别查本次患者近况，只查病历里记录的家庭血压。"})
+    assert chart_only.is_success, chart_only.text
+    assert sources(chart_only.json()) == {"record": lanes["record"]}
+    assert calls == ["record", "record", "record"]
+
+    release = clinical_rag.CLINICAL_RELEASE
+    monkeypatch.setattr(clinical_rag, "CLINICAL_RELEASE", replace(
+        release, cards=tuple(card for card in release.cards if card.id != expire_pressure_reference.id),
+    ))
+    removed = send(doctor, url, {
+        **fields, "question": "再查一次原文", "continuation": payload["continuation"],
+    })
+    assert removed.is_success, removed.text
+    assert removed.json()["sources"] == [] and calls == ["record", "record", "record"]
+
+
+@pytest.mark.parametrize("public", [False, True])
+def test_doctor_grouped_citations_keep_independent_hospital_source_when_reference_expires(
+    evidence_case, expire_pressure_reference, public,
+):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    chart = "合成病历家庭血压记录已核对。"
+    survey = "合成随访问卷记录了患者的自测血糖。"
+    values["record"] = (200, bundle(doc(chart, subject="TEST-A"),
+                                   doc(survey, subject="TEST-A", identifier="wrong-source-sugar")))
+    values["followup"] = (200, bundle(followup(survey, subject="TEST-A"),
+                                     followup(chart, subject="TEST-A", identifier="wrong-source-pressure")))
+    question = "查病历里的血压，随访问卷里的血糖"
+    if public:
+        question += "，另外看医学知识。"
+    response = send(doctor, path + "/evidence", {**fields, "question": question})
+    assert response.is_success, response.text
+    pressure, glucose = response.json()["topic_groups"]
+    assert (pressure["topic"], glucose["topic"]) == ("home-bp", "glucose-log")
+    chart_lanes, survey_lanes = sources(pressure), sources(glucose)
+    assert list(chart_lanes) == (["record", "knowledge"] if public else ["record"])
+    assert list(survey_lanes) == (["followup", "knowledge"] if public else ["followup"])
+    assert [citation["text"] for citation in chart_lanes["record"]["citations"]] == [chart]
+    assert [citation["text"] for citation in survey_lanes["followup"]["citations"]] == [survey]
+    if public:
+        assert chart_lanes["knowledge"] == {"kind": "knowledge", "state": "empty", "citations": []}
+        [public_citation] = survey_lanes["knowledge"]["citations"]
+        assert ":glucose-log:" in public_citation["reference"]
+    assert expire_pressure_reference.summary not in response.text
+    assert sorted(calls) == ["followup", "record"]
+
+
+@pytest.mark.parametrize("connector, qualifier", [("和", ""), ("与", "读数"), ("和", "的原值")])
+def test_doctor_can_bind_bare_indicators_to_their_separate_sources_without_a_comma(evidence_case, connector, qualifier):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    chart = "合成病历里，家庭血压已登记。"
+    survey = "合成随访问卷里，糖化血红蛋白 7.0%。"
+    values["record"] = (200, bundle(doc(chart, subject="TEST-A"),
+                                   doc(survey, subject="TEST-A", identifier="wrong-source-a1c")))
+    values["followup"] = (200, bundle(followup(survey, subject="TEST-A"),
+                                     followup(chart, subject="TEST-A", identifier="wrong-source-pressure")))
+    question = "查病历里的血压" + connector + "随访问卷里的糖化血红蛋白" + qualifier
+    request = {**fields, "question": question}
+    for _ in range(2):
+        calls.clear()
+        response = send(doctor, path + "/evidence", request)
+        assert response.is_success, response.text
+        payload = response.json()
+        pressure, a1c = payload["topic_groups"]
+        assert (pressure["topic"], a1c["topic"]) == ("home-bp", "a1c")
+        chart_lanes, survey_lanes = sources(pressure), sources(a1c)
+        assert list(chart_lanes) == ["record"] and list(survey_lanes) == ["followup"]
+        assert [citation["text"] for citation in chart_lanes["record"]["citations"]] == [chart]
+        assert [citation["text"] for citation in survey_lanes["followup"]["citations"]] == [survey]
+        assert sorted(calls) == ["followup", "record"]
+        request["continuation"] = payload["continuation"]
+
+
+def test_doctor_shared_sources_keep_the_indicator_after_both_source_names(evidence_case):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    chart = "合成病历家庭血压记录已核对。"
+    survey = "合成随访问卷家庭血压记录已核对。"
+    values["record"] = (200, bundle(doc(chart, subject="TEST-A")))
+    values["followup"] = (200, bundle(followup(survey, subject="TEST-A")))
+    response = send(doctor, path + "/evidence", {
+        **fields, "question": "看病历和随访问卷里的血压，另外看家庭血糖的医学依据。",
+    })
+    assert response.is_success, response.text
+    pressure, glucose = response.json()["topic_groups"]
+    assert (pressure["topic"], glucose["topic"]) == ("home-bp", "glucose-log")
+    pressure_lanes = sources(pressure)
+    assert list(pressure_lanes) == ["record", "followup"] and list(sources(glucose)) == ["knowledge"]
+    assert [c["text"] for c in pressure_lanes["record"]["citations"]] == [chart]
+    assert [c["text"] for c in pressure_lanes["followup"]["citations"]] == [survey]
+    assert sorted(calls) == ["followup", "record"]
+
+
+def test_doctor_does_not_read_unfiltered_hospital_data_for_a_removed_topic(evidence_case, monkeypatch):
+    (_, _, doctor, _, path, *_), fields, values, calls, *_ = evidence_case
+    url = path + "/evidence"
+    chart = "合成病历家庭血压记录已核对。"
+    values["record"] = (200, bundle(doc(chart, subject="TEST-A")))
+    initial = send(doctor, url, {**fields, "question": "查病历里的血压，随访问卷里的血糖"})
+    assert initial.is_success
+    chart_group, _ = initial.json()["topic_groups"]
+    assert [c["text"] for c in sources(chart_group)["record"]["citations"]] == [chart]
+    calls.clear()
+    release = clinical_rag.CLINICAL_RELEASE
+    monkeypatch.setattr(clinical_rag, "CLINICAL_RELEASE", replace(
+        release, cards=tuple(card for card in release.cards if card.id != "home-bp"),
+    ))
+    response = send(doctor, url, {
+        **fields, "question": "前者的原文", "continuation": initial.json()["continuation"],
+    })
+    assert response.is_success, response.text
+    [group] = response.json()["topic_groups"]
+    assert group["topic"] == "home-bp" and group["sources"] == []
+    assert calls == [] and chart not in response.text
 
 
 @pytest.mark.parametrize(("question", "card_id"), [

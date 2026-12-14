@@ -163,9 +163,18 @@ class Previsit:
     def read(self, token: str, visit: str) -> dict:
         return self.continuity.read_with_replacement(lambda lookup: self._read(token, visit, lookup))
 
-    def _read(self, token: str, visit: str, lookup: ReplacementLookup) -> dict:
+    def recall(self, token: str, visit: str, revision: int) -> dict | None:
+        return self.continuity.read_with_replacement(
+            lambda lookup: self._read(token, visit, lookup, recall_revision=revision)
+        )["previous"]
+
+    def _read(self, token: str, visit: str, lookup: ReplacementLookup, *, recall_revision: int | None = None) -> dict:
         with self.store.tx() as db:
-            actor, plan, bound, current = self._current(db, token, visit, ("patient", "doctor"))
+            actor, plan, bound, current = self._current(
+                db, token, visit, "patient" if recall_revision is not None else ("patient", "doctor")
+            )
+            if recall_revision is not None:
+                self.store._plan_open(plan, recall_revision)
             doctor = actor["role"] == "doctor"
             linked = self.continuity.linked_specialty(db, visit)
             profile: Specialty = current["profile"] if current else PROFILES[linked or LEGACY_SPECIALTY]
@@ -184,6 +193,8 @@ class Previsit:
             if older and older[0]["intake"].get("remember") == "1" and older[0]["signed"]["carry"]:
                 previous = {**scope, **{key: history[0][key] for key in ("round", "version", "at", "appointment", "author")},
                             "text": older[0]["signed"]["carry"]}
+            if recall_revision is not None:
+                return {"previous": previous}
             signed = current.get("signed") if current else None
             cadence = None
             if signed:

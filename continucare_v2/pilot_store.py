@@ -1795,11 +1795,16 @@ class PilotStore:
 
     @staticmethod
     def _terminal_visits(
-        db: sqlite3.Connection, today: str, *, search: DeskSearch | None = None, owner: str = "",
+        db: sqlite3.Connection, now: datetime, *, search: DeskSearch | None = None, revoking: str = "",
     ) -> list[dict]:
         match = "v.id GLOB :desk_prefix AND " if search else ""
-        if owner:
+        pending_revocation_cutoffs = ""
+        if revoking:
             match += "(v.doctor_id=:owner OR v.nurse_id=:owner) AND "
+            pending_revocation_cutoffs = """
+                      OR EXISTS (SELECT 1 FROM followup_cadence_pending_slots s
+                                 WHERE s.visit_id=v.id AND s.cutoff_at<=:at)
+            """
         return [dict(row) for row in db.execute(
             f"""SELECT v.id,p.appointment,v.invitation_at,v.patient_opened_at,v.withdrawn,
                           bkp.evidence_through AS recovery_at,
@@ -1834,13 +1839,12 @@ class PilotStore:
                             WHERE w.visit_id=v.id AND w.kind='trend' AND w.closed_at IS NULL) AS trend_due,
                           n.revoked_at IS NULL AND (b.visit_id IS NULL OR sn.account_id IS NOT NULL) AS nurse_available,
                           d.revoked_at IS NULL AND (b.visit_id IS NULL OR sd.account_id IS NOT NULL) AS doctor_available,
-                          (SELECT json_group_array(r.account_id) FROM staff_roles r JOIN accounts a ON a.id=r.account_id
-                            WHERE r.kind IN ('doctor','nurse') AND a.revoked_at IS NULL AND (
-                              b.visit_id IS NULL OR EXISTS (
+                          CASE WHEN b.visit_id IS NOT NULL THEN (
+                            SELECT json_group_array(r.account_id) FROM staff_roles r JOIN accounts a ON a.id=r.account_id
+                            WHERE r.kind IN ('doctor','nurse') AND a.revoked_at IS NULL AND EXISTS (
                                 SELECT 1 FROM hospital_followup_scope s
                                 WHERE s.account_id=a.id AND s.namespace=b.namespace AND s.subject=b.subject
-                              )
-                           )) AS eligible_owner_ids,
+                            )) END AS eligible_owner_ids,
                           (SELECT a.action FROM actions a WHERE a.visit_id=v.id AND a.revision=v.revision
                             AND a.action IN ('ask','answer','withdraw') ORDER BY a.sequence DESC LIMIT 1) AS last_action,
                           (SELECT max(a.occurred_at) FROM actions a WHERE a.visit_id=v.id AND a.revision=v.revision
@@ -1862,17 +1866,20 @@ class PilotStore:
                    WHERE {match}((NOT v.withdrawn AND p.appointment>=:today) OR last_action='ask'
                       OR unread_checkins>0 OR referred_checkins>0 OR contact_due>0 OR trend_due>0 OR bkp.visit_id IS NOT NULL
                       OR rebooking_phase IS NOT NULL OR ortho_pending IS NOT NULL
-                      OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id))
+                      OR EXISTS (SELECT 1 FROM followup_appointment_notice_pending n WHERE n.visit_id=v.id)
+                      {pending_revocation_cutoffs})
                    ORDER BY (nurse_available AND doctor_available), escalated DESC, p.appointment, v.created_at, v.id""",
-            {"today": today, "desk_prefix": search.prefix if search else "", "owner": owner},
+            {"today": clinic_date(now).isoformat(), "at": stamp(now),
+             "desk_prefix": search.prefix if search else "", "owner": revoking},
         )]
 
-    def terminal_status(self, token: str, namespace: str = "", *, search: DeskSearch | None = None) -> dict:
+    def terminal_status(
+        self, token: str, namespace: str = "", *, search: DeskSearch | None = None, compact_roster: bool = False,
+    ) -> dict:
         with self.tx() as db:
             actor = self._actor(db, token, "terminal")
             at = utc_now()
             now = datetime.fromisoformat(at)
-            today = now.astimezone(SHANGHAI).date().isoformat()
             people = [dict(row) for row in db.execute(
                 """SELECT a.id,a.label,r.kind AS role,a.revoked_at IS NOT NULL AS revoked,coalesce(v.version,0) AS scope_version,
                           (SELECT count(*) FROM hospital_followup_scope s WHERE s.account_id=a.id) AS scope_count
@@ -1880,14 +1887,19 @@ class PilotStore:
                    LEFT JOIN hospital_scope_versions v ON v.account_id=a.id
                    WHERE r.kind IN ('doctor','nurse') ORDER BY a.label,a.id"""
             )]
-            events = self._terminal_visits(db, today, search=search)
+            shared_owner_ids = sorted(person["id"] for person in people if not person["revoked"])
+            events = self._terminal_visits(db, now, search=search)
             threshold = now - timedelta(hours=24)
             for row in events:
                 if row["ortho_pending"]:
                     row["previsit_specialty"] = PROFILES[row["ortho_pending"]].label
                     row["ortho_pending"] = True
                 row["owner_unavailable"] = not (row["nurse_available"] and row["doctor_available"])
-                row["eligible_owner_ids"] = sorted(json.loads(row["eligible_owner_ids"]))
+                eligible = row["eligible_owner_ids"]
+                if eligible is not None:
+                    row["eligible_owner_ids"] = sorted(json.loads(eligible))
+                elif not compact_roster:
+                    row["eligible_owner_ids"] = shared_owner_ids.copy()
                 if row.pop("recovery_at") and (review := self._recovery_review(db, row["id"])):
                     row["recovery"] = {key: review[key] for key in ("captured_at", "basis", "decision", "ready", "archive")}
                 question_at = row["last_question_at"]
@@ -1901,9 +1913,12 @@ class PilotStore:
             _group_staff_queue(events, "terminal")
             last_tick = tick["last_tick_at"] if tick else None
             stalled = last_tick is None or now - datetime.fromisoformat(last_tick) > timedelta(seconds=90)
-            return {"terminal_account": actor["id"], "as_of": at, "staff": people, "visits": events,
-                    "scope_basis": self._roster_basis(db, namespace),
-                    "cadence_health": {"last_tick": last_tick, "stalled": stalled}}
+            status = {"terminal_account": actor["id"], "as_of": at, "staff": people, "visits": events,
+                      "scope_basis": self._roster_basis(db, namespace),
+                      "cadence_health": {"last_tick": last_tick, "stalled": stalled}}
+            if compact_roster:
+                status["shared_owner_ids"] = shared_owner_ids
+            return status
 
     def _revocation_impact(self, db: sqlite3.Connection, account: str) -> dict:
         person = db.execute(
@@ -1917,10 +1932,13 @@ class PilotStore:
             """SELECT r.account_id FROM staff_roles r JOIN accounts a ON a.id=r.account_id
                WHERE r.kind=? AND r.account_id<>? AND a.revoked_at IS NULL""", (role, account),
         )}
-        cases = sorted(
-            (item["id"], item[role + "_basis"], others.isdisjoint(json.loads(item["eligible_owner_ids"])))
-            for item in self._terminal_visits(db, local_day().isoformat(), owner=account)
-        )
+        now = datetime.fromisoformat(utc_now())
+        cases = []
+        for item in self._terminal_visits(db, now, revoking=account):
+            eligible = item["eligible_owner_ids"]
+            missing = not others if eligible is None else others.isdisjoint(json.loads(eligible))
+            cases.append((item["id"], item[role + "_basis"], missing))
+        cases.sort()
         basis = hashlib.sha256(json.dumps([account, cases]).encode()).hexdigest()
         return {"assigned": len(cases), "uncovered": sum(missing for _, _, missing in cases), "basis": basis}
 

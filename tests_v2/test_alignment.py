@@ -4,7 +4,10 @@ from threading import Event
 from uuid import uuid4
 
 import pytest
+from playwright.sync_api import expect
 from starlette.testclient import TestClient
+from test_browser import browser as browser  # noqa: PLC0414
+from test_browser import voice_browser_server
 
 from continucare_v2.alignment import CompatibleFocus, compare, source_lines
 from continucare_v2.pilot import create_pilot_app
@@ -56,6 +59,76 @@ def clinic(tmp_path):
     _, staff_key = db.coordinator("核验协调员")
     _, other_key = db.coordinator("其他协调员")
     return file, staff_key, other_key
+
+
+@pytest.mark.parametrize(("role", "heading"), [
+    ("patient", "合成医护随访"), ("nurse", "今日随访"),
+    ("doctor", "复诊与转交"), ("terminal", "医院随访终端"),
+])
+def test_comparison_without_eligible_visits_returns_to_role_workspace(browser, tmp_path, role, heading):
+    store = PilotStore(tmp_path / "clinic.sqlite")
+    _, doctor_key = store.issue_staff("合成医生", "doctor")
+    nurse_id, nurse_key = store.issue_staff("合成护士", "nurse")
+    _, terminal_key = store.issue_staff("合成医院终端", "terminal")
+    visit = store.publish(store.login(doctor_key), {
+        "label": "合成医护随访", "kind": "check-appointment", "appointment": PLAN_DAY.isoformat(),
+        "instruction": PLAN, "provenance": "合成签署", "contact": "合成人工渠道",
+    }, uuid4().hex, nurse=nurse_id)["id"]
+    invitation = store.release_invitation(store.login(nurse_key), visit, 1, uuid4().hex)
+    code = {"patient": invitation, "nurse": nurse_key, "doctor": doctor_key, "terminal": terminal_key}[role]
+
+    with voice_browser_server(store.path, None) as url, browser.new_context() as context:
+        page = context.new_page()
+        page.goto(url + "/comparison?case=" + visit)
+        page.get_by_label("工作区访问码").fill(code)
+        page.get_by_role("button", name="打开工作区").click()
+        expect(page.get_by_role("button", name="退出", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name="签发并生成访问码")).to_have_count(0, timeout=1000)
+        page.get_by_role("link", name="返回随访工作区").click()
+        expect(page).to_have_url(url + "/preparation")
+        expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+
+
+def test_coordinator_can_issue_a_plan_and_answer_the_patient_comparison(browser, clinic):
+    database, coordinator_key, _ = clinic
+    with (
+        voice_browser_server(database, None) as url,
+        browser.new_context() as coordinator,
+        browser.new_context() as patient,
+    ):
+        desk = coordinator.new_page()
+        desk.goto(url + "/comparison")
+        desk.get_by_label("工作区访问码").fill(coordinator_key)
+        desk.get_by_role("button", name="打开工作区").click()
+        desk.get_by_label("患者称呼或院内代号").fill("合成对照患者")
+        desk.get_by_label("复诊日期").fill(PLAN_DAY.isoformat())
+        desk.get_by_label("已核对的安排原文").fill(PLAN)
+        desk.get_by_label("签发依据").fill("合成门诊台账")
+        desk.get_by_label("人工联系渠道和接听时段").fill("合成人工渠道")
+        desk.get_by_role("button", name="签发并生成访问码").click()
+        desk.get_by_text("查看此患者的访问码", exact=True).click()
+
+        page = patient.new_page()
+        page.goto(url + "/comparison")
+        page.get_by_label("工作区访问码").fill(desk.locator("code").inner_text())
+        page.get_by_role("button", name="打开工作区").click()
+        page.get_by_role("button", name="加入新材料").click()
+        page.get_by_label("材料标题").fill("合成改期通知")
+        page.get_by_label("材料日期").fill(local_day().isoformat())
+        page.get_by_label("相关原文").fill(NEW)
+        page.get_by_role("button", name="放到一起对照").click()
+        page.get_by_role("button", name="整理一个核对问题").click()
+        page.get_by_role("button", name="确认并发出").click()
+        expect(page.get_by_text("等待协调员", exact=True)).to_be_visible()
+
+        desk.reload()
+        desk.get_by_label("核对依据", exact=True).fill("合成门诊台账")
+        desk.get_by_label("给患者的说明").fill("复诊按原安排。")
+        desk.get_by_role("button", name="确认仍沿用，并回执").click()
+        expect(desk.get_by_role("region", name="核对回执")).to_contain_text("复诊按原安排。")
+        page.reload()
+        page.get_by_role("button", name="我已收到").click()
+        expect(page.get_by_role("region", name="核对回执")).to_contain_text("患者已收悉")
 
 
 def test_comparison_is_extractive_and_provider_only_sees_facet_codes():

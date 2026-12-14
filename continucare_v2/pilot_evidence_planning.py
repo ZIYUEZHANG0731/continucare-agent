@@ -19,7 +19,7 @@ SOURCE_SLOTS = 8
 SOURCE_RESERVE = 2
 PLAN_PROMPT = (
     "Prioritize one additional authorized evidence read after a transient outage. "
-    "Use the number of pending requirements, then consider clinical record before questionnaire. "
+    "Choose a candidate covering the highest number of pending requirements. "
     'Return exactly one JSON object, {"retry":"record"} or {"retry":"followup"}, using only the given candidates.'
 )
 REVIEW_PROMPT = (
@@ -127,7 +127,10 @@ class EvidencePlanning:
         receipts = []
         if len(leaders) > 1 and self.planner:
             choice = await self._pick(self.planner, PLAN_PROMPT, outcomes, candidates, model_deadline)
-            receipts.append("planner:used" if choice == priority else "planner:rejected" if choice else "planner:fallback")
+            proposed: RecordKind | None = next((kind for kind in leaders if kind == choice), None)
+            receipts.append("planner:used" if proposed else "planner:rejected" if choice else "planner:fallback")
+            if proposed:
+                priority = proposed
         if len(candidates) > 1 and self.reviewer:
             choice = await self._pick(self.reviewer, REVIEW_PROMPT, {**outcomes, "suggested": priority},
                                       (*candidates, ""), model_deadline)

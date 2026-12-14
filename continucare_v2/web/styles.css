@@ -15,12 +15,10 @@
   --control-radius: 10px;
   --rail: #eef1e9;
   --focus: #35775e;
-  --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
   --space-lg: 16px;
   --space-xl: 24px;
-  --space-xxl: 32px;
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   font-synthesis: none;
   color: var(--ink);
@@ -218,7 +216,6 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
 .excerpt-list { margin: 8px 0 12px; padding-left: 16px; font-size: 13px; line-height: 1.6; }
 .excerpt-list span { color: var(--pine); font-weight: 700; }
 
-.knowledge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .knowledge-card {
   color: var(--ink); margin: 10px 0 6px; padding: 13px 0;
   border-top: 1px solid var(--line);
@@ -275,7 +272,7 @@ textarea:focus { border-color: #5b8878; background: #fffefa; }
   .nav-item { min-height: 42px; }
   .role-button { min-height: 44px; padding: 4px 10px; }
   .page-heading { padding: 24px 0 17px; }
-  .workbench, .inbox, .knowledge-grid { grid-template-columns: minmax(0, 1fr); }
+  .workbench, .inbox { grid-template-columns: minmax(0, 1fr); }
   .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

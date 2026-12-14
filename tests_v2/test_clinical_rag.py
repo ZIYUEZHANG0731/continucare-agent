@@ -2,6 +2,7 @@ import base64
 import json
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from threading import Event
 from urllib.parse import parse_qs, urlsplit
@@ -11,6 +12,7 @@ import pytest
 from starlette.testclient import TestClient
 from test_handoff_review import completion, stub_api
 
+from continucare_v2 import clinical_rag, learning
 from continucare_v2.alignment import CompatibleFocus
 from continucare_v2.clinical_rag import CLINICAL_RELEASE
 from continucare_v2.clinical_records import extract_bundle
@@ -46,6 +48,102 @@ def followup(text=FOLLOWUP_QUOTE, *, subject="A", encounter="one", identifier="c
         "encounter": {"reference": f"Encounter/{encounter}"}, "authored": "2026-11-26T15:00:00+08:00",
         "meta": {"versionId": "2"}, "item": [{"linkId": "report", "answer": [{"valueString": text}]}],
     }}
+
+
+@pytest.fixture
+def expire_pressure_reference(monkeypatch):
+    card = CLINICAL_RELEASE.get("home-bp")
+    expired = replace(card, review_by=card.checked_on)
+    release = replace(CLINICAL_RELEASE, cards=tuple(
+        expired if entry.id == card.id else entry for entry in CLINICAL_RELEASE.cards
+    ))
+    day = card.checked_on + timedelta(days=1)
+    for module in (clinical_rag, learning):
+        monkeypatch.setattr(module, "CLINICAL_RELEASE", release)
+        monkeypatch.setattr(module, "today", lambda: day)
+    return expired
+
+
+def test_handoff_single_topic_reads_only_matching_chart_when_reference_expires(
+    tmp_path, expire_pressure_reference, monkeypatch,
+):
+    store = tmp_path / "offline.sqlite"
+    db = Ledger(store)
+    run = db.start("合成病例", [("A", "合成一")], connect=False)
+    [case] = db.view(run)["cases"]
+    root = f"/api/runs/{run}"
+    origin = "http://127.0.0.1:8797"
+    with TestClient(create_handoff_app(store, port=8797, key="R" * 43), base_url=origin) as client:
+        headers = {"Origin": origin}
+        assert client.post("/api/login", json={"code": "R" * 43}, headers=headers).is_success
+        unrelated = "合成出院病历：文书已完成归档。"
+        chart = bundle(doc(BP_QUOTE), doc(unrelated, identifier="unrelated-chart"))
+        assert client.post(root + "/" + case["id"] + "/clinical/record/1", json=chart, headers=headers).is_success
+
+        def ask(question, scope=case["id"]):
+            response = client.post(root + "/review", json={
+                "question": question, "scope": scope, "revision": "2", "request_id": uuid4().hex,
+            }, headers=headers)
+            assert response.is_success, response.text
+            return response.json()
+
+        citations = ask("查一下病历里记录的家庭血压")["citations"]
+        assert [(item["source_type"], item["text"]) for item in citations] == [("record", BP_QUOTE)]
+        assert ask("再查一次原文", "remember")["citations"] == citations
+        definition = ask("家庭血压代表什么？", "remember")
+        assert definition["citations"] == [] and definition["live_checked"] is False
+        assert ask("查一下病历里记录的家庭血压")["citations"] == citations
+        assert ask("查出院病历里关于我的家庭血压的记录")["citations"] == citations
+        assert ask("出院记录中家庭血压的原文是什么？")["citations"] == citations
+
+        release = clinical_rag.CLINICAL_RELEASE
+        monkeypatch.setattr(clinical_rag, "CLINICAL_RELEASE", replace(
+            release, cards=tuple(card for card in release.cards if card.id != expire_pressure_reference.id),
+        ))
+        removed = ask("再查一次原文", "remember")
+        assert removed["citations"] == [] and removed["live_checked"] is False
+        entire_chart = ask("请展示病历原文。")["citations"]
+        assert {item["text"] for item in entire_chart} == {BP_QUOTE, unrelated}
+
+
+def test_handoff_grouped_clinical_read_keeps_approved_excerpts_when_reference_expires(
+    tmp_path, expire_pressure_reference, monkeypatch,
+):
+    store = tmp_path / "offline.sqlite"
+    db = Ledger(store)
+    run = db.start("合成病例", [("A", "合成一")], connect=False)
+    [case] = db.view(run)["cases"]
+    root = f"/api/runs/{run}"
+    origin = "http://127.0.0.1:8797"
+    with TestClient(create_handoff_app(store, port=8797, key="R" * 43), base_url=origin) as client:
+        headers = {"Origin": origin}
+        assert client.post("/api/login", json={"code": "R" * 43}, headers=headers).is_success
+        route = root + "/" + case["id"] + "/clinical"
+        chart = bundle(doc(BP_QUOTE), doc(HOSPITAL_QUOTE, identifier="unrequested-chart"))
+        questionnaire = bundle(followup(), followup(BP_REPORT, identifier="unrequested-questionnaire"))
+        assert client.post(route + "/record/1", json=chart, headers=headers).is_success
+        assert client.post(route + "/followup/2", json=questionnaire, headers=headers).is_success
+        result = client.post(root + "/review", json={
+            "question": "核对病历里的血压，随访问卷里的糖化血红蛋白，另外看医学知识。",
+            "scope": case["id"], "revision": "3", "request_id": uuid4().hex,
+        }, headers=headers)
+        release = clinical_rag.CLINICAL_RELEASE
+        monkeypatch.setattr(clinical_rag, "CLINICAL_RELEASE", replace(
+            release, cards=tuple(card for card in release.cards if card.id not in {"home-bp", "a1c"}),
+        ))
+        removed = client.post(root + "/review", json={
+            "question": "这两项再查一次", "scope": "remember", "revision": "3", "request_id": uuid4().hex,
+        }, headers=headers)
+    assert result.is_success, result.text
+    pressure, a1c = result.json()["items"]
+    assert (pressure["topic"], a1c["topic"]) == ("home-bp", "a1c")
+    assert [(ref["source_type"], ref["text"]) for ref in pressure["citations"]] == [("record", BP_QUOTE)]
+    assert [(ref["source_type"], ref["text"]) for ref in a1c["citations"][:1]] == [("followup", FOLLOWUP_QUOTE)]
+    assert [ref["source_type"] for ref in a1c["citations"]] == ["followup", "knowledge"]
+    assert expire_pressure_reference.summary not in result.text
+    assert "unrequested-chart" not in result.text and "unrequested-questionnaire" not in result.text
+    assert removed.is_success, removed.text
+    assert removed.json()["citations"] == [] and removed.json()["live_checked"] is False
 
 
 def test_live_three_source_rag_then_model_and_his_outage(tmp_path):
@@ -229,6 +327,59 @@ def test_two_named_indicators_have_independent_source_coverage(tmp_path, blood_p
         for private in (MARKER, HOSPITAL_QUOTE, BP_REPORT, "chart-bp", "call-bp", "家庭自测血压", case, run):
             assert private not in serialized
         assert all(not item["citations"] and not item.get("items") for item in restarted.history(run))
+
+
+@pytest.mark.parametrize(("question", "expected"), [
+    ("第二项的血压，不用看随访问卷", []),
+    ("后者的血压，不看随访问卷", []),
+    ("前者的血压，不看随访问卷", [BP_QUOTE]),
+    ("不用看随访问卷，只查病历血压", [BP_QUOTE]),
+    ("后者的结果，别核对随访问卷", []),
+    ("第二项的血压，不要再查随访问卷", []),
+    ("第二项改查病历血压，别看随访问卷", [BP_QUOTE]),
+    ("不看随访问卷", []),
+    ("不用看随访问卷，展示病历全文", []),
+    ("核对病历血压，不用看病历", []),
+])
+def test_handoff_grouped_followup_honors_source_exclusion(tmp_path, question, expected):
+    reads = []
+
+    def hospital(method, path, payload, headers):
+        resource = urlsplit(path).path.rsplit("/", 1)[-1]
+        reads.append(resource)
+        if resource == "DocumentReference":
+            unrelated = doc(HOSPITAL_QUOTE, identifier="chart-a1c")
+            return 200, bundle(doc(BP_QUOTE), unrelated)
+        if resource == "QuestionnaireResponse":
+            return 200, bundle(followup())
+        return 200, bundle()
+
+    with stub_api(hospital) as address:
+        database = tmp_path / "excluded-source.sqlite"
+        reader = HospitalReader(address + "/fhir")
+        ledger = Ledger(database, reader)
+        run = ledger.start("合成双指标", [("A", "合成患者")], connect=True)
+        case = ledger.view(run)["cases"][0]["id"]
+        origin, key = "http://127.0.0.1:8797", "R" * 43
+        app = create_handoff_app(database, port=8797, key=key, hospital=reader)
+        with TestClient(app, base_url=origin) as client:
+            headers = {"Origin": origin}
+            assert client.post("/api/login", json={"code": key}, headers=headers).is_success
+
+            def ask(text, scope):
+                response = client.post(f"/api/runs/{run}/review", json={
+                    "question": text, "scope": scope, "revision": "1", "request_id": uuid4().hex,
+                }, headers=headers)
+                assert response.is_success, response.text
+                return response.json()
+
+            seed = ask("分别查病历血压，随访问卷糖化血红蛋白", case)
+            assert [ref["text"] for ref in seed["citations"]] == [BP_QUOTE, FOLLOWUP_QUOTE]
+
+            reads.clear()
+            result = ask(question, "remember")
+            assert reads == (["DocumentReference"] if expected else [])
+            assert [ref["text"] for ref in result["citations"]] == expected
 
 
 def test_explicit_new_indicator_never_uses_previous_or_unrelated_evidence(tmp_path):

@@ -30,6 +30,7 @@ from .clinical_rag import (
     active_clinical_card,
     clinical_query,
     clinical_term,
+    clinical_topic_card,
     explicit_glucose_selector,
     glucose_lookup_needs_clarification,
     glucose_pair_followup,
@@ -431,8 +432,10 @@ class PilotEvidence:
                         measurement: bool = False) -> SourceGroup:
         if read["state"] != "live":
             return {"kind": kind, "state": read["state"], "citations": []}
-        matching = match_clinical(read["excerpts"], active_clinical_card(topic), term,
-                                  glucose=glucose, measurement=measurement)
+        card = clinical_topic_card(topic)
+        if not (card or term or glucose):
+            return {"kind": kind, "state": "empty", "citations": []}
+        matching = match_clinical(read["excerpts"], card, term, glucose=glucose, measurement=measurement)
         citations = []
         for row in matching[:2]:
             citation = record_citation(target.revision, kind, read, row)
@@ -453,15 +456,15 @@ class PilotEvidence:
                               verify: Callable[[], None], receipts: list[str], deadline: float, *,
                               question: str) -> dict:
         by_topic = {topic: sources_for_topic(query, topic) for topic in query.get("topics", [])}
+        cards = {topic: card for topic in by_topic if (card := clinical_topic_card(topic))}
         if query.get("choose_topic"):
             options = [
                 {"topic": topic, "title": _indicator_title(query, topic, card.title)}
-                for topic in by_topic if (card := active_clinical_card(topic))
+                for topic, card in cards.items()
             ]
             return {"sources": _patient_groups(scope), "topic_groups": [], "topic_choices": options if len(options) > 1 else [],
                     "next_step": "请写明要先核对的指标和来源。"}
 
-        cards = {topic: card for topic in by_topic if (card := active_clinical_card(topic))}
         results_requested = requested_result_topics(question, list(by_topic))
         plan = _indicator_plan([by_topic[topic] for topic in cards])
         reads = await self._read_plan(scope, plan, verify, receipts, deadline)
@@ -477,7 +480,9 @@ class PilotEvidence:
                                           measurement=topic in results_requested)
                      for kind in plan.required if kind in wanted]
             if "knowledge" in wanted:
-                lanes.append({"kind": "knowledge", "state": "available", "citations": [knowledge_citation(card)]})
+                public = active_clinical_card(topic)
+                lanes.append({"kind": "knowledge", "state": "available" if public else "empty",
+                              "citations": [knowledge_citation(public)] if public else []})
             groups.append({"topic": topic, "title": _indicator_title(query, topic, card.title),
                            "sources": lanes, "note": _encounter_note(lanes)})
         return {"sources": _patient_groups(scope) if plan.required else [], "topic_groups": groups,
@@ -523,7 +528,7 @@ class PilotEvidence:
                              deadline: float, *, require_result: bool = False) -> dict:
         topic = query["topic"] if query else ""
         groups = _patient_groups(scope) if not query or query["kind"] != "knowledge" else []
-        card = active_clinical_card(topic)
+        card = clinical_topic_card(topic)
         glucose = glucose_selector_for(query, topic)
         have_indicator = bool(term or card)
         reads: tuple[RecordKind, ...] = ()
@@ -542,8 +547,9 @@ class PilotEvidence:
             groups.extend(self._hospital_group(kind, result, target, topic, term, glucose=glucose, measurement=measurement)
                           for kind, result in results.items())
         if query and have_indicator:
-            groups.append({"kind": "knowledge", "state": "available" if card else "empty",
-                           "citations": [knowledge_citation(card)] if card else []})
+            public = active_clinical_card(topic)
+            groups.append({"kind": "knowledge", "state": "available" if public else "empty",
+                           "citations": [knowledge_citation(public)] if public else []})
         if question and MEDICAL_DECISION.search(question):
             next_step = "可以核对原始记录和医学出处。诊断、治疗和用药由负责医护核对。"
         elif not have_indicator:
@@ -578,10 +584,12 @@ class PilotEvidence:
             return {"sources": sources, "next_step": ""}
         term = clinical_term(remainder)
         query = clinical_query(remainder.strip(), None, term=term)
+        topic = query["topic"] if query else ""
+        card = clinical_topic_card(topic) if record or questionnaire else active_clinical_card(topic)
         source_question = question if include_patient else remainder
         if (not explicit_sources or (include_patient and not SOURCE_COMPARISON.search(question))
                 or EXCLUDED_LOOKUP.search(source_question) or not query or query.get("topics")
-                or needs_separate_indicators(remainder) or not active_clinical_card(query["topic"])):
+                or needs_separate_indicators(remainder) or not card):
             next_step = ("请分别写明要核对的指标和来源，例如本次患者近况、院内出院病历或随访问卷。"
                          if include_patient else "请写明要核对的一项指标和来源。")
             return {"sources": sources, "next_step": next_step}
