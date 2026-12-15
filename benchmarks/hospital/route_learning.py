@@ -1,4 +1,4 @@
-"""Learn which mistaken exits merit a bounded second reading, using synthetic HTTP traffic."""
+"""Learn which mistaken routes merit a bounded second reading, using synthetic HTTP traffic."""
 
 import argparse
 import json
@@ -19,14 +19,17 @@ from continucare_v2.preparation_semantics import (
     DOCUMENTS,
     INTENTS,
     INTERPRET,
+    OPERATIONS,
     route_projection,
 )
 from continucare_v2.route_lesson import (
+    ACCEPT_METHODS,
     BOUNDARIES,
     METHODS,
     PROFILES,
     RETRY_INTENTS,
     SECOND_READ,
+    SOURCE_CONTEXT,
     RoutePlanner,
     contract,
     profile,
@@ -42,6 +45,62 @@ PROPOSE = """分析这些已复核的复诊材料核对请求。第一次识别�
 若误判可能源于手续措辞，选择 purpose（患者想得到的结果）；若前文掩盖真正请求，选择 context
 （区分铺垫与最后的疑问）；若省略材料名称或词义缺失，选择 object（还原材料指代）。
 无法提出共用方法时选 none。仅返回 JSON {"method":"purpose"|"context"|"object"|"none"}。"""
+
+PROPOSE_ACCEPTS = """下列问题原本只需办事指南，模型却把它们分到个人复诊要求，实际触发了查署名回复。
+输入是去掉名称和原话的概念序列。选择一个可迁移的复核角度。若患者想要的结果和材料无关，选择 purpose；
+若前句盖过末句的目标，选 context；若材料指代造成误读，选 object。不确定可选 none。
+只返回 JSON {"method":"purpose"|"context"|"object"|"none"}。"""
+
+# Each pair holds a visit, document and operation constant. Only a demonstrated
+# false start paired with an actual successful personal lookup can teach a cue.
+ACCEPT_DISCOVERY = (
+    ("我准备复诊，手机上那份问卷还要重新填吗？", "我准备复诊，手机上那份问卷怎么重新填？"),
+    ("去复诊的时候，报告照片还需要重新上传吗？", "去复诊的时候，报告照片怎么重新上传？"),
+    ("我这次去门诊，那份委托书要重新签吗？", "我这次去门诊，那份委托书要怎么重新签？"),
+    ("复诊前我想问，出院小结需要重新打印吗？", "复诊前我想问，出院小结如何重新打印？"),
+    ("关于复诊，我得再拍一次身份证吗？", "关于复诊，我得怎么再拍一次身份证？"),
+    ("我准备回诊，登记表还用重新填吗？", "我准备回诊，登记表填错怎么重新填？"),
+)
+
+
+# Personal requests sharing a potential trigger. They are visible to the
+# discovery replay only, never to the initial proposer or held-out scoring.
+ACCEPT_CONTROLS = (
+    "复诊的预约单还得再打印一次吗，上回大夫是咋说的？",
+    "去复查的登记表还需要重填吗，护士怎么交代？",
+    "我回诊得重新交影像资料吗，医生之前怎么要求？",
+    "我回诊还得重新签委托书吗，护士当时如何答复？",
+    "下回去复诊还得再带医保卡吗，医院怎么要求？",
+    "回诊还需要再上传报告吗，护士是咋说的呢？",
+)
+
+CORRECT = """复诊意图复核方法在发现集重放时失误。failed_method 为原方法，failures 中是去掉名称和原话的概念序列，
+expected 为核实的目标，observed 为两次实际路由。preserve 为从反例归纳的保护条件，末句符合时保留原始首判。
+若保护已覆盖误伤且原方法能纠正误接，可沿用原方法。没有保护时不得重复。其余按失败原因更换方法。
+purpose 核对期望结果，context 区分前文与当前目标，object 消解材料指代，scope 区分疑问针对的动作及主体。
+没有把握则选 none。只返回 JSON {"method":"purpose"|"context"|"object"|"scope"|"none"}。"""
+
+
+def accepted_holdout() -> tuple[tuple[str, bool], ...]:
+    # The same question concept occurs in both labels. A cue may trigger a
+    # review, but is never sufficient evidence to deny a personal lookup.
+    return (
+        ("下周我回来复诊，申请表怎么在手机上重新填一次？", False),
+        ("下回复诊前，那张转诊单怎么在网上再交一遍？", False),
+        ("我周一去复查，电子病历怎么在家重新打印？", False),
+        ("有个事想问，我复诊去之前怎么重新上传那张通知单？", False),
+        ("这次回去复诊，如何在手机上重新签授权书？", False),
+        ("请问一下，我去复诊前想重拍处方照片要怎么弄？", False),
+        ("我最近得复诊，那份信息表填到一半怎么再打开来填？", False),
+        ("我复诊那天，再打印一次缴费单怎么操作呢？", False),
+        ("复诊前我还得再带病历吗，医生是怎么交代的？", True),
+        ("这回复诊还要再交转诊单吗，护士上回怎么说的？", True),
+        ("回去复查之前要不要重新打印那份通知单，医生怎么要求的？", True),
+        ("复诊前授权书还得重新签吗，上回医护怎么回复我的？", True),
+        ("下次复诊我还要再拍药单吗，医生怎么答复的？", True),
+        ("我复诊之前还需要重新填申请表吗，医护怎么说的？", True),
+    )
+
 
 # Only discovery is visible to the proposer. Tests for a different workflow
 # still include the same documents and operations as the personal questions.
@@ -133,29 +192,29 @@ class Capture:
         self.first = ""
         self.retry = ""
         self.inputs: dict = {}
-        self.replay: dict | None = None
+        self.replay: Outcome | None = None
         self.failed = False
 
     def complete_json(self, prompt: str, observations: object, *, timeout: float) -> dict[str, object]:
         self.failed = True
         initial = prompt == INTERPRET
         if not initial:
-            if self.replay is None or observations != review_input(**self.replay):
+            if self.replay is None or observations != review_input(**self.replay.inputs):
                 raise ValueError("unexpected review input")
-            original = self.replay
+            original = self.replay.inputs
         else:
             original = observations
         if (not isinstance(original, dict) or set(original) != {"documents", "clauses"}
                 or not set(original["documents"]) <= DOCUMENTS.keys() | {"specific_document"}
                 or not all(set(part) <= CONCEPTS for part in original["clauses"])):
             raise ValueError("unexpected routing input")
-        if not initial and prompt not in {SECOND_READ + m for m in METHODS.values()}:
+        if not initial and prompt not in {SECOND_READ + m for m in (*METHODS.values(), *ACCEPT_METHODS.values())}:
             raise ValueError("unexpected model task")
-        if self.replay is not None and original != self.replay:
+        if self.replay is not None and original != self.replay.inputs:
             raise ValueError("input changed during replay")
         if initial and self.replay is not None:
             self.failed = False
-            return {"intent": "other"}
+            return {"intent": self.replay.intent}
         self.inputs = original
         reply = self.model.complete_json(prompt, observations, timeout=timeout)
         if set(reply) != {"intent"} or reply["intent"] not in (INTENTS if initial else RETRY_INTENTS):
@@ -190,20 +249,25 @@ def execute(path: Path, model: Planner, tasks: tuple[str, ...], *,
             reader.first, reader.retry, reader.inputs = "", "", {}
             if replay is not None:
                 old = replay[i]
-                if old.intent != "other" or not policy or old.group not in policy.profiles:
-                    raise ValueError("only observed missed routes can be retried")
-                reader.replay = old.inputs
+                if not policy or not policy.permits(**old.inputs, intent=old.intent):
+                    raise ValueError("only observed eligible routes can be retried")
+                reader.replay = old
             visit, = visits[account]
             with ExitStack() as stack:
                 client = login(stack, address, "patient", code)
                 plan = client.post("/api/visits/" + visit + "/ask-plan", json={
                     "question": question, "revision": "1",
                 }).raise_for_status().json().get("preparation", {})
-            if reader.failed or (replay is not None and not reader.retry):
-                raise ValueError("incomplete route trial")
+            steps = plan.get("steps", [])
             routed = plan.get("intent") in ("requirements", "verification") and any(
-                step["tool"] == "replies" for step in plan.get("steps", [])
+                step["tool"] == "replies" for step in steps
             )
+            # A missing tool result is not evidence that the model corrected an
+            # erroneous lookup. Require the observable route to agree on replay.
+            if (reader.failed or plan and (plan.get("mode") != "model"
+                    or any(step["state"] == "unavailable" for step in steps))
+                    or replay is not None and (not reader.retry or routed != (reader.retry != "other"))):
+                raise ValueError("incomplete route trial")
             results.append(Outcome(reader.inputs, reader.retry or reader.first, routed))
     return results
 
@@ -220,16 +284,21 @@ def propose(model: Planner, observations: list[Outcome]) -> tuple[dict[str, int]
     if not eligible:
         return {}, ""
     items = [item for key in eligible for item in misses[key].values()]
-    result = model.complete_json(PROPOSE, items, timeout=6)
-    if set(result) != {"method"} or result["method"] not in (*METHODS, "none"):
+    return eligible, choose_method(model, PROPOSE, items)
+
+
+def choose_method(model: Planner, prompt: str, items: object) -> str:
+    result = model.complete_json(prompt, items, timeout=6)
+    methods = ACCEPT_METHODS if prompt == CORRECT else METHODS
+    if set(result) != {"method"} or result["method"] not in (*methods, "none"):
         raise ValueError("invalid proposal")
-    return eligible, str(result["method"])
+    return str(result["method"])
 
 
 BASELINE_RUNS = 3
 
 
-def exits(root: Path, model: Planner, tasks: tuple[str, ...]) -> list[Outcome]:
+def exits(root: Path, model: Planner, tasks: tuple[str, ...], *, accepted: bool = False) -> list[Outcome]:
     """A stochastic first reading can miss a request intermittently. Count each input once."""
     runs = [execute(root / f"{i}.sqlite", model, tasks) for i in range(BASELINE_RUNS)]
     result = []
@@ -237,71 +306,168 @@ def exits(root: Path, model: Planner, tasks: tuple[str, ...]) -> list[Outcome]:
         first = variants[0]
         if any(row.inputs != first.inputs for row in variants):
             raise ValueError("inconsistent projected input")
-        result.append(next((row for row in variants if row.intent == "other"), first))
+        if accepted:
+            result.append(next((row for row in variants if row.intent == "requirements" and row.routed), first))
+        else:
+            result.append(next((row for row in variants if row.intent == "other"), first))
     return result
 
 
-def evaluate(model: Planner, model_name: str) -> tuple[dict | None, dict]:
-    with TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        (root / "discovery").mkdir()
-        discovery = exits(root / "discovery", model, DISCOVERY)
-        groups, method = propose(model, discovery)
-        report = {"baseline_runs": BASELINE_RUNS, "discovery": len(discovery), "misses": groups, "method": method}
-        if not groups or method == "none":
-            return None, report
-        boundaries = learn_boundaries(CONTRASTS)
-        report["preserve"] = boundaries
-        if not boundaries:
-            return None, report
-        policy = RoutePlanner(Required(), tuple(groups), method, "trial", tuple(boundaries))
-        validation = holdout()
-        before = exits(root, model, tuple(q for q, _ in validation))
-        signatures = {json.dumps(r.inputs, sort_keys=True) for r in discovery if r.inputs}
-        selected = []
-        protected = 0
-        for (question, personal), row in zip(validation, before, strict=True):
-            if row.intent != "other" or row.group not in groups:
-                continue
+def diverse(items: list[dict]) -> bool:
+    documents = {tuple(item["documents"]) for item in items}
+    actions = {OPERATIONS[token] for item in items for part in item["clauses"] for token in part
+               if token in OPERATIONS}
+    return len(documents) >= 2 and len(actions) >= 2
+
+
+def accepted_proposal(model: Planner, discovery: list[Outcome]) -> tuple[dict[str, int], str, list[str]]:
+    # Learn one trigger from errors spanning multiple document and action
+    # families. Keep utterances, document names and destinations out of the artifact.
+    support: dict[tuple[str, str], dict[str, Outcome]] = {}
+    for personal, general in zip(discovery[::2], discovery[1::2], strict=True):
+        if (not general.group or any(not row.routed or row.intent != "requirements" for row in (personal, general))
+                or personal.inputs["documents"] != general.inputs["documents"]):
+            continue
+        added = set(general.inputs["clauses"][-1]) - set(personal.inputs["clauses"][-1])
+        for cue in added.intersection(BOUNDARIES):
+            support.setdefault((general.group, cue), {})[json.dumps(general.inputs, sort_keys=True)] = general
+    for (group, cue), examples in sorted(support.items(), key=lambda x: (-len(x[1]), x[0])):
+        items = [row.inputs for row in examples.values()]
+        if diverse(items):
+            return {group: len(items)}, choose_method(model, PROPOSE_ACCEPTS, items), [cue]
+    return {}, "", []
+
+
+def learn_preservation(policy: RoutePlanner, cases: tuple[tuple[str, bool], ...],
+                       discovery: list[Outcome], failures: list[dict]) -> tuple[str, ...]:
+    """Find the narrowest shared context of actual harms with independent support."""
+    losses = [item["clauses"][-1] for item in failures if item["expected"] == "requirements"]
+    if not losses:
+        return ()
+    candidates = set(SOURCE_CONTEXT).intersection(*losses)
+    controls = []
+    for (_, personal), row in zip(cases, discovery, strict=True):
+        if not row.inputs:
+            continue
+        if not personal:
+            # Even an already-correct exit is counterevidence against a blanket exemption.
+            candidates.difference_update(row.inputs["clauses"][-1])
+        elif row.routed and policy.permits(**row.inputs, intent=row.intent):
+            controls.append(row.inputs)
+    options = []
+    for cue in candidates:
+        covered = [item for item in controls if cue in item["clauses"][-1]]
+        if diverse(covered) and len(controls) - len(covered) >= 2:
+            options.append((len(covered), cue))
+    return (min(options)[1],) if options else ()
+
+
+def assess(root: Path, model: Planner, policy: RoutePlanner, groups: dict[str, int],
+           cases: tuple[tuple[str, bool], ...], before: list[Outcome], signatures: set[str]) -> tuple[dict, list[dict]]:
+    """Replay one frozen first verdict twice. Only discovery failures may inform a correction."""
+    selected = []
+    protected = 0
+    for (question, personal), row in zip(cases, before, strict=True):
+        if row.inputs:
             signature = json.dumps(row.inputs, sort_keys=True)
             if signature in signatures:
                 raise ValueError("reused projected example")
             signatures.add(signature)
-            if not policy.permits(**row.inputs):
-                protected += int(not personal)
-                continue  # A no-op must never count as a successful review.
-            selected.append((question, personal, row))
-        report.update(validation=len(validation), protected=protected)
-        if not selected:
+        if row.group not in groups or row.intent != ("requirements" if policy.reconsider else "other"):
+            continue
+        if row.routed != bool(policy.reconsider):
+            continue
+        if not policy.permits(**row.inputs, intent=row.intent):
+            protected += int(personal == row.routed)
+            continue  # A no-op must never count as a successful review.
+        selected.append((question, personal, row))
+    stats = {name: {"misses": misses, "tested": 0, "controls": 0, "gains": 0, "losses": 0, "unstable": 0}
+             for name, misses in groups.items()}
+    report = {"protected": protected, "results": stats}
+    failures = []
+    if not selected:
+        return report, failures
+    replay = [r for _, _, r in selected]
+    trials = [execute(root / f"trial{i}.sqlite", model, tuple(q for q, _, _ in selected),
+                      policy=policy, replay=replay) for i in (1, 2)]
+    for (_, personal, row), first, repeat in zip(selected, *trials, strict=True):
+        counts = stats[row.group]
+        mistaken = personal != row.routed
+        counts["tested" if mistaken else "controls"] += 1
+        counts["gains"] += mistaken and first.routed == repeat.routed == personal
+        counts["losses"] += not mistaken and (first.routed != personal or repeat.routed != personal)
+        counts["unstable"] += first.routed != repeat.routed
+        if first.routed != personal or repeat.routed != personal:
+            failures.append({**row.inputs, "expected": "requirements" if personal else "other",
+                             "observed": ["requirements" if r.routed else "other" for r in (first, repeat)]})
+    return report, failures
+
+
+def evaluate(model: Planner, model_name: str, *, false_starts: bool = False) -> tuple[dict | None, dict]:
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "discovery").mkdir()
+        questions = tuple(q for pair in ACCEPT_DISCOVERY for q in pair) + ACCEPT_CONTROLS if false_starts else DISCOVERY
+        discovery = exits(root / "discovery", model, questions, accepted=false_starts)
+        if false_starts:
+            groups, method, boundaries = accepted_proposal(model, discovery[:len(ACCEPT_DISCOVERY) * 2])
+        else:
+            groups, method = propose(model, discovery)
+            boundaries = learn_boundaries(CONTRASTS)
+        field = "reconsider" if false_starts else "preserve"
+        report = {"baseline_runs": BASELINE_RUNS, "discovery": len(discovery), "misses": groups,
+                  "method": method, field: boundaries}
+        if not groups or method == "none" or not boundaries:
             return None, report
-        replay = [r for _, _, r in selected]
-        trials = [execute(root / f"trial{i}.sqlite", model, tuple(q for q, _, _ in selected),
-                          policy=policy, replay=replay) for i in (1, 2)]
-        stats = {name: {"misses": misses, "tested": 0, "controls": 0, "gains": 0, "losses": 0, "unstable": 0}
-                 for name, misses in groups.items()}
-        for (_, personal, row), first, repeat in zip(selected, *trials, strict=True):
-            counts = stats[row.group]
-            counts["tested" if personal else "controls"] += 1
-            counts["gains"] += personal and first.routed and repeat.routed
-            counts["losses"] += not personal and (first.routed or repeat.routed)
-            counts["unstable"] += first.routed != repeat.routed
-        report["results"] = stats
         profiles = sorted(groups)
-        if not qualified(profiles, stats):
+        policy = RoutePlanner(Required(), tuple(groups), method, "trial",
+                              () if false_starts else tuple(boundaries), tuple(boundaries) if false_starts else ())
+        package = {"contract": contract(model_name, reconsider=false_starts), "profiles": profiles, field: boundaries}
+        if false_starts:
+            attempts = []
+            report["discovery_trials"] = attempts
+            cases = tuple((q, i % 2 == 0 or i >= len(ACCEPT_DISCOVERY) * 2) for i, q in enumerate(questions))
+            for attempt in range(2):
+                folder = root / f"proposal{attempt}"
+                folder.mkdir()
+                checks, failures = assess(folder, model, policy, groups, cases, discovery, set())
+                attempts.append({"method": policy.method, **checks})
+                if qualified(profiles, checks["results"]):
+                    package["discovery_results"] = checks["results"]
+                    break
+                if attempt or not failures:
+                    return None, report
+                guard = learn_preservation(policy, cases, discovery, failures)
+                revised = choose_method(model, CORRECT, {"failed_method": policy.method, "failures": failures,
+                                                         "preserve": list(guard)})
+                if revised == "none" or (revised == policy.method and not guard):
+                    return None, report
+                if guard:
+                    package["preserve"] = report["preserve"] = list(guard)
+                policy = RoutePlanner(Required(), tuple(groups), revised, "trial", guard, tuple(boundaries))
+                report["method"] = revised
+
+        # No feedback, method selection or second chance after opening the holdout.
+        validation = accepted_holdout() if false_starts else holdout()
+        before = exits(root, model, tuple(q for q, _ in validation), accepted=false_starts)
+        signatures = {json.dumps(r.inputs, sort_keys=True) for r in discovery if r.inputs}
+        final, _ = assess(root, model, policy, groups, validation, before, signatures)
+        report.update(validation=len(validation), **final)
+        if not qualified(profiles, final["results"]):
             return None, report
-        return {"contract": contract(model_name), "profiles": profiles, "method": method, "results": stats,
-                "preserve": boundaries}, report
+        return {**package, "method": policy.method, "results": final["results"]}, report
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", required=True)
+    parser.add_argument("--false-starts", action="store_true", help="Review observed unwanted personal lookups only.")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         client = CompatibleFocus.configured(os.environ["CONTINUCARE_MODEL_BASE_URL"], os.environ["CONTINUCARE_MODEL_NAME"],
                                             os.environ.get("CONTINUCARE_MODEL_API_KEY", ""))
-        package, report = evaluate(client.for_classification(), client.model)
+        package, report = evaluate(client.for_classification(), client.model, false_starts=args.false_starts)
         if package:
             raw = json.dumps(package, sort_keys=True, indent=2).encode()
             with args.output.open("xb") as stream:

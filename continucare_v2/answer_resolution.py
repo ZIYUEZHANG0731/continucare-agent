@@ -21,13 +21,15 @@ from .preparation_semantics import topics as _topics
 from .reply_binding import (
     COMPARE,
     BindingReview,
+    action_codes,
     asks_to_repeat,
     candidate,
     comparison,
     linked,
     matches,
+    requested_clauses,
 )
-from .reply_recovery import blocks_earlier
+from .reply_recovery import blocks_earlier, different_task
 from .semantic_references import ReferenceScope, reference_scope
 
 VERDICTS = ("supported", "unsupported", "uncertain")
@@ -153,6 +155,12 @@ def _clauses(text: str, *, semantic: bool = False, scope: ReferenceScope | None 
         if "other_person" in words:
             flags.add("invalid")
         if semantic:
+            # A time-only opening clause scopes the following statement. Do
+            # not propagate a historical action or a date describing a record.
+            if (rows and "past" in rows[-1]["signals"] and not rows[-1]["topics"]
+                    and set(rows[-1]["concepts"]) <= {"past", "visit", "logistics"}
+                    and "current" not in words and "current" not in flags):
+                flags.add("past")
             # A replacement may name the new item without saying which older
             # instruction it supersedes. Generic contrasts alone are not changes.
             if (_CHANGE.search(clause) or "edit" in words) and (
@@ -175,6 +183,18 @@ def _clauses(text: str, *, semantic: bool = False, scope: ReferenceScope | None 
                     and flags & {"bring", "waive"} and "invalid" not in flags
                     and re.search(r"(?:带[来上去]?|携带|拿来|上传|填写?|提交|交|补)(?:就行|即可)?$", clause)):
                 topics = last.copy()
+            # An opposing instruction with an omitted subject can veto a
+            # conclusion within this reply. It must never supply a new fact.
+            if (not topics and len(last) == 1 and flags & {"bring", "waive"}
+                    and "invalid" not in flags and "past" not in flags):
+                opposite = "bring" if "waive" in flags else "waive"
+                actions = {OPERATIONS[w] for w in words if w in OPERATIONS}
+                for previous in reversed(rows):
+                    if (last.intersection(previous["topics"]) and opposite in previous["signals"]
+                            and not {"past", "invalid"}.intersection(previous["signals"])
+                            and any(OPERATIONS.get(w) in actions for w in previous["concepts"])):
+                        flags.add("unclear")
+                        break
             # The source is a signed reply, even when it uses the same verbs as a self-report.
             flags.discard("self_report")
         else:
@@ -259,6 +279,17 @@ Unclear, pending, conflicting, incomplete or conditional guidance: uncertain.
 Definite instructions, waivers, missing items or confirmation for the current request: supported.
 Carrying, filling and submitting are separate tasks. Approval and receipt require their own outcome.
 Never infer that preparation is complete from an instruction."""
+
+
+ACTION_REVIEW = """核对所问操作是否有署名依据。只返回 JSON {"decision":"unsupported"|"uncertain"|"supported"}。
+先比较 requested_actions（当前提问的操作）与 reply_actions（按回复分组的操作）。
+把两边的动词一一配对，再看 question 与 replies 的完整语境。如果没有对应操作，选 unsupported。
+操作词是 carry 携带、show 出示、print 打印、capture 拍摄、upload 上传、supply 递交、fill 填写、sign 签字。
+只在操作词之间比较。忽略 signals 中的 bring 分类标签。document_match 仅核对文件名称。
+第三步，按以下顺序判断。
+- 回复都没有谈到患者所问的操作，选 unsupported。要求做别的事不能说明患者所问的事要做或免做。
+- 提及该操作但仍待确认、有条件或相互冲突，选 uncertain。
+- 只有对该操作有明确要求或免除时，选 supported。"""
 
 
 def _document_match(requested: set[str], rows: list[dict]) -> str:
@@ -359,6 +390,7 @@ def _operations(part: list[str], *, question: bool) -> list[tuple[set[str], str]
 
 
 def _covers_request(question: list[list[str]], rows: list[dict], requested: set[str]) -> bool:
+    question = requested_clauses(question)
     query = {word for part in question for word in part}
     # A named document is not enough if the predicate of the patient's
     # outcome question was lost. A packing instruction cannot restore it.
@@ -392,6 +424,21 @@ def _covers_request(question: list[list[str]], rows: list[dict], requested: set[
         explicit = set(question[-1]) & OPERATIONS.keys()
         if not explicit.issubset({word for row in relevant for word in row["concepts"]}):
             return False
+    # A broad family is useful for retrieval. Explicitly different delivery
+    # channels or presentation methods cannot confirm a specific request.
+    if len(operations) == 1 and len(requested) == 1:
+        specific = query & OPERATIONS.keys()
+        instructions = [row for row in relevant if {"bring", "waive"}.intersection(row["signals"])]
+        # Generic submission can include an upload. An explicitly
+        # located hand-in is insufficient for an online request.
+        generic = specific == {"upload"} and any(
+            "supply" in r["concepts"] and not {"logistics", "physical"}.intersection(r["concepts"])
+            for r in instructions
+        )
+        if len(specific) == 1 and instructions and not generic and not any(
+            specific.intersection(row["concepts"]) for row in instructions
+        ):
+            return False
     facts: list[tuple[dict, list[tuple[set[str], str]]]] = []
     for row in relevant:
         actions = _operations(row["concepts"], question=False)
@@ -411,6 +458,10 @@ def _covers_request(question: list[list[str]], rows: list[dict], requested: set[
         return True
     answered = set()
     for row, actions in facts:
+        # A clause with several forms and operations cannot be treated as
+        # the Cartesian product of its verbs and formats.
+        if len({verb for _, verb in actions}) > 1 and len(_FORMATS.intersection(row["concepts"])) > 1:
+            continue
         for topic, form in _variants(row["concepts"]):
             if not topic and len(row["topics"]) == 1:
                 topic = row["topics"][0]
@@ -503,6 +554,9 @@ async def assess(question: str, step: dict, reviewer: Planner | None, slots: Bou
         if semantic and isinstance(reviewer, BindingReview) and reviewer.compare and (actions := comparison(observations)):
             prompt += COMPARE
             model_input = {**observations, **actions}
+        elif semantic and evidence is not None and len(items) > 1 and different_task(observations):
+            prompt = ACTION_REVIEW
+            model_input = {**observations, **action_codes(observations)}
         decision = await choose(reviewer, prompt, model_input, VERDICTS, key="decision",
                                 slots=slots, deadline=deadline, timeout=2.5)
         mode = "model" if decision else "fallback"

@@ -16,6 +16,12 @@ CREATE TABLE IF NOT EXISTS followup_tool_observations (
     UNIQUE (policy,goal,failed,recovery,sample)
 );
 
+CREATE TABLE IF NOT EXISTS followup_action_examples (
+    sequence INTEGER PRIMARY KEY REFERENCES followup_tool_observations(sequence) ON DELETE CASCADE,
+    subject BLOB NOT NULL CHECK (length(subject)=32),
+    operation BLOB NOT NULL CHECK (length(operation)=32)
+);
+
 CREATE TABLE IF NOT EXISTS followup_earlier_failures (
     policy INTEGER NOT NULL,
     cause TEXT NOT NULL CHECK (cause IN ('source','reading','uncertain','unavailable')),

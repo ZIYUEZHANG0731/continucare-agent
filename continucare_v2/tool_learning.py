@@ -5,6 +5,7 @@ import json
 import sqlite3
 from typing import TYPE_CHECKING
 
+from .preparation_semantics import DOCUMENTS, OPERATIONS, SAME_ITEM
 from .store import WorkflowError, utc_now
 
 if TYPE_CHECKING:
@@ -34,8 +35,12 @@ REPORTS_UNRESOLVED = "reports_unresolved"
 REPORT_FEEDBACK_RULE = ("visit", REPORTS_UNRESOLVED, "replies")
 REPLIES_GAP = "replies_gap"
 EARLIER_RULE = ("visit", REPLIES_GAP, "earlier")
+ACTION_GAP = "action_gap"
+ACTION_RULE = ("visit", ACTION_GAP, "earlier")
+EARLIER_RULES = (EARLIER_RULE, ACTION_RULE)
+EARLIER_GAPS = (REPLIES_GAP, ACTION_GAP)
 EARLIER_CAUSES = ("source", "reading", "uncertain", "unavailable")
-UNRESOLVED_RULES = (REPORT_FEEDBACK_RULE, EARLIER_RULE)
+UNRESOLVED_RULES = (REPORT_FEEDBACK_RULE, *EARLIER_RULES)
 FEEDBACK_RULES = (FEEDBACK_RULE, *UNRESOLVED_RULES)
 CANDIDATE_POSITIVES = 2
 VALIDATED_POSITIVES = CANDIDATE_POSITIVES + 1
@@ -58,6 +63,7 @@ def _allowed(rule: Rule) -> bool:
 
 def reset_tool_learning(db: sqlite3.Connection) -> None:
     """Drop private deduplication data and invalidate copied approvals on backup."""
+    db.execute("DELETE FROM followup_action_examples")
     db.execute("DELETE FROM followup_tool_observations")
     db.execute("DELETE FROM followup_earlier_failures")
     db.execute("UPDATE followup_tool_observation_seed SET secret=randomblob(32) WHERE id=1")
@@ -118,17 +124,20 @@ def _proposal(db: sqlite3.Connection, rule: Rule) -> dict:
     round_id = _round(db, rule)
     # A supported reply stays unscored until the patient answers. A rejection breaks the
     # streak through every lookup already made, even if an earlier confirmation arrives later.
-    positive, negative, consecutive, pending = db.execute(
+    positive, negative, consecutive, pending, subjects, operations = db.execute(
         """WITH evidence AS (
                SELECT sequence, CASE WHEN ? AND found THEN helpful ELSE found END AS success,
                       coalesce(through_sequence,sequence) AS seen
                FROM followup_tool_observations LEFT JOIN followup_tool_feedback USING(sequence)
                WHERE policy=? AND goal=? AND failed=? AND recovery=? AND round=?
+           ), streak AS (
+               SELECT *, success AND sequence>(SELECT coalesce(max(seen),0) FROM evidence WHERE NOT success) AS credit
+               FROM evidence
            )
            SELECT count(*) FILTER (WHERE success), count(*) FILTER (WHERE NOT success),
-                  count(*) FILTER (WHERE success AND sequence>(
-                      SELECT coalesce(max(seen),0) FROM evidence WHERE NOT success
-                  )), count(*) FILTER (WHERE success IS NULL) FROM evidence""",
+                  count(*) FILTER (WHERE credit), count(*) FILTER (WHERE success IS NULL),
+                  count(DISTINCT subject) FILTER (WHERE credit), count(DISTINCT operation) FILTER (WHERE credit)
+           FROM streak LEFT JOIN followup_action_examples USING(sequence)""",
         (rule in FEEDBACK_RULES, POLICY_VERSION[goal], *rule, round_id),
     ).fetchone()
     totals = {}
@@ -142,6 +151,10 @@ def _proposal(db: sqlite3.Connection, rule: Rule) -> dict:
         totals = {"helpful": helpful, "unhelpful": unhelpful, "pending": pending}
     active = _approved(db, goal, failed)
     verified = consecutive >= VALIDATED_POSITIVES and positive >= 2 * negative
+    if rule == ACTION_RULE:
+        # Repeated confirmations for one document or task do not demonstrate transfer.
+        totals.update(subjects=subjects, operations=operations)
+        verified = verified and subjects >= 2 and operations >= 2
     if active == recovery:
         state = "active"
     elif verified:
@@ -204,18 +217,25 @@ class ToolLearning:
 
     def observe(self, db: sqlite3.Connection, token: str, visit: str, revision: int, goal: str,
                 failed: str, recovery: str, found: bool, *, namespace: str, selected: bool = False,
-                context: str = "", cause: str = "") -> None:
+                context: str = "", cause: str = "", action_example: tuple[str, str] | None = None) -> None:
         rule = (goal, failed, recovery)
         if not _allowed(rule) or type(found) is not bool or (
-            cause != "" and (found or rule != EARLIER_RULE or cause not in EARLIER_CAUSES)
+            cause != "" and (found or rule not in EARLIER_RULES or cause not in EARLIER_CAUSES)
         ):
             raise WorkflowError(400, "不支持这项工具恢复记录。")
+        if rule == ACTION_RULE and found and (
+            not action_example or action_example[0] not in (*DOCUMENTS, SAME_ITEM)
+            or action_example[1] not in OPERATIONS.values()
+        ):
+            raise WorkflowError(400, "缺少补查前的材料与操作依据。")
         sample = self._sample(db, token, visit, revision, namespace, rule)
         # Until approval, only an explicit patient supplement can discover a route.
         active = _approved(db, goal, failed) == recovery
         if rule not in RULES and not selected and not active:
             return
         if rule in UNRESOLVED_RULES and not found:
+            if rule == ACTION_RULE and cause != "source":
+                return
             if rule == EARLIER_RULE:
                 cause = cause or "source"
                 # A separate pseudonym for each cause keeps counts independent of patient ballots.
@@ -232,15 +252,36 @@ class ToolLearning:
                 _record_decision(db, rule, "counterexample", None)
             return
         round_id = _round(db, rule)
-        inserted = db.execute(
+        observation = db.execute(
             """INSERT INTO followup_tool_observations(policy,goal,failed,recovery,sample,round,found)
                VALUES (?,?,?,?,?,?,?) ON CONFLICT(policy,goal,failed,recovery,sample) DO NOTHING
                RETURNING sequence""",
             (POLICY_VERSION[goal], *rule, sample, round_id, int(found)),
         ).fetchone()
-        if inserted and found and rule in FEEDBACK_RULES:
+        if found and rule in FEEDBACK_RULES:
             ballot = self._ballot(sample, visit, revision, round_id, context)
-            db.execute("INSERT INTO followup_tool_feedback(sequence,basis) VALUES (?,?)", (inserted[0], ballot))
+            if not observation and rule == ACTION_RULE:
+                # A new page invalidates an unanswered invitation. Retire it
+                # and issue a fresh one in the same transaction. Never move
+                # the observation in the streak or replace a patient's vote.
+                observation = db.execute(
+                    """DELETE FROM followup_tool_feedback WHERE helpful IS NULL AND basis<>?
+                       AND sequence=(SELECT sequence FROM followup_tool_observations
+                                     WHERE policy=? AND goal=? AND failed=? AND recovery=? AND sample=? AND round=?)
+                       RETURNING sequence""", (ballot, POLICY_VERSION[goal], *rule, sample, round_id),
+                ).fetchone()
+            if observation:
+                db.execute("INSERT INTO followup_tool_feedback(sequence,basis) VALUES (?,?)", (observation[0], ballot))
+            if observation and rule == ACTION_RULE and action_example:
+                # Count diversity without retaining the question, document name or action labels.
+                secret = _seed(db)
+                subject, action = action_example
+                db.execute(
+                    """INSERT INTO followup_action_examples(sequence,subject,operation) VALUES (?,?,?)
+                       ON CONFLICT(sequence) DO UPDATE SET subject=excluded.subject,operation=excluded.operation""",
+                    (observation[0], hmac.digest(secret, f"subject:{subject}".encode(), "sha256"),
+                     hmac.digest(secret, f"action:{action}".encode(), "sha256")),
+                )
         if not found and active:
             # A prior successful observation cannot conceal a current counterexample.
             _record_decision(db, rule, "counterexample", None)

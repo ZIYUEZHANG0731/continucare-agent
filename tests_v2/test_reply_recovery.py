@@ -10,7 +10,7 @@ from test_patient_question_history import answer, ask, publish
 from test_preparation_semantics import query
 from test_timeline_workspace import Script
 
-from continucare_v2.answer_resolution import RELATION
+from continucare_v2.answer_resolution import ACTION_REVIEW, RELATION
 from continucare_v2.pilot import create_pilot_app
 from continucare_v2.pilot_store import PilotStore
 from continucare_v2.preparation_semantics import INTERPRET
@@ -45,7 +45,7 @@ def patient_case(tmp_path, replies=(OLDER, *RECENT), *, choice="earlier", optimi
             self.calls.append((prompt, observations))
             if prompt == INTERPRET:
                 return {"intent": "requirements"}
-            if prompt == RELATION:
+            if prompt in (RELATION, ACTION_REVIEW):
                 if self.mutate and len(observations["replies"]) > 2:
                     self.mutate()
                 hit = optimistic or observations["document_match"] == "full"

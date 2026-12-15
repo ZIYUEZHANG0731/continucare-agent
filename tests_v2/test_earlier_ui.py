@@ -10,7 +10,7 @@ from test_patient_question_history import answer, ask, publish
 from test_patient_resolution_ui import MOBILE, PROMPT
 
 from continucare_v2 import pilot
-from continucare_v2.answer_resolution import RELATION
+from continucare_v2.answer_resolution import ACTION_REVIEW, RELATION
 from continucare_v2.pilot_store import PilotStore
 from continucare_v2.preparation_semantics import INTERPRET
 from continucare_v2.reply_recovery import NEXT
@@ -31,7 +31,7 @@ class Reader:
             return {"tool": next(iter(observations["required"]), "finish")}
         if prompt == INTERPRET:
             return {"intent": "requirements"}
-        if prompt == RELATION:
+        if prompt in (RELATION, ACTION_REVIEW):
             return {"decision": "supported" if observations["document_match"] == "full" else "unsupported"}
         assert prompt == NEXT
         return {"action": self.action}

@@ -1,4 +1,4 @@
-"""A reviewed exception to a missed preparation route. No authority to answer or write."""
+"""One reviewed direction for reconsidering a preparation route. No authority to answer or write."""
 
 import json
 from dataclasses import dataclass
@@ -13,9 +13,23 @@ METHODS = {
     "context": "按语序分清铺垫和最后的疑问。关注最后真正请求的动作。结合前文确定对象，不能把开场白或对过去操作的复述当作当前请求。",
     "object": "documents 是本地核实的具体材料。specific_document 表示名称已省略，unknown 可能只是被遮去的名称或修饰语。判断患者是否在核对本人对此材料还需做什么。",
 }
+# For an already accepted request, test whether the requested answer
+# actually requires a personal record before suppressing the lookup.
+_ANSWER_TEST = """
+先设想能回答末句的最短答复。必须描述个人交代或确认本人材料状态的，保留个人核对。
+若答复应当给操作步骤、位置或通用办理方式，选 other。how 可能询问医护的原话或意见，
+也可能询问操作方法。判断它修饰哪个动作。staff 指医护，tell 是说，staff_said 是已有答复，
+request 是要求。还原前文省略的动作后再判断，不能只按出现某个概念选择。"""
+ACCEPT_METHODS = {
+    **{name: method + _ANSWER_TEST for name, method in METHODS.items()},
+    "scope": "先确定疑问修饰的是谁的哪个动作。staff 是医护，tell、staff_said、request 分别表示说、回复或交代、要求。"
+             "区分询问既往交代的内容与询问实际操作的方法。若疑问省略对象，结合前文还原，不凭单个概念判断。",
+}
 RETRY_INTENTS = ("requirements", "verification", "other")
 # A contrast may only narrow a review and can never cause a new lookup.
 BOUNDARIES = ("procedure", "how", "logistics", "which")
+# Source and time of a statement, never material names or preparation actions.
+SOURCE_CONTEXT = ("staff", "past", "staff_said", "tell", "request")
 PROFILES = ("context", "named", "indirect")
 SECOND_READ = """请给材料问题选择能够回答它的信息来源。仅返回 JSON {"intent":"requirements"|"verification"|"other"}。
 request 是最后一句，context 是前文。先独立还原 request 的疑问，再用 context 补足对象和限定。
@@ -54,17 +68,26 @@ class RoutePlanner:
     method: str
     approval: str
     preserve: tuple[str, ...]
+    reconsider: tuple[str, ...] = ()
 
-    def permits(self, documents: list[str], clauses: list[list[str]]) -> bool:
-        return profile(documents, clauses) in self.profiles and not set(self.preserve).intersection(clauses[-1])
+    def permits(self, documents: list[str], clauses: list[list[str]], intent: str = "other") -> bool:
+        if profile(documents, clauses) not in self.profiles:
+            return False
+        if set(self.preserve).intersection(clauses[-1]):
+            return False
+        if self.reconsider:
+            return intent == "requirements" and bool(set(self.reconsider).intersection(clauses[-1]))
+        return intent == "other"
 
     def complete_json(self, prompt: str, observations: object, *, timeout: float) -> dict[str, object]:
         return self.planner.complete_json(prompt, observations, timeout=timeout)
 
 
-def contract(model: str) -> str:
+def contract(model: str, *, reconsider: bool = False) -> str:
     source = ["route-review/2", model, INTERPRET, sorted(CONCEPTS), SECOND_READ, METHODS, PROFILES,
               RETRY_INTENTS, OPERATIONS, BOUNDARIES, BILLING.pattern]
+    if reconsider:
+        source.extend(["reconsider/2", ACCEPT_METHODS, SOURCE_CONTEXT])
     return sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
 
 
@@ -88,12 +111,29 @@ def load_route(planner: Planner, model: str, filename: str, digest: str) -> Rout
         if len(raw) > 16_384 or sha256(raw).hexdigest() != digest:
             raise ValueError
         data = json.loads(raw)
-        if (not isinstance(data, dict) or set(data) != {"contract", "method", "profiles", "results", "preserve"}
-                or data["contract"] != contract(model) or data["method"] not in METHODS
-                or not isinstance(data["preserve"], list) or not data["preserve"]
-                or sorted(set(data["preserve"])) != data["preserve"] or not set(data["preserve"]) <= set(BOUNDARIES)
+        # A package must validate exactly one direction. An accepted-route
+        # experiment can never grant the ability to reopen an exit.
+        if not isinstance(data, dict):
+            raise TypeError
+        reconsider = "reconsider" in data
+        field = "reconsider" if reconsider else "preserve"
+        fields = {"contract", "method", "profiles", "results", field}
+        if reconsider:
+            fields.add("discovery_results")
+            if "preserve" in data:
+                fields.add("preserve")
+                if data["preserve"] not in ([cue] for cue in SOURCE_CONTEXT):
+                    raise ValueError
+        terms = data.get(field)
+        if (set(data) != fields
+                or data["contract"] != contract(model, reconsider=reconsider)
+                or data["method"] not in (ACCEPT_METHODS if reconsider else METHODS)
+                or reconsider and not qualified(data["profiles"], data["discovery_results"])
+                or not isinstance(terms, list) or not terms
+                or sorted(set(terms)) != terms or not set(terms) <= set(BOUNDARIES)
                 or not qualified(data["profiles"], data["results"])):
             raise ValueError
-        return RoutePlanner(planner, tuple(data["profiles"]), data["method"], digest, tuple(data["preserve"]))
+        return RoutePlanner(planner, tuple(data["profiles"]), data["method"], digest,
+                            tuple(data.get("preserve", ())), tuple(data.get("reconsider", ())))
     except (OSError, ValueError, TypeError, RecursionError) as exc:
         raise ValueError("无法核验复诊意图复核策略，请检查模型、复测记录与审核摘要。") from exc

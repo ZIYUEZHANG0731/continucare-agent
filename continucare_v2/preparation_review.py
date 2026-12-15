@@ -23,6 +23,7 @@ from .preparation_semantics import (
     route_projection,
 )
 from .route_lesson import (
+    ACCEPT_METHODS,
     METHODS,
     RETRY_INTENTS,
     SECOND_READ,
@@ -176,13 +177,15 @@ async def interpret_preparation(
         intent = await choose(interpreter, INTERPRET, data, INTENTS, key="intent",
                               slots=workspace.slots, deadline=deadline, timeout=2.5) or ""
         plan = workspace.planner
-        if (intent == "other" and isinstance(plan, RoutePlanner)
-                and plan.permits(documents, rows)):
-            # Same redacted observations, same overall deadline. A failed or
-            # invalid review must not activate the ordinary local fallback.
-            intent = await choose(interpreter, SECOND_READ + METHODS[plan.method], review_input(documents, rows),
+        if isinstance(plan, RoutePlanner) and plan.permits(documents, rows, intent):
+            # Stay within the original time budget and retain the first
+            # verdict if the model cannot review it. Never swap two tools.
+            methods = ACCEPT_METHODS if plan.reconsider else METHODS
+            review = await choose(interpreter, SECOND_READ + methods[plan.method], review_input(documents, rows),
                                   RETRY_INTENTS, key="intent",
-                                  slots=workspace.slots, deadline=deadline, timeout=2.5) or "other"
+                                  slots=workspace.slots, deadline=deadline, timeout=2.5)
+            if review and (intent == "other" or review == "other"):
+                intent = review
     if intent == "other" or (not intent and sources is None) or asks_for_payment(question):
         return None
     required = sources if sources is not None else _explicit_sources(focus(re.sub(r"\s+", "", question)))

@@ -124,7 +124,7 @@ _LEXICON = {
     "not": "并非|不是|没有|不|没|未|无|别|勿", "still": "还|仍|尚|又|继续",
     "need": "需要|应该|该|要|得|需|须|用", "can": "可以|能|可",
     "supply": "提供|递交|交|提交|给到|送|递|交上", "show": "出示|展示|给看|拿出|亮|验明",
-    "carry": "带|携|拿|拎|捎|揣(?=着|上|好)|随身|随行", "upload": "上传|传|发送|发", "capture": "拍|录制",
+    "carry": "带|携|拿|拎|捎|揣(?=着|上|好)|随身|随行", "upload": "上传|传|发送|发", "capture": "拍照?|录制",
     "redo": "补|重来|重新|重复|再来一次|" + "|".join(_REPEAT_ACTIONS),
     "fill": "填|写|抄", "sign": "签名|签字|签(?!到|收)", "print": "打印|印",
     "completed_action": "了(?!解)|过(?!来|去|期|程|目|关)",
@@ -159,6 +159,8 @@ def concepts(clause: str) -> list[str]:
                 words.append(word)
             if action:
                 words.append(action)
+            if word in OPERATIONS and clause.startswith("完", match.end()) and not clause.startswith("完整", match.end()):
+                words.append("completed_action")
         end = match.end()
     return words
 

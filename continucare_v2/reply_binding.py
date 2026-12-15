@@ -6,7 +6,7 @@ from itertools import product
 from typing import NamedTuple
 
 from .handoff_review import Planner
-from .preparation_semantics import _TOKEN, OPERATIONS, clauses, concepts
+from .preparation_semantics import _TOKEN, DOCUMENTS, OPERATIONS, clauses, concepts
 from .semantic_references import _mentions
 
 COMPARE = """
@@ -65,6 +65,20 @@ def induce(examples: Iterable[Example]) -> list[list[str]]:
     return kept
 
 
+def requested_clauses(question: list[list[str]]) -> list[list[str]]:
+    """Keep past actions for the reader, but do not demand that a new named task prove them."""
+    if not question or not set(question[-1]) & DOCUMENTS.keys() or not set(question[-1]) & OPERATIONS.keys():
+        return question
+    background = OPERATIONS.keys() | {"mine", "past", "digital", "unknown", "done", "completed_action"}
+    active = []
+    for part in question[:-1]:
+        words = set(part)
+        if words <= background and words & {"done", "completed_action"} and words & OPERATIONS.keys():
+            continue
+        active.append(part)
+    return [*active, question[-1]]
+
+
 def asks_to_repeat(question: list[list[str]]) -> bool:
     """An earlier submission can describe the document in an outcome question."""
     if any(set(part) & {"received", "approval", "accepted", "checkmark", "part", "which", "gap",
@@ -75,13 +89,13 @@ def asks_to_repeat(question: list[list[str]]) -> bool:
     part = question[-1] if question else []
     if set(part) & {"past", "tell", "staff_said", "acknowledge", "lookup"}:
         return False
-    return any(word in {"redo", "then"} and "need" in part[:i]
+    return any(word in {"redo", "then"} and set(part[:i]) & {"need", "question", "none_needed"}
                and set(part[i+1:]) & OPERATIONS.keys()
                and not set(part[i+1:]) & {"modifier", "past", "done"}
                for i, word in enumerate(part))
 
 
-def _anchor(text: str, subject: str) -> bool:
+def _anchor(text: str, subject: str, *, past: bool) -> bool:
     """Allow a neutral introduction or receipt around one locally verified name."""
     names = _mentions(text).get(subject, set())
     if len(names) != 1:
@@ -95,6 +109,16 @@ def _anchor(text: str, subject: str) -> bool:
     # Strip only singular determiners immediately before a verified name.
     # A page number, another person or a group cannot extend the subject.
     before = re.sub(r"[这那]一?[份张本个]$", "", before)
+    if past:
+        # The past action must modify this exact name, not a previous instruction.
+        relative = concepts(before)
+        if relative[:1] == ["addressee"]:
+            relative = relative[1:]
+        return (not after and len(relative) == 3 and relative[0] == "past" and relative[1] in OPERATIONS
+                and relative[2] == "modifier" and not _TOKEN.sub("", before))
+    # A completed acknowledgement after a document is not a second directive.
+    if re.fullmatch(r"我?已(?:经)?(?:看过|收好|留存|登记过|核对过)了?", after):
+        after = ""
     for part in (before.removeprefix("关于"), after.removesuffix("清晰")):
         if set(concepts(part)) - frame - _FORMS or _TOKEN.sub("", part).strip("们是"):
             return False
@@ -108,8 +132,11 @@ def candidate(view: dict, items: list[dict]) -> Link | None:
     if view["intent"] not in ("requirements", "verification") or not asks_to_repeat(view["question"]):
         return None
     subject, = view["requested"]
-    query = {w for part in view["question"] for w in part}
-    if query & {"approval", "accepted", "received", "other_person", "or", "instead", "which", "condition"}:
+    query = {w for part in requested_clauses(view["question"]) for w in part}
+    # A single inferred link cannot prove another coordinated task. Its
+    # verb may be missing from the closed projection.
+    if query & {"approval", "accepted", "received", "other_person", "or", "instead", "which", "condition",
+                "conjunction", "also", "together", "sequence", "alternative"}:
         return None
     indices = [i for i, reply in enumerate(view["replies"]) if any(subject in r["topics"] for r in reply)]
     if len(indices) != 1:
@@ -120,7 +147,7 @@ def candidate(view: dict, items: list[dict]) -> Link | None:
     if len(reply) != 2 or len(parts) != 2:
         return None
     anchor, action = reply
-    if anchor["topics"] != [subject] or action["topics"] or set(anchor["signals"]) - {"current", "ack"}:
+    if anchor["topics"] != [subject] or action["topics"] or set(anchor["signals"]) - {"current", "ack", "past"}:
         return None
     words = set(action["concepts"])
     context = set(anchor["concepts"])
@@ -129,7 +156,12 @@ def candidate(view: dict, items: list[dict]) -> Link | None:
     if any(token.lastgroup == "current" and token[0] not in {"本次", "这回", "这趟", "这次"}
            for part in parts for token in _TOKEN.finditer(part)):
         return None
-    if not _anchor(parts[0], subject):
+    past = "past" in anchor["signals"]
+    if past:
+        if not words.intersection({"visit", "current"}):
+            return None
+        context.discard("past")
+    if not _anchor(parts[0], subject, past=past):
         return None
     if context & _BLOCK or words - (OPERATIONS.keys() | {
         "none_needed", "redo", "then", "request", "need", "completed_action", "direction", "sufficient",
@@ -138,7 +170,8 @@ def candidate(view: dict, items: list[dict]) -> Link | None:
         return None
     # The projection omits single unknown words. Never give an unrecognized
     # noun, condition or qualifier the previous clause's subject.
-    if not re.fullmatch(r"(?:来|去|一遍|一次)?[了吧呀啊呢啦]?", _TOKEN.sub("", parts[1])):
+    directive = re.sub(r"(?:来|去)?(复诊|回诊|复查|就诊)时", r"\1", parts[1])
+    if not re.fullmatch(r"(?:来|去|一遍|一次)?[了呀啊啦]?", _TOKEN.sub("", directive)):
         return None
     signals = set(action["signals"]) - {"current"}
     if signals not in ({"bring"}, {"waive"}):
@@ -175,10 +208,15 @@ def comparison(view: dict) -> dict:
     if not any(len(reply) == 2 and reply[0]["topics"] == [subject] and not reply[1]["topics"]
                and "waive" in reply[1]["signals"] for reply in view["replies"]):
         return {}
+    return action_codes(view)
+
+
+def action_codes(view: dict) -> dict:
+    """Project the operations for each original without joining distinct replies."""
     return {
-        "requested_actions": [w for part in view["question"] for w in part if w in OPERATIONS],
-        "reply_actions": [[w for row in reply for w in row["concepts"] if w in OPERATIONS]
-                          for reply in view["replies"]],
+        "requested_actions": [w for part in requested_clauses(view["question"]) for w in part if w in OPERATIONS],
+        "reply_actions": [[w for row in reply if {"waive", "bring"}.intersection(row["signals"])
+                           for w in row["concepts"] if w in OPERATIONS] for reply in view["replies"]],
     }
 
 

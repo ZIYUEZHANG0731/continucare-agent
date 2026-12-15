@@ -334,6 +334,7 @@ export function toolLearningReview({ h, button, request }) {
     previous: "未查到同科安排", replies: "暂无署名回复", history_unavailable: "跨科服务暂不可用",
     history: "未查到已带入的跨科记录", reports: "未查到近期近况", reports_unresolved: "近况未回答准备问题",
     replies_gap: "最近两条回复未回答准备问题",
+    action_gap: "最近两条署名回复提到材料但未说明所问操作",
   };
   const names = {
     agenda: "核对本次待办", history: "查询已带入的跨科记录", reports: "核对近期近况",
@@ -369,6 +370,8 @@ export function toolLearningReview({ h, button, request }) {
       rule.discovered && h("div", { class: "helper" }, "从患者主动补查中发现"),
       h("p", {}, states[rule.state] + " · 本轮成功 " + rule.positive + "，失败 " + rule.negative
         + "，最近连续成功 " + rule.consecutive_positive + " 次"),
+      failed === "action_gap" && h("p", {},
+        "本轮连续成功覆盖材料 " + rule.subjects + " 类，操作 " + rule.operations + " 类。两项都须达到 2 类才可启用。"),
       "pending" in rule && h("div", { class: "helper" },
         "这条路径须由患者确认解决才计为成功。本轮待反馈 " + rule.pending + "。"),
       (rule.helpful > 0 || rule.unhelpful > 0) && h("p", {},
@@ -376,7 +379,9 @@ export function toolLearningReview({ h, button, request }) {
       rule.last_decision === "counterexample" && h("p", {},
         recovery === "earlier" ? "上次由系统自动暂停。" : "上次因补查失败自动暂停。"),
       rule.causes && causeSummary(rule.causes),
-      recovery === "earlier" && h("p", { class: "helper" },
+      failed === "action_gap" && h("p", { class: "helper" },
+        "只有补查后仍未说明所问操作或患者反馈“还没解决”时才会自动暂停。待核实或暂时无法核对时不计入成败。"),
+      failed === "replies_gap" && h("p", { class: "helper" },
         "启用后，未找到对应材料或患者反馈“还没解决”时才会自动暂停。"),
       rule.can_approve && button("审核并启用", "secondary", () => decide("approve")),
       rule.can_pause && button("暂停策略", "secondary", () => decide("pause")));

@@ -28,7 +28,8 @@ def visit_case(tmp_path, *, learned, retry):
     if learned:
         from continucare_v2.route_lesson import RoutePlanner
 
-        delegate = RoutePlanner(planner, ("context",), "purpose", "a" * 64, ("procedure",))
+        delegate = (RoutePlanner(planner, ("context",), "purpose", "b" * 64, (), ("how",))
+                    if learned == "accepted" else RoutePlanner(planner, ("context",), "purpose", "a" * 64, ("procedure",)))
     else:
         delegate = planner
     app = create_pilot_app(store.path, origin=ORIGIN, timeline_planner=delegate,
@@ -142,3 +143,27 @@ def test_a_signed_instruction_cannot_answer_a_fee_question(tmp_path, intent):
         result = query(patient, path, "复诊前我再带医保卡去办手续要付钱吗？").raise_for_status().json()
         assert "preparation" not in result
         assert not planner.calls
+
+
+@pytest.mark.parametrize("retry,retained", [
+    ({"intent": "other"}, False), ({"intent": "verification"}, True),
+    ("offline", True), ({"intent": "other", "tool": "send"}, True),
+])
+def test_learned_false_start_can_only_cancel_a_lookup(tmp_path, retry, retained):
+    with visit_case(tmp_path, learned="accepted", retry=retry) as (patient, path, reader, planner):
+        reader.choices = [{"intent": "requirements"}, retry, {"decision": "supported"}]
+        result = query(patient, path, "请问一下，我这次复诊怎么重新打印医保卡？").raise_for_status().json()
+        assert "request" in reader.calls[1]
+        assert ("preparation" in result) == retained and bool(planner.calls) == retained
+        if retained:
+            assert result["preparation"]["intent"] == "requirements"
+
+
+def test_acceptance_review_does_not_reopen_other_or_recheck_every_request(tmp_path):
+    with visit_case(tmp_path, learned="accepted", retry={}) as (patient, path, reader, planner):
+        question = "我想问问，去复诊怎么重新打印医保卡？"
+        assert "preparation" not in query(patient, path, question).raise_for_status().json()
+        assert len(reader.calls) == 1 and not planner.calls
+        reader.choices = [{"intent": "requirements"}, {"decision": "supported"}]
+        assert "preparation" in query(patient, path, QUESTION).raise_for_status().json()
+        assert len(reader.calls) == 3 and "replies" in reader.calls[-1]
