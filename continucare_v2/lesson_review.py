@@ -1,4 +1,4 @@
-"""Opt-in, reviewed examples for the signed-reply reader only."""
+"""Opt-in, reviewed procedures or examples for the signed-reply reader only."""
 
 import json
 from hashlib import sha256
@@ -8,6 +8,7 @@ from time import monotonic
 from .answer_resolution import RELATION
 from .handoff_review import Planner
 from .preparation_semantics import CONCEPTS, INTERPRET
+from .review_strategy import PROPOSE, prompt_for, validate
 from .semantic_lessons import examples, validate_lessons
 
 WITH_EXAMPLES = RELATION + """
@@ -21,11 +22,38 @@ def contract(model: str) -> str:
     return sha256(json.dumps(settings).encode()).hexdigest()
 
 
+def strategy_contract(model: str) -> str:
+    settings = ["review-procedure/1", contract(model), PROPOSE]
+    return sha256(json.dumps(settings).encode()).hexdigest()
+
+
+class StrategyReview:
+    """A procedure can add review questions only, within its validated scope."""
+
+    def __init__(self, reader: Planner, strategy: dict, intents: list[str]):
+        validate(strategy)
+        self.approval = ""
+        self.reader = reader
+        self.strategy = strategy
+        self.intents = frozenset(intents)
+
+    def complete_json(self, prompt: str, observations: object, *, timeout: float) -> dict[str, object]:
+        deadline = monotonic() + timeout
+        if (prompt == RELATION and isinstance(observations, dict)
+                and observations.get("intent") in self.intents):
+            prompt += prompt_for(self.strategy, observations)
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError
+        return self.reader.complete_json(prompt, observations, timeout=remaining)
+
+
 class LessonReview:
     """Never pass a learned answer directly to the application or modify a tool request."""
 
     def __init__(self, reader: Planner, lessons: list[dict]):
         validate_lessons(lessons)
+        self.approval = ""
         self.reader = reader
         self.lessons = lessons
 
@@ -42,7 +70,7 @@ class LessonReview:
         return self.reader.complete_json(prompt, observations, timeout=remaining)
 
 
-def load_review(reader: Planner, model: str, filename: str, approved_digest: str) -> LessonReview:
+def load_review(reader: Planner, model: str, filename: str, approved_digest: str) -> LessonReview | StrategyReview:
     """The operator supplies the digest separately after inspecting the local report."""
     try:
         with Path(filename).open("rb") as stream:
@@ -50,11 +78,25 @@ def load_review(reader: Planner, model: str, filename: str, approved_digest: str
         if len(raw) > 512_000 or sha256(raw).hexdigest() != approved_digest:
             raise ValueError
         data = json.loads(raw)
-        if (not isinstance(data, dict) or set(data) != {"contract", "lessons", "validation"}
+        if not isinstance(data, dict):
+            raise TypeError
+        if set(data) == {"contract", "strategy", "validation", "intents"}:
+            if data["contract"] != strategy_contract(model) or not qualifies(data["validation"]):
+                raise ValueError
+            split = data["validation"]["by_intent"]
+            enabled = sorted(intent for intent, group in split.items() if group["gains"])
+            if data["intents"] != enabled or any(g["hinted"] and not g["gains"] for g in split.values()):
+                raise ValueError
+            review = StrategyReview(reader, data["strategy"], enabled)
+            review.approval = approved_digest
+            return review
+        if (set(data) != {"contract", "lessons", "validation"}
                 or data["contract"] != contract(model) or not data["lessons"]
                 or not qualifies(data["validation"], data["lessons"])):
             raise ValueError
-        return LessonReview(reader, data["lessons"])
+        examples_review = LessonReview(reader, data["lessons"])
+        examples_review.approval = approved_digest
+        return examples_review
     except (OSError, ValueError, TypeError, RecursionError) as error:
         raise ValueError("无法核验语义纠错包，请检查复测结果、模型和审核摘要。") from error
 

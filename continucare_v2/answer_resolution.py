@@ -17,6 +17,7 @@ from .preparation_semantics import (
     project,
 )
 from .preparation_semantics import topics as _topics
+from .semantic_references import ReferenceScope, reference_scope
 
 VERDICTS = ("supported", "unsupported", "uncertain")
 REVIEW = """You judge SIGNED replies to a patient asking about paperwork for an upcoming visit.
@@ -83,15 +84,13 @@ def _staff_action(clause: str) -> bool:
     return bool(_AUTHOR.search(prefix) and not _ADDRESSEE.search(prefix))
 
 
-def _clauses(text: str, *, semantic: bool = False, bound: str = "") -> list[dict]:
+def _clauses(text: str, *, semantic: bool = False, scope: ReferenceScope | None = None) -> list[dict]:
     """Keep action, polarity and time local to the document to which they apply."""
     rows = []
     last: set[str] = set()
     withdrawn = False
     for clause in clauses(text):
-        topics = _topics(clause)
-        if bound and bound in clause:
-            topics.add(SAME_ITEM)
+        topics = scope.topics(clause) if scope else _topics(clause)
         if not topics and _PART.search(clause) and len(last) == 1:
             topics = last.copy()
         if not topics and MATERIAL.search(clause):
@@ -223,8 +222,14 @@ RELATION = """Review signed replies for a patient's current visit paperwork ques
 Return only JSON {"decision":"supported"|"unsupported"|"uncertain"}.
 Check document_match FIRST. If disjoint, return unsupported. If partial, return uncertain.
 Open means any specific guidance can help. Full means check ALL requested items.
+Topics reflect local identity checks: specific_document is a named item, different_document is
+a different item even if its broad category appears in concepts. Treat signals as clues.
+Reconstruct the question from the ordered clauses and test the signed words against it.
+Distinguish a choice between alternatives from two separate requests.
 Read clauses in order. Distinguish current requests from completed actions or modifiers
 describing the document. mine denotes the speaker. Staff acting for a patient is not a patient task.
+A choice can be answered by a specific selection. A historical action describes context unless
+the patient asks about its result. A patient may be told they need not act because staff will.
 Ignore invalid or past guidance, relayed questions and generic acknowledgements.
 No applicable answer or only a different task: unsupported.
 Unclear, pending, conflicting, incomplete or conditional guidance: uncertain.
@@ -248,7 +253,7 @@ def _ground(row: dict, intent: str, query: set[str]) -> dict:
     flags, words = set(row["signals"]), set(row["concepts"])
     if flags & {"invalid", "past", "missing_context", "conditional", "unclear"}:
         return row
-    if words & {"unclear", "question", "condition", "withdrawn", "pending", "other_person"}:
+    if words & {"unclear", "question", "condition", "withdrawn", "pending", "forward", "other_person"}:
         return {**row, "signals": sorted(flags | {"unclear"})}
     if "not" in words and not flags & {"waive", "missing"}:
         return {**row, "signals": sorted(flags | {"unclear"})}
@@ -269,7 +274,7 @@ def _ground(row: dict, intent: str, query: set[str]) -> dict:
             flags.discard("complete")
         elif not approval and ("received" in query or "received" in words):
             if ("received" in words and row["topics"] and "missing" not in flags
-                    and not words & {"staff_said", "acknowledge", "request"}):
+                    and not words & {"staff_said", "tell", "acknowledge", "request"}):
                 flags.add("complete")
             elif "accepted" not in words:
                 flags.discard("complete")
@@ -321,6 +326,13 @@ def _operations(part: list[str], *, question: bool) -> list[tuple[set[str], str]
 
 def _covers_request(question: list[list[str]], rows: list[dict], requested: set[str]) -> bool:
     query = {word for part in question for word in part}
+    # A named document is not enough if the predicate of the patient's
+    # outcome question was lost. A packing instruction cannot restore it.
+    for part in question:
+        if {"unknown", "completed_action", "question"} <= set(part) and not (
+            set(part) & (OPERATIONS.keys() | {"received", "accepted", "approval", "ready", "gap", "sufficient"})
+        ):
+            return False
     # If both sides lost context and there is no shared subject, an apparent
     # completion may refer to another visit. Keep the original for the patient.
     if (not requested and "unknown" in query and not query & {"paperwork", "list", "my_report", "checkmark"}
@@ -374,7 +386,6 @@ async def assess(question: str, step: dict, reviewer: Planner | None, slots: Bou
                  *, intent: str = "") -> dict:
     """Only signed evidence may be interpreted by a model. Always preserve the originals."""
     question = focus(question)
-    requested = _topics(question)
     items = step["items"]
     if len(items) > 1 and any(_CANCEL.search(item["text"]) for item in items):
         return {"status": "uncertain", "reason": "conflict", "mode": "local"}
@@ -385,9 +396,13 @@ async def assess(question: str, step: dict, reviewer: Planner | None, slots: Bou
     bound = bind_reference(question, items)
     if "other_person" in query or bound is None or (bound and not semantic):
         return {"status": "uncertain", "reason": "needs_check", "mode": "local"}
-    if bound:
-        requested.add(SAME_ITEM)
-    replies = [_clauses(item["text"], semantic=signed, bound=bound) for item in items]
+    scope = reference_scope(question) if signed else None
+    if scope and (scope.ambiguous or (SAME_ITEM in scope.requested and not semantic)):
+        return {"status": "uncertain", "reason": "needs_check", "mode": "local"}
+    requested = scope.requested if scope else _topics(question)
+    if bound and SAME_ITEM not in requested:
+        return {"status": "uncertain", "reason": "needs_check", "mode": "local"}
+    replies = [_clauses(item["text"], semantic=signed, scope=scope) for item in items]
     rows = [row for reply in replies for row in reply]
     if len(rows) > 24 or sum(len(row.get("concepts", ())) for row in rows) > 160:
         return {"status": "uncertain", "reason": "needs_check", "mode": "local"}

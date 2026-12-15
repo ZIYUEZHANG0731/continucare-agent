@@ -55,7 +55,7 @@ def main() -> None:
     parser.add_argument("--pilot-timeline-planning", action="store_true",
                         help="Let the configured model select read-only patient timeline tools.")
     parser.add_argument("--pilot-semantic-lessons", nargs=2, metavar=("FILE", "SHA256"),
-                        help="仅为署名回复核验加载经复测和人工审核的合成纠错示例。")
+                        help="仅为署名回复核验加载经复测和人工审核的核对策略或合成纠错示例。")
     parser.add_argument("--pilot-timeline-progress-url", default="",
                         help="Use the local Java timeline bookmark service instead of SQLite.")
     parser.add_argument("--pilot-summary-archive", action="store_true",

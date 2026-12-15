@@ -8,10 +8,10 @@ from continucare_v2.preparation_review import interpretation_input
 from continucare_v2.preparation_semantics import (
     CONCEPTS,
     bind_reference,
-    document_names,
     focus,
     project,
 )
+from continucare_v2.semantic_references import reference_names
 
 
 def test_speaker_addressee_and_responsibility_are_distinguishable_on_the_wire():
@@ -55,7 +55,7 @@ def test_only_the_selected_member_of_an_ordered_pair_is_requested(pair, pronoun,
     a, b = pair
     raw = f"复诊时{a}和{b}，{pronoun}还得带吗？"
     focused = focus(raw)
-    assert document_names(raw) == document_names(pair[index])
+    assert reference_names(raw) == reference_names(pair[index])
     assert pair[1 - index] not in focused
     assert bind_reference(focused, []) == ""
     assert "carry" in project(focused)[-1]
@@ -91,7 +91,7 @@ def test_unknown_content_has_only_one_boundary_and_cannot_add_a_model_token():
 
 def test_new_local_name_can_be_routed_without_exporting_the_literal():
     text = "那张蓝色核销联呢？"
-    assert document_names(text) == ["specific_document"]
+    assert reference_names(text) == ["specific_document"]
     clauses = interpretation_input(text, recognized=False)
     assert clauses and all(set(row) <= CONCEPTS for row in clauses)
     assert "核销" not in json.dumps(clauses, ensure_ascii=False)

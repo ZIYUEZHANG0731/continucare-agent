@@ -17,11 +17,11 @@ from .preparation_semantics import (
     INTENTS,
     INTERPRET,
     OTHER_PERSON,
-    document_names,
     focus,
     mentions_document,
     project,
 )
+from .semantic_references import reference_names
 from .store import WorkflowError
 from .timeline_workspace import MODEL_BUDGET, TimelineWorkspace
 
@@ -51,7 +51,7 @@ _DOCUMENT_REVIEW = re.compile(
     r"(?:传|填|发|交|收|拍)(?:完|好|齐|了)|(?:还|都|已经).{0,5}(?:完|通过|存好)"
 )
 _EXCLUDED = re.compile(
-    r"改[期约]|改时间|不是问|不想问|(?:别|不(?:要|用))(?:帮我)?(?:查|看|带入|核对|盘点|整理)|"
+    r"改[期约]|改时间|不是问|不想问|(?:别|不(?:必|要|用|需要))(?:[帮替给]我)?(?:查|看|带入|核对|盘点|整理|翻|找)|"
     r"停药|改药|剂量|加量|减量|要不要吃|能不能吃|该不该吃|用不用吃|怎么办|怎么治"
 )
 _CROSS = re.compile(r"跨科|(?:别|另|其[他它])的?(?:一?个)?(?:科|门诊)|[内外]科|五官科|转科|带入|共享|分享")
@@ -124,18 +124,25 @@ def interpretation_input(question: str, *, recognized: bool) -> list[list[str]]:
     tokens = {word for row in rows for word in row}
     if len(rows) > 12 or sum(map(len, rows)) > 64:
         return []
-    if not recognized and not (
-        document_names(text) or tokens & {"paperwork", "list", "pack", "checkmark", "original", "physical", "copy"}
-        or (tokens & {"visit", "current", "staff", "unspecified_item", "demonstrative", "digital"}
-            and tokens & {"gap", "redo", "prepare", "carry", "upload", "supply", "review", "approval",
-                          "sufficient", "received", "accepted"})
-    ):
-        return []
-    return rows
+    # Admit questions about unnamed items too. Leave task, sequence and actor
+    # interpretation to the model instead of requiring a particular action verb.
+    if recognized or reference_names(text) or tokens & {
+        "paperwork", "list", "pack", "checkmark", "original", "physical", "copy",
+    }:
+        return rows
+    subject = tokens & {"visit", "current", "staff", "mine", "addressee"}
+    item = tokens & {"unspecified_item", "demonstrative", "digital", "extent", "part"}
+    action = tokens & {"gap", "redo", "prepare", "carry", "upload", "supply", "review", "approval",
+                       "sufficient", "received", "accepted", "fill", "sign", "print", "show"}
+    return rows if (subject and item or action and (item or subject - {"mine", "addressee"})) else []
 
 
-def _context(question: str, initial: dict, intent: str) -> str:
-    return sha256(json.dumps([question, initial, intent], sort_keys=True).encode()).hexdigest()
+def _context(workspace: TimelineWorkspace, question: str, initial: dict, intent: str) -> str:
+    # A retry or vote belongs to the reviewed configuration that issued it.
+    fields = [question, initial, intent]
+    if approval := getattr(workspace.reviewer, "approval", ""):
+        fields.append(approval)
+    return sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
 
 
 def _unpack(ticket: str) -> tuple[str, str]:
@@ -154,7 +161,7 @@ async def interpret_preparation(
         if not retry:
             raise WorkflowError(409, "请重新提问，再选择补查。")
     else:
-        data = {"documents": document_names(question), "clauses": rows}
+        data = {"documents": reference_names(question), "clauses": rows}
         intent = await choose(interpreter, INTERPRET, data, INTENTS, key="intent",
                               slots=workspace.slots, deadline=deadline, timeout=2.5) or ""
     if intent == "other" or (not intent and sources is None):
@@ -175,7 +182,7 @@ def record_feedback(workspace: TimelineWorkspace, token: str, visit: str, revisi
     if question:
         initial, validate = PreparationMemory(workspace.timeline, workspace.previsit).capture(*args)
         intent, basis = _unpack(basis)
-        context = _context(question, initial, intent)
+        context = _context(workspace, question, initial, intent)
     with workspace.timeline.store.tx(write=True) as db:
         scope, latest = workspace.timeline.read(*args)
         if validate:
@@ -203,7 +210,7 @@ async def review_preparation(
             return {"notice": item["notice"]}
 
     # An offer from this answer is valid only for this question and the same preparation progress.
-    context = _context(question, initial, intent)
+    context = _context(workspace, question, initial, intent)
     plan = await workspace.ask(*args, "visit", retry, required=required, validate=validate, context=context,
                                question=question, intent=intent, deadline=deadline)
     steps = {step["tool"]: step for step in plan["steps"]}

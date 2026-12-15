@@ -8,12 +8,13 @@ from itertools import pairwise
 from math import fsum
 
 from .preparation_semantics import CONCEPTS, DOCUMENTS, INTENTS, OPERATIONS, SAME_ITEM
+from .semantic_references import OTHER_ITEM
 
 _INPUT = {"intent", "requested", "document_match", "question", "replies"}
 _VERDICTS = ("supported", "unsupported", "uncertain")
 _SIGNALS = {"bring", "waive", "complete", "missing", "past", "current", "ack", "unclear",
             "self_report", "conditional", "invalid", "missing_context"}
-_DOCS = set(DOCUMENTS) | {"paperwork", SAME_ITEM}
+_DOCS = set(DOCUMENTS) | {"paperwork", SAME_ITEM, OTHER_ITEM}
 _ITEMS = {f"item{i + 1}" for i in range(len(_DOCS))}
 _MAX_LESSONS = 128
 _MIN_SIMILARITY = 0.5
