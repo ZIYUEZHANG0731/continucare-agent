@@ -166,3 +166,18 @@ PYTHONPATH="$work/base:$repo/benchmarks/hospital" python benchmarks/hospital/shi
 ```
 
 第二条沿用上节环境变量，最多发出六次外部核验。脚本逐例核查固定类别和信号，拒绝额外输入或输出。查看 `model_calls.correct`、`correct`、`manual_lookups` 和 `fallback`。原始判定出错或服务不可用时，即便本地结果正确也不能通过在线验收。相同的六例重复运行只测稳定性。另见[迭代记录](../../docs/iterations.md)中的独立病例和手机反馈验证。
+
+## 口语与材料互换
+
+[独立脚本](semantic_live.py)在临时库走患者提问接口。两种问法各配两种材料。每个问句保持不变，只替换医生签署的回复，分别给出本项指引、另一项指引和待确认的答复。另有三个不应进入准备核对的对照。病例仅供评测，业务逻辑不读题集。
+
+```sh
+.venv/bin/python -m benchmarks.hospital.semantic_live --offline
+.venv/bin/python -m benchmarks.hospital.semantic_live --live
+```
+
+沿用[真实模型配置](#真实模型与失败恢复)。线上模式最多调用 30 次，脚本在发出前检查字段和固定枚举。规划器在这项实验里保持本地执行，可以单独看意图选择是否促成首次查阅。报告只保留类别、状态和计数。两种模式只要未达到各自验收标准，都会输出报告并返回非零退出码。
+
+- `strict_passed` 分母是 12。要求首答找到本人本版的署名原文，模型意图、模型判断和最终判断都正确。患者点补查不能替代首答。
+- `correct` 分母是 15，包括补查后的结果和三个非目标问题。另看 `misrouted`、`false_support` 和 `model_calls.false_support`，区分误入流程、患者看到错误指引和被本地拦下的模型误判。
+- 这是四个问句的证据互换实验。更多口语、真实规划器和审批前后对照见[迭代记录](../../docs/iterations.md#从问法到署名原文)。

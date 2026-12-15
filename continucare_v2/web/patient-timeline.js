@@ -315,7 +315,7 @@ export function toolLearningReview({ h, button, request }) {
   const path = "/api/terminal/tool-learning";
   const empty = {
     previous: "未查到同科安排", replies: "暂无署名回复", history_unavailable: "跨科服务暂不可用",
-    history: "未查到已带入的跨科记录", reports: "未查到近期近况",
+    history: "未查到已带入的跨科记录", reports: "未查到近期近况", reports_unresolved: "近况未回答准备问题",
   };
   const names = {
     agenda: "核对本次待办", history: "查询已带入的跨科记录", reports: "核对近期近况",

@@ -4,7 +4,7 @@ import http.client
 import json
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Literal, Protocol, TypedDict
@@ -117,6 +117,12 @@ def compare(plan: str, incoming: str, provider: FocusProvider | None = None) -> 
 class CompatibleFocus(ChatEndpoint):
     """Provider configuration lives in the operator process."""
 
+    temperature: int | None = None
+
+    def for_classification(self):
+        """Reduce sampling variance without changing planning or dialogue settings."""
+        return replace(self, temperature=0)
+
     @classmethod
     def configured(cls, base: str, model: str, key: str, *, deepseek_env: Path | None = None):
         if deepseek_env is not None:
@@ -139,5 +145,5 @@ class CompatibleFocus(ChatEndpoint):
     def complete_json(self, prompt: str, observations: object, *, timeout: float) -> dict[str, object]:
         return self._request_json(
             prompt, json.dumps(observations, ensure_ascii=True),
-            timeout=timeout, max_tokens=96, max_response=32_768, require_stop=False,
+            timeout=timeout, max_tokens=96, max_response=32_768, require_stop=False, temperature=self.temperature,
         )

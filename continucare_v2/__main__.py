@@ -188,6 +188,7 @@ def main() -> None:
             args.model_base_url, args.model, os.environ.get("CONTINUCARE_MODEL_API_KEY", ""),
             deepseek_env=args.deepseek_env if args.agent else None,
         ) if args.model_base_url and args.model else None
+        semantic_reader = focus.for_classification() if args.pilot_timeline_planning and focus else None
         evidence_planning = None
         if args.pilot_evidence_planning:
             evidence_models = {
@@ -231,7 +232,8 @@ def main() -> None:
                 enable_routine_checkins=args.pilot_routine_checkins,
                 summary_archive=archive,
                 timeline_planner=focus if args.pilot_timeline_planning else None,
-                timeline_reviewer=focus if args.pilot_timeline_planning else None,
+                timeline_reviewer=semantic_reader,
+                timeline_interpreter=semantic_reader,
                 timeline_progress_url=args.pilot_timeline_progress_url,
                 previsit_skill=paper_skill, terminal_gzip_level=args.pilot_terminal_gzip_level,
             )

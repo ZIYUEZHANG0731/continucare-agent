@@ -145,7 +145,14 @@ from .pilot_summary import HandoffSummaries
 from .pilot_summary_archive import HospitalSummaryArchive, SummaryArchives
 from .pilot_terminal_gzip import terminal_content_encoding
 from .pilot_terminal_poll import TerminalPoll, matches_etag
-from .preparation_review import record_feedback, requested_sources, review_preparation
+from .preparation_review import (
+    PreparationQuery,
+    interpret_preparation,
+    interpretation_input,
+    record_feedback,
+    requested_sources,
+    review_preparation,
+)
 from .previsit import (
     DOCTOR_FIELDS,
     PATIENT_FIELDS,
@@ -554,6 +561,7 @@ def create_pilot_app(
     terminal_gzip_level: int = 0, doctor_source_names: dict[str, RecordKind] | None = None,
     doctor_source_rules: SourceRules | None = None,
     timeline_planner: Planner | None = None, timeline_progress_url: str = "", timeline_reviewer: Planner | None = None,
+    timeline_interpreter: Planner | None = None,
 ) -> Starlette:
     if not 0 <= terminal_gzip_level <= 9:
         raise ValueError("Invalid terminal gzip level.")
@@ -1352,7 +1360,7 @@ def create_pilot_app(
         value, visit_id = token(request), _uuid(request.path_params["visit"])
         fields = await _fields(
             request, {"question": 800, "revision": 7, "symptom_context": 800, "report_context": 36,
-                      "report_focus": 36, "preparation_retry": 128, "callback_context_day": 10, "callback_context_period": 9, **GUIDE_REFERENCE_FIELDS},
+                      "report_focus": 36, "preparation_retry": 144, "callback_context_day": 10, "callback_context_period": 9, **GUIDE_REFERENCE_FIELDS},
             omittable=("symptom_context", "report_context", "report_focus", "preparation_retry", "callback_context_day",
                        "callback_context_period", *GUIDE_REFERENCE_FIELDS),
         )
@@ -1362,7 +1370,7 @@ def create_pilot_app(
         report_focus = _uuid(fields["report_focus"]) if fields["report_focus"] else ""
         reference = _guide_reference(fields)
 
-        def answer() -> dict:
+        def answer(allow_review: bool = True) -> dict:
             template = store.require_patient(value, visit_id, revision)
             notice = (urgent_notice(question) or urgent_notice(previous)) if previous else education_urgent_notice(question)
             if notice:
@@ -1448,14 +1456,17 @@ def create_pilot_app(
             # Preserve specific lookups. A broader request may include recent reports,
             # but should not replace a separate question, a dated report or a follow-up.
             sources = requested_sources(question)
-            if (sources is not None and len(parts) <= MAX_QUESTIONS
+            if (allow_review and len(parts) <= MAX_QUESTIONS
                     and not (callback_history or callback_intents or scheduled_intents or next_questions)
                     and all(reply is REPORT_HELP["clarify"] for reply in results.values())
-                    and all(ref == "" and "reports" in sources and requested_sources(parts[i]) is not None
+                    and all(ref == "" and sources is not None and "reports" in sources and requested_sources(parts[i]) is not None
                             for i, ref in report_queries.items())
                     and not (reference and contains_source_reference(question))
                     and not (describes_symptom(question) or barrier_question(question))):
-                return {"review_sources": sources}
+                if timeline_interpreter and (rows := interpretation_input(question, recognized=sources is not None)):
+                    return {"interpret": rows, "sources": sources}
+                if sources is not None:
+                    return {"review": PreparationQuery(sources, fields["preparation_retry"])}
             show_text = {ref for i, ref in report_queries.items() if REPORT_CONTENT.search(parts[i])}
             if report_queries:
                 references = tuple(dict.fromkeys(report_queries.values()))
@@ -1591,9 +1602,16 @@ def create_pilot_app(
             return include_previsit_memory(response)
 
         result = await run_in_threadpool(answer)
-        if "review_sources" in result:
+        if "interpret" in result and timeline_interpreter:
+            interpretation = await interpret_preparation(
+                timeline, timeline_interpreter, question, result["interpret"], result["sources"], fields["preparation_retry"],
+            )
+            # Returning to the ordinary plan path rechecks patient access after the model call.
+            result = {"review": interpretation} if interpretation else await run_in_threadpool(answer, False)
+        if "review" in result:
+            query = result["review"]
             result = await review_preparation(
-                timeline, value, visit_id, revision, question, result["review_sources"], fields["preparation_retry"],
+                timeline, value, visit_id, revision, question, query.required, query.retry, query.intent, query.deadline,
             )
         elif fields["preparation_retry"] and "notice" not in result:
             raise WorkflowError(409, "请重新提问，再选择补查。")
@@ -2149,7 +2167,7 @@ def create_pilot_app(
         ))
 
     async def timeline_feedback(request: Request) -> Response:
-        fields = await _fields(request, {"revision": 7, "question": 800, "result": 3, "basis": 66},
+        fields = await _fields(request, {"revision": 7, "question": 800, "result": 3, "basis": 80},
                                omittable=("question",))
         return JSONResponse(await run_in_threadpool(
             record_feedback, timeline, token(request), _uuid(request.path_params["visit"]), _integer(fields["revision"]),

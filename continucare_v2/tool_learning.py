@@ -28,13 +28,18 @@ RULES = (
     ("continuity", "history_unavailable", "history"),
 )
 # Change this when the meaning of a route, its observations or validation changes.
-POLICY_VERSION = {"visit": 2, "followup": 1, "continuity": 1}
+POLICY_VERSION = {"visit": 3, "followup": 1, "continuity": 1}
 FEEDBACK_RULE = ("visit", "previous", "replies")
+REPORTS_UNRESOLVED = "reports_unresolved"
+REPORT_FEEDBACK_RULE = ("visit", REPORTS_UNRESOLVED, "replies")
+FEEDBACK_RULES = (FEEDBACK_RULE, REPORT_FEEDBACK_RULE)
 CANDIDATE_POSITIVES = 2
 VALIDATED_POSITIVES = CANDIDATE_POSITIVES + 1
 
 
 def recovery_tools(goal: str, failed: str) -> tuple[str, ...]:
+    if (goal, failed) == REPORT_FEEDBACK_RULE[:2]:
+        return ("replies",)
     # A missing current plan cannot be replaced with an older source.
     if failed == "agenda" or failed not in REQUIRED.get(goal, ()):
         return ()
@@ -118,10 +123,10 @@ def _proposal(db: sqlite3.Connection, rule: Rule) -> dict:
                   count(*) FILTER (WHERE success AND sequence>(
                       SELECT coalesce(max(seen),0) FROM evidence WHERE NOT success
                   )), count(*) FILTER (WHERE success IS NULL) FROM evidence""",
-        (rule == FEEDBACK_RULE, POLICY_VERSION[goal], *rule, round_id),
+        (rule in FEEDBACK_RULES, POLICY_VERSION[goal], *rule, round_id),
     ).fetchone()
     totals = {}
-    if rule == FEEDBACK_RULE:
+    if rule in FEEDBACK_RULES:
         # Keep the reason for a pause visible even when a new validation round starts.
         helpful, unhelpful = db.execute(
             """SELECT count(*) FILTER (WHERE helpful), count(*) FILTER (WHERE NOT helpful)
@@ -191,7 +196,14 @@ class ToolLearning:
             raise WorkflowError(400, "不支持这项工具恢复记录。")
         sample = self._sample(db, token, visit, revision, namespace, rule)
         # Until approval, only an explicit patient supplement can discover a route.
-        if rule not in RULES and not selected and _approved(db, goal, failed) != recovery:
+        active = _approved(db, goal, failed) == recovery
+        if rule not in RULES and not selected and not active:
+            return
+        if rule == REPORT_FEEDBACK_RULE and not found:
+            # A missing or inapplicable reply can stop automation, but cannot
+            # discover a strategy or stand in for a patient's judgement.
+            if active:
+                _record_decision(db, rule, "counterexample", None)
             return
         round_id = _round(db, rule)
         inserted = db.execute(
@@ -200,17 +212,17 @@ class ToolLearning:
                RETURNING sequence""",
             (POLICY_VERSION[goal], *rule, sample, round_id, int(found)),
         ).fetchone()
-        if inserted and found and rule == FEEDBACK_RULE:
+        if inserted and found and rule in FEEDBACK_RULES:
             ballot = self._ballot(sample, visit, revision, round_id, context)
             db.execute("INSERT INTO followup_tool_feedback(sequence,basis) VALUES (?,?)", (inserted[0], ballot))
-        if not found and _approved(db, goal, failed) == recovery:
+        if not found and active:
             # A prior successful observation cannot conceal a current counterexample.
             _record_decision(db, rule, "counterexample", None)
 
     def feedback_basis(self, db: sqlite3.Connection, token: str, visit: str, revision: int, *,
-                       namespace: str, context: str = "") -> str:
-        sample = self._sample(db, token, visit, revision, namespace, FEEDBACK_RULE)
-        ballot = self._ballot(sample, visit, revision, _round(db, FEEDBACK_RULE), context)
+                       namespace: str, context: str = "", rule: Rule = FEEDBACK_RULE) -> str:
+        sample = self._sample(db, token, visit, revision, namespace, rule)
+        ballot = self._ballot(sample, visit, revision, _round(db, rule), context)
         pending = db.execute("SELECT 1 FROM followup_tool_feedback WHERE basis=? AND helpful IS NULL", (ballot,))
         return ballot if pending.fetchone() else ""
 
@@ -218,8 +230,11 @@ class ToolLearning:
                  helpful: bool, basis: str, context: str = "") -> dict:
         if type(helpful) is not bool:
             raise WorkflowError(400, "请选择这次补查是否解决了问题。")
-        expected = self.feedback_basis(db, token, visit, revision, namespace=namespace, context=context)
-        if not expected or not isinstance(basis, str) or not basis.isascii() or not hmac.compare_digest(expected, basis):
+        for rule in FEEDBACK_RULES:
+            expected = self.feedback_basis(db, token, visit, revision, namespace=namespace, context=context, rule=rule)
+            if expected and isinstance(basis, str) and basis.isascii() and hmac.compare_digest(expected, basis):
+                break
+        else:
             raise WorkflowError(409, "这次补查已反馈或已更新，请重新核对。")
         updated = db.execute(
             """UPDATE followup_tool_feedback
@@ -228,9 +243,9 @@ class ToolLearning:
         )
         if not updated.rowcount:
             raise WorkflowError(409, "这次补查已反馈或已更新，请重新核对。")
-        goal, failed, recovery = FEEDBACK_RULE
+        goal, failed, recovery = rule
         if not helpful and _approved(db, goal, failed) == recovery:
-            _record_decision(db, FEEDBACK_RULE, "counterexample", None)
+            _record_decision(db, rule, "counterexample", None)
         return {"helpful": helpful}
 
     def approved(self, goal: str, failed: str) -> str | None:

@@ -2,16 +2,29 @@
 
 import json
 import re
+import time
 from hashlib import sha256
+from typing import NamedTuple
 
 from starlette.concurrency import run_in_threadpool
 
-from .answer_resolution import mentions_document
 from .discharge import appointment_question
+from .handoff_review import Planner
+from .model_choice import choose
 from .pilot_rebooking import PATIENT_REBOOKING
 from .preparation_memory import PreparationMemory
+from .preparation_semantics import (
+    DOCUMENTS,
+    INTENTS,
+    INTERPRET,
+    OTHER_PERSON,
+    document_names,
+    focus,
+    mentions_document,
+    project,
+)
 from .store import WorkflowError
-from .timeline_workspace import TimelineWorkspace
+from .timeline_workspace import MODEL_BUDGET, TimelineWorkspace
 
 _CONTEXT = re.compile(r"复诊|复查|回诊|再去医院|下次去|看诊|门诊|诊前|预问诊|准备|材料|资料|带的东西|清单")
 _PROGRESS_PLACE = re.compile(r"(?:办|做|弄|填|备|核对?|齐|对|查|走|进展|分别)到哪(?:儿|里|一?步)?")
@@ -56,8 +69,8 @@ _NO_MESSAGE = re.compile(
 
 def requested_sources(question: str) -> tuple[str, ...] | None:
     """Reserve the compound workflow for progress checks. Ordinary lookups keep their existing routes."""
-    text = re.sub(r"\s+", "", question)
-    if _EXCLUDED.search(text):
+    text = focus(re.sub(r"\s+", "", question))
+    if _EXCLUDED.search(text) or OTHER_PERSON.search(text):
         return None
     # A reference to this visit may omit the word "复诊". Require evidence of
     # a document task or a request to review preparation before using that context.
@@ -83,14 +96,74 @@ def requested_sources(question: str) -> tuple[str, ...] | None:
     for clause in clauses:
         if PATIENT_REBOOKING.search(clause) or (appointment_question(clause) == "appointment" and "联系" not in clause):
             return None
+    return _explicit_sources(text)
+
+
+def _explicit_sources(text: str) -> tuple[str, ...]:
     text = _NO_MESSAGE.sub("", text)
     return tuple(name for name, cue in (
         ("history", _CROSS), ("reports", _CHANGES), ("replies", _REPLIES),
     ) if cue.search(text))
 
 
-def _context(question: str, initial: dict) -> str:
-    return sha256(json.dumps([question, initial], sort_keys=True).encode()).hexdigest()
+class PreparationQuery(NamedTuple):
+    required: tuple[str, ...]
+    retry: str
+    intent: str = ""
+    deadline: float | None = None
+
+
+def interpretation_input(question: str, *, recognized: bool) -> list[list[str]]:
+    """Limit model routing to paperwork. Preserve direct lookups and explicit refusals."""
+    text = focus(re.sub(r"\s+", "", question))
+    if _EXCLUDED.search(text) or OTHER_PERSON.search(text) or PATIENT_REBOOKING.search(text):
+        return []
+    if any(appointment_question(part) == "appointment" for part in re.split(
+            r"[，,。；;？?！!]", _PROGRESS_PLACE.sub("", text))):
+        return []
+    rows = project(text)
+    tokens = {word for row in rows for word in row}
+    if len(rows) > 12 or sum(map(len, rows)) > 64:
+        return []
+    if not recognized and not (
+        tokens & (DOCUMENTS.keys() | {"paperwork", "list", "pack", "checkmark", "original", "physical", "copy"})
+        or (tokens & {"visit", "current", "staff", "unspecified_item", "demonstrative", "digital"}
+            and tokens & {"gap", "redo", "prepare", "carry", "upload", "supply", "review", "approval",
+                          "sufficient", "received", "accepted"})
+    ):
+        return []
+    return rows
+
+
+def _context(question: str, initial: dict, intent: str) -> str:
+    return sha256(json.dumps([question, initial, intent], sort_keys=True).encode()).hexdigest()
+
+
+def _unpack(ticket: str) -> tuple[str, str]:
+    # Restore the exact interpretation on retry. The ticket MAC also covers this value.
+    kind, _, rest = ticket.partition(".")
+    return (kind, rest) if kind in INTENTS and kind != "other" else ("", ticket)
+
+
+async def interpret_preparation(
+    workspace: TimelineWorkspace, interpreter: Planner, question: str, rows: list[list[str]],
+    sources: tuple[str, ...] | None, retry: str,
+) -> PreparationQuery | None:
+    deadline = time.monotonic() + MODEL_BUDGET
+    if retry:
+        intent, retry = _unpack(retry)
+        if not retry:
+            raise WorkflowError(409, "请重新提问，再选择补查。")
+    else:
+        data = {"documents": document_names(question), "clauses": rows}
+        intent = await choose(interpreter, INTERPRET, data, INTENTS, key="intent",
+                              slots=workspace.slots, deadline=deadline, timeout=2.5) or ""
+    if intent == "other" or (not intent and sources is None):
+        return None
+    required = sources if sources is not None else _explicit_sources(focus(re.sub(r"\s+", "", question)))
+    if intent in ("requirements", "verification") and "replies" not in required:
+        required = (*required, "replies")
+    return PreparationQuery(required, retry, intent, deadline)
 
 
 def record_feedback(workspace: TimelineWorkspace, token: str, visit: str, revision: int,
@@ -102,7 +175,8 @@ def record_feedback(workspace: TimelineWorkspace, token: str, visit: str, revisi
     validate = None
     if question:
         initial, validate = PreparationMemory(workspace.timeline, workspace.previsit).capture(*args)
-        context = _context(question, initial)
+        intent, basis = _unpack(basis)
+        context = _context(question, initial, intent)
     with workspace.timeline.store.tx(write=True) as db:
         scope, latest = workspace.timeline.read(*args)
         if validate:
@@ -120,7 +194,7 @@ def record_feedback(workspace: TimelineWorkspace, token: str, visit: str, revisi
 
 async def review_preparation(
     workspace: TimelineWorkspace, token: str, visit: str, revision: int, question: str, required: tuple[str, ...],
-    retry: str,
+    retry: str, intent: str = "", deadline: float | None = None,
 ) -> dict:
     args = (token, visit, revision)
     memory = PreparationMemory(workspace.timeline, workspace.previsit)
@@ -130,8 +204,9 @@ async def review_preparation(
             return {"notice": item["notice"]}
 
     # An offer from this answer is valid only for this question and the same preparation progress.
-    context = _context(question, initial)
-    plan = await workspace.ask(*args, "visit", retry, required=required, validate=validate, context=context, question=question)
+    context = _context(question, initial, intent)
+    plan = await workspace.ask(*args, "visit", retry, required=required, validate=validate, context=context,
+                               question=question, intent=intent, deadline=deadline)
     steps = {step["tool"]: step for step in plan["steps"]}
     task = initial["task"]
     pending = [item["label"] for item in task["checklist"] if not item["checked"]]
@@ -159,6 +234,13 @@ async def review_preparation(
     }
     if "feedback" in plan:
         review["feedback"] = plan["feedback"]
+    if intent:
+        review["intent"] = intent
+        for offer in review["offers"]:
+            offer["retry"] = intent + "." + offer["retry"]
+        for key in ("feedback", "retry"):
+            if review.get(key):
+                review[key] = intent + "." + review[key]
     response = {"answer": answer, "preparation": review}
     if not _NO_MESSAGE.search(re.sub(r"\s+", "", question)):
         if "联系" in question:

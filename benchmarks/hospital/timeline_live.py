@@ -123,11 +123,13 @@ class TimeoutPlanner:
 
 
 @contextmanager
-def serve(database: Path, planner: Planner | None, reviewer: Planner | None = None) -> Iterator[str]:
+def serve(database: Path, planner: Planner | None, reviewer: Planner | None = None, *,
+          interpreter: Planner | None = None) -> Iterator[str]:
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         origin = f"http://127.0.0.1:{listener.getsockname()[1]}"
-        app = create_pilot_app(database, origin=origin, timeline_planner=planner, timeline_reviewer=reviewer)
+        app = create_pilot_app(database, origin=origin, timeline_planner=planner, timeline_reviewer=reviewer,
+                               timeline_interpreter=interpreter)
         config = uvicorn.Config(app, log_level="critical", access_log=False, ws="none")
         server = uvicorn.Server(config)
         thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
