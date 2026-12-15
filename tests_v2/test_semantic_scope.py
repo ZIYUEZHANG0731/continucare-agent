@@ -5,17 +5,21 @@ import time
 from threading import BoundedSemaphore
 
 import pytest
+from test_reply_recovery import OLDER, earlier, patient_case
+from test_reply_recovery import review as patient_review
 from test_timeline_workspace import Script
 
 from continucare_v2.answer_resolution import assess
+from continucare_v2.preparation_semantics import project
+from continucare_v2.reply_recovery import can_expand
 
 
-def review(question, reply, *, decision="supported", intent="requirements"):
+def review(question, reply, *older, decision="supported", intent="requirements", evidence=None):
     model = Script()
     model.choices = [{"decision": decision}]
-    step = {"tool": "replies", "items": [{"text": reply}]}
+    step = {"tool": "replies", "items": [{"text": text} for text in (reply, *older)]}
     return asyncio.run(assess(question, step, model, BoundedSemaphore(1),
-                             time.monotonic() + 3, intent=intent))
+                             time.monotonic() + 3, intent=intent, evidence=evidence))
 
 
 @pytest.mark.parametrize("document", ["随访卡", "转诊单", "病历"])
@@ -97,3 +101,99 @@ def test_a_form_has_distinct_operations(operation):
 def test_missing_subject_on_both_sides_does_not_confirm_completion():
     reply = "您那一轮复诊的清单材料已经全部收齐。"
     assert review("我隔壁那轮复诊，准备妥帖了没？", reply, intent="progress")["status"] != "supported"
+
+
+@pytest.mark.parametrize("notices", [
+    ("门诊楼的东侧有无障碍通道。", "导诊台旁边设有等候座椅。"),
+    ("候诊厅西侧有无障碍卫生间。", "等候室位于二楼。"),
+    ("门口的等候区设在右边。", "无障碍车位在北门。"),
+    ("抵达等候区后请在旁边就坐。", "无障碍通道在一楼，不过等候室在二楼。"),
+    ("门诊停车场还没恢复开放。", "寄存服务能不能搬到门诊楼，目前还在等答复。"),
+    ("地下车库暂时无法使用。", "门诊大厅的饮水机能否继续使用，还在等确认。"),
+])
+def test_facilities_do_not_prevent_a_scoped_earlier_lookup(tmp_path, notices):
+    with patient_case(tmp_path, (OLDER, *notices)) as (patient, path, reader, _):
+        first = patient_review(patient, path)
+        ticket = earlier(first)
+        assert ticket and OLDER not in str(first)
+        plan = patient_review(patient, path, ticket=ticket)
+        extra, = [s for s in plan["steps"] if s["tool"] == "earlier"]
+        assert extra["resolution"]["status"] == "supported"
+        assert [item["text"] for item in extra["items"]] == [OLDER]
+        assert all(text not in str(reader.calls) for text in notices + (OLDER,))
+
+
+@pytest.mark.parametrize("notice", [
+    "门诊停车场还没恢复开放。", "寄存服务能不能搬到门诊楼，目前还在等答复。",
+    "院内班车尚未恢复运行。", "一楼的哺乳室何时开放仍待确认。", "地下车库暂时无法使用。",
+    "门诊区的电梯是否恢复使用，还在核实。", "轮椅租借处的开放时间暂未确定。",
+    "门诊停车场暂时不开放，院内班车尚未恢复。二楼电梯还在检修。",
+    "门诊楼一楼的轮椅借用处还没恢复服务。", "停车场明天会不会开放，还没有答复。",
+])
+def test_only_the_facility_status_is_pending_on_the_same_page(notice):
+    evidence = {}
+    question = "护照需要带吗？"
+    assert review(question, notice, OLDER, evidence=evidence)["status"] == "supported"
+    assert evidence["replies"][0] == [{"topics": [], "signals": [], "concepts": ["logistics"]}]
+    assert review(question, notice)["status"] != "supported"
+
+
+@pytest.mark.parametrize("notice", [
+    "无障碍通道旁请等待新通知。", "请等候核实后再决定。", "等候区旁暂时无定论。",
+    "之前的要求已调整。", "原要求改成线上。", "原通知撤回。", "如果条件允许再办理。",
+    "等候室在楼上，原通知已撤回。", "无障碍卫生间在二楼，之前那条别照做了。",
+    "等候座椅旁的工作人员会通知您，之前的决定尚待确认。",
+    "请等候室内人员确认后再办。", "等候区在一楼，要求有变。", "请按新要求办理。",
+    "原来的要求改为带身份证。", "无障碍通道在东边，复诊不用带护照。",
+    "门诊停车场还没开放，暂时别办。", "门诊停车场还没开放，原通知已撤回。",
+    "寄存服务能否搬到门诊楼，请等答复。", "寄存处的那份是否还要带，正在确认。",
+    "二楼的材料领取窗口还没开放。", "如果门诊停车场尚未开放。", "寄存处旁暂时无法办理。",
+    "寄存服务能不能搬到门诊楼，目前还在等答复。原要求已取消。",
+    "寄存服务能不能搬到门诊楼。这一项还在等答复。", "门诊楼还在等答复。",
+    "门诊停车场尚未开放，家属的申请也在等答复。", "核对地点是否搬到门诊楼尚未确认。",
+    "停车场目前无法使用，护照不用带。", "电梯尚未开放，之前的指引有变。",
+    "入口还没开放。", "上传通道尚未恢复。", "停车场能否开放。正在等回复。",
+    "门诊停车场还没开放，正在等通知。", "二楼电梯还没恢复运行，请等候补办通知。",
+])
+def test_real_deferrals_still_block_both_pages(notice):
+    evidence = {}
+    question = "护照需要带吗？"
+    result = review(question, notice, "复诊请带医保卡。", decision="unsupported", evidence=evidence)
+    assert not can_expand(result, evidence)
+    assert review(question, notice, OLDER)["status"] != "supported"
+
+
+@pytest.mark.parametrize("item,other", [
+    ("护照", "身份证"), ("外院检查报告", "本院检查报告"), ("门诊卡", "随访卡"),
+    ("住院结算单", "门诊结算单"),
+])
+def test_carrying_directions_preserve_specific_document_names(item, other):
+    question = f"复诊时我还得揣着{item}去吗？"
+    assert "carry" in project(question)[0]
+    assert review(question, f"请带上{item}。")["status"] == "supported"
+    assert review(question, f"请带上{other}。")["status"] != "supported"
+    assert review(question, f"请上传{item}。")["status"] != "supported"
+
+
+@pytest.mark.parametrize("notice", [
+    "二楼没有自动售货机。", "地下一层的直梯不在西门旁边。", "餐厅不在三楼，在四楼。",
+    "综合楼的接驳车发车时间尚未确定。", "母婴室的开放时间还没定。",
+    "东门扶梯还在检修，恢复时间尚未确认。", "本周食堂几点营业，还不确定。",
+])
+def test_facility_location_and_schedule_do_not_displace_a_signed_request(notice):
+    assert review("护照需要带吗？", notice, OLDER)["status"] == "supported"
+
+
+@pytest.mark.parametrize("notice", [
+    "二楼没有打印申请表的机器。", "餐厅在三楼，之前那份不用交。", "东门扶梯还在检修，别照原来的做了。",
+    "本周餐厅何时营业，这份是否还用带还没定。", "接驳车的发车时间未定，您的准备要求稍后再发。",
+])
+def test_a_place_does_not_override_a_changed_or_unclear_request(notice):
+    assert review("护照需要带吗？", notice, OLDER)["status"] != "supported"
+
+
+@pytest.mark.parametrize("subject,distractor", [("足底压力图", "眼底图"), ("睡眠记录", "运动记录")])
+def test_unfamiliar_documents_share_no_topic_by_suffix_alone(subject, distractor):
+    question = f"我复诊时还得带那份{subject}吗？"
+    assert review(question, f"请带上{subject}。")["status"] == "supported"
+    assert review(question, f"请带上{distractor}。")["status"] != "supported"

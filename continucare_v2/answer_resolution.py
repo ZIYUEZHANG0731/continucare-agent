@@ -3,6 +3,7 @@
 import re
 from threading import BoundedSemaphore
 
+from .facility_notices import facility_notice
 from .handoff_review import Planner
 from .model_choice import choose
 from .preparation_semantics import (
@@ -62,7 +63,8 @@ _UNCLEAR = re.compile(
 )
 _CONDITIONAL = re.compile(r"走.{1,5}窗口|的话|如果|如(?:需(?!查询)|有|按|是)|若|除非|前提|视.{0,8}而定")
 _CONTEXT = re.compile(r"(?:(?:没|未)(?:写|显示|标|注明|说清|确定|核实)|看不出|分不清|待查|还要核实|没弄清|无法辨认)|(?:其中|有)?一[张份本]看不清|那[份张本](?=重|再|补)|(?:其中|另|有)一[份张本].{0,9}(?:没|不|缺)|其中一[份张本]|指给|没看清")
-_CANCEL = re.compile(r"作废|失效|撤销|点错|忽略|取消|更正为|不用再按|(?:家属|他人|别人)(?:的|那次).{0,6}(?:复诊|清单|资料)")
+_CANCEL = re.compile(r"作废|失效|撤销|撤回|点错|忽略|取消|更正为|不用再按|(?:家属|他人|别人)(?:的|那次).{0,6}(?:复诊|清单|资料)")
+_CHANGE = re.compile(r"改成|改为|换成|调整|更改|变更|有变|按(?:照)?新(?:的)?(?:要求|通知|安排)")
 _RELAY = re.compile(r"关于.{0,32}问题|您?问的|你是说|您的意思|您是说|转给|转交|已转达")
 _PAST = re.compile(r"上(?:一?次|回|周|月)|此前|之前|曾经|原先|以往|当时|原来|先前")
 _INVALID = re.compile(
@@ -96,6 +98,10 @@ def _staff_action(clause: str) -> bool:
 
 def _clauses(text: str, *, semantic: bool = False, scope: ReferenceScope | None = None) -> list[dict]:
     """Keep action, polarity and time local to the document to which they apply."""
+    if semantic and facility_notice(text):
+        # A pending facility decision is not a pending instruction. Preserve
+        # the reply's position; the patient still receives the signed original.
+        return [{"topics": [], "signals": [], "concepts": ["logistics"]}]
     rows = []
     last: set[str] = set()
     withdrawn = False
@@ -147,6 +153,12 @@ def _clauses(text: str, *, semantic: bool = False, scope: ReferenceScope | None 
         if "other_person" in words:
             flags.add("invalid")
         if semantic:
+            # A replacement may name the new item without saying which older
+            # instruction it supersedes. Generic contrasts alone are not changes.
+            if (_CHANGE.search(clause) or "edit" in words) and (
+                not topics or "paperwork" in topics or re.search(r"(?:要求|通知|安排)(?:已(?:经)?)?(?:改|换|变|调)", clause)
+            ):
+                flags.add("unclear")
             if "which" in words and ("by" in words or "responsible" in words) and "review" in words:
                 flags.add("unclear")
             if _staff_action(clause):

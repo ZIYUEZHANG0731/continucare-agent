@@ -3,6 +3,8 @@
 import re
 import unicodedata
 
+from .facility_notices import FACILITY
+
 # Only fixed category names cross the model boundary. No excerpts, identifiers or patient labels.
 DOCUMENTS = {
     "referral": r"(?:转诊|转院|转介)(?:单|条|书|函|证明|凭证|资料|申请)|介绍信",
@@ -98,7 +100,7 @@ _LEXICON = {
     "verbatim": "原话|原文|全文|逐字|一字不差|照读|照抄|原样|完整内容",
     "plural": "(?:两|[二三四五六七八九十]|[2-9])[样份张本套项]",
     "communication": "已读|阅读|催办|催一催|催促|通知到|发消息|接电话|回电话",
-    "logistics": "地址|地点|路线|预约|改期|排队|挂号|报到|签到|时间|窗口|几点|几号|哪天|哪里|哪儿",
+    "logistics": FACILITY + "|地址|地点|路线|预约|改期|排队|挂号|报到|签到|时间|窗口|几点|几号|哪天|哪里|哪儿",
     "how": "怎样|怎么|咋|如何|啥样", "which": "什么|啥|哪些|哪|几|多少|谁",
     "question": "吗|嘛|么|呢|没[有]?(?=[?？]?$)|[?？]|[吧呗不](?=[?？]$)|是否|有没有|到底|能否|可否|是不是|要不要|需不需要|用不用",
     "condition": "如果|假如|若|除非|视情况|取决于|前提|以后|之后|成功后|完成后|通过后|收到后|提交后|上传后",
@@ -122,7 +124,7 @@ _LEXICON = {
     "not": "并非|不是|没有|不|没|未|无|别|勿", "still": "还|仍|尚|又|继续",
     "need": "需要|应该|该|要|得|需|须|用", "can": "可以|能|可",
     "supply": "提供|递交|交|提交|给到|送|递|交上", "show": "出示|展示|给看|拿出|亮|验明",
-    "carry": "带|携|拿|拎|捎|随身|随行", "upload": "上传|传|发送|发", "capture": "拍|录制",
+    "carry": "带|携|拿|拎|捎|揣(?=着|上|好)|随身|随行", "upload": "上传|传|发送|发", "capture": "拍|录制",
     "redo": "补|重来|重新|重复|再来一次|" + "|".join(_REPEAT_ACTIONS),
     "fill": "填|写|抄", "sign": "签名|签字|签(?!到|收)", "print": "打印|印",
     "completed_action": "了(?!解)|过(?!来|去|期|程|目|关)",
@@ -201,7 +203,42 @@ def project(text: str) -> list[list[str]]:
     return [row for clause in clauses(text) if (row := concepts(clause))]
 
 
-_NAMED_ITEM = re.compile(r"[那这]一?[张份本套项]([\u4e00-\u9fff]{2,9}?(?:联|证|单|表|册|本|条|函|卡|簿|票))")
+# Keep financial transactions distinct from the documents that record them.
+# A number, amount or payment instrument is never part of the projection.
+BILLING = re.compile(
+    r"(?:(?:支付|付费|收费|缴费|付款|交费|结账|结帐|付账|扣款)(?!的?(?:凭|单|票|收据|清单|记录|明细|证明|通知|回执|截图|信息|处|窗口|联|证|码))"
+    r"|(?:收|付|交|花|要|扣)钱|多少钱|几块钱|刷卡|扫码付|怎么付|怎么交费|"
+    r"(?:收|付|交|花|扣)[一二三四五六七八九十百千万两零0-9.]{1,12}(?:块|元)|"
+    r"(?:费用|价钱|价格|工本费)(?:是|大概|要)?(?:多少|几|怎么))"
+)
+
+
+def asks_for_payment(text: str) -> bool:
+    """A signed preparation instruction cannot establish a price or payment method."""
+    parts = clauses(text)
+    if not parts:
+        return False
+    last = parts[-1]
+    # Leave payments mentioned as background or as a purpose to the reader.
+    for match in BILLING.finditer(last):
+        if re.fullmatch(r"(?:用|钱|多少|多少[元块]|不|吗|嘛|呢|啊|呀|吧|么|了)*[？?]?", last[match.end():]):
+            return not re.search("为了|以便|用来|方便", last[:match.start()])
+    return False
+
+
+def route_projection(text: str) -> list[list[str]]:
+    """Keep administrative context in its own clause, including past payments."""
+    rows = []
+    for clause in clauses(text):
+        words = concepts(clause)
+        if BILLING.search(clause):
+            words.extend(("general", "procedure"))
+        if words:
+            rows.append(words)
+    return rows
+
+
+_NAMED_ITEM = re.compile(r"[那这]一?[张份本套项]([\u4e00-\u9fff]{2,9}?(?:联|证|单|表|册|本|条|函|卡|簿|票|记录|图))")
 SAME_ITEM = "specific_document"
 
 

@@ -24,8 +24,8 @@ _NOUN_PARTS = DOCUMENTS.keys() | {
 }
 _DIRECTION = re.compile(r"(?:过[来去]|一[下遍次]|[上下来去好着了])")
 _CLASSIFIER = re.compile(r"^(?:关于|在|于|将|是|有)?(?:[这那]?[一二三四五六七八九十]?[张份套项个]|[这那一][本条])?")
-_LOCATION = re.compile(r"(?<=[联单表册函卡簿票证条书本])(?:[上下]方|[上里内]$)")
-_SUFFIX = re.compile(r"[\u4e00-\u9fffA-Za-z0-9]{1,10}(?:[联单表册函卡簿票]|[\u4e00-\u9fff][证条书本]|证明|凭据)")
+_LOCATION = re.compile(r"(?<=[联单表册函卡簿票证条书本])(?:[上下]方|[上里内来去]$)")
+_SUFFIX = re.compile(r"[\u4e00-\u9fffA-Za-z0-9]{1,10}(?:[联单表册函卡簿票]|[\u4e00-\u9fff][证条书本]|证明|凭据|记录|图)")
 _STEM = re.compile(r"[联单表册函卡簿票证条书本]|证明|凭据|凭证")
 _ALIASES = {"身份证件": "身份证", "户口簿": "户口本", "病历本": "病历"}
 _GENERIC = {"报告", "病历"}

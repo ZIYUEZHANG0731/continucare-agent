@@ -46,6 +46,7 @@ from .pilot_learning import observe as observe_public_expression
 from .pilot_learning import require_current as require_current_guide_release
 from .pilot_rebooking import RebookingSignature, attach_signature
 from .pilot_rebooking import project as project_rebooking
+from .pilot_reply_tasks import ReplyTaskCompletions, require_receipts, task_key
 from .pilot_report_drafts import reconcile_submitted_draft, report_draft_summary
 from .previsit_profiles import LEGACY_SPECIALTY, PROFILES, pinned_profile
 from .previsit_transfer import TransferReview
@@ -201,7 +202,7 @@ class RosterPairChanged(WorkflowError):
 
 
 class PilotStore:
-    def __init__(self, path: Path, *, enable_routine_checkins: bool = False):
+    def __init__(self, path: Path, *, enable_routine_checkins: bool = False, reply_task_url: str = ""):
         self.path = path
         self.enable_routine_checkins = enable_routine_checkins
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -224,6 +225,9 @@ class PilotStore:
                     time.sleep(0.025)
             schema = Path(__file__).with_name("pilot_schema.sql").read_text(encoding="utf-8")
             schema += """
+                CREATE TABLE IF NOT EXISTS reply_task_backend (
+                    singleton INTEGER PRIMARY KEY CHECK (singleton=1), ledger TEXT NOT NULL, source TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS hospital_followup_scope (
                     account_id TEXT NOT NULL REFERENCES accounts(id),
                     namespace TEXT NOT NULL, subject TEXT NOT NULL, label TEXT NOT NULL,
@@ -257,6 +261,12 @@ class PilotStore:
             schema += Path(__file__).with_name("pilot_cadence.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("ortho_previsit.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_amendments.sql").read_text(encoding="utf-8")
+            schema += """
+                CREATE TRIGGER IF NOT EXISTS reply_task_external_writer
+                BEFORE UPDATE OF completed_at ON followup_checkin_reply_tasks
+                WHEN EXISTS (SELECT 1 FROM reply_task_backend)
+                BEGIN SELECT RAISE(ABORT, 'external reply task ledger'); END;
+            """
             schema += Path(__file__).with_name("pilot_callback_contacts.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_report_drafts.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("pilot_bedside.sql").read_text(encoding="utf-8")
@@ -268,7 +278,7 @@ class PilotStore:
             schema += Path(__file__).with_name("pilot_learning.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("longitudinal_memory.sql").read_text(encoding="utf-8")
             schema += Path(__file__).with_name("tool_learning.sql").read_text(encoding="utf-8")
-            for table in ("actions", "plans", "guide_runs", "access_events", "alignment_drafts", "alignment_events", "hospital_plan_sources",
+            for table in ("reply_task_backend", "actions", "plans", "guide_runs", "access_events", "alignment_drafts", "alignment_events", "hospital_plan_sources",
                           "escalations", "invitation_requests", "followup_staff_transfers", "followup_checkins", "followup_checkin_reviews",
                           "followup_checkin_submissions", "followup_checkin_request_closures", "followup_routine_checkins",
                           "followup_checkin_referrals", "followup_checkin_replies", "followup_cadences",
@@ -302,6 +312,7 @@ class PilotStore:
                             SELECT RAISE(ABORT, 'immutable record');
                         END;"""
             db.executescript(f"BEGIN IMMEDIATE; {schema} COMMIT;")
+            self.reply_tasks = ReplyTaskCompletions.bind(db, reply_task_url)
 
     def connect(self, *, timeout: float = 5, reusable: bool = False) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=timeout, check_same_thread=not reusable)
@@ -2147,9 +2158,26 @@ class PilotStore:
                 self._audit(db, actor["id"], visit, "opened_checkin_memory")
             return result
 
+    def reply_task_receipts(self, token: str, visit: str, roles: str | tuple[str, ...]) -> dict[str, str] | None:
+        """Fetch once per visit outside the SQLite write transaction. Callers recheck access before returning data."""
+        if self.reply_tasks is None:
+            return {}
+        with self.tx() as db:
+            actor = self._actor(db, token, roles)
+            plan = self._visit(db, actor, visit)
+            if not db.execute("SELECT 1 FROM followup_checkin_reply_tasks WHERE visit_id=? AND completed_at IS NULL",
+                              (visit,)).fetchone():
+                return {}
+        try:
+            return self.reply_tasks.receipts(plan)
+        except WorkflowError:
+            # Keep signed replies readable, but never present an unknown result as a pending task.
+            return None
+
     def checkins(
         self, token: str, visit: str, *, include: str = "", contact: str = "", previsit: "Previsit | None" = None,
     ) -> dict:
+        receipts = self.reply_task_receipts(token, visit, CLINICAL_STAFF + ("patient",))
         with self.tx(write=True) as db:
             actor = self._actor(db, token, CLINICAL_STAFF + ("patient",))
             if include and actor["role"] != "patient" and not contact:
@@ -2201,7 +2229,7 @@ class PilotStore:
             )]
             contexts = self._signed_reply_contexts(db, visit, row["patient_id"], [entry["id"] for entry in entries])
             tasks = {(item["checkin_id"], item["amendment"]): item for item in db.execute(
-                """SELECT checkin_id,amendment,revision,due_day,completed_at FROM followup_checkin_reply_tasks
+                """SELECT * FROM followup_checkin_reply_tasks
                    WHERE checkin_id IN (SELECT value FROM json_each(?))""",
                 (json.dumps([entry["id"] for entry in entries]),),
             )}
@@ -2210,7 +2238,7 @@ class PilotStore:
                 if reply_context := contexts.get(entry["id"]):
                     entry["reply_context"] = reply_context
                 if task := tasks.get((entry["id"], "")):
-                    entry["reply_task"] = self._project_checkin_reply_task(task, row, entry["amendment_id"], today)
+                    entry["reply_task"] = self._project_checkin_reply_task(task, row, entry["amendment_id"], today, receipts)
                 if entry["amendment_id"]:
                     entry["amendments"] = [dict(item) for item in db.execute(
                         """SELECT c.id,c.trend,c.body,c.at,r.body AS reply,r.at AS replied_at,d.label AS reply_by
@@ -2221,7 +2249,7 @@ class PilotStore:
                     )]
                     for amendment in entry["amendments"]:
                         if task := tasks.get((entry["id"], amendment["id"])):
-                            amendment["reply_task"] = self._project_checkin_reply_task(task, row, entry["amendment_id"], today)
+                            amendment["reply_task"] = self._project_checkin_reply_task(task, row, entry["amendment_id"], today, receipts)
             day = today
             reception = self._reception(db, row, day)
             cadence = None
@@ -2230,6 +2258,8 @@ class PilotStore:
                                                  previsit=previsit)
                 if is_patient and entries:
                     cadence["checkin_version"] = FollowupCadence.checkin_version(db, visit)
+                if receipts and "checkin_version" in cadence:
+                    cadence["checkin_version"] += len(receipts)
             context = {}
             if row["nurse_id"] and actor["role"] in {"doctor", "nurse"}:
                 bound = self._bound_source(db, visit, row["revision"])
@@ -2268,16 +2298,20 @@ class PilotStore:
     @staticmethod
     def _project_checkin_reply_task(
         task: sqlite3.Row, plan: sqlite3.Row, latest_amendment: str | None, today: str,
+        receipts: dict[str, str] | None,
     ) -> dict:
-        if task["completed_at"]:
+        completed = task["completed_at"] or (receipts.get(task_key(task)) if receipts else None)
+        if completed:
             state = "completed"
+        elif receipts is None:
+            state = "unavailable"
         elif task["revision"] != plan["revision"] or task["amendment"] != (latest_amendment or ""):
             state = "superseded"
         elif plan["withdrawn"] or task["due_day"] < today or plan["appointment"] < today:
             state = "expired"
         else:
             state = "pending"
-        return {"due_day": task["due_day"], "state": state, "completed_at": task["completed_at"]}
+        return {"due_day": task["due_day"], "state": state, "completed_at": completed}
 
     @staticmethod
     def _record_checkin_reply_task(
@@ -2294,49 +2328,79 @@ class PilotStore:
         db.execute("INSERT INTO followup_checkin_reply_tasks VALUES (?,?,?,?,?,NULL)",
                    (plan["id"], plan["revision"], checkin, amendment or "", due_day))
 
+    def _patient_reply_task(self, db: sqlite3.Connection, token: str, visit: str, checkin: str,
+                            amendment: str | None, receipts: dict[str, str] | None) -> tuple[sqlite3.Row, sqlite3.Row, dict]:
+        actor = self._actor(db, token, "patient")
+        plan = self._visit(db, actor, visit)
+        self._require_signed_checkin_reply(db, visit, actor["id"], checkin, amendment)
+        current = self._current_checkin(db, visit, checkin)
+        task = db.execute(
+            "SELECT * FROM followup_checkin_reply_tasks WHERE visit_id=? AND checkin_id=? AND amendment=?",
+            (visit, checkin, amendment or ""),
+        ).fetchone()
+        if task is None:
+            raise WorkflowError(404, "找不到这项复诊准备。")
+        if not task["completed_at"]:
+            require_receipts(receipts)
+        result = self._project_checkin_reply_task(task, plan, current["amendment_id"], local_day().isoformat(), receipts)
+        return plan, task, result
+
     def checkin_reply_task(
         self, token: str, visit: str, checkin: str, amendment: str | None, *, complete: bool = False,
     ) -> dict:
-        with self.tx(write=complete) as db:
-            actor = self._actor(db, token, "patient")
-            plan = self._visit(db, actor, visit)
-            self._require_signed_checkin_reply(db, visit, actor["id"], checkin, amendment)
-            current = self._current_checkin(db, visit, checkin)
-            task = db.execute(
-                "SELECT * FROM followup_checkin_reply_tasks WHERE visit_id=? AND checkin_id=? AND amendment=?",
-                (visit, checkin, amendment or ""),
-            ).fetchone()
-            if task is None:
-                raise WorkflowError(404, "找不到这项复诊准备。")
-            result = self._project_checkin_reply_task(task, plan, current["amendment_id"], local_day().isoformat())
-            if complete and result["state"] == "pending":
+        receipts = self.reply_task_receipts(token, visit, "patient")
+        args = (token, visit, checkin, amendment)
+        conflict = "这项准备已过期或需要核对新安排，请重新读取。"
+        with self.tx(write=complete and self.reply_tasks is None) as db:
+            plan, task, result = self._patient_reply_task(db, *args, receipts)
+            if not complete or result["state"] == "completed":
+                return result
+            if result["state"] != "pending":
+                raise WorkflowError(409, conflict)
+            if self.reply_tasks is None:
+                # Another worker might have enabled the service since this process opened the file.
+                if db.execute("SELECT 1 FROM reply_task_backend").fetchone():
+                    raise WorkflowError(503, "复诊准备回执库已切换，请重新启动服务。")
                 at = utc_now()
                 db.execute("UPDATE followup_checkin_reply_tasks SET completed_at=? WHERE checkin_id=? AND amendment=?",
                            (at, checkin, amendment or ""))
-                self._audit(db, actor["id"], visit, "patient_completed_reply_task")
-                result.update(state="completed", completed_at=at)
-            elif complete and result["state"] != "completed":
-                raise WorkflowError(409, "这项准备已过期或需要核对新安排，请重新读取。")
-            return result
+                self._audit(db, plan["patient_id"], visit, "patient_completed_reply_task")
+                return {**result, "state": "completed", "completed_at": at}
+            bound = self._bound_source(db, visit, task["revision"])
+            if bound and not self._bound_granted(db, plan, bound):
+                raise WorkflowError(409, conflict)
+
+        # The receipt can only belong to the exact signed version authorized above. No SQLite lock spans the POST.
+        key = task_key(task)
+        saved = self.reply_tasks.receipts(plan, complete=key)
+        with self.tx() as db:
+            latest, current, state = self._patient_reply_task(db, *args, {})
+            if (state["state"] != "pending" or task_key(current) != key or latest["patient_id"] != plan["patient_id"]
+                    or (bound and not self._bound_granted(db, latest, bound))):
+                raise WorkflowError(409, conflict)
+        return {**result, "state": "completed", "completed_at": saved[key]}
 
     def archived_checkin_reply(self, token: str, visit: str, checkin: str, amendment: str | None) -> dict:
+        receipts = self.reply_task_receipts(token, visit, "doctor")
         with self.tx(write=True) as db:
             actor = self._actor(db, token, "doctor")
             row = self._visit(db, actor, visit)
             signed = self._signed_checkin_reply(db, visit, row["patient_id"], checkin, amendment)
-            self._add_checkin_reply_task(db, row, signed)
+            self._add_checkin_reply_task(db, row, signed, receipts)
             self._audit(db, actor["id"], visit, "opened_archived_checkin_reply")
             return signed
 
     def patient_signed_checkin_reply(self, token: str, visit: str, checkin: str, amendment: str | None) -> dict:
+        receipts = self.reply_task_receipts(token, visit, "patient")
         with self.tx() as db:
             actor = self._actor(db, token, "patient")
             row = self._visit(db, actor, visit)
             signed = self._signed_checkin_reply(db, visit, actor["id"], checkin, amendment)
-            self._add_checkin_reply_task(db, row, signed)
+            self._add_checkin_reply_task(db, row, signed, receipts)
             return signed
 
-    def _add_checkin_reply_task(self, db: sqlite3.Connection, plan: sqlite3.Row, signed: dict) -> None:
+    def _add_checkin_reply_task(self, db: sqlite3.Connection, plan: sqlite3.Row, signed: dict,
+                                receipts: dict[str, str] | None) -> None:
         task = db.execute(
             "SELECT * FROM followup_checkin_reply_tasks WHERE checkin_id=? AND amendment=?",
             (signed["checkin"], signed["amendment"] or ""),
@@ -2344,7 +2408,7 @@ class PilotStore:
         if task is not None:
             current = self._current_checkin(db, plan["id"], signed["checkin"])
             signed["reply_task"] = self._project_checkin_reply_task(
-                task, plan, current["amendment_id"], local_day().isoformat(),
+                task, plan, current["amendment_id"], local_day().isoformat(), receipts,
             )
 
     @staticmethod

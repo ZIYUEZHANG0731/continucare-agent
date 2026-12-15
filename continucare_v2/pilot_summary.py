@@ -9,6 +9,7 @@ from html import escape
 from uuid import uuid4
 
 from .pilot_cadence import SHANGHAI, stamp
+from .pilot_reply_tasks import require_receipts
 from .pilot_store import PilotStore, local_day
 from .store import WorkflowError, utc_now
 
@@ -86,7 +87,7 @@ def _source_rows(db: sqlite3.Connection, bounds: dict[str, str]) -> list[dict]:
     )]
 
 
-def _snapshot(db: sqlite3.Connection, row: sqlite3.Row, window: SummaryWindow) -> dict:
+def _snapshot(db: sqlite3.Connection, row: sqlite3.Row, window: SummaryWindow, receipts: dict[str, str]) -> dict:
     visit, revision = row["id"], row["revision"]
     bounds = window.bounds(visit)
     reports = [dict(item) for item in db.execute(
@@ -122,24 +123,20 @@ def _snapshot(db: sqlite3.Connection, row: sqlite3.Row, window: SummaryWindow) -
     preparation = []
     today = local_day().isoformat()
     for item in db.execute(
-        """SELECT t.*, f.amendment_id AS latest_amendment
+        """SELECT t.*, f.amendment_id AS latest_amendment, r.at AS signed_at
            FROM followup_checkin_reply_tasks t
            JOIN followup_checkin_current f ON f.id=t.checkin_id
            JOIN followup_signed_checkin_versions r
              ON r.checkin=t.checkin_id AND coalesce(r.amendment,'')=t.amendment
-           WHERE t.visit_id=:visit AND (
-               (r.at>=:first AND r.at<:last)
-               OR (t.completed_at>=:first AND t.completed_at<:last)
-               OR (t.completed_at IS NULL AND t.due_day>=:today AND t.revision=:revision
-                   AND t.amendment=coalesce(f.amendment_id,''))
-           )
-           ORDER BY t.due_day,r.at,t.checkin_id,t.amendment""",
-        {**bounds, "today": today, "revision": revision},
+           WHERE t.visit_id=:visit
+           ORDER BY t.due_day,r.at,t.checkin_id,t.amendment""", bounds,
     ):
-        preparation.append({
-            "checkin": item["checkin_id"], "amendment": item["amendment"],
-            **PilotStore._project_checkin_reply_task(item, row, item["latest_amendment"], today),
-        })
+        task = PilotStore._project_checkin_reply_task(item, row, item["latest_amendment"], today, receipts)
+        if (bounds["first"] <= item["signed_at"] < bounds["last"]
+                or bounds["first"] <= (task["completed_at"] or "") < bounds["last"]
+                or (not task["completed_at"] and item["due_day"] >= today and item["revision"] == revision
+                    and item["amendment"] == (item["latest_amendment"] or ""))):
+            preparation.append({"checkin": item["checkin_id"], "amendment": item["amendment"], **task})
     return {
         "visit": visit, "label": row["label"], "revision": revision,
         "from_day": window.start.isoformat(), "through_day": window.end.isoformat(),
@@ -156,9 +153,10 @@ class HandoffSummaries:
     def __init__(self, store: PilotStore):
         self.store = store
 
-    def _prepare(self, db: sqlite3.Connection, actor: sqlite3.Row, row: sqlite3.Row, window: SummaryWindow) -> tuple[dict, str]:
+    def _prepare(self, db: sqlite3.Connection, actor: sqlite3.Row, row: sqlite3.Row, window: SummaryWindow,
+                 receipts: dict[str, str] | None) -> tuple[dict, str]:
         self.store._require_recovered_plan(db, row)
-        snapshot = _snapshot(db, row, window)
+        snapshot = _snapshot(db, row, window, require_receipts(receipts))
         bound = self.store._bound_source(db, row["id"], row["revision"])
         if bound:
             snapshot["plan"]["hospital_appointment"] = bound["reference"]
@@ -171,11 +169,12 @@ class HandoffSummaries:
         return snapshot, _fingerprint([actor["id"], assignment, team, snapshot])
 
     def preview(self, token: str, visit: str, start: str, end: str, *, archive_namespace: str = "") -> dict:
+        receipts = self.store.reply_task_receipts(token, visit, ("doctor", "nurse"))
         with self.store.tx(write=True) as db:
             actor = self.store._actor(db, token, ("doctor", "nurse"))
             row = self.store._visit(db, actor, visit)
             window = SummaryWindow.parse(start, end)
-            snap, basis = self._prepare(db, actor, row, window)
+            snap, basis = self._prepare(db, actor, row, window, receipts)
             signed = [dict(item) for item in db.execute(
                 """SELECT id,author,signed_at,revision FROM followup_signed_summaries
                    WHERE visit_id=? ORDER BY rowid DESC LIMIT 6""", (visit,),
@@ -203,6 +202,7 @@ class HandoffSummaries:
 
     def sign(self, token: str, visit: str, start: str, end: str, request_id: str,
              basis: str, revision: int, note: str) -> dict:
+        receipts = self.store.reply_task_receipts(token, visit, "doctor")
         with self.store.tx(write=True) as db:
             actor = self.store._actor(db, token, "doctor")
             row = self.store._visit(db, actor, visit)
@@ -218,7 +218,7 @@ class HandoffSummaries:
                     raise WorkflowError(409, "这次请求已用于另一份小结。请打开已签记录。")
                 return {key: saved[key] for key in ("id", "author", "signed_at", "revision")}
             window = SummaryWindow.parse(start, end)
-            snapshot, current = self._prepare(db, actor, row, window)
+            snapshot, current = self._prepare(db, actor, row, window, receipts)
             if not (start and end) or revision != row["revision"] or current != basis:
                 raise WorkflowError(409, "随访依据有变化。请先核对最新小结，补充说明可以继续使用。")
             same = db.execute(

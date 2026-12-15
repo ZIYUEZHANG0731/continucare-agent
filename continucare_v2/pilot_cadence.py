@@ -627,6 +627,8 @@ class FollowupCadence:
         self, token: str, visit: str, inbox_hint: tuple[int, str] | None = None,
         checkin_hint: tuple[int, tuple[str, ...]] | None = None, *, history_namespace: str | None = None,
     ) -> dict:
+        receipts = self.store.reply_task_receipts(token, visit, ("nurse", "doctor", "patient"))
+        completed = len(receipts or {})
         with self.store.tx() as db:
             actor = self.store._actor(db, token, ("nurse", "doctor", "patient"))
             row = self.store._visit(db, actor, visit)
@@ -636,6 +638,8 @@ class FollowupCadence:
             today = now.astimezone(SHANGHAI).date()
             reception = self.store._reception(db, row, today.isoformat()) if actor["role"] == "patient" else None
             state = self.project(db, row, actor["role"], now, reception, previsit=self.previsit, with_cursor=True)
+            if "checkin_version" in state:
+                state["checkin_version"] += completed
             if reception:
                 state["response_window"] = self.store._response_window(db, row["id"], row["revision"])
             editable = bool(reception and not reception["stopped"])
@@ -645,7 +649,7 @@ class FollowupCadence:
             state["rebooking"] = project_rebooking(self.store, db, actor, row)
             if checkin_hint and actor["role"] == "patient":
                 seen_version, checkins = checkin_hint
-                version = self.checkin_version(db, visit)
+                version = self.checkin_version(db, visit) + completed
                 state["checkin_version"] = version
                 if seen_version != version:
                     state["checkin_updates"] = [dict(entry) for entry in db.execute(

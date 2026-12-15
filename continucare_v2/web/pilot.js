@@ -5838,6 +5838,7 @@ function replyTaskPanel(task, checkin, amendment) {
       pending: patient ? "待核对" : "患者尚未确认",
       completed: patient ? "你已确认核对" : "患者已确认核对",
       superseded: "安排已更新", expired: "已过期限或随访已结束",
+      unavailable: "暂时无法核对准备结果，请稍后再试。",
     };
     displayedAvailability = canCheckAppointment();
     needsReceiptRead = verify;
@@ -5847,6 +5848,7 @@ function replyTaskPanel(task, checkin, amendment) {
       h("p", { role: "status", tabindex: "-1" }, notice || (patient && next.state === "pending" && !displayedAvailability
         ? "暂时无法核对本次复诊安排。请更新计划或联系随访科室。" : labels[next.state]),
         next.completed_at && [" · ", h("time", { datetime: next.completed_at }, when.format(new Date(next.completed_at)))]),
+      patient && next.state === "unavailable" && button("核对准备结果", "secondary", control => run(control, () => read(true))),
       patient && next.state === "pending" && h("div", { class: "care-actions" },
         h("a", { class: "source-link", href: "#followup-appointment-header" }, "查看本次复诊"),
         verify

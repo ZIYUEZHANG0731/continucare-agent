@@ -17,9 +17,17 @@ from .preparation_semantics import (
     INTENTS,
     INTERPRET,
     OTHER_PERSON,
+    asks_for_payment,
     focus,
     mentions_document,
-    project,
+    route_projection,
+)
+from .route_lesson import (
+    METHODS,
+    RETRY_INTENTS,
+    SECOND_READ,
+    RoutePlanner,
+    review_input,
 )
 from .semantic_references import reference_names
 from .store import WorkflowError
@@ -69,7 +77,7 @@ _NO_MESSAGE = re.compile(
 def requested_sources(question: str) -> tuple[str, ...] | None:
     """Reserve the compound workflow for progress checks. Ordinary lookups keep their existing routes."""
     text = focus(re.sub(r"\s+", "", question))
-    if _EXCLUDED.search(text) or OTHER_PERSON.search(text):
+    if _EXCLUDED.search(text) or OTHER_PERSON.search(text) or asks_for_payment(text):
         return None
     # A reference to this visit may omit the word "复诊". Require evidence of
     # a document task or a request to review preparation before using that context.
@@ -120,7 +128,7 @@ def interpretation_input(question: str, *, recognized: bool) -> list[list[str]]:
     if any(appointment_question(part) == "appointment" for part in re.split(
             r"[，,。；;？?！!]", _PROGRESS_PLACE.sub("", text))):
         return []
-    rows = project(text)
+    rows = route_projection(text)
     tokens = {word for row in rows for word in row}
     if len(rows) > 12 or sum(map(len, rows)) > 64:
         return []
@@ -140,6 +148,8 @@ def interpretation_input(question: str, *, recognized: bool) -> list[list[str]]:
 def _context(workspace: TimelineWorkspace, question: str, initial: dict, intent: str) -> str:
     # A retry or vote belongs to the reviewed configuration that issued it.
     fields = [question, initial, intent]
+    if isinstance(workspace.planner, RoutePlanner):
+        fields.append(("route", workspace.planner.approval))
     if approval := getattr(workspace.reviewer, "approval", ""):
         fields.append(approval)
     return sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
@@ -161,10 +171,19 @@ async def interpret_preparation(
         if not retry:
             raise WorkflowError(409, "请重新提问，再选择补查。")
     else:
-        data = {"documents": reference_names(question), "clauses": rows}
+        documents = reference_names(question)
+        data = {"documents": documents, "clauses": rows}
         intent = await choose(interpreter, INTERPRET, data, INTENTS, key="intent",
                               slots=workspace.slots, deadline=deadline, timeout=2.5) or ""
-    if intent == "other" or (not intent and sources is None):
+        plan = workspace.planner
+        if (intent == "other" and isinstance(plan, RoutePlanner)
+                and plan.permits(documents, rows)):
+            # Same redacted observations, same overall deadline. A failed or
+            # invalid review must not activate the ordinary local fallback.
+            intent = await choose(interpreter, SECOND_READ + METHODS[plan.method], review_input(documents, rows),
+                                  RETRY_INTENTS, key="intent",
+                                  slots=workspace.slots, deadline=deadline, timeout=2.5) or "other"
+    if intent == "other" or (not intent and sources is None) or asks_for_payment(question):
         return None
     required = sources if sources is not None else _explicit_sources(focus(re.sub(r"\s+", "", question)))
     if intent in ("requirements", "verification") and "replies" not in required:

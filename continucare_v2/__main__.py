@@ -54,10 +54,14 @@ def main() -> None:
                         help="Enable bounded repair for incomplete cross-source clinical evidence.")
     parser.add_argument("--pilot-timeline-planning", action="store_true",
                         help="Let the configured model select read-only patient timeline tools.")
+    parser.add_argument("--pilot-routing-lesson", nargs=2, metavar=("FILE", "SHA256"),
+                        help="为误分到其他任务的复诊问题加载经审核的意图复核策略。")
     parser.add_argument("--pilot-semantic-lessons", nargs=2, metavar=("FILE", "SHA256"),
                         help="仅为署名回复核验加载经复测和人工审核的核对策略或合成纠错示例。")
     parser.add_argument("--pilot-timeline-progress-url", default="",
                         help="Use the local Java timeline bookmark service instead of SQLite.")
+    parser.add_argument("--pilot-reply-task-url", default="",
+                        help="Use local Java/PostgreSQL for confirmations of signed follow-up preparation tasks.")
     parser.add_argument("--pilot-summary-archive", action="store_true",
                         help="Allow a doctor to explicitly submit a signed summary to the configured FHIR inbox.")
     evidence_roles = ("planner", "reviewer")
@@ -101,10 +105,12 @@ def main() -> None:
     if not args.pilot and (args.pilot_origin or args.voice_model or args.browser_ocr_assets or
                            args.pilot_clinical_evidence or args.patient_passkeys or args.pilot_guide_improvements
                            or args.pilot_routine_checkins or args.pilot_terminal_gzip_level or args.pilot_bounded_http
-                           or args.pilot_timeline_progress_url or args.pilot_timeline_planning or operator_action):
+                           or args.pilot_timeline_progress_url or args.pilot_reply_task_url or args.pilot_timeline_planning or operator_action):
         parser.error("pilot options require --pilot")
     if operator_action and args.pilot_bounded_http:
         parser.error("HTTP admission requires running the pilot server")
+    if args.pilot_routing_lesson and not args.pilot_timeline_planning:
+        parser.error("routing lessons require --pilot-timeline-planning")
     if args.pilot_semantic_lessons and not args.pilot_timeline_planning:
         parser.error("semantic lessons require --pilot-timeline-planning")
     if args.pilot_timeline_planning and not (args.model_base_url and args.model):
@@ -193,6 +199,11 @@ def main() -> None:
             args.model_base_url, args.model, os.environ.get("CONTINUCARE_MODEL_API_KEY", ""),
             deepseek_env=args.deepseek_env if args.agent else None,
         ) if args.model_base_url and args.model else None
+        timeline_planner = focus if args.pilot_timeline_planning else None
+        if timeline_planner and args.pilot_routing_lesson:
+            from .route_lesson import load_route
+
+            timeline_planner = load_route(timeline_planner, args.model, *args.pilot_routing_lesson)
         semantic_reader = focus.for_classification() if args.pilot_timeline_planning and focus else None
         reviewer = (load_review(semantic_reader, args.model, *args.pilot_semantic_lessons)
                     if semantic_reader and args.pilot_semantic_lessons else semantic_reader)
@@ -238,10 +249,10 @@ def main() -> None:
                 enable_guide_improvements=args.pilot_guide_improvements, evidence_planning=evidence_planning,
                 enable_routine_checkins=args.pilot_routine_checkins,
                 summary_archive=archive,
-                timeline_planner=focus if args.pilot_timeline_planning else None,
+                timeline_planner=timeline_planner,
                 timeline_reviewer=reviewer,
                 timeline_interpreter=semantic_reader,
-                timeline_progress_url=args.pilot_timeline_progress_url,
+                timeline_progress_url=args.pilot_timeline_progress_url, reply_task_url=args.pilot_reply_task_url,
                 previsit_skill=paper_skill, terminal_gzip_level=args.pilot_terminal_gzip_level,
             )
         else:

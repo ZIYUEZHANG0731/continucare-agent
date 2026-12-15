@@ -1,6 +1,6 @@
-# 用 Java 和 PostgreSQL 试跑时间线书签与近况回执
+# 用 Java 和 PostgreSQL 试跑复诊准备、时间线书签与近况回执
 
-时间线书签可切换到 Java 服务。患者近况仍由 Python 和 SQLite 处理，可独立运行[近况回执影子账本](#近况回执影子账本)核对迁移数据。两项试验只使用本机隔离环境和合成病例。
+患者可以在医生的署名回复下确认复诊安排。[复诊准备回执](#复诊准备回执)和[时间线书签](#时间线书签)可分别启用 Java 服务。提交近况原话、护士处理和医生签署仍在原数据库完成。[近况回执影子账本](#近况回执影子账本)用于核对迁移数据。以下试验只使用本机隔离环境和合成病例。
 
 ## 时间线书签
 
@@ -79,6 +79,51 @@ endpoint=http://127.0.0.1:18791/timeline-progress
 报告只显示 SQLite 中的书签总数、一致数、缺失数、冲突数和目标接受的复制数。退出码 `0` 表示源书签完全一致，`1` 表示存在缺失或冲突，`2` 表示核对未完成。核对结束后，在选定的后端恢复书签写入。
 
 迁移只从 SQLite 复制到 PostgreSQL。若切换后已有新书签，直接移除启动参数只会读到旧的 SQLite 进度。回切前需要暂停写入，另行核对这段时间的变化。诊疗记录和权限仍由 Python 与原数据库管理。
+
+## 复诊准备回执
+
+先按上文启动独立 PostgreSQL 并校验 JDBC 驱动。无需启动书签服务。另用一个终端，在仓库根目录运行以下命令。
+
+```sh
+runtime="$PWD/output/timeline-progress"
+driver="$runtime/postgresql-42.7.15.jar"
+mkdir -p "$runtime/classes"
+javac --release 11 -d "$runtime/classes" hospital-java/ReplyTaskServer.java
+java -cp "$runtime/classes:$driver" ReplyTaskServer 18792 15439 postgres timeline_local
+```
+
+使用[试点手册](../docs/pilot.md)准备独立的合成病例库。首次启用前停止该库所有试点进程，保留源库备份。启动后仅患者确认复诊准备这一步切到 PostgreSQL。
+
+```sh
+.venv/bin/python -m continucare_v2 --pilot --port 8789 \
+    --db output/timeline-progress/preparation.sqlite \
+    --pilot-reply-task-url http://127.0.0.1:18792/reply-task-completions
+```
+
+1. 患者上报近况，护士转给医生。医生签署回复时选择“附上复诊准备”并填写核对期限。
+2. 患者打开“查看近况回复”，核对安排后点“我已核对本次安排”。读过原件不会自动确认。
+3. 患者重新打开原件，医护更新计划、查看近况或生成新小结，均可看到同一次确认。已签署的小结保留签署时的原文。
+
+### 保存和恢复
+
+患者通过原有 `/api/visits/{visit}/checkins/reply-task` 接口确认或查询。Python 核验患者身份、随访归属、署名回复、计划和更正版本、期限及适用的院内安排。Java 只接收账本标识和摘要。患者摘要由配对时生成的来源标识与患者编号计算，随访范围摘要绑定患者和随访编号，任务摘要绑定随访编号、计划版次、近况编号、更正编号和到期日。可在源库中按相同规则定位患者及对应医生的不可改写署名回复。凭据、姓名和临床原文均留在原系统。
+
+PostgreSQL 的 `reply_task_completions` 以随访范围和任务摘要为唯一键，记录患者摘要和首次完成时间。并发或丢失回包后重复确认均返回首次时间。该回执同时承担完成审计，SQLite 不再写第二份完成时间或完成事件。首次切换前已经完成的本地记录仍按原时间显示。
+
+服务中断时，患者和医护仍能查看署名原文，未能核实的准备结果显示为暂不可用。此时查询和确认返回 `503`，相关小结暂停生成和新签署。恢复后点“核对准备结果”重新查询，仍显示待核对时才能再次确认。此前签署的小结仍可回看。
+
+首次启用时 SQLite 记录配对信息。之后启动时需指定同一 PostgreSQL 账本，漏配参数或指向另一账本都会暂停回执读写。切换前后不要混跑旧进程。SQLite 单库备份不含 PostgreSQL 的完成记录。恢复时需配套核对两个数据库，目前未提供自动回切、合并或跨库同一时点恢复。
+
+两库间没有分布式事务。远程调用前后重新核验访问权限和版本，调用期间不持有 SQLite 写锁。若 PostgreSQL 已提交，随后检测到患者会话被撤销或计划已更改，本次请求不再返回成功。已提交的回执保留在原署名版本，不能用于完成新版本。小结签署按当次读取的回执快照复核，两个存储之间的并发修改仍可能要到下次读取才可见。
+
+### 独立复测复诊准备回执
+
+在仓库根目录运行以下命令。测试会新建并关闭临时 PostgreSQL、Java 和试点服务，断库恢复只作用于临时库。浏览器依赖见[项目验证说明](../README.md#验证)。
+
+```sh
+CONTINUCARE_TEST_RECEIPT_RUNTIME="$PWD/output/timeline-progress" \
+    .venv/bin/python -m pytest -q tests_v2/test_reply_task_postgres.py
+```
 
 ## 近况回执影子账本
 

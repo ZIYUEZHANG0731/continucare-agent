@@ -555,7 +555,7 @@ def create_pilot_app(
     push_transport: PushTransport | None = None, voice: VoiceProvider | None = None,
     enable_his_evidence: bool = False, browser_ocr_assets: Path | None = None, patient_passkeys: bool = False,
     enable_guide_improvements: bool = False, evidence_planning: EvidencePlanning | None = None,
-    enable_routine_checkins: bool = False,
+    enable_routine_checkins: bool = False, reply_task_url: str = "",
     summary_archive: HospitalSummaryArchive | None = None,
     previsit_planner: IntakePlanner | None = None, previsit_skill: tuple[str, ...] | None = None,
     terminal_gzip_level: int = 0, doctor_source_names: dict[str, RecordKind] | None = None,
@@ -572,7 +572,7 @@ def create_pilot_app(
         if not browser_ocr_available(browser_ocr_assets):
             raise ValueError("浏览器识别资源不完整，请重新准备识别资源。")
     cookie = "__Host-continucare" if secure else "continucare_pilot"
-    store = PilotStore(path, enable_routine_checkins=enable_routine_checkins)
+    store = PilotStore(path, enable_routine_checkins=enable_routine_checkins, reply_task_url=reply_task_url)
     bedside = BedsideAccess(store, origin)
     appointment_notices = AppointmentNotices(store)
     passkeys = None
