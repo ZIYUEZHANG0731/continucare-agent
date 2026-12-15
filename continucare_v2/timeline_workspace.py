@@ -1,13 +1,16 @@
 """Read-only, patient-initiated planning over the current authorized episode."""
 
 import hmac
+import json
 import sqlite3
 import time
 from collections.abc import Callable
+from hashlib import sha256
 from threading import BoundedSemaphore
 
 from starlette.concurrency import run_in_threadpool
 
+from .answer_resolution import assess
 from .handoff_review import Planner
 from .longitudinal_memory import LongitudinalMemory
 from .model_choice import choose
@@ -16,7 +19,15 @@ from .pilot_cadence import FollowupCadence
 from .previsit import Previsit
 from .store import WorkflowError
 from .timeline_progress import TimelineProgress
-from .tool_learning import OPTIONAL, REQUIRED, RULES, ToolLearning, recovery_tools
+from .tool_learning import (
+    FEEDBACK_RULE,
+    OPTIONAL,
+    POLICY_VERSION,
+    REQUIRED,
+    RULES,
+    ToolLearning,
+    recovery_tools,
+)
 
 SOURCES = {"reports": ("report", "correction"), "replies": ("reply", "question_reply", "cadence_reply")}
 PROMPT = """Plan the next step of a read-only patient task. Return exactly one JSON object
@@ -30,7 +41,9 @@ followup: compare patient reports and staff responses. If replies is empty, chec
 history reads patient-shared signed instructions from other specialties. previous reads
 prior instructions in the same specialty. agenda checks the current task or appointment.
 reports reads the latest reports and corrections. replies reads current signed responses.
-A corrected report may need a replies check. An unavailable source is not an empty one."""
+A corrected report may need a replies check. An unresolved result contains no useful answer
+to the preparation question. An uncertain result needs clarification. In either case consider
+a different authorized source before finishing. Never treat a patient report as a signed instruction. An unavailable source is not an empty one."""
 STALE = "就医记录已有更新，请刷新时间线后重试。"
 MODEL_BUDGET = 8.5
 CHOICE_TIMEOUT = 3.0
@@ -39,12 +52,13 @@ MIN_CHOICE_WINDOW = 0.75
 
 class TimelineWorkspace:
     def __init__(self, timeline: PatientTimeline, progress: TimelineProgress, cadence: FollowupCadence,
-                 previsit: Previsit, planner: Planner | None):
+                 previsit: Previsit, planner: Planner | None, reviewer: Planner | None = None):
         self.timeline = timeline
         self.progress = progress
         self.cadence = cadence
         self.previsit = previsit
         self.planner = planner
+        self.reviewer = reviewer
         self.memory = LongitudinalMemory(timeline.store)
         self.learning = ToolLearning(timeline.store)
         self.slots = BoundedSemaphore(4)
@@ -106,6 +120,15 @@ class TimelineWorkspace:
             state = "corrected"
         return {"tool": tool, "state": state, "items": items}
 
+    def feedback_context(self, token: str, visit: str, revision: int, scope: str, snapshot: str,
+                         context: str, expected: dict | None = None, *, history: dict | None = None) -> str:
+        # A filtered reply can be older than the unfiltered timeline's last page.
+        current = self._execute("replies", token, visit, revision)
+        if expected is not None and expected != current:
+            raise WorkflowError(409, STALE)
+        digest = sha256(json.dumps([current, history], sort_keys=True).encode()).hexdigest()
+        return f"{scope}:{snapshot}:{context}:{digest}"
+
     @staticmethod
     def _receipt(db: sqlite3.Connection, scope: str, snapshot: str, goal: str,
                  failed: str, recovery: str, expires: int, replay: tuple[str, ...] = (), context: str = "") -> str:
@@ -116,6 +139,7 @@ class TimelineWorkspace:
         message = f"timeline-retry/v2:{scope}:{snapshot}:{goal}:{prefix}"
         if context:
             message = f"timeline-retry/v3:{context}:{scope}:{snapshot}:{goal}:{prefix}"
+        message += f":policy={POLICY_VERSION[goal]}"
         return prefix + "." + hmac.digest(key, message.encode(), "sha256").hex()
 
     def _verify_retry(self, scope: str, snapshot: str, goal: str, retry: str,
@@ -143,7 +167,7 @@ class TimelineWorkspace:
         return {"tool": "history", "state": "unavailable", "items": []}
 
     def _finish(self, token: str, visit: str, revision: int, scope: str, snapshot: str, goal: str,
-                steps: dict, mode: str, retried: bool, *, required: tuple[str, ...] = (),
+                steps: dict, mode: str, retried: bool, *, checks: dict, required: tuple[str, ...] = (),
                 attempts: frozenset[tuple[str, str]] = frozenset(),
                 validate: Callable[[sqlite3.Connection], None] | None = None, context: str = "") -> dict:
         args = (token, visit, revision)
@@ -164,7 +188,8 @@ class TimelineWorkspace:
             # Two verified empty sources contradict an active route in either order.
             # A hit only counts if the recovery followed the failed lookup.
             attempted = (failed, recovery) in attempts
-            if attempted and steps[recovery]["state"] == "empty":
+            if attempted and (steps[recovery]["state"] == "empty" or
+                              checks.get(recovery, {}).get("status") == "unsupported"):
                 return True
             if list(steps).index(recovery) < list(steps).index(failed):
                 return False
@@ -195,6 +220,11 @@ class TimelineWorkspace:
             history = steps.get("history", {}).get("state")
             partial = history == "unavailable"
             offers, discovery = [], []
+            feedback = ""
+            binding = ""
+            if goal == "visit" and "replies" in steps:
+                binding = self.feedback_context(*args, scope, snapshot, context, steps["replies"],
+                                                history=steps.get("history"))
             expires = int(time.time()) + 300
             # Recheck prior optional sources on a supplement. A patient should not lose
             # a result or generate new evidence simply by replaying a previous lookup.
@@ -217,11 +247,21 @@ class TimelineWorkspace:
                     continue
                 if failed != "history_unavailable" and steps[recovery]["state"] == "unavailable":
                     continue
-                found = bool(steps[recovery]["items"])
-                self.learning.observe(db, token, visit, revision, goal, failed, recovery, found,
-                                      namespace=self.timeline.namespace, selected=mode == "manual")
+                decision = checks.get(recovery, {}).get("status")
+                if decision == "uncertain":
+                    continue
+                found = decision == "supported" if decision else bool(steps[recovery]["items"])
+                self.learning.observe(db, *args, goal, failed, recovery, found, namespace=self.timeline.namespace,
+                                      selected=mode == "manual", context=binding)
+                if found and (goal, failed, recovery) == FEEDBACK_RULE:
+                    feedback = self.learning.feedback_basis(db, *args, namespace=self.timeline.namespace, context=binding)
+            for tool, check in checks.items():
+                if steps[tool]["state"] != "unavailable":
+                    steps[tool]["resolution"] = check
             result = {"mode": mode, "steps": list(steps.values()), "snapshot": snapshot, "offers": offers,
                       "partial": partial, "recovered": retried and history == "found"}
+            if feedback:
+                result["feedback"] = ("h." if "history" in steps else "") + feedback
             if discovery:
                 result["discovery"] = discovery
             if partial:
@@ -230,7 +270,7 @@ class TimelineWorkspace:
 
     async def ask(self, token: str, visit: str, revision: int, goal: str, retry: str = "", *,
                   required: tuple[str, ...] = (), validate: Callable[[sqlite3.Connection], None] | None = None,
-                  context: str = "") -> dict:
+                  context: str = "", question: str = "") -> dict:
         if goal not in REQUIRED:
             raise WorkflowError(400, "请选择要核对的就医记录。")
         args = (token, visit, revision)
@@ -262,12 +302,22 @@ class TimelineWorkspace:
 
         deadline = time.monotonic() + MODEL_BUDGET
         steps: dict[str, dict] = {}
+        checks: dict[str, dict] = {}
+
+        def observation(name: str) -> dict:
+            state = steps[name]["state"]
+            if name == "replies" and name in checks:
+                decision = checks[name]["status"]
+                if decision != "supported":
+                    state = "unresolved" if decision == "unsupported" else "uncertain"
+            return {"tool": name, "state": state}
+
         while tools:
             tool = None
             if mode == "model" and self.planner and (len(tools) > 1 or not pending):
                 available = tools if pending else [*tools, "finish"]
                 observations = {"goal": goal, "available": available.copy(), "required": pending.copy(),
-                                "results": [{"tool": name, "state": step["state"]} for name, step in steps.items()]}
+                                "results": [observation(name) for name in steps]}
                 if deadline - time.monotonic() >= MIN_CHOICE_WINDOW:
                     tool = await choose(self.planner, PROMPT, observations, tuple(available), key="tool",
                                         slots=self.slots, deadline=deadline, timeout=CHOICE_TIMEOUT)
@@ -287,15 +337,18 @@ class TimelineWorkspace:
                     step = await run_in_threadpool(self._history, *args)
             else:
                 step = await run_in_threadpool(self._execute, tool, *args)
+            if goal == "visit" and step["items"] and (tool == "replies" or (question and tool in ("history", "reports"))):
+                checks[tool] = await assess(question, step, self.reviewer, self.slots, deadline)
             if tool == missing and step["state"] != "empty":
                 raise WorkflowError(409, STALE)
             if mode != "manual" and step["state"] == "empty" and recovery_tools(goal, tool):
                 approved = await run_in_threadpool(self.learning.approved, goal, tool)
                 if approved and (tool != "history" or self.timeline.namespace):
-                    if approved in tools or steps.get(approved, {}).get("state") == "empty":
+                    if approved in tools or steps.get(approved, {}).get("state") == "empty" or (
+                            checks.get(approved, {}).get("status") == "unsupported"):
                         attempts.add((tool, approved))
                     if approved in tools and approved not in pending:
                         pending.append(approved)
             steps[tool] = step
         return await run_in_threadpool(self._finish, *args, scope, snapshot, goal, steps, mode, retried,
-                                       required=required, attempts=frozenset(attempts), validate=validate, context=context)
+                                       checks=checks, required=required, attempts=frozenset(attempts), validate=validate, context=context)

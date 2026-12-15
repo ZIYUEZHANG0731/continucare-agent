@@ -23,6 +23,7 @@ from continucare_v2.store import WorkflowError
 def test_timeline_preserves_patient_versions_and_signed_replies_without_opening_them(tmp_path):
     store = PilotStore(tmp_path / "report-timeline.sqlite")
     visit, invite, doctor, nurse, *_ = publish(store)
+    assert visit and invite
     patient = store.login(invite)
     timeline = PatientTimeline(store)
     scope, initial = timeline.read(patient, visit, 1)
@@ -64,15 +65,52 @@ def test_timeline_preserves_patient_versions_and_signed_replies_without_opening_
         assert db.execute("SELECT count(*) FROM followup_checkin_reply_opens").fetchone()[0] == 0
 
 
+def test_plan_replacement_excludes_prior_signatures_but_keeps_later_replies_to_retained_reports(cadence):
+    _, move, scheduler = cadence
+    store = scheduler.store
+    move(0, 8)
+    visit, invite, doctor, nurse, *_ = publish(store)
+    assert visit and invite
+    patient = store.login(invite)
+    timeline = PatientTimeline(store)
+    first, second = [
+        store.record_checkin(patient, visit, 1, "same", body, uuid4().hex)
+        for body in ("合成首次近况。", "合成待回复近况。")
+    ]
+    for checkin in (first, second):
+        store.refer_checkin(nurse, visit, checkin)
+    original = "原安排请带上身份证。"
+    amended = "更正后还请带上报告。"
+    store.reply_checkin(doctor, visit, first, original)
+    correction = store.amend_checkin(patient, visit, first, "", "better", "合成更正。", uuid4().hex)
+    store.act_on_amendment(nurse, visit, first, correction, "refer", "")
+    store.act_on_amendment(doctor, visit, first, correction, "reply", amended)
+    # The clock is fixed. A prior signature can share the replacement's timestamp.
+    store.replace(doctor, visit, 1, False, plan(6))
+    args = patient, visit, 2
+    _, history = timeline.read(*args, kinds=("reply",))
+    assert {row["text"]: row["status"] for row in history["events"]} == {original: "obsolete", amended: "previous"}
+    assert not timeline.read(*args, kinds=("reply",), current_only=True)[1]["events"]
+
+    move(0, 9)
+    current = "新安排请带上复诊卡。"
+    store.reply_checkin(doctor, visit, second, current)
+    _, fresh = timeline.read(*args, kinds=("reply",), current_only=True)
+    assert [row["text"] for row in fresh["events"]] == [current]
+
+
 def test_timeline_only_reads_shown_prior_plan_and_opened_question_in_the_same_invitation(tmp_path):
     store = PilotStore(tmp_path / "receipt-timeline.sqlite")
     visit, invite, doctor, nurse, *_ = publish(store)
+    assert visit and invite
     patient = store.login(invite)
     timeline = PatientTimeline(store)
     initial_day = store.detail(patient, visit, record_open=False)["appointment"]
     ask(store, patient, visit, "合成已查看的留言原文。")
     first = answer(store, doctor, nurse, visit, "合成已查看的留言署名回复。")
-    proof = store.detail(patient, visit, history_namespace="")["inbox"]["answer_open_proof"]
+    inbox = store.detail(patient, visit, history_namespace="")["inbox"]
+    assert isinstance(inbox, dict)
+    proof = inbox["answer_open_proof"]
     ask(store, patient, visit, "合成未查看的留言原文。")
     answer(store, doctor, nurse, visit, "合成未查看的留言署名回复。")
     scope, current = timeline.read(patient, visit, 1)
@@ -95,11 +133,13 @@ def test_timeline_only_reads_shown_prior_plan_and_opened_question_in_the_same_in
     assert "合成未查看的留言原文。" not in events
 
     replacement = store.release_invitation(nurse, visit, 2, uuid4().hex)
+    assert replacement
     replacement_patient = store.login(replacement)
     reissued_scope, latest = timeline.read(replacement_patient, visit, 2)
     assert reissued_scope != scope
     assert [(event["kind"], event["status"]) for event in latest["events"]] == [("plan", "current")]
     other_visit, _, *_ = publish(store)
+    assert other_visit
     for token, visit_id, revision, status in (
         (patient, visit, 2, 401), (replacement_patient, other_visit, 1, 404),
         (replacement_patient, visit, 1, 409), (doctor, visit, 2, 403),
@@ -116,6 +156,7 @@ def test_timeline_only_reads_shown_prior_plan_and_opened_question_in_the_same_in
 def test_timeline_reads_signed_previsit_milestones_and_only_draft_status(tmp_path, monkeypatch):
     store = PilotStore(tmp_path / "previsit-timeline.sqlite")
     visit, invite, doctor, _, *_ = publish(store)
+    assert visit and invite
     patient = store.login(invite)
     timeline = PatientTimeline(store)
     previsit = Previsit(store, None)
@@ -171,6 +212,7 @@ def test_timeline_never_projects_unverified_hospital_details_and_rechecks_grant(
     authority = {"namespace": namespace, "subject": "TEST-TIMELINE", "fingerprint": "synthetic",
                  "reference": "Appointment/Hidden", "slot": {"day": day, "time": "17:31", "place": "合成院内地点"}}
     visit, invite, doctor, _, _, nurse_id = publish(store, authority)
+    assert visit and invite
     patient = store.login(invite)
     timeline = PatientTimeline(store, namespace)
     scope, result = timeline.read(patient, visit, 1)
@@ -196,6 +238,7 @@ def test_timeline_never_projects_unverified_hospital_details_and_rechecks_grant(
 def test_timeline_bounds_the_feed_without_losing_recent_current_corrections(tmp_path, monkeypatch):
     store = PilotStore(tmp_path / "bounded-timeline.sqlite")
     visit, invite, *_ = publish(store)
+    assert visit and invite
     patient = store.login(invite)
     timeline = PatientTimeline(store)
     at = datetime.now().astimezone().isoformat()
@@ -214,11 +257,13 @@ def test_timeline_bounds_the_feed_without_losing_recent_current_corrections(tmp_
     assert filtered["events"] == [snapshot["events"][0]] and not filtered["more"]
 
 
-def test_timeline_keeps_cadence_reply_after_a_report_correction_without_calling_it_current(cadence):
+@pytest.mark.parametrize("replace_plan", [False, True])
+def test_timeline_keeps_cadence_reply_after_a_report_correction_without_calling_it_current(cadence, replace_plan):
     fields, move, scheduler = cadence
     store = scheduler.store
     move(0, 8)
     visit, invite, doctor, _, *_ = publish(store)
+    assert visit and invite
     patient = store.login(invite)
     timeline = PatientTimeline(store)
     scheduler.sign(doctor, visit, fields)
@@ -238,6 +283,14 @@ def test_timeline_keeps_cadence_reply_after_a_report_correction_without_calling_
     with store.tx() as db:
         assert db.execute("SELECT count(*) FROM followup_cadence_reply_receipts").fetchone()[0] == 0
 
+    if replace_plan:
+        move(1, 11)
+        store.replace(doctor, visit, 1, False, plan(6))
+        args = (patient, visit, 2)
+        _, replaced = timeline.read(*args, kinds=("cadence_reply",))
+        assert [(event["text"], event["status"]) for event in replaced["events"]] == [(signed, "previous")]
+        assert not timeline.read(*args, kinds=("cadence_reply",), current_only=True)[1]["events"]
+
     store.amend_checkin(patient, visit, first, "", "same", "合成改正签到。", uuid4().hex)
     _, historical = timeline.read(*args, kinds=("cadence_reply",))
     assert [(event["text"], event["status"]) for event in historical["events"]] == [(signed, "obsolete")]
@@ -249,6 +302,7 @@ def test_patient_timeline_http_reports_review_and_referral_without_exposing_staf
     store = scheduler.store
     move(0, 8)
     visit, invite, _, nurse, *_ = publish(store)
+    assert visit and invite
     patient = store.login(invite)
     move(0, 9)
     checkin = store.record_checkin(patient, visit, 1, "worse", "合成原近况。", uuid4().hex)

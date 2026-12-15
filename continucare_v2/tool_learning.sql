@@ -16,6 +16,19 @@ CREATE TABLE IF NOT EXISTS followup_tool_observations (
     UNIQUE (policy,goal,failed,recovery,sample)
 );
 
+CREATE TABLE IF NOT EXISTS followup_tool_feedback (
+    sequence INTEGER PRIMARY KEY REFERENCES followup_tool_observations(sequence) ON DELETE CASCADE,
+    basis TEXT NOT NULL UNIQUE CHECK (length(basis)=64),
+    helpful INTEGER CHECK (helpful IN (0,1)),
+    through_sequence INTEGER,
+    CHECK ((helpful IS NULL) = (through_sequence IS NULL))
+);
+CREATE TRIGGER IF NOT EXISTS frozen_followup_tool_feedback
+    BEFORE UPDATE ON followup_tool_feedback
+    WHEN OLD.helpful IS NOT NULL OR NEW.sequence != OLD.sequence OR NEW.basis != OLD.basis BEGIN
+        SELECT RAISE(ABORT, 'immutable feedback');
+    END;
+
 CREATE TABLE IF NOT EXISTS followup_tool_learning_events (
     version INTEGER PRIMARY KEY,
     policy INTEGER NOT NULL,

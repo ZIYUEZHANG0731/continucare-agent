@@ -5,6 +5,7 @@ from contextlib import ExitStack
 from uuid import uuid4
 
 import pytest
+from anyio.from_thread import start_blocking_portal
 from playwright.sync_api import expect
 from test_browser import browser as browser  # noqa: PLC0414
 from test_browser import voice_browser_server
@@ -40,7 +41,7 @@ def signed_clinic(tmp_path):
         if i < 4:
             patient = store.login(invite, role="patient")
             question(store, patient, visit, "合成材料需要确认")
-            answer(store, doctor, nurse, visit, f"合成签署材料清单第{i}份")
+            answer(store, doctor, nurse, visit, f"复诊请带上合成签署材料清单第{i}份")
         cases.append((visit, invite))
     return store, None, cases, terminal, None
 
@@ -62,6 +63,16 @@ def supplement(case, ticket, goal="visit"):
     return send(patient, path + "/timeline/ask", {"revision": "1", "goal": goal, "retry": ticket})
 
 
+def confirm(case, plan):
+    patient, path = case
+    replies = next(s for s in plan["steps"] if s["tool"] == "replies")
+    assert plan["mode"] == "manual" and replies["resolution"]["status"] == "supported"
+    receipt = send(patient, path + "/timeline/feedback", {
+        "revision": "1", "basis": plan["feedback"], "result": "yes",
+    }).raise_for_status().json()
+    assert receipt == {"helpful": True}
+
+
 def test_supplements_learn_a_new_route_only_after_distinct_patients_then_pause(signed_cases):
     store, terminal, cases, planner = signed_cases
     assert not discoveries(terminal)
@@ -76,11 +87,18 @@ def test_supplements_learn_a_new_route_only_after_distinct_patients_then_pause(s
         assert [o["tool"] for o in missed["offers"]] == ["reports"]
         offer, = missed["discovery"]
         assert (offer["failed"], offer["tool"]) == ("previous", "replies")
-        for _ in range(2):
-            fixed = supplement(cases[i], offer["retry"]).raise_for_status().json()
+        first_retry = supplement(cases[i], offer["retry"]).raise_for_status().json()
+        replay = supplement(cases[i], offer["retry"]).raise_for_status().json()
+        for fixed in (first_retry, replay):
             assert fixed["mode"] == "manual" and f"合成签署材料清单第{i}份" in str(fixed)
+        assert first_retry["feedback"] == replay["feedback"]
+        pending, = discoveries(terminal)
+        assert (pending["positive"], pending["negative"], pending["pending"]) == (i, 0, 1)
+        assert approve(terminal, pending).status_code == 409
+        confirm(cases[i], replay)
         route, = discoveries(terminal)
         assert (route["state"], route["positive"]) == (state, i + 1)
+        assert (route["helpful"], route["pending"]) == (i + 1, 0)
         if i < 2:
             assert approve(terminal, route).status_code == 409
     assert "合成签署" not in terminal.get(REVIEW).text and "合成签署" not in str(planner.calls)
@@ -259,7 +277,7 @@ def test_discovered_route_cannot_override_an_existing_approval(signed_cases):
         planner.choices = ["previous", "reports", "agenda", "finish"]
         result = ask(*case, goal="visit").raise_for_status().json()
         offer, = result["discovery"]
-        supplement(case, offer["retry"]).raise_for_status()
+        confirm(case, supplement(case, offer["retry"]).raise_for_status().json())
     rules = terminal.get(REVIEW).raise_for_status().json()["rules"]
     old = next(rule for rule in rules if rule["recovery"] == "reports")
     new, = discoveries(terminal)
@@ -291,6 +309,11 @@ def test_mobile_patient_corrections_reach_terminal_and_change_next_patients_plan
                 expect(result).to_contain_text("已按你的选择补查")
             expect(result).to_contain_text(f"合成签署材料清单第{i}份")
             expect(button).to_have_count(0)
+            if manual:
+                with page.expect_response("**/timeline/feedback") as vote:
+                    result.get_by_role("button", name="解决了", exact=True).tap()
+                assert vote.value.json() == {"helpful": True}
+                expect(result).to_contain_text("已收到你的反馈")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
     with voice_browser_server(store.path, None) as origin:
@@ -305,6 +328,8 @@ def test_mobile_patient_corrections_reach_terminal_and_change_next_patients_plan
             panel.locator("summary").tap()
             item = panel.locator("li").filter(has_text="从患者主动补查中发现")
             expect(item).to_contain_text("核对医护回复")
+            expect(item).to_contain_text("患者累计反馈 · 已解决 3，未解决 0")
+            expect(item).to_contain_text("本轮待反馈 0")
             expect(panel).not_to_contain_text("合成签署材料清单")
             item.get_by_role("button", name="审核并启用").tap()
             expect(panel).to_contain_text("已启用恢复策略。")
@@ -317,7 +342,7 @@ def approved_replies(signed_cases):
     for case in cases[:3]:
         planner.choices = ["previous", "agenda", "finish"]
         offer, = ask(*case, goal="visit").raise_for_status().json()["discovery"]
-        supplement(case, offer["retry"]).raise_for_status()
+        confirm(case, supplement(case, offer["retry"]).raise_for_status().json())
     route, = discoveries(terminal)
     approve(terminal, route).raise_for_status()
     return terminal, cases, planner
@@ -383,3 +408,30 @@ def test_prior_empty_lookup_cannot_pause_a_rule_after_authority_changes(approved
     planner.choices = ["replies", "previous", "agenda", "finish"]
     assert ask(*cases[4], goal="visit").status_code == 403
     assert discoveries(terminal) == [active]
+
+
+def test_shared_context_withdrawn_after_the_answer_blocks_feedback(visits):
+    from continucare_v2.preparation_review import record_feedback, review_preparation
+
+    store, appointment, _ = visits
+    appointment(0, "orthopedics", text="请带术后复诊资料。")
+    current = appointment(1, "cardiology")
+    timeline = workspace(store, NAMESPACE)
+    memory = LongitudinalMemory(store)
+    candidate, = read(memory, current)["candidates"]
+    change(memory, current, candidate, "share")
+    entry, = read(memory, current)["entries"]
+    patient, visit = current["patient"], current["visit"]
+    question(store, patient, visit, "复诊准备什么？")
+    answer(store, current["doctor"], current["nurse"], visit, "复诊请带上身份证。")
+    args = (timeline, patient, visit, 1, "结合跨科事项看复诊材料还缺什么？")
+    with start_blocking_portal() as portal:
+        first = portal.call(review_preparation, *args, ("history",), "")["preparation"]
+        offer = next(o for o in first["offers"] if o["tool"] == "replies")
+        response = portal.call(review_preparation, *args, ("history",), offer["retry"])["preparation"]
+    ticket = response["feedback"]
+    change(memory, current, entry, "revoke")
+    for value in (ticket, ticket.removeprefix("h.")):
+        with pytest.raises(WorkflowError) as changed:
+            record_feedback(*args, "no", value)
+        assert changed.value.status == 409

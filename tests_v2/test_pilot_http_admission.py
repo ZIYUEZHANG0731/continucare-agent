@@ -1,13 +1,22 @@
-"""Exercise the opt-in server's application slots, waiting slots and cancellation."""
+"""Exercise the pilot server's application slots, waiting slots and cancellation."""
 
 import asyncio
 import json
+import sys
 from collections import Counter
+from contextlib import ExitStack, closing
+from http.client import HTTPConnection
+from urllib.parse import urlsplit
 
+import httpx
 import pytest
 from starlette.responses import PlainTextResponse
+from test_browser import live_url
+from test_patient_question_history import publish
 
+from continucare_v2 import __main__ as cli
 from continucare_v2.pilot_admission import PilotHttpAdmission
+from continucare_v2.pilot_store import PilotStore
 
 
 class ControlledService:
@@ -134,5 +143,53 @@ def test_overflow_and_cancelled_waiters_respect_active_limit_under_burst():
         assert service.maximum == 2
         await asyncio.gather(*held)
         assert (await service.request("/tail"))[1]["body"] == b"/tail"
+
+    asyncio.run(asyncio.wait_for(scenario(), timeout=5))
+
+
+@pytest.mark.parametrize(("flags", "idle"), [((), 31), (("--pilot-bounded-http",), 159)])
+def test_idle_keepalives_do_not_block_patient_sign_in(tmp_path, flags, idle):
+    store = PilotStore(tmp_path / "pilot.sqlite")
+    visit, invite, *_ = publish(store)
+    assert visit and invite
+    with live_url(store.path, "--pilot", *flags) as origin, ExitStack() as stack:
+        clients = [stack.enter_context(closing(HTTPConnection(urlsplit(origin).netloc, timeout=5))) for _ in range(idle)]
+        for conn in clients:
+            conn.request("GET", "/healthz")
+            assert json.loads(conn.getresponse().read()) == {"ready": True}
+        first = clients[0].sock
+        assert first is not None
+        with httpx.Client(base_url=origin, trust_env=False, headers={"Origin": origin}) as patient:
+            login = patient.post("/api/invite", json={"code": invite})
+            assert login.status_code == 200
+            assert patient.get("/api/visits/" + visit).raise_for_status().json()["id"] == visit
+            clients[0].request("GET", "/healthz")
+            assert json.loads(clients[0].getresponse().read()) == {"ready": True}
+            assert clients[0].sock is first
+
+
+@pytest.mark.parametrize("flags", [(), ("--pilot-bounded-http",)])
+def test_pilot_cli_still_bounds_active_work_and_queue(monkeypatch, tmp_path, flags):
+    service = ControlledService()
+    monkeypatch.setattr(sys, "argv", ["continucare_v2", "--db", str(tmp_path / "pilot.sqlite"), "--pilot", *flags])
+    monkeypatch.setattr(cli, "create_pilot_app", lambda *a, **kw: service.service)
+    calls = []
+    monkeypatch.setattr(cli.uvicorn, "run", lambda app, **options: calls.append((app, options)))
+    cli.main()
+    (service.admission, options), = calls
+    assert 160 < options["limit_concurrency"] <= 4096
+
+    async def scenario():
+        active = [service.request(f"/active-{i}", hold=True) for i in range(24)]
+        await asyncio.gather(*(service.entered[f"/active-{i}"].wait() for i in range(24)))
+        waiting = [service.request(f"/waiting-{i}") for i in range(104)]
+        await asyncio.sleep(0)
+        assert_busy(await service.request("/overflow"))
+        for i in range(24):
+            service.release[f"/active-{i}"].set()
+        results = await asyncio.gather(*active, *waiting)
+        assert all(messages[0]["status"] == 200 for messages in results)
+        assert service.maximum == 24
+        assert (await service.request("/later"))[1]["body"] == b"/later"
 
     asyncio.run(asyncio.wait_for(scenario(), timeout=5))

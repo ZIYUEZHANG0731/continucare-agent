@@ -1,5 +1,6 @@
 import argparse
 import os
+from functools import partial
 from pathlib import Path
 
 import uvicorn
@@ -12,7 +13,7 @@ from .handoff_app import agent_key, create_handoff_app
 from .models import ChatRanker, hosted_lingsante
 from .ocr import DEFAULT_OCR, LocalOCR
 from .pilot import create_pilot_app
-from .pilot_admission import HTTP_CONNECTION_LIMIT, PilotHttpAdmission
+from .pilot_admission import HTTP_CONNECTION_LIMIT, pilot_admission
 from .pilot_evidence_planning import EvidencePlanning
 from .pilot_push import web_push_transport
 from .pilot_store import PilotStore
@@ -39,7 +40,7 @@ def main() -> None:
     parser.add_argument("--pilot-terminal-gzip-level", type=int, choices=range(10), default=0, metavar="0–9",
                         help="医院终端大列表的 gzip 压缩级别，0 关闭，窄带链路可选 1。")
     parser.add_argument("--pilot-bounded-http", action="store_true",
-                        help="试用有界 HTTP 请求排队，减轻空闲连接导致的提前拒绝。")
+                        help="兼容旧启动命令，--pilot 已默认限制活动请求和排队容量。")
     parser.add_argument("--pilot-origin", help="Canonical HTTPS origin behind a local reverse proxy.")
     parser.add_argument("--patient-passkeys", action="store_true", help="Enable optional patient passkeys on the pilot HTTPS origin.")
     parser.add_argument("--pilot-guide-improvements", action="store_true",
@@ -230,6 +231,7 @@ def main() -> None:
                 enable_routine_checkins=args.pilot_routine_checkins,
                 summary_archive=archive,
                 timeline_planner=focus if args.pilot_timeline_planning else None,
+                timeline_reviewer=focus if args.pilot_timeline_planning else None,
                 timeline_progress_url=args.pilot_timeline_progress_url,
                 previsit_skill=paper_skill, terminal_gzip_level=args.pilot_terminal_gzip_level,
             )
@@ -240,14 +242,15 @@ def main() -> None:
             )
     except ValueError as exc:
         parser.error(str(exc))
-    uvicorn.run(
-        PilotHttpAdmission(app) if args.pilot_bounded_http else app,
+    serve = partial(uvicorn.run, timeout_keep_alive=25) if args.pilot else uvicorn.run
+    serve(
+        pilot_admission(app, local=not args.his_base_url) if args.pilot else app,
         host="127.0.0.1",
         port=args.port,
         access_log=False,
         proxy_headers=False,
         ws="none",
-        limit_concurrency=HTTP_CONNECTION_LIMIT if args.pilot_bounded_http else 32,
+        limit_concurrency=HTTP_CONNECTION_LIMIT if args.pilot else 32,
         server_header=False,
     )
 

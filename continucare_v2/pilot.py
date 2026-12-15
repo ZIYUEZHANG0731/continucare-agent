@@ -145,7 +145,7 @@ from .pilot_summary import HandoffSummaries
 from .pilot_summary_archive import HospitalSummaryArchive, SummaryArchives
 from .pilot_terminal_gzip import terminal_content_encoding
 from .pilot_terminal_poll import TerminalPoll, matches_etag
-from .preparation_review import requested_sources, review_preparation
+from .preparation_review import record_feedback, requested_sources, review_preparation
 from .previsit import (
     DOCTOR_FIELDS,
     PATIENT_FIELDS,
@@ -553,7 +553,7 @@ def create_pilot_app(
     previsit_planner: IntakePlanner | None = None, previsit_skill: tuple[str, ...] | None = None,
     terminal_gzip_level: int = 0, doctor_source_names: dict[str, RecordKind] | None = None,
     doctor_source_rules: SourceRules | None = None,
-    timeline_planner: Planner | None = None, timeline_progress_url: str = "",
+    timeline_planner: Planner | None = None, timeline_progress_url: str = "", timeline_reviewer: Planner | None = None,
 ) -> Starlette:
     if not 0 <= terminal_gzip_level <= 9:
         raise ValueError("Invalid terminal gzip level.")
@@ -599,7 +599,7 @@ def create_pilot_app(
     voice_slot = BoundedSemaphore()
     namespace = hospital_namespace(hospital.base) if hospital else ""
     timeline = TimelineWorkspace(PatientTimeline(store, namespace), TimelineProgress(store, timeline_progress_url),
-                                 cadence, previsit, timeline_planner)
+                                 cadence, previsit, timeline_planner, timeline_reviewer)
     terminal_poll = TerminalPoll(store) if push_transport is None else None
 
     @asynccontextmanager
@@ -2148,6 +2148,14 @@ def create_pilot_app(
             token(request), _uuid(request.path_params["visit"]), _integer(fields["revision"]), fields["goal"], fields["retry"],
         ))
 
+    async def timeline_feedback(request: Request) -> Response:
+        fields = await _fields(request, {"revision": 7, "question": 800, "result": 3, "basis": 66},
+                               omittable=("question",))
+        return JSONResponse(await run_in_threadpool(
+            record_feedback, timeline, token(request), _uuid(request.path_params["visit"]), _integer(fields["revision"]),
+            fields["question"], fields["result"], fields["basis"],
+        ))
+
     async def timeline_memory(request: Request) -> Response:
         value, visit = token(request), _uuid(request.path_params["visit"])
         if request.method == "GET":
@@ -2889,6 +2897,7 @@ def create_pilot_app(
         Route("/api/visits/{visit}/timeline", timeline_read),
         Route("/api/visits/{visit}/timeline/bookmark", timeline_bookmark, methods=["POST"]),
         Route("/api/visits/{visit}/timeline/ask", timeline_ask, methods=["POST"]),
+        Route("/api/visits/{visit}/timeline/feedback", timeline_feedback, methods=["POST"]),
         Route("/api/visits/{visit}/timeline/memory", timeline_memory, methods=["GET", "POST"]),
         Route("/api/visits/{visit}/previsit", previsit_read),
         Route("/api/visits/{visit}/previsit/reports", previsit_reports),

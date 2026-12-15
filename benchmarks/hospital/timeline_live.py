@@ -31,7 +31,7 @@ from .roster_burst import seed
 
 REVIEW = "/api/terminal/tool-learning"
 RULE = ("visit", "previous", "reports")
-STATES = {"empty", "found", "corrected", "unavailable"}
+STATES = {"empty", "found", "corrected", "unavailable", "uncertain", "unresolved"}
 TOOLS = frozenset(tool for goals in (REQUIRED, OPTIONAL) for tools in goals.values() for tool in tools)
 TRAINING_CASES = 3
 TRAINING = "training_visit"
@@ -123,11 +123,11 @@ class TimeoutPlanner:
 
 
 @contextmanager
-def serve(database: Path, planner: Planner) -> Iterator[str]:
+def serve(database: Path, planner: Planner | None, reviewer: Planner | None = None) -> Iterator[str]:
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         origin = f"http://127.0.0.1:{listener.getsockname()[1]}"
-        app = create_pilot_app(database, origin=origin, timeline_planner=planner)
+        app = create_pilot_app(database, origin=origin, timeline_planner=planner, timeline_reviewer=reviewer)
         config = uvicorn.Config(app, log_level="critical", access_log=False, ws="none")
         server = uvicorn.Server(config)
         thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)

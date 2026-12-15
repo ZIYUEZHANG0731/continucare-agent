@@ -1,11 +1,16 @@
-"""Opt-in HTTP admission limits for the single-process pilot."""
+"""Bounded HTTP admission for the single-process pilot."""
 
 import asyncio
+import re
 
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-HTTP_CONNECTION_LIMIT = 160
+from .visit_connections import VisitConnections, visit_connections
+
+# Uvicorn also counts idle keep-alives. Leave room for the 3,252-account roster
+# while the independent application queue below limits actual work.
+HTTP_CONNECTION_LIMIT = 4096
 
 
 class PilotHttpAdmission:
@@ -50,3 +55,40 @@ class PilotHttpAdmission:
             await self.app(scope, receive, send)
         finally:
             self._active.release()
+
+
+_VISIT = re.compile(r"/api/visits/[0-9a-f]{32}")
+
+
+def pilot_admission(app: ASGIApp, *, local: bool) -> ASGIApp:
+    general = PilotHttpAdmission(app)
+    if not local:
+        # A slow hospital lookup must not serialize unrelated appointments.
+        return general
+
+    # Opening a chart writes an access record under BEGIN IMMEDIATE. Queue before
+    # taking a worker, leaving separate capacity for staff lists, writes and login.
+    detail = PilotHttpAdmission(app, active=1, waiting=3200, wait_seconds=10)
+    listing = PilotHttpAdmission(app, active=2, waiting=384, wait_seconds=10)
+    pool = VisitConnections(capacity=3)
+
+    async def dispatch(scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "lifespan":
+            try:
+                await general(scope, receive, send)
+            finally:
+                pool.close()
+            return
+        if scope["type"] == "http" and scope["method"] == "GET":
+            path = scope["path"]
+            lane = listing if path == "/api/visits" else detail if _VISIT.fullmatch(path) else None
+            if lane:
+                token = visit_connections.set(pool)
+                try:
+                    await lane(scope, receive, send)
+                finally:
+                    visit_connections.reset(token)
+                return
+        await general(scope, receive, send)
+
+    return dispatch

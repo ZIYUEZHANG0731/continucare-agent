@@ -65,29 +65,36 @@ def query(origin: str, case: tuple, *, train: bool = False) -> dict:
     with ExitStack() as stack:
         patient = login(stack, origin, "patient", code)
 
-        def ask(ticket: str = "") -> tuple[dict, bool]:
+        def ask(ticket: str = "") -> tuple[dict, bool, str]:
             fields = {"question": question, "revision": "1"}
             if ticket:
                 fields["preparation_retry"] = ticket
             plan = patient.post(f"/api/visits/{visit}/ask-plan", json=fields).raise_for_status().json()["preparation"]
             step = next((step for step in plan["steps"] if step["tool"] == "replies"), {})
             if not reply:
-                return plan, step.get("state") == "empty" and step["items"] == []
+                return plan, step.get("state") == "empty" and step["items"] == [], ""
             items = [(item["kind"], item["text"]) for item in step.get("items", [])]
             if items and items != [("question_reply", reply)]:
                 raise RuntimeError("unexpected signed evidence")
-            return plan, step.get("state") == "found" and bool(items)
+            found = step.get("state") == "found" and bool(items)
+            return plan, found, step.get("resolution", {}).get("status", "")
 
-        plan, hit = ask()
+        plan, hit, _ = ask()
         if not reply:
             return {"mode": plan["mode"], "empty": hit}
-        manual = False
+        manual = confirmed = False
         if train and not hit:
             ticket = next((o["retry"] for o in plan["offers"] if (o["failed"], o["tool"]) == ("previous", "replies")), "")
             if ticket:
-                retry, found = ask(ticket)
+                retry, found, status = ask(ticket)
                 manual = found and retry["mode"] == "manual"
-        return {"mode": plan["mode"], "first": hit, "manual": manual}
+                # Only the synthetic training patient can confirm their exact signed receipt.
+                if manual and status == "supported" and retry.get("feedback"):
+                    receipt = patient.post(f"/api/visits/{visit}/timeline/feedback", json={
+                        "question": question, "revision": "1", "basis": retry["feedback"], "result": "yes",
+                    }).raise_for_status().json()
+                    confirmed = receipt.get("helpful") is True
+        return {"mode": plan["mode"], "first": hit, "manual": manual, "confirmed": confirmed}
 
 
 def run(model: CompatibleFocus) -> dict:
@@ -104,13 +111,17 @@ def run(model: CompatibleFocus) -> dict:
         terminal = login(stack, original, "terminal", code)
         for row in rows[:len(TRAIN)]:
             training.append(query(original, row, train=True))
-            if sum(t["manual"] for t in training) == 3:
+            if sum(t["confirmed"] for t in training) == 3:
                 break
+        training_counts = {key: sum(t[key] for t in training) for key in ("first", "manual", "confirmed")}
         candidate = rule(terminal)
-        approval.update({k: candidate.get(k) for k in ("positive", "negative", "shadow_verified")})
-        if sum(t["manual"] for t in training) < 3:
+        approval.update({k: candidate.get(k) for k in (
+            "positive", "negative", "shadow_verified", "helpful", "unhelpful", "pending",
+        )})
+        if training_counts["confirmed"] < 3:
             missing.append("insufficient_training")
-        elif not candidate.get("can_approve") or candidate["positive"] != 3 or candidate["negative"]:
+        elif not (candidate.get("can_approve") and candidate["positive"] == candidate["helpful"] == 3
+                  and not candidate["negative"]):
             missing.append("verified_manual_evidence")
         else:
             with closing(store.connect()) as source, closing(sqlite3.connect(twin)) as copy:
@@ -144,7 +155,8 @@ def run(model: CompatibleFocus) -> dict:
                 and p["original"]["mode"] == p["approved"]["mode"] == "model" for p in pairs)
     if pairs and not gains:
         missing.append("no_observed_gain")
-    return {"approval": approval, "training": training, "pairs": pairs, "counterexample": counterexample, "model_calls": calls,
+    return {"approval": approval, "training": training, "training_counts": training_counts,
+            "pairs": pairs, "counterexample": counterexample, "model_calls": calls,
             "fallback": fallback, "paired_gains": gains, "acceptance": {"passed": not missing, "missing": missing}}
 
 

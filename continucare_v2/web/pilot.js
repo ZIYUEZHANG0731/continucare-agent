@@ -9565,6 +9565,10 @@ function clearPreparationReview() {
   workspace.querySelector("#personal-answer")?.remove();
 }
 
+function readTimeline(path, fields) {
+  return request(endpoint("timeline") + path, fields, {}, followupRequestTimeoutMs);
+}
+
 function planReply(reply, showContact) {
   if (reply.callback_history) return datedCallbackHistoryAnswer(reply);
   if (reply.scheduled_checkin_days) return datedCheckinStatusAnswer(reply);
@@ -9603,7 +9607,8 @@ function planReply(reply, showContact) {
     reply.notice ? urgentBox(reply.notice, true) : callback ? h("p", { "data-callback-copy": "", "data-snapshot": JSON.stringify([reply.callback_status, !!reply.callback_stale]) },
       callbackReplyCopy(reply.callback_status, reply.callback_stale)) : h("p", {}, reply.answer),
     reply.preparation && preparationEvidence(reply.preparation, {
-      h, button, urgentBox, retry: (control, ticket) => run(control, () =>
+      h, button, urgentBox, handleConflict, scope: reply.reviewScope, read: readTimeline, question: reply.reviewQuestion,
+      retry: (control, ticket) => run(control, () =>
         lookup("local", reply.reviewQuestion, { preparationRetry: ticket })),
     }),
     reply.prompt && h("small", {}, reply.prompt),
@@ -9972,7 +9977,10 @@ async function lookup(mode, question, { symptomReply, chosenReport, organizeSour
       ...evidence,
     }, headers).catch(keepPhoto);
     if (!current() || (personal.preparation && (updates?.planNeedsRefresh || updates?.planEnded))) return;
-    if (personal.preparation) personal.reviewQuestion = question;
+    if (personal.preparation) {
+      personal.reviewQuestion = question;
+      personal.reviewScope = patientPlanContext({ trackAction: false });
+    }
     if (personal.notice) {
       guideThreadRun = null;
       clearGuideSource();
@@ -11725,7 +11733,7 @@ function visitOverview(isPatient, enrolled, ended) {
     isPatient && !ended && !visit.recovery && patientTimeline({
       scope: patientPlanContext({ trackAction: false }), h, button, icon, urgentBox, handleConflict,
       crossSpecialty: visit.hospital_bound && visit.previsit_specialty, sharingChanged: clearPreparationReview,
-      read: (path, fields) => request(endpoint("timeline") + path, fields, {}, followupRequestTimeoutMs),
+      read: readTimeline,
     }),
     enrolled && !visit.slot && h("nav", { class: "patient-shortcuts", "aria-label": "随访常用操作" },
       !ended && h("a", { href: "#guide-title", class: "secondary", "data-active-followup": "" }, "问病症或准备事项"),

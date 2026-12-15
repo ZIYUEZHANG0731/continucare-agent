@@ -1450,6 +1450,13 @@ textarea:focus { border-color: var(--pine); background: white; }
 .timeline-brief h3, .timeline-brief h4 { font-size: 1rem; margin: 0 0 6px; }
 .timeline-brief ul, .timeline-events { padding: 0; list-style: none; margin: 0; }
 .timeline-brief li + li { margin-top: 10px; }
+.timeline-brief .resolution-note {
+  margin: 8px 0 12px; padding-inline-start: 10px; border-inline-start: 3px solid #9caee4;
+  color: #374c79; font-size: .91rem; line-height: 1.55;
+}
+.timeline-feedback [role=status]:empty { display: none; }
+.timeline-feedback [role=status] { margin-block: 6px; }
+.timeline-feedback .care-actions { margin-top: 10px; }
 .timeline-events { margin-top: 18px; padding-left: 7px; }
 .timeline-events li { position: relative; padding: 0 0 23px 20px; border-left: 2px solid var(--line); }
 .timeline-events li:last-child { padding-bottom: 4px; border-color: transparent; }

@@ -21,7 +21,7 @@ WITH authorized_revisions AS (
     WHERE p.visit_id=:visit AND p.revision<=:revision
       AND ((:subject IS NULL AND h.visit_id IS NULL) OR (h.namespace=:namespace AND h.subject=:subject))
 ), patient_reports AS (
-    SELECT f.id,f.body,f.at,f.trend,x.checkin_id IS NOT NULL AS followup,(
+    SELECT f.id,f.revision,f.body,f.at,f.trend,x.checkin_id IS NOT NULL AS followup,(
         SELECT c.id FROM followup_checkin_amendments c WHERE c.checkin_id=f.id ORDER BY c.sequence DESC LIMIT 1
     ) AS last_amendment
     FROM followup_checkins f JOIN authorized_revisions p ON p.revision=f.revision
@@ -99,14 +99,22 @@ WITH authorized_revisions AS (
            CASE WHEN current THEN 'current' ELSE 'obsolete' END,NULL
     FROM report_work
     UNION ALL
+    -- A doctor can answer a retained report or trend after a plan change. These signatures have
+    -- no plan revision, so older work needs a signature strictly after the new publication.
     SELECT 'reply',s.checkin || ':' || coalesce(s.amendment,''),s.at,
            CASE WHEN s.amendment IS NULL THEN '近况署名回复' ELSE '更正署名回复' END,
-           '医生 · ' || s.author,s.body,CASE WHEN f.last_amendment IS s.amendment THEN 'current' ELSE 'obsolete' END,NULL
+           '医生 · ' || s.author,s.body,
+           CASE WHEN f.last_amendment IS NOT s.amendment THEN 'obsolete'
+                WHEN f.revision=:revision OR julianday(s.at)>julianday(:published_at) THEN 'current'
+                ELSE 'previous' END,NULL
     FROM followup_signed_checkin_versions s JOIN patient_reports f ON f.id=s.checkin
     WHERE s.visit_id=:visit AND s.by_patient=:patient
     UNION ALL
     SELECT 'cadence_reply',s.id,s.at,'随访复核署名回复','医生 · ' || s.author,s.message,
-           CASE WHEN v.obsolete THEN 'obsolete' WHEN v.known>0 AND v.known=v.evidence THEN 'current' ELSE 'signed' END,NULL
+           CASE WHEN v.obsolete THEN 'obsolete'
+                WHEN v.known=0 OR v.known<>v.evidence THEN 'signed'
+                WHEN c.revision=:revision OR julianday(s.at)>julianday(:published_at) THEN 'current'
+                ELSE 'previous' END,NULL
     FROM cadence_replies s JOIN followup_cadence_tasks t ON t.id=s.task_id
     JOIN followup_cadences c ON c.id=t.cadence_id JOIN authorized_revisions p ON p.revision=c.revision
     JOIN cadence_versions v ON v.id=s.id AND NOT v.hidden
@@ -198,7 +206,7 @@ class PatientTimeline:
         scope = _digest(["patient-timeline", patient, visit, authority, cycle, namespace, subject, grants])
         return scope, {
             "visit": visit, "patient": patient, "revision": revision, "subject": subject, "namespace": self.namespace,
-            "cycle": cycle, "invitation": cycle if team else None, "team": team,
+            "cycle": cycle, "invitation": cycle if team else None, "team": team, "published_at": row["published_at"],
         }
 
     def scope(self, token: str, visit: str, revision: int) -> str:

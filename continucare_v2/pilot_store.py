@@ -59,6 +59,7 @@ from .reply_draft import (
 )
 from .store import WorkflowError, check_care_action, token_hash, utc_now
 from .tool_learning import reset_tool_learning
+from .visit_connections import visit_connections
 
 if TYPE_CHECKING:
     from .previsit import Previsit
@@ -302,8 +303,8 @@ class PilotStore:
                         END;"""
             db.executescript(f"BEGIN IMMEDIATE; {schema} COMMIT;")
 
-    def connect(self, *, timeout: float = 5) -> sqlite3.Connection:
-        db = sqlite3.connect(self.path, timeout=timeout)
+    def connect(self, *, timeout: float = 5, reusable: bool = False) -> sqlite3.Connection:
+        db = sqlite3.connect(self.path, timeout=timeout, check_same_thread=not reusable)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         db.execute("PRAGMA recursive_triggers = ON")
@@ -312,7 +313,8 @@ class PilotStore:
 
     @contextmanager
     def tx(self, *, write: bool = False, timeout: float = 5) -> Iterator[sqlite3.Connection]:
-        with closing(self.connect(timeout=timeout)) as db, db:
+        pool = visit_connections.get() if timeout == 5 else None
+        with (pool.lease(self) if pool else closing(self.connect(timeout=timeout))) as db, db:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db
 

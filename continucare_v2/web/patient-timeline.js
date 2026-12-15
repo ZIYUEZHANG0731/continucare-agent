@@ -30,7 +30,73 @@ function sourceList(h, items) {
     h("small", {}, item.source, item.at && " · " + timestamp.format(new Date(item.at))))));
 }
 
-export function preparationEvidence(review, { h, button, retry, urgentBox }) {
+function resolutionNote(h, step) {
+  const check = step.resolution;
+  if (!check) return null;
+  const note = check.status === "supported"
+    ? check.reason === "patient_record" ? "这是你记录的准备情况，具体要求请向医护确认。"
+      : "回复里可能有具体指引，请核对原文。不能据此判断材料是否齐全。"
+    : check.status === "unsupported" ? "这些记录没有回答材料准备问题。"
+    : check.reason === "conflict" ? "记录中的要求不一致，还需向医护确认。"
+    : check.reason === "unavailable" ? "暂时无法核对这条回复，还需向医护确认。"
+    : "这次查到的内容还需向医护确认。";
+  return h("p", { class: "resolution-note" }, note);
+}
+
+// A refresh can render the same answer again while the acknowledgement is in flight.
+const feedbackRequests = new WeakMap();
+
+function feedbackPanel(review, { h, button, scope, read, question, handleConflict, panel }) {
+  const status = h("p", { role: "status", tabindex: "-1" });
+  const actions = h("div", { class: "care-actions" },
+    button("解决了", "secondary", () => submit("yes")),
+    button("还没解决", "secondary", () => submit("no")));
+  const box = h("section", { class: "timeline-feedback" },
+    h("h4", {}, "补查的回复解决问题了吗？"), actions, status);
+  const current = () => box.isConnected && scope.current() && (!panel || panel.open);
+
+  function submit(result) {
+    if (!current() || feedbackRequests.has(review)) return;
+    const task = read("/feedback", {
+      revision: String(scope.revision), basis: review.feedback, result, ...(question && { question }),
+    }).then(receipt => {
+      if (receipt.helpful !== (result === "yes")) throw new Error();
+      return result === "yes" ? "已收到你的反馈，谢谢。" : "已收到你的反馈。仍有疑问时，请联系医护。";
+    });
+    feedbackRequests.set(review, task);
+    void show(task);
+  }
+
+  async function show(task) {
+    status.textContent = "正在提交反馈…";
+    if (actions.contains(document.activeElement)) status.focus({ preventScroll: true });
+    for (const node of actions.children) node.disabled = true;
+    try {
+      const message = await task;
+      if (!current()) return;
+      status.textContent = message;
+    } catch (error) {
+      if (!current()) return;
+      if ([401, 404].includes(error.status)) return handleConflict(error);
+      if (error.status === 409) status.textContent = "这次补查已反馈或已更新，请重新核对。";
+      else if (error.status === 403) status.textContent = "这次补查已无法反馈，请重新核对。";
+      else {
+        feedbackRequests.delete(review);
+        status.textContent = "未能确认反馈是否送达，请稍后重试。";
+        for (const node of actions.children) node.disabled = false;
+        return;
+      }
+    }
+    box.querySelector("h4").textContent = "补查反馈";
+    actions.remove();
+  }
+
+  if (feedbackRequests.has(review)) void show(feedbackRequests.get(review));
+  return box;
+}
+
+export function preparationEvidence(review, options) {
+  const { h, button, retry, urgentBox } = options;
   const previsit = review.items.find(item => item.kind === "previsit");
   const details = review.steps.filter(step => !(step.tool === "agenda" && previsit?.text === step.items[0]?.text));
   const status = {
@@ -42,11 +108,12 @@ export function preparationEvidence(review, { h, button, retry, urgentBox }) {
     h("p", { class: "helper" }, "勾选只记录你的准备进度。材料是否齐全，请和医护核对。"),
     sourceList(h, review.items),
     review.history_missing && h("p", {}, "当前随访无法核对跨科记录，请联系随访团队。"),
-    details.map(step => h("section", {}, h("h4", {}, toolLabels(step.tool, review.team)[0]),
+    details.map(step => h("section", {}, h("h4", {}, toolLabels(step.tool, review.team)[0]), resolutionNote(h, step),
       step.state === "unavailable"
         ? h("p", {}, "暂时无法核对跨科记录。", button("重试未完成的查询", "secondary", c => retry(c, review.retry)))
         : step.items[0]?.notice ? urgentBox(step.items[0].notice, true)
         : step.items.length ? sourceList(h, step.items) : h("p", { class: "helper" }, toolLabels(step.tool, review.team)[1]))),
+    review.feedback && feedbackPanel(review, options),
     h("p", { class: "helper" }, status[review.mode] + "。未自动发送留言或更改安排。"),
     review.offers.length > 0 && h("div", { class: "care-actions" }, review.offers.map(offer =>
       button(supplements[offer.tool], "secondary", c => retry(c, offer.retry)))));
@@ -142,10 +209,11 @@ export function patientTimeline({ scope, h, button, icon, read, urgentBox, handl
         if (step.state === "unavailable") return h("section", {}, h("h4", {}, title),
           h("p", {}, "暂时无法读取跨科记录，以下结果可能不完整。"),
           button("重试未完成的查询", "secondary", () => perform(goal, { retry: plan.retry })));
-        return h("section", {}, h("h4", {}, title), step.items.length
+        return h("section", {}, h("h4", {}, title), resolutionNote(h, step), step.items.length
           ? h("ul", {}, step.items.map(item => item.notice ? h("li", {}, urgentBox(item.notice, true)) : entry(item)))
           : h("p", { class: "helper" }, empty));
       }),
+      ...(plan.feedback ? [feedbackPanel(plan, { h, button, scope, read, handleConflict, panel })] : []),
       ...(offers.length ? [h("div", { class: "care-actions" }, offers.map(offer =>
         button(supplements[offer.tool], "secondary", () => perform(goal, { retry: offer.retry }))))] : []),
       h("p", { class: "helper" }, "各来源分别列出，请按时间和原件核对。不会自动提交或更改安排。"));
@@ -270,6 +338,10 @@ export function toolLearningReview({ h, button, request }) {
       rule.discovered && h("div", { class: "helper" }, "从患者主动补查中发现"),
       h("p", {}, states[rule.state] + " · 本轮成功 " + rule.positive + "，失败 " + rule.negative
         + "，最近连续成功 " + rule.consecutive_positive + " 次"),
+      "pending" in rule && h("div", { class: "helper" },
+        "这条路径须由患者确认解决才计为成功。本轮待反馈 " + rule.pending + "。"),
+      (rule.helpful > 0 || rule.unhelpful > 0) && h("p", {},
+        "患者累计反馈 · 已解决 " + rule.helpful + "，未解决 " + rule.unhelpful),
       rule.last_decision === "counterexample" && h("p", {}, "上次因补查失败自动暂停。"),
       rule.can_approve && button("审核并启用", "secondary", () => decide("approve")),
       rule.can_pause && button("暂停策略", "secondary", () => decide("pause")));

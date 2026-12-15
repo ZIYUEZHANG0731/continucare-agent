@@ -28,7 +28,8 @@ RULES = (
     ("continuity", "history_unavailable", "history"),
 )
 # Change this when the meaning of a route, its observations or validation changes.
-POLICY_VERSION = 1
+POLICY_VERSION = {"visit": 2, "followup": 1, "continuity": 1}
+FEEDBACK_RULE = ("visit", "previous", "replies")
 CANDIDATE_POSITIVES = 2
 VALIDATED_POSITIVES = CANDIDATE_POSITIVES + 1
 
@@ -61,7 +62,7 @@ def _latest(db: sqlite3.Connection, rule: Rule) -> sqlite3.Row | None:
            WHERE policy=? AND goal=? AND failed=? AND recovery=?
              AND version>(SELECT through_version FROM followup_tool_restore_floor WHERE id=1)
            ORDER BY version DESC LIMIT 1""",
-        (POLICY_VERSION, *rule),
+        (POLICY_VERSION[rule[0]], *rule),
     ).fetchone()
 
 
@@ -74,7 +75,7 @@ def _round(db: sqlite3.Connection, rule: Rule) -> int:
         """SELECT coalesce(max(version),0) FROM followup_tool_learning_events
            WHERE policy=? AND goal=? AND failed=? AND recovery=? AND operation!='approve'
              AND version>(SELECT through_version FROM followup_tool_restore_floor WHERE id=1)""",
-        (POLICY_VERSION, *rule),
+        (POLICY_VERSION[rule[0]], *rule),
     ).fetchone()[0]
 
 
@@ -85,7 +86,7 @@ def _approved(db: sqlite3.Connection, goal: str, failed: str) -> str | None:
            WHERE policy=? AND goal=? AND failed=?
              AND version>(SELECT through_version FROM followup_tool_restore_floor WHERE id=1)
            ORDER BY version DESC LIMIT 1""",
-        (POLICY_VERSION, goal, failed),
+        (POLICY_VERSION[goal], goal, failed),
     ).fetchone()
     if event and event["operation"] == "approve" and _allowed((goal, failed, event["recovery"])):
         return event["recovery"]
@@ -96,7 +97,7 @@ def _record_decision(db: sqlite3.Connection, rule: Rule, operation: str, actor_i
     return db.execute(
         """INSERT INTO followup_tool_learning_events(policy,goal,failed,recovery,operation,actor_id,at)
            VALUES (?,?,?,?,?,?,?) RETURNING version""",
-        (POLICY_VERSION, *rule, operation, actor_id, utc_now()),
+        (POLICY_VERSION[rule[0]], *rule, operation, actor_id, utc_now()),
     ).fetchone()[0]
 
 
@@ -104,17 +105,30 @@ def _proposal(db: sqlite3.Connection, rule: Rule) -> dict:
     goal, failed, recovery = rule
     event = _latest(db, rule)
     round_id = _round(db, rule)
-    positive, negative, consecutive = db.execute(
+    # A supported reply stays unscored until the patient answers. A rejection breaks the
+    # streak through every lookup already made, even if an earlier confirmation arrives later.
+    positive, negative, consecutive, pending = db.execute(
         """WITH evidence AS (
-               SELECT sequence, found FROM followup_tool_observations
+               SELECT sequence, CASE WHEN ? AND found THEN helpful ELSE found END AS success,
+                      coalesce(through_sequence,sequence) AS seen
+               FROM followup_tool_observations LEFT JOIN followup_tool_feedback USING(sequence)
                WHERE policy=? AND goal=? AND failed=? AND recovery=? AND round=?
            )
-           SELECT count(*) FILTER (WHERE found), count(*) FILTER (WHERE NOT found),
-                  count(*) FILTER (WHERE found AND sequence>(
-                      SELECT coalesce(max(sequence),0) FROM evidence WHERE NOT found
-                  )) FROM evidence""",
-        (POLICY_VERSION, *rule, round_id),
+           SELECT count(*) FILTER (WHERE success), count(*) FILTER (WHERE NOT success),
+                  count(*) FILTER (WHERE success AND sequence>(
+                      SELECT coalesce(max(seen),0) FROM evidence WHERE NOT success
+                  )), count(*) FILTER (WHERE success IS NULL) FROM evidence""",
+        (rule == FEEDBACK_RULE, POLICY_VERSION[goal], *rule, round_id),
     ).fetchone()
+    totals = {}
+    if rule == FEEDBACK_RULE:
+        # Keep the reason for a pause visible even when a new validation round starts.
+        helpful, unhelpful = db.execute(
+            """SELECT count(*) FILTER (WHERE helpful), count(*) FILTER (WHERE NOT helpful)
+               FROM followup_tool_observations JOIN followup_tool_feedback USING(sequence)
+               WHERE policy=? AND goal=? AND failed=? AND recovery=?""", (POLICY_VERSION[goal], *rule),
+        ).fetchone()
+        totals = {"helpful": helpful, "unhelpful": unhelpful, "pending": pending}
     active = _approved(db, goal, failed)
     verified = consecutive >= VALIDATED_POSITIVES and positive >= 2 * negative
     if active == recovery:
@@ -131,14 +145,16 @@ def _proposal(db: sqlite3.Connection, rule: Rule) -> dict:
     version = event["version"] if event else 0
     group_version = db.execute(
         """SELECT coalesce(max(version),0) FROM followup_tool_learning_events
-           WHERE policy=? AND goal=? AND failed=?""", (POLICY_VERSION, goal, failed),
+           WHERE policy=? AND goal=? AND failed=?""", (POLICY_VERSION[goal], goal, failed),
     ).fetchone()[0]
-    review = json.dumps(["review", POLICY_VERSION, rule, group_version, positive, negative, consecutive]).encode()
+    review = json.dumps(["review", POLICY_VERSION[goal], rule, group_version, positive, negative,
+                         consecutive, *totals.values()]).encode()
     basis = hmac.digest(_seed(db), review, "sha256").hex()
     return {
         "goal": goal, "failed": failed, "recovery": recovery, "state": state, "basis": basis,
         "positive": positive, "negative": negative, "consecutive_positive": consecutive, "shadow_verified": verified,
         "can_approve": verified and active is None, "can_pause": active == recovery,
+        **totals,
         **({"version": version, "last_decision": event["operation"], "at": event["at"]} if event else {}),
     }
 
@@ -147,11 +163,8 @@ class ToolLearning:
     def __init__(self, store: "PilotStore"):
         self.store = store
 
-    def observe(self, db: sqlite3.Connection, token: str, visit: str, revision: int, goal: str,
-                failed: str, recovery: str, found: bool, *, namespace: str, selected: bool = False) -> None:
-        rule = (goal, failed, recovery)
-        if not _allowed(rule) or type(found) is not bool:
-            raise WorkflowError(400, "不支持这项工具恢复记录。")
+    def _sample(self, db: sqlite3.Connection, token: str, visit: str, revision: int,
+                namespace: str, rule: Rule) -> bytes:
         actor = self.store._actor(db, token, "patient")
         row = self.store._visit(db, actor, visit)
         self.store._plan_open(row, revision)
@@ -162,19 +175,63 @@ class ToolLearning:
             identity = ("hospital", bound["namespace"], bound["subject"])
         else:
             identity = ("patient", actor["id"])
+        specimen = json.dumps(["observation", POLICY_VERSION[rule[0]], rule, identity]).encode()
+        return hmac.digest(_seed(db), specimen, "sha256")
+
+    @staticmethod
+    def _ballot(sample: bytes, visit: str, revision: int, round_id: int, context: str) -> str:
+        binding = json.dumps(["feedback", visit, revision, round_id, context]).encode()
+        return hmac.digest(sample, binding, "sha256").hex()
+
+    def observe(self, db: sqlite3.Connection, token: str, visit: str, revision: int, goal: str,
+                failed: str, recovery: str, found: bool, *, namespace: str, selected: bool = False,
+                context: str = "") -> None:
+        rule = (goal, failed, recovery)
+        if not _allowed(rule) or type(found) is not bool:
+            raise WorkflowError(400, "不支持这项工具恢复记录。")
+        sample = self._sample(db, token, visit, revision, namespace, rule)
         # Until approval, only an explicit patient supplement can discover a route.
         if rule not in RULES and not selected and _approved(db, goal, failed) != recovery:
             return
-        specimen = json.dumps(["observation", POLICY_VERSION, rule, identity]).encode()
-        sample = hmac.digest(_seed(db), specimen, "sha256")
-        db.execute(
+        round_id = _round(db, rule)
+        inserted = db.execute(
             """INSERT INTO followup_tool_observations(policy,goal,failed,recovery,sample,round,found)
-               VALUES (?,?,?,?,?,?,?) ON CONFLICT(policy,goal,failed,recovery,sample) DO NOTHING""",
-            (POLICY_VERSION, *rule, sample, _round(db, rule), int(found)),
-        )
+               VALUES (?,?,?,?,?,?,?) ON CONFLICT(policy,goal,failed,recovery,sample) DO NOTHING
+               RETURNING sequence""",
+            (POLICY_VERSION[goal], *rule, sample, round_id, int(found)),
+        ).fetchone()
+        if inserted and found and rule == FEEDBACK_RULE:
+            ballot = self._ballot(sample, visit, revision, round_id, context)
+            db.execute("INSERT INTO followup_tool_feedback(sequence,basis) VALUES (?,?)", (inserted[0], ballot))
         if not found and _approved(db, goal, failed) == recovery:
             # A prior successful observation cannot conceal a current counterexample.
             _record_decision(db, rule, "counterexample", None)
+
+    def feedback_basis(self, db: sqlite3.Connection, token: str, visit: str, revision: int, *,
+                       namespace: str, context: str = "") -> str:
+        sample = self._sample(db, token, visit, revision, namespace, FEEDBACK_RULE)
+        ballot = self._ballot(sample, visit, revision, _round(db, FEEDBACK_RULE), context)
+        pending = db.execute("SELECT 1 FROM followup_tool_feedback WHERE basis=? AND helpful IS NULL", (ballot,))
+        return ballot if pending.fetchone() else ""
+
+    def feedback(self, db: sqlite3.Connection, token: str, visit: str, revision: int, *, namespace: str,
+                 helpful: bool, basis: str, context: str = "") -> dict:
+        if type(helpful) is not bool:
+            raise WorkflowError(400, "请选择这次补查是否解决了问题。")
+        expected = self.feedback_basis(db, token, visit, revision, namespace=namespace, context=context)
+        if not expected or not isinstance(basis, str) or not basis.isascii() or not hmac.compare_digest(expected, basis):
+            raise WorkflowError(409, "这次补查已反馈或已更新，请重新核对。")
+        updated = db.execute(
+            """UPDATE followup_tool_feedback
+               SET helpful=?, through_sequence=(SELECT max(sequence) FROM followup_tool_observations)
+               WHERE basis=? AND helpful IS NULL""", (int(helpful), basis),
+        )
+        if not updated.rowcount:
+            raise WorkflowError(409, "这次补查已反馈或已更新，请重新核对。")
+        goal, failed, recovery = FEEDBACK_RULE
+        if not helpful and _approved(db, goal, failed) == recovery:
+            _record_decision(db, FEEDBACK_RULE, "counterexample", None)
+        return {"helpful": helpful}
 
     def approved(self, goal: str, failed: str) -> str | None:
         with self.store.tx() as db:
@@ -184,12 +241,12 @@ class ToolLearning:
         with self.store.tx() as db:
             self.store._actor(db, token, "terminal")
             rules = [_proposal(db, rule) for rule in RULES]
-            for goal, failed, recovery in db.execute(
-                """SELECT DISTINCT goal,failed,recovery FROM followup_tool_observations
-                   WHERE policy=? ORDER BY goal,failed,recovery""", (POLICY_VERSION,),
+            for policy, goal, failed, recovery in db.execute(
+                """SELECT DISTINCT policy,goal,failed,recovery FROM followup_tool_observations
+                   ORDER BY goal,failed,recovery""",
             ):
                 rule = (goal, failed, recovery)
-                if rule not in RULES and _allowed(rule):
+                if policy == POLICY_VERSION.get(goal) and rule not in RULES and _allowed(rule):
                     rules.append({**_proposal(db, rule), "discovered": True})
             return {"rules": rules}
 
