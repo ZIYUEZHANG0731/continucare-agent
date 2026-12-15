@@ -10,6 +10,7 @@ from .dialogue import DEFAULT_ENV, CompatibleDialogue, DeepSeekDialogue, deepsee
 from .discharge import hospital_namespace
 from .handoff import DEFAULT_FOLLOWUP_FORM, HospitalReader
 from .handoff_app import agent_key, create_handoff_app
+from .lesson_review import load_review
 from .models import ChatRanker, hosted_lingsante
 from .ocr import DEFAULT_OCR, LocalOCR
 from .pilot import create_pilot_app
@@ -53,6 +54,8 @@ def main() -> None:
                         help="Enable bounded repair for incomplete cross-source clinical evidence.")
     parser.add_argument("--pilot-timeline-planning", action="store_true",
                         help="Let the configured model select read-only patient timeline tools.")
+    parser.add_argument("--pilot-semantic-lessons", nargs=2, metavar=("FILE", "SHA256"),
+                        help="仅为署名回复核验加载经复测和人工审核的合成纠错示例。")
     parser.add_argument("--pilot-timeline-progress-url", default="",
                         help="Use the local Java timeline bookmark service instead of SQLite.")
     parser.add_argument("--pilot-summary-archive", action="store_true",
@@ -102,6 +105,8 @@ def main() -> None:
         parser.error("pilot options require --pilot")
     if operator_action and args.pilot_bounded_http:
         parser.error("HTTP admission requires running the pilot server")
+    if args.pilot_semantic_lessons and not args.pilot_timeline_planning:
+        parser.error("semantic lessons require --pilot-timeline-planning")
     if args.pilot_timeline_planning and not (args.model_base_url and args.model):
         parser.error("timeline planning requires a model endpoint and model name")
     if args.pilot_clinical_evidence and not args.his_base_url:
@@ -189,6 +194,8 @@ def main() -> None:
             deepseek_env=args.deepseek_env if args.agent else None,
         ) if args.model_base_url and args.model else None
         semantic_reader = focus.for_classification() if args.pilot_timeline_planning and focus else None
+        reviewer = (load_review(semantic_reader, args.model, *args.pilot_semantic_lessons)
+                    if semantic_reader and args.pilot_semantic_lessons else semantic_reader)
         evidence_planning = None
         if args.pilot_evidence_planning:
             evidence_models = {
@@ -232,7 +239,7 @@ def main() -> None:
                 enable_routine_checkins=args.pilot_routine_checkins,
                 summary_archive=archive,
                 timeline_planner=focus if args.pilot_timeline_planning else None,
-                timeline_reviewer=semantic_reader,
+                timeline_reviewer=reviewer,
                 timeline_interpreter=semantic_reader,
                 timeline_progress_url=args.pilot_timeline_progress_url,
                 previsit_skill=paper_skill, terminal_gzip_level=args.pilot_terminal_gzip_level,

@@ -8,6 +8,7 @@ from .model_choice import choose
 from .preparation_semantics import (
     DOCUMENTS,
     MATERIAL,
+    OPERATIONS,
     SAME_ITEM,
     bind_reference,
     clauses,
@@ -35,7 +36,7 @@ Do not infer new facts or decide whether the patient has finished preparing."""
 
 _ACTION = re.compile(
     r"携带|(?:带|交).{1,16}(?:就行|即可)|带(?=报告|原件|复印件|照片|身份证|医保)|带(?:上|来|齐|好|着|回|去)|(?:请|记得|需|要|得|别忘了)带|出示|交给|备好|带(?=电子版|纸质)|补(?:交|齐|带|拍|传|发|上)|"
-    r"提交|递交|装(?:入|进|包)|放入|放在|留在手机|写上|填写|签字|随身|一[起并]交|复印(?!件)|打印|拿上|拿来|交到|备齐|重(?:新)?(?:传|拍|交)|发来|上传"
+    r"提交|递交|装(?:入|进|包)|放入|放在|留在手机|写上|填写|签字|签名|随身|一[起并]交|复印(?!件)|打印|拿上|拿来|交到|备齐|重(?:新)?(?:传|拍|交)|发来|上传"
 )
 _WAIVED = re.compile(r"(?:可以|请)?留在家|(?:无需|不必|不用|不需要|不要|不再需要|免于|免交|不缺).{0,7}(?:带|交|准备|提供|出示|补|传|打印|复印)")
 _COMPLETE = re.compile(r"(?:核验|审核|复核|已)通过|已验收|已归档|(?:已|都|全部).{0,3}(?:备|收|交|传|带)齐|已核对过|内容完整|(?:全部|勾选|已经)完成|都打了勾|(?:上传|提交|登记)成功|齐(?:全|了|备|活)|(?:都|已经|现已)备好|不缺")
@@ -77,6 +78,8 @@ def _staff_action(clause: str) -> bool:
     if not action:
         return False
     prefix = clause[:action.start()]
+    if re.search(r"(?:我|护士|医生|团队|院方)(?:将|负责|会|来|给您|给你|为您|为你|代您|替您)*$", prefix):
+        return True
     return bool(_AUTHOR.search(prefix) and not _ADDRESSEE.search(prefix))
 
 
@@ -110,7 +113,7 @@ def _clauses(text: str, *, semantic: bool = False, bound: str = "") -> list[dict
             withdrawn = False
         if withdrawn:
             flags.add("invalid")
-        if not topics and len(last) == 1 and "waive" in flags:
+        if not semantic and not topics and len(last) == 1 and "waive" in flags:
             topics = last.copy()
         if "waive" in flags or ("complete" in flags and not _REQUEST.search(clause)):
             flags.discard("bring")
@@ -135,8 +138,22 @@ def _clauses(text: str, *, semantic: bool = False, bound: str = "") -> list[dict
         if "other_person" in words:
             flags.add("invalid")
         if semantic:
+            if "which" in words and ("by" in words or "responsible" in words) and "review" in words:
+                flags.add("unclear")
             if _staff_action(clause):
                 flags.add("invalid")
+            if "none_needed" in words and (set(words) & OPERATIONS.keys() or "redo" in words):
+                flags.discard("bring")
+                flags.add("waive")
+            if {"modifier", "upload"}.issubset(words) and not _REQUEST.search(clause):
+                flags.discard("bring")
+            # A short continuation can have one subject in this reply. Never carry
+            # across a retraction, a competing subject, or a different reply.
+            if (not topics and len(last) == 1 and rows and set(rows[-1]["topics"]) == last
+                    and not {"past", "invalid", "conditional"}.intersection(rows[-1]["signals"])
+                    and flags & {"bring", "waive"} and "invalid" not in flags
+                    and re.search(r"(?:带[来上去]?|携带|拿来|上传|填写?|提交|交|补)(?:就行|即可)?$", clause)):
+                topics = last.copy()
             # The source is a signed reply, even when it uses the same verbs as a self-report.
             flags.discard("self_report")
         else:
@@ -159,7 +176,7 @@ def _assess(rows: list[dict], requested: set[str], patient_report: bool) -> tupl
     material = any(row["topics"] or "missing_context" in row["signals"] for row in rows)
     mentioned: set[str] = set()
     checklist: set[str] = set()
-    decisions: dict[str, list[tuple[frozenset[str], str]]] = {}
+    decisions: dict[str, list[tuple[frozenset[str], str, set[str]]]] = {}
     for row in rows:
         flags, topics = set(row["signals"]), set(row["topics"])
         if "invalid" in flags:
@@ -183,14 +200,18 @@ def _assess(rows: list[dict], requested: set[str], patient_report: bool) -> tupl
             continue
         direction = "omit" if flags & {"waive", "complete"} else "bring"
         formats = _FORMATS.intersection(row.get("concepts", ()))
+        actions = {OPERATIONS[word] for word in row.get("concepts", ()) if word in OPERATIONS}
         for topic in topics:
             prior = decisions.setdefault(topic, [])
-            for variants, action in prior:
+            for variants, action, earlier in prior:
+                # Requiring a physical copy and waiving online submission can coexist.
+                if actions and earlier and earlier.isdisjoint(actions):
+                    continue
                 # "Bring the original, omit the copy" is consistent. An unqualified
                 # instruction applies to all variants and may still contradict either.
                 if action != direction and (not formats or not variants or variants & formats):
                     return "uncertain", "conflict"
-            prior.append((formats, direction))
+            prior.append((formats, direction, actions))
     if pending or (decisions and requested - decisions.keys()) or (mentioned and requested - mentioned):
         return "uncertain", "needs_check"
     if decisions:
@@ -198,15 +219,18 @@ def _assess(rows: list[dict], requested: set[str], patient_report: bool) -> tupl
     return "unsupported", "no_answer"
 
 
-RELATION = """Review signed staff replies for this patient's question about visit paperwork.
+RELATION = """Review signed replies for a patient's current visit paperwork question.
 Return only JSON {"decision":"supported"|"unsupported"|"uncertain"}.
-Check document_match FIRST: disjoint = unsupported; partial = uncertain;
-open means ANY specific paperwork instruction can help; full means examine every requested topic.
-Then interpret the applicable clauses using the words in order. Ignore past, invalid,
-relayed questions and generic acknowledgements. With nothing applicable, choose unsupported.
-Unclear, contradictory, incomplete or conditional requirements: uncertain.
-Clear signed guidance (bring, waive, missing, complete) for the requested paperwork: supported.
-For verification of approval or receipt require the actual outcome. Never infer overall readiness."""
+Check document_match FIRST. If disjoint, return unsupported. If partial, return uncertain.
+Open means any specific guidance can help. Full means check ALL requested items.
+Read clauses in order. Distinguish current requests from completed actions or modifiers
+describing the document. mine denotes the speaker. Staff acting for a patient is not a patient task.
+Ignore invalid or past guidance, relayed questions and generic acknowledgements.
+No applicable answer or only a different task: unsupported.
+Unclear, pending, conflicting, incomplete or conditional guidance: uncertain.
+Definite instructions, waivers, missing items or confirmation for the current request: supported.
+Carrying, filling and submitting are separate tasks. Approval and receipt require their own outcome.
+Never infer that preparation is complete from an instruction."""
 
 
 def _document_match(requested: set[str], rows: list[dict]) -> str:
@@ -235,14 +259,15 @@ def _ground(row: dict, intent: str, query: set[str]) -> dict:
             flags.add("complete")
         elif "gap" in words and not words & {"can", "request", "need"}:
             flags.add("missing")
-        elif words & {"carry", "show", "supply", "redo", "upload", "fill", "pack"} and (
+        elif (words & OPERATIONS.keys() or "redo" in words) and (
                 words & {"need", "request", "sufficient"} and not words & {"received", "done", "past"}):
             flags.add("bring")
-    if intent == "verification" or "approval" in query:
+    approval = bool({"approval", "accepted"} & query)
+    if approval or (intent == "verification" and not ({"redo", "upload"} & query and "none_needed" in words)):
         flags -= {"bring", "waive"}
-        if "approval" in query and "accepted" not in words:
+        if approval and "accepted" not in words:
             flags.discard("complete")
-        elif "received" in query and "approval" not in query:
+        elif not approval and ("received" in query or "received" in words):
             if ("received" in words and row["topics"] and "missing" not in flags
                     and not words & {"staff_said", "acknowledge", "request"}):
                 flags.add("complete")
@@ -264,37 +289,61 @@ def _variants(words: list[str]) -> set[tuple[str, str]]:
     return pairs
 
 
-_OPERATIONS = ({"carry", "pack", "show"}, {"upload", "supply"}, {"fill"})
-
-
-def _addresses_action(query: set[str], row: dict) -> bool:
-    """Instructions to complete, present and submit the same form are different tasks."""
-    if {"complete", "missing"}.intersection(row["signals"]):
-        return True
-    requested = [group for group in _OPERATIONS if group & query]
-    evidence = set(row["concepts"])
-    return (not requested or not any(group & evidence for group in _OPERATIONS)
-            or any(group & evidence for group in requested))
+def _operations(part: list[str], *, question: bool) -> list[tuple[set[str], str]]:
+    """Pair alternating verb and document groups in either order. Keep shared verbs."""
+    words = set(part)
+    if question and not words & {"need", "can", "question", "which", "how", "request"} and words & {
+        "done", "past", "completed_action",
+    }:
+        return []
+    groups: list[tuple[bool, set[str]]] = []
+    for i, word in enumerate(part):
+        subject = word in DOCUMENTS
+        if not subject:
+            # Relative clauses describe an item or source, not a requested operation.
+            rest = part[i + 1:i + 3]
+            if (word not in OPERATIONS or (rest and rest[0] in {"modifier", "my_report"})
+                    or rest == ["completed_action", "modifier"]):
+                continue
+            word = OPERATIONS[word]
+        if not groups or groups[-1][0] != subject:
+            groups.append((subject, set()))
+        groups[-1][1].add(word)
+    if len(groups) % 2:
+        verbs = {v for subject, values in groups if not subject for v in values}
+        return [(words & DOCUMENTS.keys(), verb) for verb in verbs]
+    pairs = []
+    for (subject, a), (_, b) in zip(groups[::2], groups[1::2], strict=True):
+        names, actions = (a, b) if subject else (b, a)
+        pairs.extend((names, action) for action in actions)
+    return pairs
 
 
 def _covers_request(question: list[list[str]], rows: list[dict], requested: set[str]) -> bool:
     query = {word for part in question for word in part}
-    eligible = [row for row in rows if (not requested or requested.intersection(row["topics"]))
+    # If both sides lost context and there is no shared subject, an apparent
+    # completion may refer to another visit. Keep the original for the patient.
+    if (not requested and "unknown" in query and not query & {"paperwork", "list", "my_report", "checkmark"}
+            and any("complete" in row["signals"] and "unknown" in row["concepts"] for row in rows)):
+        return False
+    relevant = [row for row in rows if (not requested or requested.intersection(row["topics"]))
                 and _assess([row], set(), False)[0] == "supported"]
-    # "The update I submitted" identifies a source, not a request to submit paperwork.
-    actions = {word for part in question for i, word in enumerate(part)
-               if i + 1 == len(part) or part[i + 1] != "my_report"}
-    relevant = [row for row in eligible if _addresses_action(actions, row)]
     if not relevant or requested - {name for row in relevant for name in row["topics"]}:
         return False
-    # A partial answer to a multi-part question is useful to read but cannot
-    # demonstrate that the recovery solved the whole request.
-    operations = [group for group in _OPERATIONS if group & actions]
-    if len(operations) > 1:
-        answered_actions = {word for row in relevant for word in row["concepts"]}
-        if any(not group & answered_actions for group in operations):
+    operations = [pair for part in question for pair in _operations(part, question=True)]
+    for names, group in operations:
+        answered = set()
+        for row in relevant:
+            for topics, action in _operations(row["concepts"], question=False):
+                if group == action:
+                    answered.update(topics or row["topics"])
+            # Approval and receipt have their own outcome. Neither answers whether
+            # the patient has to bring the material to the visit.
+            if group == "submit" and len(operations) == 1 and {"complete", "missing"}.intersection(row["signals"]):
+                answered.update(row["topics"])
+        if not answered or names - answered:
             return False
-    if "approval" in query:
+    if {"approval", "accepted"} & query:
         approved = [r for r in relevant if "accepted" in r["concepts"] and "complete" in r["signals"]]
         if not approved or requested - {name for r in approved for name in r["topics"]}:
             return False
@@ -363,6 +412,11 @@ async def assess(question: str, step: dict, reviewer: Planner | None, slots: Bou
             status, reason = _resolve(rows, requested, decision)
         elif status == "supported" and decision != status:
             status, reason = "uncertain", "disagreement"
-    if signed and status == "supported" and not _covers_request(question_rows, rows, requested):
-        status, reason = "uncertain", "needs_check"
+    if signed and (status == "supported" or reason == "disagreement") and not _covers_request(
+        question_rows, rows, requested,
+    ):
+        if semantic and reason == "disagreement":
+            status, reason = "unsupported", "no_answer"
+        else:
+            status, reason = "uncertain", "needs_check"
     return {"status": status, "reason": reason, "mode": mode}

@@ -14,7 +14,6 @@ from .model_choice import choose
 from .pilot_rebooking import PATIENT_REBOOKING
 from .preparation_memory import PreparationMemory
 from .preparation_semantics import (
-    DOCUMENTS,
     INTENTS,
     INTERPRET,
     OTHER_PERSON,
@@ -126,7 +125,7 @@ def interpretation_input(question: str, *, recognized: bool) -> list[list[str]]:
     if len(rows) > 12 or sum(map(len, rows)) > 64:
         return []
     if not recognized and not (
-        tokens & (DOCUMENTS.keys() | {"paperwork", "list", "pack", "checkmark", "original", "physical", "copy"})
+        document_names(text) or tokens & {"paperwork", "list", "pack", "checkmark", "original", "physical", "copy"}
         or (tokens & {"visit", "current", "staff", "unspecified_item", "demonstrative", "digital"}
             and tokens & {"gap", "redo", "prepare", "carry", "upload", "supply", "review", "approval",
                           "sufficient", "received", "accepted"})

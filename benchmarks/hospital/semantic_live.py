@@ -50,7 +50,8 @@ CASES = tuple(
 # Independent of the application's extractor. Never forward unknown fields, values or free text.
 TOPICS = {"referral", "followup"}
 WORDS = TOPICS | {"mine", "current", "visit", "still", "need", "carry", "question", "procedure",
-                  "how", "other_person", "can", "request", "review", "unclear", "pending"}
+                  "how", "other_person", "can", "request", "review", "unclear", "pending",
+                  "unknown", "completed_action", "modifier"}
 INTENTS = ("requirements", "verification", "progress", "other")
 DECISIONS = ("supported", "unsupported", "uncertain")
 
