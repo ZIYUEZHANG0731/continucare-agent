@@ -8,6 +8,7 @@ from time import monotonic
 from .answer_resolution import RELATION
 from .handoff_review import Planner
 from .preparation_semantics import CONCEPTS, INTERPRET
+from .reply_binding import COMPARE, BindingReview, qualified
 from .review_strategy import PROPOSE, prompt_for, validate
 from .semantic_lessons import examples, validate_lessons
 
@@ -20,6 +21,10 @@ especially what changed. Independently judge ONLY the current question and its r
 def contract(model: str) -> str:
     settings = ["signed-reply/2", model, INTERPRET, WITH_EXAMPLES, sorted(CONCEPTS)]
     return sha256(json.dumps(settings).encode()).hexdigest()
+
+
+def binding_contract(model: str) -> str:
+    return sha256(("adjacent-subject/4:" + COMPARE + contract(model)).encode()).hexdigest()
 
 
 def strategy_contract(model: str) -> str:
@@ -70,7 +75,7 @@ class LessonReview:
         return self.reader.complete_json(prompt, observations, timeout=remaining)
 
 
-def load_review(reader: Planner, model: str, filename: str, approved_digest: str) -> LessonReview | StrategyReview:
+def load_review(reader: Planner, model: str, filename: str, approved_digest: str) -> LessonReview | StrategyReview | BindingReview:
     """The operator supplies the digest separately after inspecting the local report."""
     try:
         with Path(filename).open("rb") as stream:
@@ -80,6 +85,12 @@ def load_review(reader: Planner, model: str, filename: str, approved_digest: str
         data = json.loads(raw)
         if not isinstance(data, dict):
             raise TypeError
+        if set(data) == {"contract", "bindings", "validation"}:
+            policy = BindingReview(reader, data["bindings"], compare=True)
+            if data["contract"] != binding_contract(model) or not qualified(policy.bindings, data["validation"]):
+                raise ValueError
+            policy.approval = approved_digest
+            return policy
         if set(data) == {"contract", "strategy", "validation", "intents"}:
             if data["contract"] != strategy_contract(model) or not qualifies(data["validation"]):
                 raise ValueError

@@ -17,7 +17,7 @@ from .model_choice import choose
 from .patient_timeline import PatientTimeline
 from .pilot_cadence import FollowupCadence
 from .previsit import Previsit
-from .reply_recovery import can_expand, recommend
+from .reply_recovery import can_expand, failure_cause, recommend
 from .store import WorkflowError
 from .timeline_progress import TimelineProgress
 from .tool_learning import (
@@ -195,7 +195,7 @@ class TimelineWorkspace:
                 steps: dict, mode: str, retried: bool, *, checks: dict, required: tuple[str, ...] = (),
                 attempts: frozenset[tuple[str, str]] = frozenset(), reports_unresolved: bool = False,
                 validate: Callable[[sqlite3.Connection], None] | None = None, context: str = "",
-                followup: str = "") -> dict:
+                followup: str = "", earlier_failure: str = "") -> dict:
         args = (token, visit, revision)
         # Same-specialty recall may need an external appointment check. Keep it outside the writer.
         if "previous" in steps and steps["previous"] != self._execute("previous", *args):
@@ -294,6 +294,10 @@ class TimelineWorkspace:
                 if failed != "history_unavailable" and steps[recovery]["state"] == "unavailable":
                     continue
                 decision = checks.get(recovery, {}).get("status")
+                if failed == REPLIES_GAP and decision != "supported":
+                    self.learning.observe(db, *args, goal, failed, recovery, False, namespace=self.timeline.namespace,
+                                          selected=mode == "manual", cause=earlier_failure or "uncertain")
+                    continue
                 if decision == "uncertain":
                     continue
                 found = decision == "supported" if decision else bool(steps[recovery]["items"])
@@ -439,6 +443,7 @@ class TimelineWorkspace:
             steps[tool] = step
         followup = evidence.get("clarify", "")
         page = steps.get("replies", {}).get("_next")
+        earlier_failure = ""
         manual = missing == REPLIES_GAP
         if context and page and conflicting_replies(question, steps["replies"]["items"], page):
             if manual:
@@ -455,7 +460,10 @@ class TimelineWorkspace:
                 not retry and await run_in_threadpool(self.learning.approved, goal, REPLIES_GAP) == "earlier"
             )):
                 combined = {"tool": "replies", "items": steps["replies"]["items"] + page}
-                checks["earlier"] = await assess(question, combined, self.reviewer, self.slots, deadline, intent=intent)
+                combined_evidence: dict = {}
+                checks["earlier"] = await assess(question, combined, self.reviewer, self.slots, deadline,
+                                                 intent=intent, evidence=combined_evidence)
+                earlier_failure = failure_cause(checks["earlier"], combined_evidence)
                 steps["earlier"] = {"tool": "earlier", "state": "found", "items": page}
                 attempts.add((REPLIES_GAP, "earlier"))
         elif manual:
@@ -463,4 +471,4 @@ class TimelineWorkspace:
         return await run_in_threadpool(self._finish, *args, scope, snapshot, goal, steps, mode, retried,
                                        checks=checks, required=required, attempts=frozenset(attempts),
                                        reports_unresolved=reports_unresolved, validate=validate, context=context,
-                                       followup=followup)
+                                       followup=followup, earlier_failure=earlier_failure)

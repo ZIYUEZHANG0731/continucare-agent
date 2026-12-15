@@ -347,6 +347,19 @@ export function toolLearningReview({ h, button, request }) {
     h("p", { class: "helper" }, "只调整查询顺序或重试。最近三名患者须连续补查成功，且本轮成功数至少是失败数的两倍。启用后遇到反例会自动暂停。"),
     status, list);
   let generation = 0;
+  function causeSummary(causes) {
+    const counts = [
+      ["未找到对应材料", causes.source],
+      ["已找到材料，答复未对上或核验有分歧", causes.reading],
+      ["证据待核实", causes.uncertain],
+      ["核验服务暂不可用", causes.unavailable],
+    ];
+    return h("section", { class: "review-evidence", "aria-label": "补查情况" },
+      h("h4", {}, "补查情况 · 累计患者数"),
+      h("p", {}, "每项按患者去重，同一人可计入多项。"),
+      h("dl", { class: "rebooking-facts" }, counts.map(([label, count]) =>
+        h("div", { class: "question-meta" }, h("dt", {}, label), h("dd", { class: "care-phase" }, count + " 人")))));
+  }
   function row(rule) {
     const { goal, failed, recovery, basis } = rule;
     const action = failed === "history_unavailable" ? "自动重试一次" : names[recovery];
@@ -360,7 +373,11 @@ export function toolLearningReview({ h, button, request }) {
         "这条路径须由患者确认解决才计为成功。本轮待反馈 " + rule.pending + "。"),
       (rule.helpful > 0 || rule.unhelpful > 0) && h("p", {},
         "患者累计反馈 · 已解决 " + rule.helpful + "，未解决 " + rule.unhelpful),
-      rule.last_decision === "counterexample" && h("p", {}, "上次因补查失败自动暂停。"),
+      rule.last_decision === "counterexample" && h("p", {},
+        recovery === "earlier" ? "上次由系统自动暂停。" : "上次因补查失败自动暂停。"),
+      rule.causes && causeSummary(rule.causes),
+      recovery === "earlier" && h("p", { class: "helper" },
+        "启用后，未找到对应材料或患者反馈“还没解决”时才会自动暂停。"),
       rule.can_approve && button("审核并启用", "secondary", () => decide("approve")),
       rule.can_pause && button("暂停策略", "secondary", () => decide("pause")));
   }

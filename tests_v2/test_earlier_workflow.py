@@ -24,11 +24,11 @@ def test_confirmed_supplements_enable_automatic_review_until_a_patient_rejects_i
         terminal = stack.enter_context(TestClient(app, base_url=ORIGIN))
         send(terminal, "/api/login", {"code": key}).raise_for_status()
 
-        def patient(item):
+        def patient(item, *, original=""):
             visit, invite, doctor, nurse, *_ = publish(store)
             assert visit and invite
             token = store.login(invite, role="patient")
-            for text in (f"复诊请带上{item}。", *RECENT):
+            for text in (original or f"复诊请带上{item}。", *RECENT):
                 ask(store, token, visit, "复诊要带哪些资料？")
                 answer(store, doctor, nurse, visit, text)
             session = stack.enter_context(TestClient(app, base_url=ORIGIN))
@@ -69,6 +69,25 @@ def test_confirmed_supplements_enable_automatic_review_until_a_patient_rejects_i
         assert clarify.get("clarify") == "task" and "feedback" not in clarify
         assert not any(s["tool"] == "earlier" for s in clarify["steps"])
         assert rule(terminal, "visit", "earlier") == verified_active
+        # No positive credit or source penalty when the document is present
+        # but the reader or local resolver cannot establish the answer.
+        for original, decision in [
+            ("随访卡已登记。", {"decision": "unsupported"}),
+            ("随访卡是否需要携带还要核实。", {"decision": "uncertain"}),
+            ("请带随访卡。", "offline"),
+            # Two mentions in the same family may have lost a qualifier.
+            # Do not accept them as equivalent or penalize the lookup.
+            ("请携带蓝色随访卡。", {"decision": "unsupported"}),
+        ]:
+            planner.choices = ["previous", "agenda", "replies", "finish"]
+            reader.choices = [{"intent": "requirements"}, {"decision": "unsupported"},
+                              {"action": "earlier"}, decision]
+            missed = review(*patient("随访卡", original=original), question)
+            assert any(s["tool"] == "earlier" for s in missed["steps"]) and "feedback" not in missed
+            assert rule(terminal, "visit", "earlier")["state"] == "active"
+        assert rule(terminal, "visit", "earlier") == {
+            **verified_active, "causes": {"reading": 1, "uncertain": 2, "unavailable": 1, "source": 0},
+        }
         fresh = patient("随访卡")
         automatic = first(fresh, question, automatic=True)
         extra, = (s for s in automatic["steps"] if s["tool"] == "earlier")

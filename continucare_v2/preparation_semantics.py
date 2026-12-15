@@ -54,6 +54,9 @@ specific_document 是有明确名称的材料。unknown 表示词义缺失，不
 结合前后句的唯一对象和时间关系作判断。仅在患者要核对材料或个人准备情况时选择后三类。"""
 
 
+# Keep the compound intact for literal comparisons, but project the specific action as well.
+_REPEAT_ACTIONS = {"重拍": "capture", "重交": "supply", "重发": "upload", "重传": "upload"}
+
 # Multi-word cues precede their component words so negations stay within a unit.
 # Values are patterns consumed locally. Only their keys can appear on the wire.
 _LEXICON = {
@@ -120,7 +123,8 @@ _LEXICON = {
     "need": "需要|应该|该|要|得|需|须|用", "can": "可以|能|可",
     "supply": "提供|递交|交|提交|给到|送|递|交上", "show": "出示|展示|给看|拿出|亮|验明",
     "carry": "带|携|拿|拎|捎|随身|随行", "upload": "上传|传|发送|发", "capture": "拍|录制",
-    "redo": "补|重来|重新|重拍|重交|重发|重传|再来一次", "fill": "填|写|抄", "sign": "签名|签字|签(?!到|收)", "print": "打印|印",
+    "redo": "补|重来|重新|重复|再来一次|" + "|".join(_REPEAT_ACTIONS),
+    "fill": "填|写|抄", "sign": "签名|签字|签(?!到|收)", "print": "打印|印",
     "completed_action": "了(?!解)|过(?!来|去|期|程|目|关)",
     "first": "先", "then": "再|然后|接着|才",
 }
@@ -145,10 +149,14 @@ def concepts(clause: str) -> list[str]:
             words.append("unknown")
         # Chinese A-not-A and A-not-yet-A questions require the repeated verb,
         # not a negative claim. Require an exact repeat in the local text.
-        if words[-2:] == [word, "not"] and clause[:match.start()].endswith((match[0] + "不", match[0] + "没")):
+        action = _REPEAT_ACTIONS.get(match[0]) if word == "redo" else None
+        if words[-2:] == [action or word, "not"] and clause[:match.start()].endswith((match[0] + "不", match[0] + "没")):
             words[-1] = "question"
-        elif not words or words[-1] != word:
-            words.append(word)
+        else:
+            if not words or words[-1] != word:
+                words.append(word)
+            if action:
+                words.append(action)
         end = match.end()
     return words
 

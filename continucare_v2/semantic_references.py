@@ -22,8 +22,8 @@ OTHER_ITEM = "different_document"
 _NOUN_PARTS = DOCUMENTS.keys() | {
     "unspecified_item", "paperwork", "procedure", "logistics", "list", "staff_said",
 }
-_DIRECTION = re.compile(r"(?:过[来去]|一下|一遍|[上来去好着了])")
-_CLASSIFIER = re.compile(r"^(?:在|于|将|是|有)?(?:[这那]?[一二三四五六七八九十]?[张份套项个]|[这那一][本条])?")
+_DIRECTION = re.compile(r"(?:过[来去]|一[下遍次]|[上下来去好着了])")
+_CLASSIFIER = re.compile(r"^(?:关于|在|于|将|是|有)?(?:[这那]?[一二三四五六七八九十]?[张份套项个]|[这那一][本条])?")
 _LOCATION = re.compile(r"(?<=[联单表册函卡簿票证条书本])(?:[上下]方|[上里内]$)")
 _SUFFIX = re.compile(r"[\u4e00-\u9fffA-Za-z0-9]{1,10}(?:[联单表册函卡簿票]|[\u4e00-\u9fff][证条书本]|证明|凭据)")
 _STEM = re.compile(r"[联单表册函卡簿票证条书本]|证明|凭据|凭证")
@@ -45,7 +45,9 @@ def _phrases(clause: str) -> Iterator[str]:
         start = token.end()
         if token.lastgroup in {"review", "approval", "lookup"} and clause.startswith(("一下", "一遍"), start):
             start += 2
-        elif token.lastgroup in OPERATIONS and (ending := _DIRECTION.match(clause, start)):
+        elif (token.lastgroup in OPERATIONS or token.lastgroup == "redo") and (
+            ending := _DIRECTION.match(clause, start)
+        ):
             start = ending.end()
         elif ((token.lastgroup == "visit" and clause.startswith(("时", "前"), start))
               or (token.lastgroup in {"physical", "digital", "copy"} and clause.startswith("版", start))):

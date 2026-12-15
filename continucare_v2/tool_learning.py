@@ -34,6 +34,7 @@ REPORTS_UNRESOLVED = "reports_unresolved"
 REPORT_FEEDBACK_RULE = ("visit", REPORTS_UNRESOLVED, "replies")
 REPLIES_GAP = "replies_gap"
 EARLIER_RULE = ("visit", REPLIES_GAP, "earlier")
+EARLIER_CAUSES = ("source", "reading", "uncertain", "unavailable")
 UNRESOLVED_RULES = (REPORT_FEEDBACK_RULE, EARLIER_RULE)
 FEEDBACK_RULES = (FEEDBACK_RULE, *UNRESOLVED_RULES)
 CANDIDATE_POSITIVES = 2
@@ -58,6 +59,7 @@ def _allowed(rule: Rule) -> bool:
 def reset_tool_learning(db: sqlite3.Connection) -> None:
     """Drop private deduplication data and invalidate copied approvals on backup."""
     db.execute("DELETE FROM followup_tool_observations")
+    db.execute("DELETE FROM followup_earlier_failures")
     db.execute("UPDATE followup_tool_observation_seed SET secret=randomblob(32) WHERE id=1")
     db.execute(
         """UPDATE followup_tool_restore_floor
@@ -159,6 +161,14 @@ def _proposal(db: sqlite3.Connection, rule: Rule) -> dict:
     review = json.dumps(["review", POLICY_VERSION[goal], rule, group_version, positive, negative,
                          consecutive, *totals.values()]).encode()
     basis = hmac.digest(_seed(db), review, "sha256").hex()
+    # Diagnostics span validation rounds and never count as votes or change the review basis.
+    if rule == EARLIER_RULE:
+        counts = dict(db.execute(
+            "SELECT cause,count(*) FROM followup_earlier_failures WHERE policy=? GROUP BY cause",
+            (POLICY_VERSION[goal],),
+        ))
+        if counts:
+            totals["causes"] = {cause: counts.get(cause, 0) for cause in EARLIER_CAUSES}
     return {
         "goal": goal, "failed": failed, "recovery": recovery, "state": state, "basis": basis,
         "positive": positive, "negative": negative, "consecutive_positive": consecutive, "shadow_verified": verified,
@@ -194,9 +204,11 @@ class ToolLearning:
 
     def observe(self, db: sqlite3.Connection, token: str, visit: str, revision: int, goal: str,
                 failed: str, recovery: str, found: bool, *, namespace: str, selected: bool = False,
-                context: str = "") -> None:
+                context: str = "", cause: str = "") -> None:
         rule = (goal, failed, recovery)
-        if not _allowed(rule) or type(found) is not bool:
+        if not _allowed(rule) or type(found) is not bool or (
+            cause != "" and (found or rule != EARLIER_RULE or cause not in EARLIER_CAUSES)
+        ):
             raise WorkflowError(400, "不支持这项工具恢复记录。")
         sample = self._sample(db, token, visit, revision, namespace, rule)
         # Until approval, only an explicit patient supplement can discover a route.
@@ -204,6 +216,16 @@ class ToolLearning:
         if rule not in RULES and not selected and not active:
             return
         if rule in UNRESOLVED_RULES and not found:
+            if rule == EARLIER_RULE:
+                cause = cause or "source"
+                # A separate pseudonym for each cause keeps counts independent of patient ballots.
+                key = hmac.digest(sample, f"failure:{cause}".encode(), "sha256")
+                db.execute(
+                    """INSERT INTO followup_earlier_failures(policy,cause,sample)
+                       VALUES (?,?,?) ON CONFLICT DO NOTHING""", (POLICY_VERSION[goal], cause, key),
+                )
+                if cause != "source":
+                    return
             # A missing or inapplicable reply can stop automation, but cannot
             # discover a strategy or stand in for a patient's judgement.
             if active:

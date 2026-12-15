@@ -17,6 +17,15 @@ from .preparation_semantics import (
     project,
 )
 from .preparation_semantics import topics as _topics
+from .reply_binding import (
+    COMPARE,
+    BindingReview,
+    asks_to_repeat,
+    candidate,
+    comparison,
+    linked,
+    matches,
+)
 from .reply_recovery import blocks_earlier
 from .semantic_references import ReferenceScope, reference_scope
 
@@ -250,7 +259,17 @@ def _document_match(requested: set[str], rows: list[dict]) -> str:
     return "partial" if requested & named else "disjoint"
 
 
-def _ground(row: dict, intent: str, query: set[str]) -> dict:
+def _asks_about_result(parts: list[list[str]]) -> bool:
+    """An earlier action can be context for a question about what is visible now."""
+    if len(parts) < 2:
+        return False
+    last = set(parts[-1])
+    return bool(last & {"question", "can"} and last & {"acknowledge", "lookup"}
+                and not last & (OPERATIONS.keys() | {"need", "request", "which"})
+                and any(set(part) & OPERATIONS.keys() for part in parts[:-1]))
+
+
+def _ground(row: dict, intent: str, query: set[str], repeat_request: bool, outcome: bool) -> dict:
     """Possible relations the model may confirm. No fragment can borrow another one's action."""
     flags, words = set(row["signals"]), set(row["concepts"])
     if flags & {"invalid", "past", "missing_context", "conditional", "unclear"}:
@@ -270,7 +289,8 @@ def _ground(row: dict, intent: str, query: set[str]) -> dict:
                 words & {"need", "request", "sufficient"} and not words & {"received", "done", "past"}):
             flags.add("bring")
     approval = bool({"approval", "accepted"} & query)
-    if approval or (intent == "verification" and not ({"redo", "upload"} & query and "none_needed" in words)):
+    if outcome or approval or (intent == "verification" and not repeat_request
+                    and not ({"redo", "upload"} & query and "none_needed" in words)):
         flags -= {"bring", "waive"}
         if approval and "accepted" not in words:
             flags.discard("complete")
@@ -331,6 +351,10 @@ def _covers_request(question: list[list[str]], rows: list[dict], requested: set[
     # A named document is not enough if the predicate of the patient's
     # outcome question was lost. A packing instruction cannot restore it.
     for part in question:
+        if {"need", "unknown", "question"} <= set(part) and "unknown" in part[part.index("need") + 1:] and not (
+            set(part) & (OPERATIONS.keys() | _FORMATS | {"received", "accepted", "approval", "gap", "ready"})
+        ):
+            return False
         if {"unknown", "completed_action", "question"} <= set(part) and not (
             set(part) & (OPERATIONS.keys() | {"received", "accepted", "approval", "ready", "gap", "sufficient"})
         ):
@@ -347,6 +371,15 @@ def _covers_request(question: list[list[str]], rows: list[dict], requested: set[
     operations = [pair for part in question for pair in _operations(part, question=True)]
     # Keep each action and format on the same evidence clause, even in
     # multi-document questions. A receipt can establish submission only.
+    if asks_to_repeat(question):
+        relevant = [row for row in relevant if {"bring", "waive"}.intersection(row["signals"])]
+        if not relevant:
+            return False
+        # A receipt can cover submission in general. A repeated instruction
+        # needs the actual operation, including upload versus handing it in.
+        explicit = set(question[-1]) & OPERATIONS.keys()
+        if not explicit.issubset({word for row in relevant for word in row["concepts"]}):
+            return False
     facts: list[tuple[dict, list[tuple[set[str], str]]]] = []
     for row in relevant:
         actions = _operations(row["concepts"], question=False)
@@ -441,7 +474,9 @@ async def assess(question: str, step: dict, reviewer: Planner | None, slots: Bou
     mode = "local"
     if reviewer and signed:
         if semantic:
-            replies = [[_ground(row, intent, query) for row in reply] for reply in replies]
+            repeat_request = asks_to_repeat(question_rows)
+            outcome = _asks_about_result(question_rows)
+            replies = [[_ground(row, intent, query, repeat_request, outcome) for row in reply] for reply in replies]
             rows = [row for reply in replies for row in reply]
             observations = {"document_match": _document_match(requested, rows), "intent": intent,
                             "question": question_rows, "requested": sorted(requested), "replies": replies}
@@ -451,13 +486,24 @@ async def assess(question: str, step: dict, reviewer: Planner | None, slots: Bou
             records = [{"topics": row["topics"], "signals": row["signals"]} for row in rows
                        if row["topics"] or row["signals"]]
             observations = {"requested": sorted(requested), "records": records}
-        decision = await choose(reviewer, RELATION if semantic else REVIEW, observations,
-                                VERDICTS, key="decision", slots=slots, deadline=deadline, timeout=2.5)
+        prompt = RELATION if semantic else REVIEW
+        model_input = observations
+        if semantic and isinstance(reviewer, BindingReview) and reviewer.compare and (actions := comparison(observations)):
+            prompt += COMPARE
+            model_input = {**observations, **actions}
+        decision = await choose(reviewer, prompt, model_input, VERDICTS, key="decision",
+                                slots=slots, deadline=deadline, timeout=2.5)
         mode = "model" if decision else "fallback"
         if decision is None:
             status, reason = "uncertain", "unavailable"
         elif semantic and reason != "conflict":
             status, reason = _resolve(rows, requested, decision)
+            if decision == "supported" and status == "unsupported" and isinstance(reviewer, BindingReview):
+                link = candidate(observations, items)
+                if link and any(matches(rule, link.features) for rule in reviewer.bindings):
+                    replies = linked(replies, link)
+                    rows = [row for reply in replies for row in reply]
+                    status, reason = _resolve(rows, requested, decision)
         elif status == "supported" and decision != status:
             status, reason = "uncertain", "disagreement"
     if signed and (status == "supported" or reason == "disagreement") and not _covers_request(

@@ -227,3 +227,22 @@ mkdir -p output
 - **启用**　仅当 `eligible_for_review` 为真才会新建文件，退出码 1 表示没有合格策略，配置或调用失败请查看错误提示。包仅含策略、获益意图、验证计数和版本摘要。实验给定了正确意图和一条署名回复。仍须在隔离环境走患者提问入口，核对找回的原文、最终判断、误入流程及降级。审核后在开启 `--pilot-timeline-planning` 的启动命令中加 `--pilot-semantic-lessons output/procedure.json <审核记录中的SHA256>`。同一参数也可选用旧式示例包。两者不叠加，移除参数并重启即可停用。摘要只核对文件一致性，不能替代独立审核。
 
 策略仅在匹配的意图和场景中增加核验问题。临床授权、工具选择和签署流程不变。详见[对照结果和限制](../../docs/iterations.md#从判断错误到核对策略)。
+
+## 从核验失败学习材料和动作
+
+[学习脚本](binding_learning.py)只使用预标注合成问答。沿用[真实模型配置](#真实模型与失败恢复)，每轮最多 80 次模型请求，输出路径必须尚不存在。
+
+```sh
+mkdir -p output
+.venv/bin/python -m benchmarks.hospital.binding_learning --live --output output/binding.json
+.venv/bin/python -m pytest -q tests_v2/test_binding_learning.py tests_v2/test_reply_binding.py \
+  tests_v2/test_repeat_operation.py tests_v2/test_learning_causes.py \
+  tests_v2/test_earlier_workflow.py tests_v2/test_earlier_causes_ui.py
+```
+
+1. **定位判断在哪一步改变。** 用 8 条样例分别记录模型判断和患者可见结论。冻结同一次模型输出，重放同一份署名回复，检查恢复相邻短句间的材料指代能否修正遗漏。另计模型混淆的不同动作，至少两种才启动动作对照。
+2. **归纳范围。** 每个候选须覆盖至少两种材料和两类动作。可变化的维度须有完整组合证据，冲突标签阻止相应推广。候选不能拼接不同签署记录，也不能把收到材料当成免办。模型收到的是已提取的动作编码，不含预期结论。
+3. **独立核对。** 换 12 对合成问答，逐对替换医生免除的动作。模型判断与最终结果各须至少改善两题，每条候选须有至少两次最终改善。任一层退步或误报支持，或获益题复跑不稳定，均不导出。退出码 0 表示可供审核，1 表示未通过，2 表示运行不完整。
+4. **验证后再启用。** 这里已知问题意图并给出一条回复。另用全新合成病例经患者入口复核意图、补查、原件和最终判断。独立审核通过后，在开启 `--pilot-timeline-planning` 的启动命令中加 `--pilot-semantic-lessons output/binding.json <审核时记录的SHA256>`。包与模型及核验版本绑定，同一时间只用一种核验包。移除参数并重启即可回退。默认关闭。
+
+医院端的失败计数帮助选择下一批验证场景，不自动向实验导入患者记录。[真实入口对照与已知局限](../../docs/iterations.md#查错材料和没有读懂分开处理)
