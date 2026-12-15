@@ -17,6 +17,7 @@ from .preparation_semantics import (
     project,
 )
 from .preparation_semantics import topics as _topics
+from .reply_recovery import blocks_earlier
 from .semantic_references import ReferenceScope, reference_scope
 
 VERDICTS = ("supported", "unsupported", "uncertain")
@@ -229,7 +230,8 @@ Distinguish a choice between alternatives from two separate requests.
 Read clauses in order. Distinguish current requests from completed actions or modifiers
 describing the document. mine denotes the speaker. Staff acting for a patient is not a patient task.
 A choice can be answered by a specific selection. A historical action describes context unless
-the patient asks about its result. A patient may be told they need not act because staff will.
+the patient asks about its result. A past modifier on a document can indicate its origin.
+It does not make a current instruction historical. Read the requested action and its outcome separately. A patient may be told they need not act because staff will.
 Ignore invalid or past guidance, relayed questions and generic acknowledgements.
 No applicable answer or only a different task: unsupported.
 Unclear, pending, conflicting, incomplete or conditional guidance: uncertain.
@@ -343,16 +345,16 @@ def _covers_request(question: list[list[str]], rows: list[dict], requested: set[
     if not relevant or requested - {name for row in relevant for name in row["topics"]}:
         return False
     operations = [pair for part in question for pair in _operations(part, question=True)]
+    # Keep each action and format on the same evidence clause, even in
+    # multi-document questions. A receipt can establish submission only.
+    facts: list[tuple[dict, list[tuple[set[str], str]]]] = []
+    for row in relevant:
+        actions = _operations(row["concepts"], question=False)
+        if len(operations) == 1 and {"complete", "missing"}.intersection(row["signals"]):
+            actions.append((set(row["topics"]), "submit"))
+        facts.append((row, [(names or set(row["topics"]), verb) for names, verb in actions]))
     for names, group in operations:
-        answered = set()
-        for row in relevant:
-            for topics, action in _operations(row["concepts"], question=False):
-                if group == action:
-                    answered.update(topics or row["topics"])
-            # Approval and receipt have their own outcome. Neither answers whether
-            # the patient has to bring the material to the visit.
-            if group == "submit" and len(operations) == 1 and {"complete", "missing"}.intersection(row["signals"]):
-                answered.update(row["topics"])
+        answered = {name for _, actions in facts for topics, verb in actions if group == verb for name in topics}
         if not answered or names - answered:
             return False
     if {"approval", "accepted"} & query:
@@ -363,11 +365,14 @@ def _covers_request(question: list[list[str]], rows: list[dict], requested: set[
     if not formats:
         return True
     answered = set()
-    for row in relevant:
+    for row, actions in facts:
         for topic, form in _variants(row["concepts"]):
             if not topic and len(row["topics"]) == 1:
                 topic = row["topics"][0]
-            answered.update({(topic, form), ("", form)})
+            wanted = {verb for names, verb in operations if not names or topic in names}
+            supplied = {verb for names, verb in actions if topic in names}
+            if wanted <= supplied:
+                answered.update({(topic, form), ("", form)})
     return formats <= answered
 
 
@@ -382,8 +387,30 @@ def _resolve(rows: list[dict], requested: set[str], decision: str) -> tuple[str,
     return status, reason
 
 
+def conflicting_replies(question: str, recent: list[dict], earlier: list[dict]) -> bool:
+    """Use the next page only to veto a conclusion, never to establish one."""
+    scope = reference_scope(focus(question))
+    if scope.ambiguous or not scope.requested:
+        return False
+    older = [_clauses(item["text"], semantic=True, scope=scope) for item in earlier]
+    if not any(scope.requested.intersection(row["topics"]) for reply in older for row in reply):
+        return False
+    latest = [_clauses(item["text"], semantic=True, scope=scope) for item in recent]
+    rows = [row for reply in latest + older for row in reply]
+    # A cancellation predating the instruction cannot revoke it. Nor
+    # should it open an unrelated page before the patient chooses to.
+    seen = False
+    for item, reply in reversed(list(zip(recent + earlier, latest + older, strict=True))):
+        named = {topic for row in reply for topic in row["topics"]}
+        relevant = bool(scope.requested & named)
+        if _CANCEL.search(item["text"]) and (relevant or (seen and not named - {"paperwork"})):
+            return True
+        seen |= relevant
+    return _assess(rows, scope.requested, False)[1] == "conflict"
+
+
 async def assess(question: str, step: dict, reviewer: Planner | None, slots: BoundedSemaphore, deadline: float,
-                 *, intent: str = "") -> dict:
+                 *, intent: str = "", evidence: dict | None = None) -> dict:
     """Only signed evidence may be interpreted by a model. Always preserve the originals."""
     question = focus(question)
     items = step["items"]
@@ -394,10 +421,14 @@ async def assess(question: str, step: dict, reviewer: Planner | None, slots: Bou
     question_rows = project(question)
     query = {word for row in question_rows for word in row}
     bound = bind_reference(question, items)
+    if bound is None and semantic and evidence is not None and "other_person" not in query:
+        evidence["clarify"] = "document"
     if "other_person" in query or bound is None or (bound and not semantic):
         return {"status": "uncertain", "reason": "needs_check", "mode": "local"}
     scope = reference_scope(question) if signed else None
     if scope and (scope.ambiguous or (SAME_ITEM in scope.requested and not semantic)):
+        if semantic and evidence is not None:
+            evidence["clarify"] = "document"
         return {"status": "uncertain", "reason": "needs_check", "mode": "local"}
     requested = scope.requested if scope else _topics(question)
     if bound and SAME_ITEM not in requested:
@@ -414,6 +445,8 @@ async def assess(question: str, step: dict, reviewer: Planner | None, slots: Bou
             rows = [row for reply in replies for row in reply]
             observations = {"document_match": _document_match(requested, rows), "intent": intent,
                             "question": question_rows, "requested": sorted(requested), "replies": replies}
+            if evidence is not None:
+                evidence.update(observations)
         else:
             records = [{"topics": row["topics"], "signals": row["signals"]} for row in rows
                        if row["topics"] or row["signals"]]
@@ -434,4 +467,13 @@ async def assess(question: str, step: dict, reviewer: Planner | None, slots: Bou
             status, reason = "unsupported", "no_answer"
         else:
             status, reason = "uncertain", "needs_check"
+    # Replies arrive newest first. An unscoped change or unresolved notice
+    # blocks reliance on an older instruction, even within the same page.
+    if signed and requested and status == "supported":
+        for i, reply in enumerate(replies[:-1]):
+            if blocks_earlier(reply) and any(
+                requested.intersection(row["topics"]) for older in replies[i + 1:] for row in older
+            ):
+                status, reason = "uncertain", "needs_check"
+                break
     return {"status": status, "reason": reason, "mode": mode}

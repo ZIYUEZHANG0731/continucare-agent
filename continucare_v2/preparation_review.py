@@ -238,6 +238,8 @@ async def review_preparation(
         "offers": plan["offers"] + plan.get("discovery", []), "retry": plan.get("retry"),
         "steps": evidence, "history_missing": "history" in required and "history" not in steps,
     }
+    if "clarify" in plan:
+        review["clarify"] = plan["clarify"]
     if "feedback" in plan:
         review["feedback"] = plan["feedback"]
     if intent:

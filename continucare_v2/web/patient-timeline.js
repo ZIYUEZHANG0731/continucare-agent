@@ -12,14 +12,16 @@ const tools = {
   previous: ["上次确认的安排", "未查到同意带入本次复诊的确认事项。"],
   reports: ["最近的近况", "未查到可核对的近况。"],
   replies: ["医护回复", "未查到与当前版本对应的署名回复。"],
+  earlier: ["本次较早的医护回复", "未查到本次更早的署名回复。"],
 };
 
 const supplements = {
   history: "补查已带入的跨科记录", reports: "补查近期近况", agenda: "补查本次待办",
-  previous: "补查同科签署事项", replies: "补查医护回复",
+  previous: "补查同科签署事项", replies: "补查医护回复", earlier: "补查本次较早回复",
 };
 
 function toolLabels(tool, team) {
+  if (tool === "earlier" && !team) return ["本次较早的协调员回复", "未查到本次更早的协调员回复。"];
   return tool === "replies" && !team ? ["协调员回复", "未查到本次留言的协调员回复。"] : tools[tool];
 }
 
@@ -97,22 +99,37 @@ function feedbackPanel(review, { h, button, scope, read, question, handleConflic
 
 export function preparationEvidence(review, options) {
   const { h, button, retry, urgentBox } = options;
+  const clarification = review.clarify === "document" ? "你想核对哪份材料？请在问题里写明材料名称。"
+    : review.clarify === "task" ? "你想确认什么？比如要不要带去，或医护有没有收到。" : "";
   const previsit = review.items.find(item => item.kind === "previsit");
   const details = review.steps.filter(step => !(step.tool === "agenda" && previsit?.text === step.items[0]?.text));
+  const earlier = details.find(step => step.tool === "earlier");
+  const recent = details.find(step => step.tool === "replies");
+  const conflict = earlier?.resolution?.reason === "conflict" && recent?.resolution?.reason === "conflict";
   const status = {
     manual: "已按你的选择补查", fallback: "规划服务暂不可用，已按固定顺序核对",
     local: "已按固定顺序核对", model: "已按查询结果整理",
   };
   return h("div", { class: "timeline-brief preparation-review" },
+    conflict && h("p", { class: "resolution-note" }, "回复里的材料要求不一致或有变更，请先向医护确认。"),
+    clarification && h("div", {},
+      h("p", { class: "resolution-note", id: "preparation-clarification" }, clarification),
+      button("补充问题", "secondary", options.clarify,
+        { "aria-controls": "guide-question", "aria-describedby": "preparation-clarification" })),
     review.checked.length > 0 && h("p", {}, "你已勾选 · " + review.checked.join("、")),
     h("p", { class: "helper" }, "勾选只记录你的准备进度。材料是否齐全，请和医护核对。"),
     sourceList(h, review.items),
     review.history_missing && h("p", {}, "当前随访无法核对跨科记录，请联系随访团队。"),
-    details.map(step => h("section", {}, h("h4", {}, toolLabels(step.tool, review.team)[0]), resolutionNote(h, step),
-      step.state === "unavailable"
-        ? h("p", {}, "暂时无法核对跨科记录。", button("重试未完成的查询", "secondary", c => retry(c, review.retry)))
-        : step.items[0]?.notice ? urgentBox(step.items[0].notice, true)
-        : step.items.length ? sourceList(h, step.items) : h("p", { class: "helper" }, toolLabels(step.tool, review.team)[1]))),
+    details.map(step => {
+      const [title, empty] = toolLabels(step.tool, review.team);
+      const heading = step === earlier ? { id: "earlier-replies-title", tabindex: "-1" } : {};
+      const covered = conflict && (step === recent || step === earlier);
+      return h("section", {}, h("h4", heading, earlier && step === recent ? "最近两条" + title : title),
+        !covered && resolutionNote(h, step), step.state === "unavailable"
+          ? h("p", {}, "暂时无法核对跨科记录。", button("重试未完成的查询", "secondary", c => retry(c, review.retry)))
+          : step.items[0]?.notice ? urgentBox(step.items[0].notice, true)
+          : step.items.length ? sourceList(h, step.items) : h("p", { class: "helper" }, empty));
+    }),
     review.feedback && feedbackPanel(review, options),
     h("p", { class: "helper" }, status[review.mode] + "。未自动发送留言或更改安排。"),
     review.offers.length > 0 && h("div", { class: "care-actions" }, review.offers.map(offer =>
@@ -316,10 +333,11 @@ export function toolLearningReview({ h, button, request }) {
   const empty = {
     previous: "未查到同科安排", replies: "暂无署名回复", history_unavailable: "跨科服务暂不可用",
     history: "未查到已带入的跨科记录", reports: "未查到近期近况", reports_unresolved: "近况未回答准备问题",
+    replies_gap: "最近两条回复未回答准备问题",
   };
   const names = {
     agenda: "核对本次待办", history: "查询已带入的跨科记录", reports: "核对近期近况",
-    previous: "核对同科签署事项", replies: "核对医护回复",
+    previous: "核对同科签署事项", replies: "核对医护回复", earlier: supplements.earlier,
   };
   const states = { observing: "观察中", candidate: "等待新病例验证", verified: "已验证", active: "已启用", paused: "已暂停" };
   const status = h("p", { role: "status", tabindex: "-1" });

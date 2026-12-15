@@ -9608,6 +9608,16 @@ function planReply(reply, showContact) {
       callbackReplyCopy(reply.callback_status, reply.callback_stale)) : h("p", {}, reply.answer),
     reply.preparation && preparationEvidence(reply.preparation, {
       h, button, urgentBox, handleConflict, scope: reply.reviewScope, read: readTimeline, question: reply.reviewQuestion,
+      clarify: control => {
+        if (busy || !control.isConnected || !reply.reviewScope.current()) return;
+        const input = workspace.querySelector("#guide-question");
+        if (!input) return;
+        if (!input.value && !voiceInputActiveIn(input.form)) {
+          input.value = reply.reviewQuestion;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        input.focus();
+      },
       retry: (control, ticket) => run(control, () =>
         lookup("local", reply.reviewQuestion, { preparationRetry: ticket })),
     }),
@@ -9627,7 +9637,7 @@ function planReply(reply, showContact) {
       target,
       reply.preparation?.stage === "draft" && visit.previsit_specialty &&
         h("a", { href: "#orthopedic-previsit", class: "source-link" }, "打开诊前资料"),
-      (reply.draft || reply.report) && button("整理给护士", "secondary", () => {
+      !reply.preparation?.clarify && (reply.draft || reply.report) && button("整理给护士", "secondary", () => {
         if (!canPreparePlanMessage()) return;
         if (symptomSupplement?.reply === reply && symptomSupplement.text.trim()) directToSymptomSupplement();
         else openQuestion(undefined, reply.draft || reply.report);
@@ -10038,10 +10048,14 @@ async function lookup(mode, question, { symptomReply, chosenReport, organizeSour
     if (personalAnswer) {
       const needsShortening = (personalAnswer.replies || [personalAnswer]).some(reply => reply.report?.length > maxCheckinLength
         || reply.medication_quote?.length > maxCheckinLength - medicationQuoteLabel.length);
-      if (guideDraft.trim() === question.trim() && !needsShortening) guideDraft = "";
+      if (!preparationRetry && guideDraft.trim() === question.trim() && !needsShortening) guideDraft = "";
       urgent = null;
       render();
-      workspace.querySelector("#personal-answer")?.focus();
+      const added = preparationRetry && workspace.querySelector("#earlier-replies-title");
+      if (added) {
+        added.focus({ preventScroll: true });
+        added.scrollIntoView({ block: "center" });
+      } else workspace.querySelector("#personal-answer")?.focus();
       return;
     }
   }

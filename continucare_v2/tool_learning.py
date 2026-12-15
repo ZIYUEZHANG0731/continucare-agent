@@ -32,14 +32,18 @@ POLICY_VERSION = {"visit": 3, "followup": 1, "continuity": 1}
 FEEDBACK_RULE = ("visit", "previous", "replies")
 REPORTS_UNRESOLVED = "reports_unresolved"
 REPORT_FEEDBACK_RULE = ("visit", REPORTS_UNRESOLVED, "replies")
-FEEDBACK_RULES = (FEEDBACK_RULE, REPORT_FEEDBACK_RULE)
+REPLIES_GAP = "replies_gap"
+EARLIER_RULE = ("visit", REPLIES_GAP, "earlier")
+UNRESOLVED_RULES = (REPORT_FEEDBACK_RULE, EARLIER_RULE)
+FEEDBACK_RULES = (FEEDBACK_RULE, *UNRESOLVED_RULES)
 CANDIDATE_POSITIVES = 2
 VALIDATED_POSITIVES = CANDIDATE_POSITIVES + 1
 
 
 def recovery_tools(goal: str, failed: str) -> tuple[str, ...]:
-    if (goal, failed) == REPORT_FEEDBACK_RULE[:2]:
-        return ("replies",)
+    for rule in UNRESOLVED_RULES:
+        if (goal, failed) == rule[:2]:
+            return (rule[2],)
     # A missing current plan cannot be replaced with an older source.
     if failed == "agenda" or failed not in REQUIRED.get(goal, ()):
         return ()
@@ -199,7 +203,7 @@ class ToolLearning:
         active = _approved(db, goal, failed) == recovery
         if rule not in RULES and not selected and not active:
             return
-        if rule == REPORT_FEEDBACK_RULE and not found:
+        if rule in UNRESOLVED_RULES and not found:
             # A missing or inapplicable reply can stop automation, but cannot
             # discover a strategy or stand in for a patient's judgement.
             if active:

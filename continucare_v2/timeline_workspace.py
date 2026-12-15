@@ -10,19 +10,22 @@ from threading import BoundedSemaphore
 
 from starlette.concurrency import run_in_threadpool
 
-from .answer_resolution import assess
+from .answer_resolution import assess, conflicting_replies
 from .handoff_review import Planner
 from .longitudinal_memory import LongitudinalMemory
 from .model_choice import choose
 from .patient_timeline import PatientTimeline
 from .pilot_cadence import FollowupCadence
 from .previsit import Previsit
+from .reply_recovery import can_expand, recommend
 from .store import WorkflowError
 from .timeline_progress import TimelineProgress
 from .tool_learning import (
+    EARLIER_RULE,
     FEEDBACK_RULES,
     OPTIONAL,
     POLICY_VERSION,
+    REPLIES_GAP,
     REPORT_FEEDBACK_RULE,
     REPORTS_UNRESOLVED,
     REQUIRED,
@@ -95,6 +98,11 @@ class TimelineWorkspace:
         if tool in SOURCES:
             _, result = self.timeline.read(token, visit, revision, kinds=SOURCES[tool], current_only=True)
             items = result["events"][:2]
+            if tool == "replies" and len(result["events"]) > 2:
+                # Bind the next page even if the main timeline has paged past it.
+                # No older text is returned or given to the planner at this point.
+                return {"tool": tool, "state": "found", "items": items,
+                        "_next": result["events"][2:4]}
         elif tool == "history":
             records = self.memory.read(token, visit, revision, namespace=self.timeline.namespace,
                                        include_candidates=False)
@@ -156,6 +164,11 @@ class TimelineWorkspace:
             raise WorkflowError(409, STALE)
         expiry, failed, recovery = parts[:3]
         replay = tuple(parts[3].split(",")) if len(parts) == 5 else ()
+        if failed == REPLIES_GAP:
+            if not context or "replies" not in replay or (goal, failed, recovery) != EARLIER_RULE:
+                raise WorkflowError(409, STALE)
+            history = self._history(*args) if "history" in replay else None
+            context = self.feedback_context(*args, scope, snapshot, context, history=history)
         if failed == REPORTS_UNRESOLVED:
             if not context or "reports" not in replay or (goal, failed, recovery) != REPORT_FEEDBACK_RULE:
                 raise WorkflowError(409, STALE)
@@ -181,7 +194,8 @@ class TimelineWorkspace:
     def _finish(self, token: str, visit: str, revision: int, scope: str, snapshot: str, goal: str,
                 steps: dict, mode: str, retried: bool, *, checks: dict, required: tuple[str, ...] = (),
                 attempts: frozenset[tuple[str, str]] = frozenset(), reports_unresolved: bool = False,
-                validate: Callable[[sqlite3.Connection], None] | None = None, context: str = "") -> dict:
+                validate: Callable[[sqlite3.Connection], None] | None = None, context: str = "",
+                followup: str = "") -> dict:
         args = (token, visit, revision)
         # Same-specialty recall may need an external appointment check. Keep it outside the writer.
         if "previous" in steps and steps["previous"] != self._execute("previous", *args):
@@ -199,13 +213,16 @@ class TimelineWorkspace:
             paths = [pair for pair in paths if pair != ("previous", "replies")]
             paths.append((REPORTS_UNRESOLVED, "replies"))
 
+        if followup == "earlier":
+            paths.append((REPLIES_GAP, "earlier"))
+
         def relevant(failed: str, recovery: str) -> bool:
             if recovery not in steps or failed == "history_unavailable":
                 return True
             # Two verified empty sources contradict an active route in either order.
             # A hit only counts if the recovery followed the failed lookup.
             attempted = (failed, recovery) in attempts
-            if failed == REPORTS_UNRESOLVED:
+            if failed in (REPORTS_UNRESOLVED, REPLIES_GAP):
                 return attempted
             if attempted and (steps[recovery]["state"] == "empty" or
                               checks.get(recovery, {}).get("status") == "unsupported"):
@@ -225,6 +242,9 @@ class TimelineWorkspace:
                 raise WorkflowError(409, STALE)
             authority, current = self.timeline.read(*args)
             if scope != authority or snapshot != current["snapshot"]:
+                raise WorkflowError(409, STALE)
+            if (followup == "earlier" and "earlier" in steps and mode != "manual"
+                    and self.learning.approved(goal, REPLIES_GAP) != "earlier"):
                 raise WorkflowError(409, STALE)
             if "reports" in checks and self._execute("reports", *args) != steps["reports"]:
                 raise WorkflowError(409, STALE)
@@ -253,7 +273,7 @@ class TimelineWorkspace:
                            if tool in steps and steps[tool]["state"] != "unavailable")
 
             def receipt(failed: str, recovery: str) -> str:
-                bound = context
+                bound = binding if failed == REPLIES_GAP else context
                 if failed == REPORTS_UNRESOLVED:
                     bound = self._report_context(context, steps["reports"], steps.get("history"))
                 return self._receipt(db, scope, snapshot, goal, failed, recovery, expires, replay, bound)
@@ -263,6 +283,8 @@ class TimelineWorkspace:
                 if (failed == "history_unavailable" and history == "empty") or (discovered and partial):
                     continue
                 if recovery not in steps:
+                    if followup and recovery != "earlier":
+                        continue
                     if recovery == "history" and not self.timeline.namespace:
                         continue
                     if not any(row["tool"] == recovery for row in offers + discovery):
@@ -281,11 +303,15 @@ class TimelineWorkspace:
                 if found and rule in FEEDBACK_RULES:
                     feedback = self.learning.feedback_basis(db, *args, namespace=self.timeline.namespace,
                                                             context=binding, rule=rule)
+            if "replies" in steps:
+                steps["replies"].pop("_next", None)
             for tool, check in checks.items():
                 if steps[tool]["state"] != "unavailable":
                     steps[tool]["resolution"] = check
             result = {"mode": mode, "steps": list(steps.values()), "snapshot": snapshot, "offers": offers,
                       "partial": partial, "recovered": retried and history == "found"}
+            if followup in ("document", "task"):
+                result["clarify"] = followup
             if feedback:
                 result["feedback"] = ("h." if "history" in steps else "") + feedback
             if discovery:
@@ -323,12 +349,18 @@ class TimelineWorkspace:
             retried = failed == "history_unavailable"
             if failed == REPORTS_UNRESOLVED and (not review_reports or "replies" in required):
                 raise WorkflowError(409, STALE)
-            if (not retried and failed != REPORTS_UNRESOLVED and failed not in pending) or any(
-                t not in tools for t in (*replay, recovery)
-            ):
+            # The earlier page is conditional on a fresh assessment of the
+            # current page. Never add it to the general planner's choices.
+            if failed == REPLIES_GAP:
+                requested = replay
+            else:
+                if not retried and failed != REPORTS_UNRESOLVED and failed not in pending:
+                    raise WorkflowError(409, STALE)
+                requested = (*replay, recovery)
+            if any(t not in tools for t in requested):
                 raise WorkflowError(409, STALE)
-            required = (*required, *replay, recovery)
-            pending.extend(t for t in (*replay, recovery) if t not in pending)
+            required = (*required, *requested)
+            pending.extend(t for t in requested if t not in pending)
             attempts.add((failed, recovery))
             if not retried:
                 missing, mode = failed, "manual"
@@ -337,6 +369,7 @@ class TimelineWorkspace:
             deadline = time.monotonic() + MODEL_BUDGET
         steps: dict[str, dict] = {}
         checks: dict[str, dict] = {}
+        evidence: dict = {}
 
         def observation(name: str) -> dict:
             state = steps[name]["state"]
@@ -373,7 +406,8 @@ class TimelineWorkspace:
             else:
                 step = await run_in_threadpool(self._execute, tool, *args)
             if goal == "visit" and step["items"] and (tool == "replies" or (question and tool in ("history", "reports"))):
-                checks[tool] = await assess(question, step, self.reviewer, self.slots, deadline, intent=intent)
+                checks[tool] = await assess(question, step, self.reviewer, self.slots, deadline, intent=intent,
+                                            evidence=evidence if tool == "replies" else None)
             failed = tool if step["state"] == "empty" and recovery_tools(goal, tool) else ""
             # Wait for the requested report before applying the broader previous-visit
             # rule. Otherwise tool order alone can preempt a patient's supplement.
@@ -403,6 +437,30 @@ class TimelineWorkspace:
                     if approved in tools and approved not in pending:
                         pending.append(approved)
             steps[tool] = step
+        followup = evidence.get("clarify", "")
+        page = steps.get("replies", {}).get("_next")
+        manual = missing == REPLIES_GAP
+        if context and page and conflicting_replies(question, steps["replies"]["items"], page):
+            if manual:
+                raise WorkflowError(409, STALE)
+            followup = "conflict"
+            steps["earlier"] = {"tool": "earlier", "state": "found", "items": page}
+            checks["earlier"] = checks["replies"] = {"status": "uncertain", "reason": "conflict", "mode": "local"}
+        elif (context and page and self.reviewer and can_expand(checks.get("replies", {}), evidence)
+                and not any(s["state"] == "unavailable" for s in steps.values())):
+            followup = "earlier" if manual else await recommend(self.reviewer, evidence, self.slots, deadline)
+            # Approval authorizes execution only when the current lookup still
+            # calls for it. A different patient may need clarification instead.
+            if followup == "earlier" and (manual or (
+                not retry and await run_in_threadpool(self.learning.approved, goal, REPLIES_GAP) == "earlier"
+            )):
+                combined = {"tool": "replies", "items": steps["replies"]["items"] + page}
+                checks["earlier"] = await assess(question, combined, self.reviewer, self.slots, deadline, intent=intent)
+                steps["earlier"] = {"tool": "earlier", "state": "found", "items": page}
+                attempts.add((REPLIES_GAP, "earlier"))
+        elif manual:
+            raise WorkflowError(409, STALE)
         return await run_in_threadpool(self._finish, *args, scope, snapshot, goal, steps, mode, retried,
                                        checks=checks, required=required, attempts=frozenset(attempts),
-                                       reports_unresolved=reports_unresolved, validate=validate, context=context)
+                                       reports_unresolved=reports_unresolved, validate=validate, context=context,
+                                       followup=followup)
